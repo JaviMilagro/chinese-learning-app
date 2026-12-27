@@ -107,9 +107,7 @@ export function Match({
               ) : (
                 <Sentence
                   inline
-                  hanzi={
-                    word ?? tokens?.map((token) => token.hanzi).join("") ?? ""
-                  }
+                  hanzi={word ?? ""}
                   tokens={tokens ?? null}
                   pinyin={pinyin}
                 />

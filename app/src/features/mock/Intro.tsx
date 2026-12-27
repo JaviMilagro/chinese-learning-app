@@ -14,6 +14,14 @@ import type { Session } from "./session";
 // Each recording of a mock is played this often (data/content/exam-formats.json).
 const TIMES = ["", "once", "twice"];
 
+// After a hard reload no worker holds the page, and none will take it: only
+// another reload helps.
+async function unheld() {
+  const { serviceWorker } = navigator as Partial<Navigator>;
+  if (!serviceWorker || serviceWorker.controller) return false;
+  return Boolean((await serviceWorker.getRegistration())?.active);
+}
+
 type Download =
   | { at: "fetching"; done: number; total: number }
   // "cannot-keep": this page stores nothing, so the sitting needs a connection.
@@ -51,7 +59,10 @@ function useDownload(paper: Paper) {
   return [
     state,
     () => {
-      setTries((n) => n + 1);
+      void unheld().then((stuck) => {
+        if (stuck) location.reload();
+        else setTries((n) => n + 1);
+      });
     },
   ] as const;
 }
@@ -68,19 +79,39 @@ function outline(paper: Paper, delivery: Session["delivery"]) {
     (sum, one) => sum + one.minutes,
     listening + pause,
   );
+  // Each with the words the eye looks for, set heavier, and what follows them.
   const [first, ...rest] = paper.sections.map(
     (one) => `${SECTION_NAMES[one.id]}, ${String(one.minutes)} min`,
   );
-  const rows = [
-    `Listening, about ${String(listening)} min: ${String(paper.steps.length)} questions. Each recording plays ${TIMES[exam.listenPlays] ?? ""}, by itself. No going back.`,
-    ...(pause > 0 ? [`Pause, ${String(pause)} min: you may skip it.`] : []),
-    ...(first ? [`${first}: any order, until the time is up.`] : []),
-    ...rest.map((one) => `${one}: the same.`),
+  const rows: { name?: string; rule: string }[] = [
     {
-      all: "Pinyin is shown over Chinese.",
-      gap_only: "Pinyin is shown only over a gap.",
-      none: "No pinyin.",
-    }[exam.pinyin],
+      name: `Listening, about ${String(listening)} min`,
+      rule: `: ${String(paper.steps.length)} questions. Each recording plays ${TIMES[exam.listenPlays] ?? ""}, by itself. No going back.`,
+    },
+    ...(pause > 0
+      ? [
+          {
+            name: `Pause, ${String(pause)} min`,
+            rule: ": you may skip it.",
+          },
+        ]
+      : []),
+    ...(first
+      ? [
+          {
+            name: first,
+            rule: ": questions in any order, until the time is up.",
+          },
+        ]
+      : []),
+    ...rest.map((name) => ({ name, rule: ": the same." })),
+    {
+      rule: {
+        all: "Pinyin is shown over Chinese.",
+        gap_only: "Pinyin is shown only over a gap.",
+        none: "No pinyin.",
+      }[exam.pinyin],
+    },
   ];
   return {
     head: `${String(items.length)} questions, about ${String(total)} min`,
@@ -129,8 +160,11 @@ export function Intro({
       <section className={styles.card}>
         <h2 className={styles.number}>{head}</h2>
         <ul className={styles.rules}>
-          {rows.map((row) => (
-            <li key={row}>{row}</li>
+          {rows.map(({ name, rule }) => (
+            <li key={rule + (name ?? "")}>
+              {name && <strong>{name}</strong>}
+              {rule}
+            </li>
           ))}
         </ul>
       </section>

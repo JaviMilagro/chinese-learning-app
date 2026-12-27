@@ -186,13 +186,15 @@ test("the box is for Chinese, names the word and takes no more than is sent", ()
   expect(field.placeholder).toBe("请用「高兴」写一个句子……");
   expect(field.maxLength).toBe(500);
   // A keyboard that is composing is not held by `maxLength`.
-  const long = "好".repeat(509);
+  // The last is one character of two code units, which a cut by those halves.
+  const long = `${"好".repeat(499)}𠮷好`;
+  const kept = `${"好".repeat(499)}𠮷`;
   fireEvent.compositionStart(field);
   fireEvent.change(field, { target: { value: long } });
   expect(field.value).toBe(long);
-  expect(held.current?.answers[SENTENCE]).toBe("好".repeat(500));
+  expect(held.current?.answers[SENTENCE]).toBe(kept);
   fireEvent.compositionEnd(field);
-  expect(field.value).toBe("好".repeat(500));
+  expect(field.value).toBe(kept);
 });
 
 test("each character has its own count of wrong strokes", () => {
@@ -224,3 +226,57 @@ test("on a computer the character is typed and picked, each item on its own", ()
   click("Next");
   expect(screen.getByRole("textbox")).toHaveProperty("value", "");
 });
+
+const writing = (items: MockForm["items"]) => {
+  const on = paperOf({ ...form, items });
+  return showMock(on, {
+    ...begin(on, "id", "paper"),
+    stage: {
+      at: "work",
+      section: "writing",
+      page: 0,
+      deadline: Date.now() + 60_000,
+    },
+  });
+};
+
+test("a second sentence question has a box of its own", () => {
+  const one = form.items[3] as MockForm["items"][number];
+  writing([one, { ...one, itemId: `${one.itemId}-2`, itemNumber: 5 }]);
+  fireEvent.change(screen.getByRole("textbox"), {
+    target: { value: "很好。" },
+  });
+  click("Next");
+  expect(screen.getByRole("textbox")).toHaveProperty("value", "");
+});
+
+test.each([
+  ["all", true],
+  ["gap_only", false],
+] as const)(
+  "with showPinyin '%s' the words round the gap have pinyin: %s",
+  (showPinyin, shown) => {
+    writing([
+      item("W2", 1, "write_char_pinyin", {
+        showPinyin,
+        prompt: {
+          ...prompt,
+          hanzi: "我____习。",
+          tokensWithPinyin: [
+            { hanzi: "我", pinyin: "wǒ" },
+            { hanzi: "____", pinyin: null },
+          ],
+          gapPinyin: "xué",
+        },
+        answer: {
+          correctKey: null,
+          correctOrder: null,
+          targetChar: "学",
+          strokeDataRef: "学",
+        },
+      }),
+    ]);
+    expect(screen.queryByText("wǒ") !== null).toBe(shown);
+    expect(screen.getByText("xué")).not.toBeNull();
+  },
+);
