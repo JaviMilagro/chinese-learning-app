@@ -114,6 +114,11 @@
   stroke: none;
 }
 
+.talk {
+  top: -60px;
+  right: -110px;
+}
+
 .sign-in {
   top: -64px;
   right: -96px;

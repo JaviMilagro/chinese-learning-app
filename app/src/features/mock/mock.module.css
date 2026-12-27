@@ -264,3 +264,43 @@
   composes: card from "../../ui/shared.module.css";
   margin: 0;
 }
+
+/* The hub's Mock tab. */
+.name {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.summary {
+  margin: 0;
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
+/* Full and mini share a row. */
+.lengths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.length {
+  composes: chip from "../../ui/Chips.module.css";
+}
+
+button.length {
+  flex: 1 1 5em;
+  padding: 8px 12px;
+}
+
+.rule {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--secondary-text);
+}

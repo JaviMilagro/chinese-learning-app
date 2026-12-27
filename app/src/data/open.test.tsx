@@ -3,7 +3,12 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { TIMEOUT_MS } from "./account";
-import { useOpenSections, useSpeakingOpen } from "./open";
+import {
+  askAgain,
+  useNoAnswer,
+  useOpenSections,
+  useSpeakingOpen,
+} from "./open";
 
 // Each test starts the app anew: with a server of its own.
 let run = 0;
@@ -139,4 +144,32 @@ test("with no server set, nothing is asked", async () => {
   const sections = open();
   await settle();
   expect([sections.current, asked]).toEqual([[], []]);
+});
+
+test("no answer and none kept is told apart from closed, and can be asked again", async () => {
+  answer = () => Promise.reject(new TypeError("Failed to fetch"));
+  const noAnswer = renderHook(() => useNoAnswer()).result;
+  const sections = open();
+  await waitFor(() => {
+    expect(noAnswer.current).toBe(true);
+  });
+  says("talk");
+  act(() => {
+    askAgain();
+  });
+  expect(noAnswer.current).toBe(false);
+  await waitFor(() => {
+    expect(sections.current).toEqual(["talk"]);
+  });
+  expect(noAnswer.current).toBe(false);
+  expect(asked).toHaveLength(2);
+});
+
+test("a kept answer is an answer, without a connection too", async () => {
+  localStorage.setItem("open-sections", "[]");
+  answer = () => Promise.reject(new TypeError("Failed to fetch"));
+  const noAnswer = renderHook(() => useNoAnswer()).result;
+  open();
+  await settle();
+  expect(noAnswer.current).toBe(false);
 });

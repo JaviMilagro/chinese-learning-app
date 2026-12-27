@@ -26,6 +26,8 @@ export interface Saved {
   submissions?: object[];
   // The mock under way, as text. It is this device's alone, and never sent.
   exam?: string;
+  // The English help picked for Talk To Me. The same: this device's alone.
+  talkHelp?: string;
 }
 
 // What the server has stored, to put over the saved rows.
@@ -492,6 +494,18 @@ export async function openOutbox(userId: string, send: Send) {
   };
   void pump();
 
+  // What this device alone keeps of the learner's. Null takes it away.
+  async function own(key: "exam" | "talkHelp", value: string | null) {
+    const transaction = database.transaction("profile", "readwrite", {
+      durability: "strict",
+    });
+    const store = transaction.objectStore("profile");
+    if (value === null) store.delete(key);
+    else store.put(value, key);
+    await committed(transaction);
+    changed();
+  }
+
   return {
     // Resolves once the write is stored on the device, not once it is sent.
     async add(write: Write): Promise<void> {
@@ -522,6 +536,7 @@ export async function openOutbox(userId: string, send: Send) {
         results,
         submissions,
         exam,
+        talkHelp,
       ] = await Promise.all([
         result(
           transaction.objectStore("queue").getAll() as IDBRequest<Queued[]>,
@@ -535,6 +550,7 @@ export async function openOutbox(userId: string, send: Send) {
         kept<object[]>("results"),
         kept<object[]>("submissions"),
         kept<string>("exam"),
+        kept<string>("talkHelp"),
       ]);
       return {
         unsent,
@@ -545,6 +561,7 @@ export async function openOutbox(userId: string, send: Send) {
         results,
         submissions,
         exam,
+        talkHelp,
       };
     },
     // Replaces the saved rows with a fresh read. It holds the sending lock, so
@@ -611,16 +628,8 @@ export async function openOutbox(userId: string, send: Send) {
       changed();
     },
     // Null takes it away.
-    async setExam(exam: string | null): Promise<void> {
-      const transaction = database.transaction("profile", "readwrite", {
-        durability: "strict",
-      });
-      const store = transaction.objectStore("profile");
-      if (exam === null) store.delete("exam");
-      else store.put(exam, "exam");
-      await committed(transaction);
-      changed();
-    },
+    setExam: (exam: string | null) => own("exam", exam),
+    setTalkHelp: (help: string) => own("talkHelp", help),
     refused: () => all<Refused>("refused"),
     // The learner has seen the report.
     async dismiss(id: number): Promise<void> {

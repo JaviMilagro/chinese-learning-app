@@ -125,3 +125,9 @@ test.each([
 test.each(["", " ", "。", "qqq"])("%j offers nothing", (typed) => {
   expect(candidatesFor(typed)).toEqual([]);
 });
+
+test("what Writing teaches comes before what an example word says", () => {
+  // 儿 has no printed reading, and 哪儿 ends in a bare "r".
+  expect(candidatesFor("er")).toContain("儿");
+  expect(candidatesFor("r")).not.toContain("儿");
+});

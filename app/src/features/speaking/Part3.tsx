@@ -2,13 +2,14 @@
 // 3 minutes to prepare each, with notes if wanted, then 1.5 minutes to answer.
 // The answer may start early; there is no way back to preparing.
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import type { SpeakingSet } from "../../lib/content-types";
 import { useCountdown } from "../../lib/countdown";
 import { Button } from "../../ui/Button";
 import { SectionTimer } from "../../ui/SectionTimer";
 import { SpeakingCard } from "./SpeakingCard";
 import styles from "./speaking.module.css";
+import { HeldContext } from "./steps";
 import { once } from "./Trouble";
 import { useAnswers, type Answer } from "./useAnswers";
 import { useRecording, type Send } from "./useRecording";
@@ -32,7 +33,7 @@ export function Part3({
   items: SpeakingSet["questions"];
   send: Send;
   // The answers given, one for each question that was not skipped.
-  onDone: (answers: Answer[]) => void;
+  onDone: (answers: Answer[], capped?: boolean) => void;
   onBack: () => void;
 }) {
   const recording = useRecording({ seconds: ANSWER_SECONDS, send });
@@ -43,6 +44,7 @@ export function Part3({
   const [notes, setNotes] = useState("");
 
   const preparing = state.phase === "idle";
+  const held = useContext(HeldContext);
 
   // The page was out of view while this question was being prepared.
   const away = useRef(false);
@@ -58,10 +60,10 @@ export function Part3({
   }, []);
   // The answer begins by itself only for a learner who saw the time run out:
   // in view all along, and on time, which a device that slept is not. Anyone
-  // else gets the button.
+  // else gets the button, as does one who is being asked whether to leave.
   const left = useCountdown(deadline, () => {
-    if (preparing && !away.current && Date.now() - deadline <= LATE_MS)
-      record();
+    const seen = !away.current && !held;
+    if (preparing && seen && Date.now() - deadline <= LATE_MS) record();
   });
 
   const next = (answer?: Parameters<typeof answered.next>[0]) => {
