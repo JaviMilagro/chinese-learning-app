@@ -6,11 +6,13 @@ import {
   audioUrl,
   onClipUnavailableOffline,
   prefetchClips,
+  recordingsOf,
   SLOW_RATE,
   subscribe,
   useAudio,
 } from "./audio";
 import { CLIP_LIMIT_MS } from "./config";
+import type { ExamAudio } from "./content-types";
 
 let media: ReturnType<typeof fakeMedia>;
 beforeEach(() => {
@@ -527,4 +529,16 @@ test("one that leaves while the others are told stops none of them", async () =>
   expect(leaves).toHaveBeenCalledOnce();
   expect(stays).toHaveBeenCalledTimes(2);
   stop();
+});
+
+test("a shared recording is named before the question's own", () => {
+  const audio = { script: "你好。" } as ExamAudio;
+  expect(recordingsOf(audio, audio).map((one) => one.label)).toEqual([
+    "the recording",
+    "the question",
+  ]);
+  expect(recordingsOf(null, audio)).toEqual([
+    { ...audio, label: "the question" },
+  ]);
+  expect(recordingsOf(undefined, undefined)).toEqual([]);
 });

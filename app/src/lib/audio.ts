@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { CLIP_LIMIT_MS } from "./config";
+import type { ExamAudio } from "./content-types";
 
 // The owner's choice. Every label such as "0.75×" is formatted from it.
 export const SLOW_RATE = 0.75;
@@ -14,6 +15,17 @@ export const SLOW_RATE = 0.75;
 // The address of a recorded clip, from its path in the content files
 // (docs/contracts/content.md, rule 6).
 export const audioUrl = (path: string) => `/audio/${path}`;
+
+// The recordings of a mock question in the order they play, each with what its
+// button calls it: one that two questions may share, then the question's own.
+export const recordingsOf = (
+  shared: ExamAudio | null | undefined,
+  own: ExamAudio | undefined,
+) =>
+  [
+    { audio: shared, label: "the recording" },
+    { audio: own, label: "the question" },
+  ].flatMap(({ audio, label }) => (audio ? [{ ...audio, label }] : []));
 
 // Files fetched ahead at once: the browser keeps only a few connections to one
 // host, and a clip the learner taps must not wait behind a whole session.
@@ -26,43 +38,44 @@ export async function fetchWhole(url: string) {
   const response = await fetch(url, { signal });
   return { response, body: await response.blob() };
 }
-// The clips being fetched ahead, or waiting their turn.
+// The files being fetched ahead, or waiting their turn.
 const coming = new Map<string, Promise<void>>();
 const turns: (() => void)[] = [];
 let busy = 0;
 
-async function fetchAhead(path: string) {
+async function fetchAhead(url: string) {
   if (busy < AT_ONCE) busy++;
   else await new Promise<void>((go) => turns.push(go));
   try {
-    await fetchWhole(audioUrl(path));
+    await fetchWhole(url);
   } catch {
-    // It is fetched when it is played.
+    // It is fetched when it is needed.
   } finally {
-    coming.delete(path);
+    coming.delete(url);
     const next = turns.shift();
     if (next) next();
     else busy--;
   }
 }
 
-// Fetches a session's clips ahead, so that they play without a connection: the
-// service worker keeps each one. Takes the paths of the content files, and does
-// nothing for a learner who asked the browser to save data. Never rejects.
-export async function prefetchClips(
-  paths: readonly (string | null)[],
-): Promise<void> {
+// Fetches files ahead, so that they are there without a connection: the service
+// worker keeps each one. Does nothing for a learner who asked the browser to save
+// data. Never rejects.
+export async function prefetchFiles(urls: readonly string[]): Promise<void> {
   const { connection } = navigator as { connection?: { saveData?: boolean } };
   if (connection?.saveData) return;
-  const wanted = new Set(paths.filter((path) => path !== null));
   await Promise.all(
-    [...wanted].map((path) => {
-      const ahead = coming.get(path) ?? fetchAhead(path);
-      coming.set(path, ahead);
+    [...new Set(urls)].map((url) => {
+      const ahead = coming.get(url) ?? fetchAhead(url);
+      coming.set(url, ahead);
       return ahead;
     }),
   );
 }
+
+// A session's clips, by the paths of the content files.
+export const prefetchClips = (paths: readonly (string | null)[]) =>
+  prefetchFiles(paths.flatMap((path) => (path ? [audioUrl(path)] : [])));
 
 // Told when a clip cannot be played and the device says it has no connection.
 const unavailable = new Set<() => void>();
