@@ -8,11 +8,14 @@ from fastapi import APIRouter
 from pydantic import AfterValidator, BaseModel, Field
 
 from app.auth import UserId
-from app.errors import ApiError, Code, ProviderError
+from app.errors import ApiError, Code
+from app.services import mock_marking
+from app.services.claude import Claude
 from app.services.levels import require_level
 from app.services.mock_forms import ContentDir, pass_score, read_form
 from app.services.mock_scoring import SENTENCE_MAX, Scored, score, section_scores
 from app.services.supabase import Database, Supabase
+from app.settings import AppSettings
 
 router = APIRouter()
 
@@ -85,14 +88,14 @@ def post_result(body: MockRequest, user: UserId, db: Database, content: ContentD
 
 
 @router.post("/mock/results/{id}/mark")
-def mark_result(id: UUID, user: UserId, db: Database) -> MockResult:
-    """The row once nothing is left to mark. It makes no model call yet, so a row that waits stays waiting."""
+def mark_result(
+    id: UUID, user: UserId, db: Database, settings: AppSettings, claude: Claude, content: ContentDir
+) -> MockResult:
+    """The row once nothing is left to mark."""
     rows = db.select("test_results", id=f"eq.{id}", user_id=f"eq.{user}", mode="eq.mock")
     if not rows:
         raise ApiError(Code.NOT_FOUND)
-    if rows[0]["status"] == "marking":
-        raise ProviderError
-    return MockResult.model_validate(rows[0])
+    return MockResult.model_validate(mock_marking.mark(db, settings, claude, content, user, rows[0]))
 
 
 def store(db: Supabase, user: UUID, body: MockRequest, scored: Scored, line: int | None) -> dict[str, Any]:

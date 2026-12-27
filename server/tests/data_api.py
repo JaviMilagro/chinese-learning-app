@@ -36,6 +36,20 @@ def answer(address: str, request: httpx2.Request, role: str, claims: dict[str, A
             sql.SQL(" and ").join(wanted) if wanted else sql.SQL("true"),
             limit,
         )
+    elif request.method == "PATCH":
+        sets = sql.SQL(",").join(sql.SQL("{} = %s").format(sql.Identifier(key)) for key in body)
+        wanted, filters = [], []
+        for column, value in request.url.params.items():
+            if value == "is.null":
+                wanted.append(sql.SQL("{} is null").format(sql.Identifier(column)))
+            else:
+                wanted.append(sql.SQL("{}::text = %s").format(sql.Identifier(column)))
+                filters.append(value.removeprefix("eq."))
+        query = sql.SQL("update {} as r set {} where {} returning to_jsonb(r)").format(
+            sql.Identifier("public", name), sets, sql.SQL(" and ").join(wanted)
+        )
+        # A list or an object is for a jsonb column.
+        values = [Jsonb(value) if isinstance(value, dict | list) else value for value in values] + filters
     else:
         # As PostgREST does it: the columns named are written, the rest take their defaults.
         given = body if isinstance(body, list) else [body]

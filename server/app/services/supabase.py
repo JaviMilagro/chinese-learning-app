@@ -42,6 +42,13 @@ class Supabase:
         )
         response.raise_for_status()
 
+    def update(self, table: str, values: dict[str, object], **params: str) -> list[dict[str, Any]]:
+        """Changes the rows the filters name, in one statement, and answers them."""
+        response = self.client.patch(table, json=values, params=params, headers={"Prefer": "return=representation"})
+        response.raise_for_status()
+        rows: list[dict[str, Any]] = response.json()
+        return rows
+
     def delete_user(self, user: UUID) -> None:
         """Deletes the auth user for good, and the database every row of theirs with it (on delete cascade).
 
