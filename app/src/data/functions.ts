@@ -39,6 +39,24 @@ export type {
 } from "./rows";
 export type { Missed, QuizResult, RetestItem, TestResult } from "./results";
 
+const saveExam = async (session: unknown) => {
+  const learner = await currentLearner();
+  await learner.setExam(session === null ? null : JSON.stringify(session));
+};
+
+// The learner's one mock under way, kept on this device alone, so that signing
+// out wipes it (docs/contracts/app.md). It is plain JSON data. Undefined until
+// read, null when there is none. The setter resolves once it is stored.
+export function useExamSession() {
+  const text = useView().exam;
+  // The same object until another is stored.
+  const session = useMemo(
+    (): unknown => (typeof text === "string" ? JSON.parse(text) : text),
+    [text],
+  );
+  return [session, saveExam] as const;
+}
+
 // One entry for each key, the last one given: a write must not name the same
 // row twice.
 const lastOfEach = <T>(items: T[], keyOf: (item: T) => string) => [
