@@ -1,6 +1,6 @@
 // The level, the last mock, the way to another one and to the next level
 // (docs/account.md §3.4, §4 and §8). Without a paper of its level there is no
-// mock button, and no "not taken" line. How the next level opens stays under the
+// button to take one, and no "not taken" line. How the next level opens stays under the
 // breakdown: it is the rule.
 
 import { useCallback } from "react";
@@ -13,13 +13,12 @@ import {
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { count, lockHint, passKept } from "../../lib/format";
 import { byId } from "../../lib/levels";
-import { hasMock } from "../../lib/mocks";
 import { progress } from "../../lib/progress";
 import { wordsOfLevel } from "../../lib/words";
 import { Disclosure } from "../../ui/Disclosure";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { LastMock, SectionScores } from "./LastMock";
-import { nextToStudy } from "./nextLevel";
+import { nextToStudy, passKeptFor } from "./nextLevel";
 import styles from "./profile.module.css";
 import { TakeMock } from "./TakeMock";
 
@@ -74,21 +73,18 @@ export function LevelCard({ learner }: { learner: Profile }) {
         </p>
       </div>
       <LastMock level={mockLevel} last={last} waiting={waiting} />
-      {hasMock(mockLevel) && <TakeMock level={mockLevel} current={level.id} />}
+      <TakeMock level={mockLevel} current={level.id} />
       <Disclosure label="View breakdown">
         {!waiting && last && <SectionScores result={last} />}
         <WordsStarted level={level.id} />
-        {next && (
-          <p className={styles.next}>
-            <strong>
-              Next level: {next.label} ({count(next.cumulativeWords)} words)
-            </strong>
-            {/* A pass of the last level with lessons is kept. */}
-            {highest > CONTENT_MAX_LEVEL
-              ? passKept(next.label)
-              : lockHint(next.id, highest)}
-          </p>
-        )}
+        <p className={styles.next}>
+          <strong>
+            Next level: {next.label} ({count(next.cumulativeWords)} words)
+          </strong>
+          {passKeptFor(next.id, highest)
+            ? passKept(next.label)
+            : lockHint(next.id, highest)}
+        </p>
       </Disclosure>
     </section>
   );

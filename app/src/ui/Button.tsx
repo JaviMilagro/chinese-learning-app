@@ -7,6 +7,7 @@ export function Button({
   disabled = false,
   unavailable = false,
   ref,
+  describedBy,
   onPress,
   onClick,
   children,
@@ -24,6 +25,8 @@ export function Button({
   // happens.
   unavailable?: boolean;
   ref?: Ref<HTMLButtonElement>;
+  // The id of a line that says more about the press.
+  describedBy?: string | undefined;
   // A pointer, Enter or Space went down on it.
   onPress?: () => void;
   // Given how many clicks in a row this is.
@@ -33,6 +36,7 @@ export function Button({
   return (
     <button
       ref={ref}
+      aria-describedby={describedBy}
       // eslint-disable-next-line react/button-has-type -- the type is one of two literals
       type={type}
       className={`${String(styles.button)} ${String(styles[variant])}`}

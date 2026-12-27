@@ -19,7 +19,7 @@ import { Sheet } from "../../ui/Sheet";
 import { useToast } from "../../ui/Toast";
 import { useLeave } from "../../ui/useLeave";
 import styles from "./levels.module.css";
-import { nextToStudy } from "./nextLevel";
+import { nextToStudy, passKeptFor } from "./nextLevel";
 
 type Standing = "current" | "open" | "locked";
 
@@ -68,7 +68,7 @@ function subtitle(option: HskLevel, standing: Standing, highest: number) {
   if (standing === "current") return `Practise ${option.label} and below`;
   if (standing === "open") return "Unlocked · tap to switch";
   // Passed for, and waiting for its lessons.
-  if (option.id <= highest && levelState(option.id, highest) === "coming_later")
+  if (passKeptFor(option.id, highest))
     return `${COMING_LATER} · your pass is kept`;
   return lockHint(option.id, highest);
 }
@@ -126,7 +126,7 @@ function LockedSheet({
 }) {
   const later = levelState(target.id, highest) === "coming_later";
   // The preview shows the next level that cannot be studied, no other.
-  const previewed = target.id === nextToStudy(highest)?.id;
+  const previewed = target.id === nextToStudy(highest).id;
   return (
     <Sheet
       title={`${target.label} is ${later ? "coming later" : "locked"}`}

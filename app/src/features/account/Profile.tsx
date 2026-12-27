@@ -31,9 +31,7 @@ function Shown({ learner }: { learner: Learner }) {
       <NameCard name={learner.name} />
       <LevelCard learner={learner} />
       <div className={styles.rows}>
-        {preview && (
-          <LinkRow to="/profile/preview">Preview {preview.label}</LinkRow>
-        )}
+        <LinkRow to="/profile/preview">Preview {preview.label}</LinkRow>
         <LinkRow to="/profile/levels">Change level</LinkRow>
         <Row
           onOpen={() => {

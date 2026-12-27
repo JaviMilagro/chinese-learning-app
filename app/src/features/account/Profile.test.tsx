@@ -68,6 +68,7 @@ const Screens = () =>
     ...profileRoutes,
     { path: "/", element: <h1>Home</h1> },
     { path: "/test", element: <h1>Test Me</h1> },
+    { path: "/test/mock/:length", element: <h1>Mock</h1> },
   ]);
 
 async function open(profile: Partial<ReturnType<typeof onboarded>> = {}) {
@@ -186,6 +187,11 @@ const mockRow = (of: Partial<ResultRow>): ResultRow => ({
   ...of,
 });
 
+const keepSession = (session: object) =>
+  act(async () => {
+    await (await currentLearner()).setExam(JSON.stringify(session));
+  });
+
 const keep = (...rows: ResultRow[]) => {
   for (const row of rows) shell.server.results(shell.me).set(row.id, row);
 };
@@ -247,17 +253,22 @@ test("a mock of another level still to be sent is the last one", async () => {
 test("Take mock leads to the mock choice", async () => {
   await open({ hsk_level: 2, highest_unlocked_level: 2 });
   expect(level()).not.toHaveTextContent("switches");
+  const { outbox } = await currentLearner();
+  // What the press queues, which is queued before the screen moves on.
+  const queued = vi.spyOn(outbox, "add");
+  expect(button("Take HSK 2 mock")).not.toHaveAttribute("aria-describedby");
   click("Take HSK 2 mock");
   await screen.findByRole("heading", { name: "Test Me" });
   expect(location.pathname + location.search).toBe("/test?tab=mock");
-  expect(
-    shell.server.calls.filter((c) => c.path.endsWith("set_level")),
-  ).toEqual([]);
+  expect(queued).not.toHaveBeenCalled();
 });
 
 test("moved down, it says it switches, and does so once", async () => {
   await open({ hsk_level: 1, highest_unlocked_level: 2 });
   expect(level()).toHaveTextContent("This switches you to HSK 2.");
+  expect(button("Take HSK 2 mock")).toHaveAccessibleDescription(
+    "This switches you to HSK 2.",
+  );
   const entries = history.length;
   click("Take HSK 2 mock");
   click("Take HSK 2 mock");
@@ -276,6 +287,41 @@ test("a switch that cannot be kept says so, and can be tried again", async () =>
   await screen.findByText("That did not work. Please try again.");
   click("Take HSK 2 mock");
   await screen.findByRole("heading", { name: "Test Me" });
+});
+
+const RESULT = "00000000-0000-4000-8000-000000000001";
+
+test.each([
+  ["hsk1-mini-1", "Continue HSK 1 mini mock", "/test/mock/mini"],
+  ["hsk2-full-1", "Continue HSK 2 full mock", "/test/mock/full"],
+])(
+  "with %s under way it is continued, and nothing is switched",
+  async (formId, name, address) => {
+    await open({ hsk_level: 1, highest_unlocked_level: 3 });
+    await keepSession({ formId, resultId: RESULT });
+    expect(level()).not.toHaveTextContent(/switches|Take HSK/);
+    const { outbox } = await currentLearner();
+    const queued = vi.spyOn(outbox, "add");
+    // The second click of a double click opens nothing.
+    fireEvent.click(button(name), { detail: 2 });
+    expect(location.pathname).toBe("/profile");
+    click(name);
+    expect(location.pathname).toBe(address);
+    expect(queued).not.toHaveBeenCalled();
+  },
+);
+
+test.each([
+  ["a paper the app does not have", { formId: "hsk9-full-1" }],
+  ["a mock that was handed in", { formId: "hsk1-full-1" }],
+])("a kept copy of %s is none under way", async (_, session) => {
+  keep(mockRow({ id: RESULT }));
+  await open({ hsk_level: 2, highest_unlocked_level: 2 });
+  await vi.waitFor(() => {
+    expect(level()).toHaveTextContent("Last HSK 1 mock");
+  });
+  await keepSession({ resultId: RESULT, ...session });
+  expect(button("Take HSK 2 mock")).toBeInTheDocument();
 });
 
 test("with no paper there is no mock button", async () => {

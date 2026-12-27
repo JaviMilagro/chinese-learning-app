@@ -229,21 +229,17 @@ export function Preview() {
           backLabel="Back"
           onBack={back}
         />
-        {!profile ? (
-          <Loading />
-        ) : level ? (
+        {level ? (
           <>
             <Level
               key={level.id}
               level={level}
-              current={profile.hskLevel ?? 1}
+              current={profile?.hskLevel ?? 1}
             />
             <p className={styles.rule}>{lockHint(level.id, highest)}</p>
           </>
         ) : (
-          <p className={styles.said}>
-            Every level is unlocked. There is nothing above to preview.
-          </p>
+          <Loading />
         )}
       </div>
     </SectionBackground>
