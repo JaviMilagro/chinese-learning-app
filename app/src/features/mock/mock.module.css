@@ -71,7 +71,7 @@
 .picture img {
   min-width: 0;
   max-width: min(220px, 100% - 3em);
-  max-height: max(64px, calc((100dvh - 305px) / 3));
+  max-height: max(64px, calc((100dvh - 325px) / 3));
   margin-inline: auto;
   border-radius: var(--radius-control);
 }
