@@ -12,3 +12,9 @@ export const DAILY_WORDS = 5;
 // (docs/contracts/app.md, Recorded audio). The page and the service worker,
 // which the build tells (sw/build.ts), both keep to it.
 export const CLIP_LIMIT_MS = 30_000;
+
+// What a server may call a recording or a picture. Anything else in its place,
+// such as the app's page, is not the file. The page and the service worker both
+// keep to it, as to CLIP_LIMIT_MS.
+export const CLIP_TYPE = /^(audio|video|application\/octet)/;
+export const IMAGE_TYPE = /^image\//;

@@ -248,10 +248,24 @@ const strokeData = (): Plugin => {
   };
 };
 
+// The mock's papers, which its screens find with
+// import.meta.glob("@exams/*.json"): an empty list while the folder is missing.
+// The browser tests name a folder of made-up ones in EXAMS_DIR. Only a build for
+// their stand-in project takes it, so that no build to be shipped holds them.
+function examsDir(project: string | undefined) {
+  const named = process.env.EXAMS_DIR;
+  if (!named) return resolve(DATA, "content/exams");
+  if (project !== "https://supabase.test")
+    throw new Error("EXAMS_DIR is for the browser tests' build only.");
+  return resolve(import.meta.dirname, named);
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "VITE_");
   refuseSecretKey(env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "");
+  const exams = examsDir(env.VITE_SUPABASE_URL);
   return {
+    resolve: { alias: { "@exams": normalizePath(exams) } },
     plugins: [
       react(),
       licenceNotices(),
@@ -266,6 +280,7 @@ export default defineConfig(({ mode }) => {
         allow: [
           import.meta.dirname,
           DATA,
+          exams,
           assetsOf("audio"),
           assetsOf("images"),
         ],
