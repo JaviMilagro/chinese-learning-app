@@ -178,8 +178,30 @@ test("a used-up cap says when, and offers Try again from that time on", async ()
 
 test("a cap whose time is already past is still said, with Try again", async () => {
   const { id } = await waiting();
+  vi.useFakeTimers({ shouldAdvanceTime: true });
   capped(-1000);
   open(id);
   await screen.findByRole("button", { name: "Try again" });
+  // A timer set for a time already past would have run by now.
+  await act(() => vi.advanceTimersByTimeAsync(1000));
   expect(line().textContent).toContain("Today's markings are used up.");
+  vi.useRealTimers();
+});
+
+test("a mock the clock handed in says so above the score", async () => {
+  const { id } = await waiting();
+  const router = open(id);
+  await said("Passed");
+  expect(screen.queryByText(/Time’s up/)).toBeNull();
+  await act(() =>
+    router.navigate(`/test/mock/results/${id}`, {
+      replace: true,
+      state: { timeUp: true },
+    }),
+  );
+  const notice = screen.getByText("Time’s up. Your answers were handed in.");
+  const score = screen.getByText("Passed");
+  expect(
+    notice.compareDocumentPosition(score) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
 });

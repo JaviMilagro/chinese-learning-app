@@ -4,11 +4,15 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { BrowserRouter, useRoutes } from "react-router";
 import { signIn } from "../../data/fake-supabase";
 import { onboarded, setUpShell } from "../../data/test-shell";
-import { ComingLater, SpeakingLater, testmeRoutes } from "./routes";
+import { ComingLater, testmeRoutes } from "./routes";
 
 export const shell = setUpShell("testme");
 
-const routes = testmeRoutes({ Mock: ComingLater, Speaking: SpeakingLater });
+// What HSK Speaking will pass in as its tab.
+const Speaking = ({ level }: { level: number }) => (
+  <p>The speaking test at HSK {level}</p>
+);
+const routes = testmeRoutes({ Mock: ComingLater, Speaking });
 const Screens = () => useRoutes(routes);
 
 // A learner at `level` who opens `path`, with what the history entry holds.

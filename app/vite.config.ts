@@ -249,24 +249,32 @@ const strokeData = (): Plugin => {
   };
 };
 
-// The mock's papers, which its screens find with
-// import.meta.glob("@exams/*.json"): an empty list while the folder is missing.
-// The browser tests name a folder of made-up ones in EXAMS_DIR. Only a build for
-// their stand-in project takes it, so that no build to be shipped holds them.
-function examsDir(project: string | undefined) {
-  const named = process.env.EXAMS_DIR;
-  if (!named) return resolve(DATA, "content/exams");
+// The mock's papers and HSK Speaking's sets, which their screens find with
+// import.meta.glob("@exams/*.json") and ("@speaking/*.json"): an empty list
+// while the folder is missing. The browser tests name folders of made-up ones in
+// EXAMS_DIR and SPEAKING_DIR. Only a build for their stand-in project takes
+// them, so that no build to be shipped holds them.
+function contentDir(folder: "exams" | "speaking", project: string | undefined) {
+  const variable = `${folder.toUpperCase()}_DIR`;
+  const named = process.env[variable];
+  if (!named) return resolve(DATA, "content", folder);
   if (project !== "https://supabase.test")
-    throw new Error("EXAMS_DIR is for the browser tests' build only.");
+    throw new Error(`${variable} is for the browser tests' build only.`);
   return resolve(import.meta.dirname, named);
 }
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "VITE_");
   refuseSecretKey(env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "");
-  const exams = examsDir(env.VITE_SUPABASE_URL);
+  const exams = contentDir("exams", env.VITE_SUPABASE_URL);
+  const speaking = contentDir("speaking", env.VITE_SUPABASE_URL);
   return {
-    resolve: { alias: { "@exams": normalizePath(exams) } },
+    resolve: {
+      alias: {
+        "@exams": normalizePath(exams),
+        "@speaking": normalizePath(speaking),
+      },
+    },
     plugins: [
       react(),
       licenceNotices(),
@@ -282,6 +290,7 @@ export default defineConfig(({ mode }) => {
           import.meta.dirname,
           DATA,
           exams,
+          speaking,
           assetsOf("audio"),
           assetsOf("images"),
         ],

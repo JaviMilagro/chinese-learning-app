@@ -3,7 +3,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router";
-import { useExamSession, useProfile, useSatForms } from "../../data/functions";
+import {
+  useExamSession,
+  useMockResult,
+  useProfile,
+  useSatForms,
+} from "../../data/functions";
 import { paperIds } from "../../lib/mocks";
 import { Button } from "../../ui/Button";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
@@ -60,6 +65,7 @@ export function Running({
   const { tab, lost } = useOwnership(kept);
   // Set by leaving or handing in, which empties the device's copy.
   const [gone, setGone] = useState(false);
+  // The same function at each drawing: the hand-in starts again with another.
   const drop = useCallback(() => {
     setGone(true);
     return save(null);
@@ -116,7 +122,8 @@ export function Running({
           onBack={leave}
         />
       )}
-      {leaving && (
+      {/* A mock the clock has handed in has nothing left to leave. */}
+      {leaving && stage.at !== "done" && (
         <ConfirmDialog
           title="Leave this mock?"
           confirmLabel="Leave"
@@ -151,7 +158,14 @@ function Loader({
 }) {
   const leave = useLeave(HUB);
   // As it was when the screen opened: what is saved later is the screen's own.
-  const [first] = useState(kept);
+  // A copy of a mock already in the outbox, or scored, is no mock under way.
+  const stored = kept as Partial<Session> | null;
+  const handedIn = useMockResult(stored?.resultId ?? "");
+  const [old] = useState(() => (handedIn ? stored?.resultId : undefined));
+  const [first] = useState(old ? null : kept);
+  useEffect(() => {
+    if (old) void save(null);
+  }, [old, save]);
   const keptId = (first as Partial<Session> | null)?.formId;
   // The paper sat least often. As it was when the screen opened: handing this
   // one in must not change it.
@@ -186,7 +200,8 @@ function Loader({
             onBack={leave}
             onBegin={(delivery) => {
               // Another tab began one meanwhile: that one, not a second.
-              if (kept !== null && kept !== first) onTake();
+              const under = kept as Partial<Session> | null;
+              if (under && kept !== first && under.resultId !== old) onTake();
               else setStarted(begin(paper, crypto.randomUUID(), delivery));
             }}
           />

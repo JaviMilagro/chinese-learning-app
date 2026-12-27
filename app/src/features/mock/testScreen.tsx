@@ -12,11 +12,15 @@ export function showMock(paper: Paper, initial: Session) {
   const held = { current: null as Session | null };
   function Screen() {
     const [kept, setKept] = useState<unknown>(null);
+    // As the app's screens are, drawn again at every save.
+    const [, setSaves] = useState(0);
     // The same function each time, as the app's is.
     const save = useCallback((session: Session | null) => {
       held.current = session;
-      setKept((was: unknown) => was ?? session);
-      return Promise.resolve();
+      setSaves((n) => n + 1);
+      setKept((was: unknown) => (session === null ? null : (was ?? session)));
+      // Stored a little later, after the screen has been drawn again.
+      return new Promise<void>((done) => setTimeout(done, 5));
     }, []);
     return (
       <Running
