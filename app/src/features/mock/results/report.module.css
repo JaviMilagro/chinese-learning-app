@@ -1,0 +1,88 @@
+.summary {
+  composes: card from "../../../ui/shared.module.css";
+}
+
+section.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.summary p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.headline strong {
+  font-family: var(--font-title);
+  font-size: 26px;
+  color: var(--text);
+}
+
+.summary .badge {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: var(--radius-small);
+  background: var(--tone-background);
+  color: var(--tone-text);
+  font-weight: 600;
+}
+
+.summary .opened {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.news {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.unseen {
+  composes: unseen from "../../../ui/shared.module.css";
+}
+
+.sections {
+  composes: list from "../../../ui/shared.module.css";
+}
+
+.parts {
+  composes: list from "../../../ui/shared.module.css";
+}
+
+.sections li,
+.parts li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.sections li > span:first-child {
+  flex: 1 1 6em;
+}
+
+.bar {
+  flex: 2 1 6em;
+  height: 7px;
+  accent-color: var(--tone-text);
+}
+
+.value {
+  font-weight: 600;
+}

@@ -7,7 +7,7 @@ import { Button } from "../../ui/Button";
 import { useMessage } from "../../ui/focus";
 import { NameError } from "./NameError";
 import styles from "./profile.module.css";
-import { useOnline } from "./useOnline";
+import { useOnline } from "../../ui/useOnline";
 
 function Editor({ name, onDone }: { name: string; onDone: () => void }) {
   const online = useOnline();

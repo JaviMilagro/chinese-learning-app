@@ -195,6 +195,55 @@
   overflow-wrap: normal;
 }
 
+/* The writing box is all on a low screen, with room beside it for a finger to
+   scroll by: a swipe on it would be a stroke. */
+.draw {
+  width: 100%;
+  max-width: clamp(160px, calc(100dvh - 360px), 288px);
+  margin-inline: auto;
+}
+
+.photo {
+  display: block;
+  max-width: min(260px, 100%);
+  max-height: max(96px, calc(100dvh - 620px));
+  object-fit: contain;
+  height: auto;
+  margin: 8px auto;
+  border-radius: var(--radius-control);
+}
+
+.word {
+  margin: 8px 0;
+  font-family: var(--font-chinese);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.answer {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1.5px solid var(--line);
+  font-family: var(--font-chinese);
+  font-size: 18px;
+  resize: vertical;
+}
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.rules strong {
+  font-weight: 600;
+}
+
 .note {
   composes: card from "../../ui/shared.module.css";
   margin: 0;
