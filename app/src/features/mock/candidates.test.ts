@@ -4,15 +4,8 @@ import { expect, test } from "vitest";
 import hsk2 from "../../../../data/content/characters/hsk2.json";
 import hsk3 from "../../../../data/content/characters/hsk3.json";
 import data from "../../../../data/hsk/2025/characters.json";
-import type { MockForm } from "../../lib/content-types";
 import { candidatesFor } from "./candidates";
 
-const papers = Object.values(
-  import.meta.glob<MockForm>("../../../../data/drafts/exams/*.json", {
-    eager: true,
-    import: "default",
-  }),
-);
 const taught = new Map([...hsk2, ...hsk3].map((one) => [one.char, one.pinyin]));
 const readings = (char: string) => {
   const one = data.find((entry) => entry.char === char);
@@ -37,18 +30,33 @@ test("every character to be written by hand is offered for its pinyin", () => {
   expect(lost.map((one) => one.char)).toEqual([]);
 });
 
-test("every written item of every paper can be answered", () => {
-  const items = papers
-    .flatMap((paper) => paper.items)
-    .filter((item) => item.type === "write_char_pinyin");
-  expect(items.length).toBeGreaterThan(20);
-  const lost = items.filter(
-    (item) =>
-      !candidatesFor(item.prompt.gapPinyin ?? "").includes(
-        item.answer.targetChar ?? "",
-      ),
-  );
-  expect(lost.map((item) => item.itemId)).toEqual([]);
+// What the nine papers ask to have written, with the pinyin of each gap.
+test.each([
+  ["huì", "会"],
+  ["míng", "名"],
+  ["yuè", "月"],
+  ["shēng", "生"],
+  ["suì", "岁"],
+  ["guó", "国"],
+  ["jiā", "家"],
+  ["chá", "茶"],
+  ["fēn", "分"],
+  ["wǔ", "午"],
+  ["ài", "爱"],
+  ["chūn", "春"],
+  ["bàn", "办"],
+  ["qīng", "轻"],
+  ["yá", "牙"],
+  ["bǎn", "板"],
+  ["qiū", "秋"],
+  ["kū", "哭"],
+  ["jīn", "斤"],
+  ["jiǔ", "久"],
+  ["guā", "瓜"],
+  ["dōng", "冬"],
+  ["shù", "树"],
+])("the written item %s offers %s", (pinyin, char) => {
+  expect(candidatesFor(pinyin)).toContain(char);
 });
 
 test("every character of HSK 1 to 3 is offered for something, and no other", () => {
