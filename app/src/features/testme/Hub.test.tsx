@@ -8,19 +8,41 @@ import * as files from "./quizFile";
 import { quizOfLevel } from "./quizFile";
 import { button, click, open, shell } from "./testing";
 
-const pressed = async (group: string) =>
-  within(await screen.findByRole("group", { name: group }))
+// The row that says which skills are on, and opens to change them.
+const row = () => screen.findByRole("button", { name: /^Skills · / });
+const toggleSkills = async () => {
+  fireEvent.click(await row());
+};
+// What is in a group of picks, the skills' row opened for them.
+const group = async (name: string) => {
+  if (
+    name === "Skills" &&
+    (await row()).getAttribute("aria-expanded") === "false"
+  )
+    await toggleSkills();
+  return within(await screen.findByRole("group", { name }));
+};
+const pressed = async (name: string) =>
+  (await group(name))
     .getAllByRole("button", { pressed: true })
     .map((b) => b.textContent.replace("✓", ""));
 const skills = async () =>
-  within(await screen.findByRole("group", { name: "Skills" }))
+  (await group("Skills"))
     .getAllByRole("button")
     .map((b) => b.textContent.replace("✓", ""));
+const chip = async (name: RegExp) =>
+  (await group("Skills")).getByRole("button", { name });
+const tick = async (name: RegExp) => {
+  fireEvent.click(await chip(name));
+};
 
 test("a learner starts with ten questions and every skill of the level", async () => {
   await open(1);
   expect(await pressed("Number of questions")).toEqual(["10"]);
   const all = ["Reading & Vocab", "Pinyin & Tones", "Sentences", "Listening"];
+  expect(await row()).toHaveAccessibleName("Skills · All 4");
+  expect(await row()).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("group", { name: "Skills" })).toBeNull();
   expect(await skills()).toEqual(all);
   expect(await pressed("Skills")).toEqual(all);
   expect(await button("Start 10-question HSK 1 quiz")).toBeInTheDocument();
@@ -29,8 +51,8 @@ test("a learner starts with ten questions and every skill of the level", async (
 test("Start names the level and the chosen questions in the address", async () => {
   await open(1);
   await click("5");
-  await click(/Listening/);
-  await click(/Sentences/);
+  await tick(/Listening/);
+  await tick(/Sentences/);
   await click("Start 5-question HSK 1 quiz");
   expect(location.pathname).toBe("/test/quiz");
   const address = new URLSearchParams(location.search);
@@ -52,7 +74,7 @@ test("the second tap of a double tap does not start", async () => {
 
 test("the last ticked skill stays ticked", async () => {
   await open(1, "/test?skills=listening");
-  await click(/Listening/);
+  await tick(/Listening/);
   expect(await pressed("Skills")).toEqual(["Listening"]);
 });
 
@@ -191,7 +213,7 @@ test("picking changes the address in place, so that Back leaves the hub", async 
   await open(1);
   const entries = history.length;
   await click("5");
-  await click(/Listening/);
+  await tick(/Listening/);
   fireEvent.click(screen.getByRole("tab", { name: "HSK Mock" }));
   fireEvent.click(screen.getByRole("tab", { name: "Quick Quiz" }));
   expect(history.length).toBe(entries);
@@ -238,8 +260,8 @@ test("with fewer questions than asked, it says how many there are", async () => 
 
 test("two ticks before the screen is drawn again both count", async () => {
   await open(1);
-  const listening = await button(/Listening/);
-  const sentences = await button(/Sentences/);
+  const listening = await chip(/Listening/);
+  const sentences = await chip(/Sentences/);
   const five = await button("5");
   act(() => {
     listening.click();
@@ -256,7 +278,7 @@ test("two ticks before the screen is drawn again both count", async () => {
 test("Start takes the picks of the same moment", async () => {
   await open(1);
   const five = await button("5");
-  const listening = await button(/Listening/);
+  const listening = await chip(/Listening/);
   const start = await button(/^Start/);
   act(() => {
     five.click();
@@ -272,11 +294,15 @@ test("Start takes the picks of the same moment", async () => {
     );
 });
 
-test("the count of ticked skills stands beside them", async () => {
+test("the closed row names the skills that are on", async () => {
   await open(1);
-  expect(await screen.findByText("All 4 selected")).toBeInTheDocument();
-  await click(/Listening/);
-  expect(screen.getByText("3 of 4 selected")).toBeInTheDocument();
+  await tick(/Listening/);
+  await tick(/Sentences/);
+  await toggleSkills();
+  expect(screen.queryByRole("group", { name: "Skills" })).toBeNull();
+  expect(await row()).toHaveAccessibleName(
+    "Skills · Reading & Vocab, Pinyin & Tones",
+  );
 });
 
 test("the last quiz shown is the picked level's", async () => {
