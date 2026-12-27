@@ -8,12 +8,14 @@
 
 import {
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { ApiError } from "../../data/api";
+import { HeldContext } from "./steps";
 
 export interface Heard {
   text: string;
@@ -32,6 +34,8 @@ export type Trouble =
   | "quiet"
   | "full"
   | "hidden"
+  // Ended while the learner was being asked whether to leave.
+  | "held"
   | "lost"
   // Not sent though asked.
   | "unsent"
@@ -110,8 +114,11 @@ export function useRecording({
   // Raised when what is under way no longer counts.
   const run = useRef(0);
   const latest = useRef(send);
+  const held = useContext(HeldContext);
+  const behind = useRef(held);
   useLayoutEffect(() => {
     latest.current = send;
+    behind.current = held;
   });
 
   // Lets the microphone go, so that the phone stops showing it in use.
@@ -338,7 +345,8 @@ export function useRecording({
     };
     made.onstop = () => {
       // A recorder stops by itself when its microphone goes.
-      const why = cut.current ?? (live(media) ? null : "lost");
+      const why =
+        cut.current ?? (!live(media) ? "lost" : behind.current ? "held" : null);
       const audio = new Blob(parts, { type: made.mimeType });
       close();
       if (audio.size === 0 || Date.now() - began < SHORTEST_MS)
