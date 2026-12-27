@@ -146,10 +146,7 @@ test("skipped and unsent answers do not stop it; nothing gives no feedback", asy
 
 test.each([
   [1, "Feedback on 1"],
-  [
-    0,
-    "Today's limit for recordings is used up, and no answer was recorded. Practice opens again tomorrow.",
-  ],
+  [0, "Today's limit for recordings is used up, and no answer was recorded."],
 ])(
   "the day's limit after %i answers ends the practice with them",
   async (before, then) => {
@@ -462,4 +459,26 @@ test.each([
   await say(media);
   expect(says(text)).toBe(true);
   expect(button("Send again")).toBeDefined();
+});
+
+test("a reply that comes after Cancel changes nothing", async () => {
+  let reply: (heard: { text: string; uncertain: string[] }) => void = vi.fn();
+  open(
+    vi.fn<Send>(
+      () =>
+        new Promise((resolve) => {
+          reply = resolve;
+        }),
+    ),
+  );
+  await press("Start");
+  await say(media);
+  await wait(16);
+  await press("Cancel");
+  await act(async () => {
+    reply({ text: "好", uncertain: [] });
+    await vi.advanceTimersByTimeAsync(50);
+  });
+  expect(says(NOT_SENT)).toBe(true);
+  expect(says("Answer sent")).toBe(false);
 });

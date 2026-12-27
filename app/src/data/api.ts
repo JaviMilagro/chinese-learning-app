@@ -58,6 +58,8 @@ export function call<R extends Route>(
 
 // A recording takes longer to send and to hear than other calls take, in ms.
 const HEARING_MS = 60_000;
+// The model may think for its 90 seconds before the reply.
+const COACHING_MS = 120_000;
 
 export const api = {
   // Removes the account and all it holds. Sign out afterwards.
@@ -77,5 +79,33 @@ export const api = {
     if (typeof text !== "string" || !Array.isArray(uncertain))
       throw unavailable();
     return { text, uncertain };
+  },
+  // The feedback on a practice of HSK Speaking. `signal` gives up on it.
+  speakingFeedback: async (
+    attempt: Input<"POST /speaking/feedback">["body"],
+    signal: AbortSignal,
+  ) => {
+    const route = "POST /speaking/feedback";
+    const made: unknown = await call(
+      route,
+      { body: attempt },
+      COACHING_MS,
+      signal,
+    );
+    // Anything else is not the server's answer.
+    const feedback = (made ?? {}) as Routes[typeof route]["answer"];
+    const lists = [
+      "grammarUsed",
+      "fixes",
+      "practicePhrases",
+      "words",
+      "partChecks",
+    ] as const;
+    if (
+      typeof feedback.takeaway !== "string" ||
+      !lists.every((name) => Array.isArray(feedback[name]))
+    )
+      throw unavailable();
+    return feedback;
   },
 };

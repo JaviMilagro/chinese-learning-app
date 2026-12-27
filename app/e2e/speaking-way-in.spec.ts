@@ -1,7 +1,7 @@
 // From the Test Me hub into HSK Speaking, in the app itself, with the stand-ins
 // for the project and the server (docs/contracts/app.md, Open sections).
 
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
 import { settle } from "./settle";
@@ -16,9 +16,33 @@ test.use({
   },
 });
 
-test("a learner at HSK 3 opens the practice, and an answer is sent as it is", async ({
-  page,
-}) => {
+const MADE = {
+  level: 3,
+  takeaway: "You kept going in every part.",
+  grammarUsed: [],
+  fixes: [
+    {
+      id: "fix1",
+      wrongZh: "一个茶",
+      wrongPy: "yí gè chá",
+      rightZh: "一杯茶",
+      rightPy: "yì bēi chá",
+      note: "Tea comes in cups.",
+      grammarId: null,
+    },
+  ],
+  practicePhrases: [],
+  words: [{ word: "茶", pinyin: "chá", level: 1, meanings: ["tea"] }],
+  partChecks: [1, 2, 3].map((part) => ({
+    part,
+    state: "done",
+    note: "You answered all of it.",
+  })),
+};
+
+// The project and the server stood in, at HSK 3. Says what was sent to the
+// server.
+const standIns = async (page: Page) => {
   await signedIn(page.context());
   await page.route("https://supabase.test/**/profiles**", (route) =>
     route.fulfill({
@@ -38,6 +62,11 @@ test("a learner at HSK 3 opens the practice, and an answer is sent as it is", as
     const request = route.request();
     if (request.url().endsWith("/health"))
       return route.fulfill({ json: { ok: true, open: ["speaking"] } });
+    if (request.url().endsWith("/speaking/feedback"))
+      return route.fulfill({
+        json: MADE,
+        headers: { "access-control-allow-origin": "*" },
+      });
     if (request.method() === "POST")
       sent.push({
         type: request.headers()["content-type"],
@@ -49,19 +78,32 @@ test("a learner at HSK 3 opens the practice, and an answer is sent as it is", as
     });
   });
 
-  await page.goto("/test?tab=speaking");
-  await page.getByRole("button", { name: "Practise speaking" }).click();
-  await page.getByRole("button", { name: "Start" }).click();
-  await page.getByRole("button", { name: "Play sentence" }).click();
+  return sent;
+};
+
+// Records the answer under way for a moment, and sends it.
+const answer = async (page: Page, goOn: string) => {
   await expect(page.locator("p[role=status]")).toHaveText("Recording");
   await page.waitForTimeout(1200);
   await page.getByRole("button", { name: "Done" }).click();
   // Without one of the made-up microphone's beeps it is rightly called quiet.
   const quiet = page.getByRole("button", { name: "Send it anyway" });
-  const answered = page.getByRole("button", { name: "Finish part 1" });
+  const answered = page.getByRole("button", { name: goOn });
   await expect(quiet.or(answered)).toBeVisible();
   if (await quiet.isVisible()) await quiet.click();
   await expect(answered).toBeVisible();
+};
+
+test("a learner at HSK 3 opens the practice, and an answer is sent as it is", async ({
+  page,
+}) => {
+  const sent = await standIns(page);
+
+  await page.goto("/test?tab=speaking");
+  await page.getByRole("button", { name: "Practise speaking" }).click();
+  await page.getByRole("button", { name: "Start" }).click();
+  await page.getByRole("button", { name: "Play sentence" }).click();
+  await answer(page, "Finish part 1");
   await fits(page);
   expect(sent).toHaveLength(1);
   expect(sent[0]?.type).toContain("audio/webm");
@@ -72,4 +114,31 @@ test("a learner at HSK 3 opens the practice, and an answer is sent as it is", as
   await settle(page);
   await page.getByRole("button", { name: "Leave" }).click();
   await expect(page).toHaveURL(/\/test\?tab=speaking/);
+});
+
+test("a finished practice shows its feedback on a narrow screen", async ({
+  page,
+}) => {
+  await standIns(page);
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/test?tab=speaking");
+  const press = (name: string) => page.getByRole("button", { name }).click();
+  await press("Practise speaking");
+  await press("Start");
+  await press("Play sentence");
+  await answer(page, "Finish part 1");
+  await press("Finish part 1");
+  await press("Start recording");
+  await answer(page, "Finish part 2");
+  await press("Finish part 2");
+  await press("Start answer");
+  await answer(page, "Finish part 3");
+  await press("Finish part 3");
+
+  await expect(page.getByText("Estimated")).toBeVisible();
+  await expect(page.getByText("3 of 3 parts done")).toBeVisible();
+  await fits(page);
+  await page.getByRole("button", { name: "Part-by-part breakdown" }).click();
+  await fits(page);
+  await expect(page.getByRole("checkbox", { name: "Save 茶" })).toBeChecked();
 });

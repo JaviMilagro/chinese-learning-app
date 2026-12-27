@@ -373,3 +373,48 @@ test.each([
     api.transcribe(recording, new AbortController().signal),
   ).rejects.toMatchObject({ code: "provider_unavailable" });
 });
+
+const attempt = { level: 3, setId: "hsk3-1", answers: [] };
+const made = {
+  takeaway: "",
+  grammarUsed: [],
+  fixes: [],
+  practicePhrases: [],
+  words: [],
+  partChecks: [],
+};
+
+test("an attempt goes for feedback, and may take two minutes", async () => {
+  const asked = await server(() => Response.json(made));
+  const { signal } = new AbortController();
+  await expect(api.speakingFeedback(attempt, signal)).resolves.toEqual(made);
+  const [request] = asked;
+  expect([request?.method, request?.url]).toEqual([
+    "POST",
+    "https://api.test/speaking/feedback",
+  ]);
+  expect(await request?.json()).toEqual(attempt);
+});
+
+test("a feedback is given up after 120 seconds, and not before", async () => {
+  const asked = await server(never);
+  vi.useFakeTimers();
+  void api
+    .speakingFeedback(attempt, new AbortController().signal)
+    .catch(() => {});
+  await vi.advanceTimersByTimeAsync(119_999);
+  expect(asked[0]?.signal.aborted).toBe(false);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(asked[0]?.signal.aborted).toBe(true);
+  vi.useRealTimers();
+});
+
+test.each([null, {}, { ...made, takeaway: 1 }, { ...made, partChecks: "" }])(
+  "a feedback that is none, %j, is a failure",
+  async (body) => {
+    await server(() => Response.json(body));
+    await expect(
+      api.speakingFeedback(attempt, new AbortController().signal),
+    ).rejects.toMatchObject({ code: "provider_unavailable" });
+  },
+);
