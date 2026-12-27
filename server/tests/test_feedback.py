@@ -481,10 +481,10 @@ def test_feedback_already_stored_is_not_written_over(
 @pytest.mark.parametrize(
     "name, said, sent",
     [
-        ("Wilhelmina", "wilhelmina，你好！", "同学，你好！"),
-        ("Li Wei", "Li Wei likes it, Li! Wei!", "同学 likes it, 同学! 同学!"),
-        ("王小明", "王小明你好", "同学你好"),
-        ("A.B", "A.B and AxB", "同学 and AxB"),
+        ("Wilhelmina", "wilhelmina，你好！", "某某，你好！"),
+        ("Li Wei", "Li Wei likes it, Li! Wei!", "某某 likes it, 某某! 某某!"),
+        ("王小明", "王小明你好", "某某你好"),
+        ("A.B", "A.B and AxB", "某某 and AxB"),
         # One Chinese character stands inside other words, and is left alone.
         ("安", "很安静", "很安静"),
     ],
@@ -510,11 +510,11 @@ def test_a_correction_of_a_sentence_with_the_name_is_kept_and_shows_it(
 ) -> None:
     with psycopg.connect(address) as db:
         db.execute("update profiles set display_name=%s where id=%s", (name, user))
-    quoted = "You said 我叫同学了 (wǒ jiào Tóng xué le)."
+    quoted = "You said 我叫某某了 (wǒ jiào Mǒu mǒu le)."
     claude.reply = reply(
         takeaway=quoted,
-        grammarUsed=[{"grammarId": "G1-001", "pattern": "叫同学 (jiào tóngxué)", "note": quoted}],
-        fixes=[fix("我叫同学了", "wǒ jiào tóngxué le", "我叫同学", "wǒ jiào tóngxué", None) | {"note": quoted}],
+        grammarUsed=[{"grammarId": "G1-001", "pattern": "叫某某 (jiào mǒu mǒu)", "note": quoted}],
+        fixes=[fix("我叫某某了", "wǒ jiào mǒumǒu le", "我叫某某", "wǒ jiào mǒu mǒu", None) | {"note": quoted}],
         practicePhrases=[{"word": "叫", "pinyin": "jiào", "reasonTag": "used_help", "note": quoted}],
         words=[{"word": "同学", "pinyin": "tóngxué", "meanings": ["classmate"]}],
     )
@@ -541,24 +541,83 @@ def test_a_correction_of_a_sentence_with_the_name_is_kept_and_shows_it(
     assert made["words"][0]["word"] == "同学"
 
 
-def test_a_classmate_said_so_is_not_given_the_name(
-    api: TestClient, address: str, voice: Voice, user: UUID, claude: Claude
+@pytest.mark.parametrize(
+    "said, wrong, takeaway, shown",
+    [
+        # The tutor's own 同学, as the classmate topic opens, switches nothing off.
+        ("我叫王小明了", "我叫某某了", "You said 我叫某某了.", "You said 我叫王小明了."),
+        # A sentence with both keeps the word and gets the name.
+        ("我是叫王小明，我是你的同学", "我是叫某某，我是你的同学", "Good 同学.", "Good 同学."),
+        # The model's own 同学 is a classmate, not the learner.
+        ("我叫王小明了", "我叫某某了", "A classmate is 同学 (tóngxué).", "A classmate is 同学 (tóngxué)."),
+        # Written by the model where the learner said no name: the profile's.
+        ("我喜欢喝茶了", "我喜欢喝茶了", "Nice to meet you, 某某 (Mǒumǒu).", "Nice to meet you, 王小明 (王小明)."),
+    ],
+)
+def test_the_name_comes_back_and_a_classmate_stays_one(
+    api: TestClient,
+    address: str,
+    voice: Voice,
+    user: UUID,
+    claude: Claude,
+    said: str,
+    wrong: str,
+    takeaway: str,
+    shown: str,
 ) -> None:
     with psycopg.connect(address) as db:
         db.execute("update profiles set display_name='王小明' where id=%s", (user,))
+    claude.reply = reply(takeaway=takeaway, fixes=[fix(wrong, "de", "我很好", "de", None)])
+    session = talk(api, level=1, topicId="l1_classmate")
+    voice.held["conv_1"] = ("done", 30)
+    made = finish_saying(api, session, said, SAID, agent="你好，同学！").json()["feedback"]
+    assert made["takeaway"] == shown
+    assert [each["wrongZh"] for each in made["fixes"]] == [said]
+    assert "某某" not in json.dumps(made, ensure_ascii=False)
+
+
+def test_a_correction_shows_the_name_as_its_own_turn_said_it(
+    api: TestClient, address: str, voice: Voice, user: UUID, claude: Claude
+) -> None:
+    with psycopg.connect(address) as db:
+        db.execute("update profiles set display_name='Li Wei' where id=%s", (user,))
+    claude.reply = reply(takeaway="Hi 某某.", fixes=[fix("我叫某某了", "de", "我叫某某", "de", None)])
+    session = talk(api)
+    voice.held["conv_1"] = ("done", 30)
+    made = finish_saying(api, session, "我是 Li Wei", "我叫Li了").json()["feedback"]
+    assert [made["fixes"][0][each] for each in ("wrongZh", "rightZh")] == ["我叫Li了", "我叫Li"]
+    # The other sentences have it as it was first said.
+    assert made["takeaway"] == "Hi Li Wei."
+
+
+@pytest.mark.parametrize("name", ["王小明", "安"])
+def test_no_stand_in_for_the_name_is_ever_shown(
+    api: TestClient, address: str, voice: Voice, user: UUID, claude: Claude, name: str
+) -> None:
+    with psycopg.connect(address) as db:
+        db.execute("update profiles set display_name=%s where id=%s", (name, user))
+    said = "Hi 某某 (mǒu mǒu)."
     claude.reply = reply(
-        takeaway="You said 同学 (tóngxué).",
-        fixes=[
-            fix("同学很好了", "de", "同学很好", "de", None),
-            fix("我叫同学了", "de", "我叫同学", "de", None),
-        ],
+        takeaway=said,
+        grammarUsed=[{"grammarId": "G1-001", "pattern": "叫某某 (jiào Mǒumǒu)", "note": said}],
+        fixes=[fix("喜欢喝", "de", "某某喜欢", "mǒumǒu xǐhuan", None) | {"note": said}],
+        practicePhrases=[{"word": "某某", "pinyin": "mǒumǒu", "reasonTag": "used_help", "note": said}],
+        words=[{"word": "好", "pinyin": "hǎo", "meanings": ["good, 某某"]}],
     )
     session = talk(api)
     voice.held["conv_1"] = ("done", 30)
-    made = finish_saying(api, session, "同学很好了", "我叫王小明了").json()["feedback"]
-    # Each correction follows its own turn; the other sentences, the whole talk.
-    assert [each["wrongZh"] for each in made["fixes"]] == ["同学很好了", "我叫王小明了"]
-    assert made["takeaway"] == "You said 同学 (tóngxué)."
+    made = finish(api, session).json()["feedback"]
+    shown = json.dumps(made, ensure_ascii=False)
+    assert "某" not in shown and "mǒu" not in shown.lower()
+    assert made["takeaway"] == f"Hi {name} ({name})."
+
+
+def test_a_time_and_a_level_are_no_tone_numbers(api: TestClient, voice: Voice, claude: Claude) -> None:
+    said = "You said 我3点起床 (wǒ sān diǎn qǐchuáng), good HSK3 words."
+    claude.reply = reply(takeaway=said)
+    session = talk(api)
+    voice.held["conv_1"] = ("done", 30)
+    assert finish(api, session).json()["feedback"]["takeaway"] == said
 
 
 def test_turns_with_no_chinese_are_no_turns(api: TestClient, address: str, voice: Voice, claude: Claude) -> None:
@@ -595,6 +654,7 @@ def test_the_model_is_told_the_level_and_what_follows_from_it(
         "pinyin in brackets",
         "word for word from one turn of the learner's",
         "Keep the Chinese you suggest to words and patterns of about that level.",
+        "某某 stands for the learner's name: copy it as it is, and never correct it.",
     ):
         assert every in system
 
