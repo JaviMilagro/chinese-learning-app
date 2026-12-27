@@ -46,13 +46,15 @@ const isMic = (phase: Phase): phase is MicTrouble => phase in MIC_SAID;
 // An opened tip's note into view: the last one opens below the list's edge. The
 // press opens it first, and it is drawn by the next frame.
 function reveals(tip: HTMLLIElement) {
+  let frame = 0;
   const reveal = () => {
-    requestAnimationFrame(() => {
+    frame = requestAnimationFrame(() => {
       tip.scrollIntoView({ block: "nearest" });
     });
   };
   tip.addEventListener("click", reveal);
   return () => {
+    cancelAnimationFrame(frame);
     tip.removeEventListener("click", reveal);
   };
 }
@@ -100,10 +102,13 @@ function Talk({
   const list = useRef<HTMLOListElement>(null);
   // Whether the learner stands at the end of the list, and not further back.
   const atEnd = useRef(true);
+  // Where it stood when last looked at.
+  const top = useRef(0);
   const follow = useCallback(() => {
     if (!list.current) return;
     list.current.scrollTop = list.current.scrollHeight;
     atEnd.current = true;
+    top.current = list.current.scrollTop;
   }, []);
   useEffect(follow, [turns, follow]);
   // Pinyin and the help drawer change what fits: no jump for one reading back.
@@ -170,7 +175,12 @@ function Talk({
       <ol
         ref={list}
         onScroll={({ currentTarget: at }) => {
-          atEnd.current = at.scrollHeight - at.scrollTop - at.clientHeight < 2;
+          // Only a move up leaves the end: the report of our own scroll may
+          // come once the list has grown again.
+          if (at.scrollHeight - at.scrollTop - at.clientHeight < 2)
+            atEnd.current = true;
+          else if (at.scrollTop < top.current) atEnd.current = false;
+          top.current = at.scrollTop;
         }}
         role="log"
         aria-label="Live conversation"

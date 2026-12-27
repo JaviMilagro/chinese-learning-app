@@ -2,6 +2,7 @@
 // loaded when a talk starts and never with the app.
 
 import type { Routes } from "../../lib/api-types";
+import { hasHanzi } from "../../lib/pinyin";
 
 // A correction 小雅 shows for something the learner said.
 export interface Tip {
@@ -80,8 +81,7 @@ export async function startCall(
       emit_inline_tip: ({ zh, pinyin, note }: Partial<Tip>) => {
         const [natural, why] = [text(zh), text(note)];
         // More than a sentence, or no Chinese at all, is no tip.
-        if (!/\p{Script=Han}/u.test(natural) || length(natural) > TIP_ZH)
-          return;
+        if (!hasHanzi(natural) || length(natural) > TIP_ZH) return;
         if (!why) return;
         const sound = text(pinyin);
         on.tip({

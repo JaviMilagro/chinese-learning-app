@@ -4,10 +4,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../data/api";
+import { hasHanzi } from "../../lib/pinyin";
 import type { Turn } from "./agent";
 import type { Line } from "./topics";
-
-const HAN = /\p{Script=Han}/u;
 
 export function usePinyin(
   id: string | undefined,
@@ -24,7 +23,7 @@ export function usePinyin(
   useEffect(() => {
     if (!shown || !id) return;
     for (const { zh } of turns) {
-      if (asked.current.has(zh) || !HAN.test(zh)) continue;
+      if (asked.current.has(zh) || !hasHanzi(zh)) continue;
       if (content.some((line) => line.hanzi === zh)) continue;
       asked.current.add(zh);
       api.pinyinOf(id, zh).then(

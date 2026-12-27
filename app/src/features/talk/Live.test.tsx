@@ -987,9 +987,10 @@ test("pinyin moves the list only for one at its end; a new line always does", as
   await open();
   await says("Listening to you");
   // jsdom lays nothing out: a list 200 high with 700 in it.
+  let height = 700;
   const list = screen.getByRole("log");
   Object.defineProperties(list, {
-    scrollHeight: { value: 700 },
+    scrollHeight: { get: () => height },
     clientHeight: { value: 200 },
     scrollTop: { value: 0, writable: true },
   });
@@ -999,12 +1000,22 @@ test("pinyin moves the list only for one at its end; a new line always does", as
   };
   turn("agent", "你忙吗？");
   expect(list.scrollTop).toBe(700);
-  scrolledTo(0);
+  // The report of that scroll may come once the list has grown: no one moved.
+  height = 1000;
+  fireEvent.scroll(list);
   await act(async () => {
     answer({ pinyin: "nǐ máng ma?" });
     await Promise.resolve();
   });
-  expect(readings()).toEqual(["nǐ máng ma?"]);
+  expect(list.scrollTop).toBe(1000);
+  height = 700;
+  turn("agent", "你好吗？");
+  scrolledTo(0);
+  await act(async () => {
+    answer({ pinyin: "nǐ hǎo ma?" });
+    await Promise.resolve();
+  });
+  expect(readings()).toEqual(["nǐ máng ma?", "nǐ hǎo ma?"]);
   expect(list.scrollTop).toBe(0);
   fireEvent.click(toggle());
   fireEvent.click(toggle());
@@ -1470,4 +1481,18 @@ test("help that comes at once is shown", async () => {
   call.askHelp.mockImplementationOnce(gives);
   click("I'm stuck");
   expect(drawer()).toHaveTextContent("I read.");
+});
+
+test("a tip that goes takes the scroll it asked for with it", async () => {
+  await open();
+  await says("Listening to you");
+  turn("user", "两个米饭");
+  tip("两碗米饭");
+  const cancel = vi.spyOn(window, "cancelAnimationFrame");
+  const asked = vi.spyOn(window, "requestAnimationFrame");
+  fireEvent.click(screen.getByRole("button", { name: /^Tip:/ }));
+  const frame = asked.mock.results.at(-1)?.value as number;
+  cleanup();
+  expect(cancel).toHaveBeenCalledWith(frame);
+  vi.restoreAllMocks();
 });
