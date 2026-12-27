@@ -4,6 +4,7 @@ import { DeletionNotice } from "./features/account";
 import { settingProblems } from "./data/supabase";
 import { routes } from "./routes";
 import { AudioNotice } from "./ui/AudioNotice";
+import { ErrorScreen } from "./ui/ErrorScreen";
 import { Reload, useStale } from "./ui/Reload";
 
 function Screens() {
@@ -31,8 +32,10 @@ function Screens() {
 
 export function App() {
   return (
-    <BrowserRouter>
-      <Screens />
-    </BrowserRouter>
+    <ErrorScreen>
+      <BrowserRouter>
+        <Screens />
+      </BrowserRouter>
+    </ErrorScreen>
   );
 }
