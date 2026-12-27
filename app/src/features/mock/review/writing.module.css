@@ -1,0 +1,87 @@
+.list {
+  composes: list from "../../../ui/Dock.module.css";
+}
+
+.sentence {
+  composes: card from "../../../ui/shared.module.css";
+}
+
+li.sentence {
+  gap: 8px;
+}
+
+.sentence p,
+.sentence h2,
+.sentence h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.sentence h2 {
+  font-family: var(--font-title);
+  font-size: 16px;
+}
+
+.sentence h3 {
+  font-size: 11.5px;
+  color: var(--secondary-text);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.score {
+  composes: tone from "../../../ui/Tag.module.css";
+}
+
+.sentence .chinese {
+  font-family: var(--font-chinese);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.edits,
+.criteria,
+.words {
+  composes: list from "../../../ui/shared.module.css";
+}
+
+ul.edits,
+ul.criteria,
+ul.words {
+  gap: 8px;
+}
+
+.criteria li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.criteria p {
+  flex-basis: 100%;
+  font-weight: 400;
+}
+
+.value {
+  color: var(--tone-text);
+}
+
+.pinyin {
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.words li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

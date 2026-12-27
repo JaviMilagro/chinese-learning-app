@@ -1,8 +1,8 @@
 // What a missed question is called: docs/test-me.md §4.2.
 
 import { expect, test } from "vitest";
-import type { TestItem } from "../../lib/content-types";
-import { headwordOf } from "./headword";
+import type { TestItem } from "./content-types";
+import { headwordOf, underHeadword } from "./headword";
 
 const item = (
   destination: string,
@@ -67,4 +67,24 @@ test("a question is named by its card, character, order or right option", () => 
       ),
     ),
   ).toEqual({ word: "本", pinyin: "běn" });
+});
+
+test("an explanation does not say the word and its pinyin again", () => {
+  expect(underHeadword("机场 (jīchǎng): airport.", "机场", "jīchǎng")).toBe(
+    "airport.",
+  );
+  expect(underHeadword("An airport.", "机场", "jīchǎng")).toBe("An airport.");
+  expect(underHeadword(null, "机场", "jīchǎng")).toBeNull();
+});
+
+test("what the content does not say is left empty", () => {
+  expect(headwordOf(item("vocabulary", { vocabWordId: "站" }))).toEqual({
+    word: "站",
+    pinyin: "",
+  });
+  expect(headwordOf(item("vocabulary", { vocabWordId: "@2" }))).toEqual({
+    word: "",
+    pinyin: "",
+  });
+  expect(headwordOf(item("retest", {}))).toEqual({ word: "", pinyin: "" });
 });

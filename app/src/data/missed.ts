@@ -47,6 +47,14 @@ const mark = (ids: readonly string[], on: boolean) => {
   for (const listener of listeners) listener();
 };
 
+// What of a question says where it goes.
+type Routed = Pick<TestItem, "itemId" | "level"> & {
+  review: Pick<
+    TestItem["review"],
+    "destination" | "vocabWordId" | "targetChar"
+  >;
+};
+
 // Which of the questions are where they belong, and the way to send the rest.
 export function useRouting() {
   const words = useReviewItems("word");
@@ -58,7 +66,7 @@ export function useRouting() {
   const saved = (rows: typeof words, key: string) =>
     rows?.some((row) => row.itemKey === key && row.savedAt !== null) ?? false;
 
-  const sent = ({ itemId, review }: TestItem) => {
+  const sent = ({ itemId, review }: Routed) => {
     if (review.destination === "vocabulary") {
       if (!saved(words, review.vocabWordId ?? ""))
         return pending.has(mine(itemId));
@@ -71,7 +79,7 @@ export function useRouting() {
     return retests?.some((retest) => retest.itemId === itemId) ?? false;
   };
 
-  const send = async (items: readonly TestItem[]) => {
+  const send = async (items: readonly Routed[]) => {
     const to = (destination: TestItem["review"]["destination"]) =>
       items.filter((item) => item.review.destination === destination);
     const vocabulary = to("vocabulary");

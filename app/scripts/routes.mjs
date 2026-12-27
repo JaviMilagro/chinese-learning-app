@@ -1,5 +1,5 @@
 // The routes of the server's OpenAPI as data/api.ts calls them: path
-// parameters, a JSON body, and no answer, a JSON one or a file. Anything else
+// parameters, a body that is JSON or a file, and no answer, a JSON one or a file. Anything else
 // stops the generator until the client learns it.
 
 import { compile } from "json-schema-to-typescript";
@@ -28,6 +28,18 @@ const object = (properties, required = Object.keys(properties)) => ({
   properties,
 });
 
+// A body that is one file, sent as it is: a Blob. Not a form, which the client
+// does not write.
+function fileOf(content) {
+  const types = Object.entries(content);
+  const bytes = types.every(
+    ([type, media]) =>
+      !type.startsWith("multipart/") &&
+      media.schema?.contentMediaType === "application/octet-stream",
+  );
+  return types.length > 0 && bytes ? { tsType: "Blob" } : undefined;
+}
+
 // `type` is the media type of the answer, or null without one, and `shape` the
 // JSON Schema of what the call takes and gives.
 function routeOf(route, operation) {
@@ -54,7 +66,8 @@ function routeOf(route, operation) {
   if (body) {
     // A browser refuses to send one.
     if (route.startsWith("GET ")) throw unknown("a body with GET");
-    const schema = body.content?.[JSON_TYPE]?.schema;
+    const schema =
+      body.content?.[JSON_TYPE]?.schema ?? fileOf(body.content ?? {});
     if (!schema) throw unknown("a body that is not JSON");
     add("body", schema, body.required === true);
   }

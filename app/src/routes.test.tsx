@@ -31,3 +31,54 @@ test("a long wait for a section offers a way out", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Reload" }));
   expect(reload).toHaveBeenCalledOnce();
 });
+
+// /test/speaking typed by a learner at `level`.
+async function typed(level: number) {
+  shell.server.profiles.set(shell.me, { ...onboarded(), hsk_level: level });
+  await signIn(shell.client, shell.me);
+  history.replaceState(null, "", "/test/speaking");
+  render(<App />);
+}
+const shows = (text: string | RegExp) =>
+  screen.findByText(text, {}, { timeout: 4000 });
+const at = () => location.pathname + location.search;
+
+test.each([
+  ['["speaking"]', 3, "Coming later", "/test/speaking"],
+  ['["speaking"]', 2, /no speaking test at HSK 1 and 2/, "/test?tab=speaking"],
+  ['["talk","marking"]', 3, "Coming later", "/test?tab=speaking"],
+])(
+  "with %s open at HSK %i, /test/speaking reads %s",
+  async (open, level, text, address) => {
+    localStorage.setItem("open-sections", open);
+    await typed(level);
+    const entries = history.length;
+    await shows(text);
+    await vi.waitFor(() => {
+      expect(at()).toBe(address);
+    });
+    // Sent on in place: Back does not return to what sent the learner away.
+    expect(history.length).toBe(entries);
+  },
+);
+
+test("a first visit waits for the server before it decides", async () => {
+  vi.stubEnv("VITE_API_URL", "https://api.routes.test");
+  const real = fetch;
+  let answer: (response: Response) => void = () => undefined;
+  vi.stubGlobal("fetch", (...args: Parameters<typeof fetch>) =>
+    new Request(...args).url.endsWith("/health")
+      ? new Promise<Response>((done) => {
+          answer = done;
+        })
+      : real(...args),
+  );
+  await typed(3);
+  await shows("Loading…");
+  expect(at()).toBe("/test/speaking");
+  act(() => {
+    answer(Response.json({ ok: true, open: ["speaking"] }));
+  });
+  await shows("Coming later");
+  expect(at()).toBe("/test/speaking");
+});
