@@ -287,6 +287,30 @@
   margin-inline: auto;
 }
 
+/* There Clear, Previous or Next are below the screen: said beside the box,
+   where a finger scrolls, so that it covers nothing and takes no height. */
+.more {
+  display: none;
+}
+
+@media (max-height: 600px) {
+  .draw {
+    position: relative;
+  }
+
+  .more {
+    display: block;
+    position: absolute;
+    /* Within the smallest box, so that it is on the screen. */
+    top: 136px;
+    left: calc(100% + 2px);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--secondary-text);
+  }
+}
+
 .candidates {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--tap), 1fr));
@@ -387,4 +411,26 @@ button.length {
   margin: 0;
   font-size: 13px;
   color: var(--secondary-text);
+}
+
+/* The picture to write about takes what the screen leaves over the box for the
+   sentence, as far as it is wide. */
+.sentence > .photo {
+  max-height: max(96px, calc(100dvh - 392px));
+}
+
+/* A low screen: less around the picture, and a shorter box. */
+@media (max-height: 600px) {
+  .sentence > .photo {
+    width: 100%;
+    margin-block: 4px;
+  }
+
+  .sentence > .word {
+    margin-block: 2px;
+  }
+
+  .sentence > .answer {
+    height: 4.5em;
+  }
 }

@@ -1136,8 +1136,52 @@
       }
     },
     "/mock/results/{id}/mark": {
+      "get": {
+        "description": "The row while it is being marked and once it is marked; `provider_unavailable` when neither is so.",
+        "operationId": "marking_of_result_mock_results__id__mark_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "An error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Marking Of Result"
+      },
       "post": {
-        "description": "The row once nothing is left to mark.",
+        "description": "The row once nothing is left to mark, or as it is while another request marks it.",
         "operationId": "mark_result_mock_results__id__mark_post",
         "parameters": [
           {

@@ -5,13 +5,15 @@ import type { Routes } from "../lib/api-types";
 import { learnerToken, TIMEOUT_MS } from "./account";
 import {
   ApiError,
+  NoAnswer,
   request,
+  ServerError,
   unavailable,
   type Input,
   type Route,
 } from "./request";
 
-export { ApiError };
+export { ApiError, NoAnswer, ServerError };
 
 async function token() {
   try {

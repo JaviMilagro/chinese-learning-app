@@ -2,7 +2,8 @@
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { BrowserRouter, useSearchParams } from "react-router";
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
+import { NoAnswer, ServerError } from "../../data/api";
 import type { TestResult } from "../../data/results";
 import { button } from "../../lib/test-media";
 import { resultTone } from "../../lib/theme";
@@ -10,6 +11,7 @@ import { byId } from "../../lib/levels";
 import { MockTab } from "./MockTab";
 import { paperOf } from "./paper";
 import { begin } from "./session";
+import { mark } from "./results/marking";
 import { testForm } from "./testPaper";
 
 interface Held {
@@ -19,6 +21,8 @@ interface Held {
   waiting: unknown;
   // What useMockResult answers for the mock kept.
   handedIn: unknown;
+  look: () => Promise<string>;
+  ask: () => Promise<string>;
 }
 const held = vi.hoisted((): Held => ({
   papers: [],
@@ -26,6 +30,8 @@ const held = vi.hoisted((): Held => ({
   last: null,
   waiting: undefined,
   handedIn: null,
+  look: () => new Promise<string>(() => {}),
+  ask: () => new Promise<string>(() => {}),
 }));
 // `stuck`: a copy that cannot be removed. It is no spy, which would see to the
 // rejection itself and hide one the tab left unhandled.
@@ -38,6 +44,8 @@ vi.mock("../../data/functions", () => {
     (value as { level: number } | null | undefined)?.level === level;
   return {
     useExamSession: () => [held.kept, stuck.on ? stuck.save : save],
+    markMock: () => held.ask(),
+    lookAtMarking: () => held.look(),
     useMockResult: () => held.handedIn,
     useLatestResult: (mode: string, level: number) =>
       mode === "mock" && atLevel(held.last, level)
@@ -77,6 +85,8 @@ beforeEach(() => {
   held.last = null;
   held.waiting = undefined;
   held.handedIn = null;
+  held.look = () => new Promise(() => {});
+  held.ask = () => new Promise(() => {});
   save.mockClear();
   stuck.on = false;
   history.replaceState(null, "", "/test?tab=mock");
@@ -97,13 +107,14 @@ function Tab({ level }: { level: number }) {
   );
 }
 async function open(level = 2) {
-  render(
+  const view = render(
     <BrowserRouter>
       <Tab level={level} />
     </BrowserRouter>,
   );
   // The kept mock's paper is read.
   await act(async () => {});
+  return view;
 }
 const title = () => screen.getByRole("heading").textContent;
 const at = () => location.pathname + location.search;
@@ -261,4 +272,117 @@ test("one still to be sent is the last, over an older result", async () => {
   await open();
   expect(card().getAttribute("href")).toBe("/test/mock/results/id-2");
   expect(card().textContent).toBe("Last HSK 2 mini mock Waiting to be sent");
+});
+
+// A result that waits to be marked, of which nothing is known yet: the tab and
+// the report share what is learnt of it, so each test takes its own.
+function unmarked() {
+  const id = crypto.randomUUID();
+  held.last = { id, level: 2, total: null, length: "mini" };
+  return id;
+}
+const BEING = "Last HSK 2 mini mock Writing is being marked…";
+const NOT_YET = "Last HSK 2 mini mock Writing is not marked yet";
+const nothing = () =>
+  Promise.reject<string>(new ServerError("provider_unavailable"));
+const later = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+const fakeLooks = () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+};
+// An asking the server refuses when told to.
+function asked() {
+  let fail = () => {};
+  held.ask = () =>
+    new Promise((_, reject) => {
+      fail = () => {
+        reject(new ServerError("provider_unavailable"));
+      };
+    });
+  return () => {
+    fail();
+  };
+}
+
+test("a marking under way is said here as on the result page", async () => {
+  unmarked();
+  held.look = vi.fn(() => Promise.resolve("marking"));
+  await open();
+  // Looked at once, as nothing was known of it.
+  expect(held.look).toHaveBeenCalledTimes(1);
+  expect(card().textContent).toBe(BEING);
+});
+
+test("offline nothing is said to be under way", async () => {
+  unmarked();
+  held.look = () => Promise.resolve("marking");
+  await open();
+  const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  onTestFinished(() => {
+    online.mockRestore();
+  });
+  act(() => {
+    dispatchEvent(new Event("offline"));
+  });
+  expect(card().textContent).toBe(NOT_YET);
+});
+
+test("an asking still out is said here, and its failure too", async () => {
+  fakeLooks();
+  const id = unmarked();
+  const fail = asked();
+  held.look = () => Promise.reject(new NoAnswer());
+  // As the report does, left at once.
+  mark(id);
+  await open();
+  await later(10_000);
+  expect(card().textContent).toBe(BEING);
+  held.look = nothing;
+  await later(10_000);
+  // Our request is still out: the looks do not speak for it.
+  expect(card().textContent).toBe(BEING);
+  act(() => {
+    fail();
+  });
+  await act(() => Promise.resolve());
+  await later(5_000);
+  expect(card().textContent).toBe(NOT_YET);
+});
+
+test("a look sent while our asking was out is no refusal", async () => {
+  fakeLooks();
+  const id = unmarked();
+  const fail = asked();
+  let answer = () => {};
+  held.look = () =>
+    new Promise((_, reject) => {
+      answer = () => {
+        reject(new ServerError("provider_unavailable"));
+      };
+    });
+  mark(id);
+  await open();
+  await later(5_000);
+  act(() => {
+    fail();
+  });
+  await act(() => Promise.resolve());
+  act(() => {
+    answer();
+  });
+  await act(() => Promise.resolve());
+  // One refusal, the asking's own.
+  expect(card().textContent).toBe(BEING);
+});
+
+test("leaving the tab ends its looks", async () => {
+  fakeLooks();
+  unmarked();
+  held.look = vi.fn(() => Promise.resolve("marking"));
+  const view = await open();
+  view.unmount();
+  await later(20_000);
+  expect(held.look).toHaveBeenCalledTimes(1);
 });
