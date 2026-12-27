@@ -32,7 +32,7 @@ const bankStimulus: MockStimulus = {
       isSpare: false,
       tokensWithPinyin: [{ hanzi: "已经", pinyin: "yǐjīng" }],
     },
-    { letter: "B", image: "a.webp", isSpare: false },
+    { letter: "B", image: "a.webp", alt: "A cat.", isSpare: false },
     {
       letter: "C",
       isSpare: true,
@@ -133,7 +133,7 @@ test.each([
 });
 
 const entry = (letter: string) =>
-  button(new RegExp(`^(Picture )?${letter}($|[ ,#])`));
+  button(new RegExp(`^(Picture )?${letter}($|[ ,#.])`));
 const pressed = (letter: string) => entry(letter).getAttribute("aria-pressed");
 
 test("one question to a page: its sentence, and its bank to tap", () => {
@@ -143,6 +143,8 @@ test("one question to a page: its sentence, and its bank to tap", () => {
   // A word with its pinyin and a picture, where the paper shows pinyin.
   expect(entry("A").textContent).toContain("yǐjīng");
   expect(entry("B").querySelector("img")).not.toBeNull();
+  // A picture is named by what it shows.
+  expect(entry("B").getAttribute("aria-label")).toBe("Picture B. A cat.");
   fireEvent.click(entry("B"));
   fireEvent.click(entry("A"));
   expect(held.current?.answers).toEqual({ [FIRST]: "A" });

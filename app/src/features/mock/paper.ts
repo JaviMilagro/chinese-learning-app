@@ -5,6 +5,7 @@ import type { MockForm, TestItem } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
 
 export type Work = "reading" | "writing";
+export const SECTION_NAMES = { reading: "Reading", writing: "Writing" };
 
 interface ListenStep {
   item: TestItem;

@@ -8,7 +8,7 @@ import { button } from "../../lib/test-media";
 import { standInForDialog } from "../../ui/test-dialog";
 import type { WriterEvents } from "../../ui/useHanziWriter";
 import { paperOf } from "./paper";
-import { begin, type Session } from "./session";
+import { begin, request, type Session } from "./session";
 import { item, testForm } from "./testPaper";
 import { showMock } from "./testScreen";
 
@@ -48,7 +48,12 @@ const form: MockForm = {
   items: [
     item("W1", 1, "write_component", {
       stimulusId: "parts",
-      prompt: { ...prompt, gapPinyin: "jiào", image: "part.webp" },
+      prompt: {
+        ...prompt,
+        gapPinyin: "jiào",
+        image: "part.webp",
+        alt: "A part is missing.",
+      },
     }),
     item("W2", 2, "write_char_pinyin", {
       prompt: { ...prompt, hanzi: "我____习。", gapPinyin: "xué" },
@@ -59,7 +64,16 @@ const form: MockForm = {
         strokeDataRef: "学",
       },
     }),
-    item("W3", 3, "write_photo_sentence", {
+    item("W2", 3, "write_char_pinyin", {
+      prompt: { ...prompt, hanzi: "你____。", gapPinyin: "hǎo" },
+      answer: {
+        correctKey: null,
+        correctOrder: null,
+        targetChar: "好",
+        strokeDataRef: "好",
+      },
+    }),
+    item("W3", 4, "write_photo_sentence", {
       prompt: {
         ...prompt,
         givenWord: "高兴",
@@ -70,7 +84,8 @@ const form: MockForm = {
   ],
 };
 const paper = paperOf(form);
-const [PART, CHAR, SENTENCE] = form.items.map((one) => one.itemId) as [
+const [PART, CHAR, NEXT, SENTENCE] = form.items.map((one) => one.itemId) as [
+  string,
   string,
   string,
   string,
@@ -107,6 +122,9 @@ test("the missing part is picked by its letter, under how it is said", () => {
     "第 1 题 · 选部件，补汉字",
   );
   expect(screen.getByText("jiào")).not.toBeNull();
+  expect(
+    screen.getByRole("img", { name: "A part is missing." }),
+  ).not.toBeNull();
   fireEvent.click(button(/^A /));
   expect(held.current?.answers).toEqual({ [PART]: "A" });
 });
@@ -122,7 +140,7 @@ test.each([
     expect(held.current?.answers).toEqual({ [CHAR]: kept });
     expect(screen.queryByText(/Wrong strokes|Correct/)).toBeNull();
     // The strip says it is answered, and not what was drawn.
-    expect(screen.getByRole("navigation").textContent).toBe("1—2✓3—");
+    expect(screen.getByRole("navigation").textContent).toBe("1—2✓3—4—");
     fireEvent.click(button("Clear"));
     expect(held.current?.answers).toEqual({});
   },
@@ -138,17 +156,57 @@ test("a character drawn before stands there when its page comes back", () => {
 });
 
 test("a sentence is kept as typed, and an emptied one is blank", () => {
-  const held = open(2);
+  const held = open(3);
   expect(screen.getByRole("img", { name: "A child laughs." })).not.toBeNull();
   const field = screen.getByRole("textbox", {
-    name: "Your sentence for question 3",
+    name: "Your sentence for question 4, using 高兴",
   });
   fireEvent.change(field, { target: { value: "我很高兴。" } });
   expect(held.current?.answers).toEqual({ [SENTENCE]: "我很高兴。" });
+  const strip = () => screen.getByRole("navigation").textContent;
+  // The strip says it is answered, and not what was typed.
+  expect(strip()).toBe("1—2—3—4✓");
   fireEvent.change(field, { target: { value: "" } });
   expect(held.current?.answers).toEqual({});
+  // Spaces alone stay in the box, and are no answer.
+  fireEvent.change(field, { target: { value: "  　" } });
+  expect(field).toHaveProperty("value", "  　");
+  expect(strip()).toBe("1—2—3—4—");
+  expect(button("Question 4, part 3").dataset.answered).toBe("false");
   click("Hand in Writing");
-  expect(screen.getByText(/3 without an answer/)).not.toBeNull();
+  expect(screen.getByText(/4 without an answer/)).not.toBeNull();
+  const sent = request(paper, held.current as Session).answers;
+  expect(sent.find((one) => one.itemId === SENTENCE)?.answer).toBeNull();
+});
+
+test("the box is for Chinese, names the word and takes no more than is sent", () => {
+  const held = open(3);
+  const field = screen.getByRole<HTMLTextAreaElement>("textbox");
+  expect(field.getAttribute("lang")).toBe("zh-CN");
+  expect(field.placeholder).toBe("请用「高兴」写一个句子……");
+  expect(field.maxLength).toBe(500);
+  // A keyboard that is composing is not held by `maxLength`.
+  const long = "好".repeat(509);
+  fireEvent.compositionStart(field);
+  fireEvent.change(field, { target: { value: long } });
+  expect(field.value).toBe(long);
+  expect(held.current?.answers[SENTENCE]).toBe("好".repeat(500));
+  fireEvent.compositionEnd(field);
+  expect(field.value).toBe("好".repeat(500));
+});
+
+test("each character has its own count of wrong strokes", () => {
+  const held = open(1);
+  draw(3);
+  click("Next");
+  draw(0);
+  expect(held.current?.answers).toEqual({ [CHAR]: "", [NEXT]: "好" });
+});
+
+test("Writing is named as such, with the gap's pinyin where no other is shown", () => {
+  open(1);
+  expect(screen.getByRole("banner").textContent).toContain("书写 第二部分");
+  expect(screen.getByText("xué").tagName).toBe("RT");
 });
 
 const click = (name: string) => {
