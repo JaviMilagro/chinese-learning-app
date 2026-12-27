@@ -67,7 +67,11 @@ export function Match({
         aria-label={`Answers to question ${String(item.itemNumber)}`}
         // Replies are sentences, and take the width.
         className={
-          item.type === "read_reply_match" ? styles.replies : styles.bank
+          item.type === "read_reply_match"
+            ? styles.replies
+            : bank.some(({ image }) => image)
+              ? `${styles.bank ?? ""} ${styles.pictures ?? ""}`
+              : styles.bank
         }
       >
         {bank.map(({ letter, image, alt, word, tokensWithPinyin: tokens }) => {

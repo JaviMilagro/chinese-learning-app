@@ -8,6 +8,7 @@ import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { useScreenHeading } from "../../ui/focus";
 import { SectionTimer } from "../../ui/SectionTimer";
 import { Sentence } from "../../ui/Sentence";
+import { Ask } from "./Ask";
 import { stimulusOf } from "./bank";
 import { Choices } from "./Choices";
 import { ExamHeader } from "./ExamHeader";
@@ -26,15 +27,6 @@ import { useDue } from "./useDue";
 import { Compose, Draw, Pick } from "./Writing";
 
 const WARNINGS = [300, 60];
-const ASKS: Partial<Record<TestItem["type"], string>> = {
-  read_pic_match: "看句子，选图片",
-  read_reply_match: "选回答",
-  read_word_bank: "选词填空",
-  read_star_mcq: "阅读，回答问题",
-  write_component: "选部件，补汉字",
-  write_char_pinyin: "看拼音，写汉字",
-  write_photo_sentence: "看图，用词造句",
-};
 // What is written by hand or typed is not shown in the strip, which would tell
 // a wrongly drawn character from a right one.
 const WRITTEN = new Set<TestItem["type"]>([
@@ -189,7 +181,7 @@ export function Section({
         )}
       </nav>
       <h1 ref={heading} tabIndex={-1} lang="zh-CN" className={styles.ask}>
-        第 {numbers} 题 · {ASKS[first.type]}
+        <Ask numbers={numbers} type={first.type} level={paper.form.level} />
       </h1>
       {first.type === "write_char_pinyin" && session.delivery === "computer" ? (
         <Pick

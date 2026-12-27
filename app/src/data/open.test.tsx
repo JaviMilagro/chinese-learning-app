@@ -1,4 +1,4 @@
-// useOpenSections(), against a stand-in server.
+// useKnownSections(), against a stand-in server.
 
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -6,7 +6,7 @@ import { TIMEOUT_MS } from "./account";
 import {
   askAgain,
   useNoAnswer,
-  useOpenSections,
+  useKnownSections,
   useSpeakingOpen,
 } from "./open";
 
@@ -31,14 +31,14 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const open = () => renderHook(() => useOpenSections()).result;
+const open = () => renderHook(() => useKnownSections()).result;
 // Lets the asking end, however it ends.
 const settle = () => act(() => new Promise((done) => setTimeout(done)));
 
-test("closed until the server answers, then kept, and asked once", async () => {
+test("not known until the server answers, then kept, and asked once", async () => {
   says("talk", "marking");
   const first = open();
-  expect(first.current).toEqual([]);
+  expect(first.current).toBeUndefined();
   await waitFor(() => {
     expect(first.current).toEqual(["talk", "marking"]);
   });

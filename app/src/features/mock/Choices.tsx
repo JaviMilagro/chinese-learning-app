@@ -32,8 +32,13 @@ export function Choices({
     <div
       role="group"
       aria-label={label}
-      // More than the three of a choice stand two to a row.
-      className={options.length > 4 ? styles.grid : styles.choices}
+      // A bank of pictures, and more than the three of a choice, stand two to
+      // a row.
+      className={
+        item.type === "listen_pic_match" || options.length > 4
+          ? styles.grid
+          : styles.choices
+      }
     >
       {options.map(({ key, word, pinyin, image, alt }) =>
         image ? (
