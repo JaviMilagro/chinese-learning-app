@@ -222,20 +222,20 @@ test("a locked level says how to open it", async () => {
     highest_unlocked_level: 1,
   });
   shell.restart();
-  await vi.waitFor(async () => {
-    fireEvent.click(await screen.findByRole("button", { name: /^HSK level/ }));
-    fireEvent.click(screen.getByRole("button", { name: "HSK 2 · Locked" }));
-  });
+  // The list is opened once: the saved rows show until the new read is in, and
+  // the list follows. Pressing again until it does would close it.
+  fireEvent.click(await screen.findByRole("button", { name: /^HSK level/ }));
+  fireEvent.click(
+    await screen.findByRole("button", { name: "HSK 2 · Locked" }),
+  );
   expect(screen.getByRole("alert")).toHaveTextContent(/mock/);
   // Said until the level changes.
   Object.assign(shell.server.profiles.get(shell.me) ?? {}, {
     highest_unlocked_level: 2,
   });
   shell.restart();
-  await vi.waitFor(() => {
-    fireEvent.click(screen.getByRole("button", { name: /^HSK level/ }));
-    fireEvent.click(screen.getByRole("button", { name: "HSK 2" }));
-  });
+  fireEvent.click(await screen.findByRole("button", { name: /^HSK level/ }));
+  fireEvent.click(await screen.findByRole("button", { name: "HSK 2" }));
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
