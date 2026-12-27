@@ -153,12 +153,11 @@ async function toReading(page: Page, delivery = "Paper") {
     await expect(status(page)).toContainText("Answer now");
     await page.clock.fastForward(16_000);
   }
-  await expect(page.getByRole("timer")).toBeVisible();
-  // On a computer there is no pause.
-  await button(
-    page,
-    delivery === "Paper" ? "Skip wait" : "Start Reading",
-  ).click();
+  // On a computer there is no pause to count down.
+  if (delivery === "Paper") {
+    await expect(page.getByRole("timer")).toBeVisible();
+    await button(page, "Skip wait").click();
+  } else await button(page, "Start Reading").click();
 }
 
 const snapper = (page: Page, info: TestInfo) => async (name: string) => {
