@@ -14,8 +14,6 @@ const tidy = (meaning: string) =>
     .replace(/\p{Script=Han}+\|(?=\p{Script=Han})/gu, "")
     .replace(/\bsth\b/g, "something")
     .replace(/\bsb\b/g, "somebody")
-    .replace(/ {2,}/g, " ")
-    .replace(/ (?=[,;)])/g, "")
     .trim();
 
 export const shownMeanings = (meanings: readonly string[]): string[] =>

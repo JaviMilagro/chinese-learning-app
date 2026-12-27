@@ -1,5 +1,6 @@
 // What only a browser can say about a dialog and a stray or hurried learner.
 
+import { boxes } from "./boxes";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { settle } from "./settle";
 
@@ -116,8 +117,7 @@ for (const [width, height] of [
     await opener.click();
     const list = page.getByRole("list");
     const gap = async () => {
-      const button = await opener.boundingBox();
-      const box = await list.boundingBox();
+      const [button, box] = await boxes(opener, list);
       // Below it, edge to edge on the left.
       expect(Math.abs((box?.x ?? 0) - (button?.x ?? 0))).toBeLessThan(2);
       return (box?.y ?? 0) - (button?.y ?? 0) - (button?.height ?? 0);
