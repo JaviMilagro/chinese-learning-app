@@ -10,6 +10,7 @@ How agents build the real app (`app/`, `server/`, `supabase/`) from the specs an
 | 2. Foundation | Done, 25 Dec 2026 | CI is green on `main` (`web`, `data`, `database`, `server`) and required for every merge. On the real Supabase project (Frankfurt, free plan) `supabase/check_project.py` ends with `ALL PASSED`, and the owner signed in with a real email link and loaded the HSK 1 words |
 | 3. Pilot | Done, 26 Dec 2026 | A learner can learn, review, quiz, save, search and hear the words of HSK 1 to 3, with and without a connection, in the design of the prototypes. Every pull request passed CI and two independent reviews with no Blocker or Major open. The app opens offline, and Home has its design. The contracts hold what the pilot taught (`docs/contracts/app.md`, Building a section). Left out: the gap-fill of word review. Not tried: Safari, Firefox, a real phone, a screen reader |
 | 4. First wave | Done, 27 Dec 2026 | Writing (trace, recall, mistakes, choosing characters, sentence practice), Listening (nine clips, practice and exam conditions, review), Quick Quiz and Retest with every kind of question at HSK 1 to 3, and Account (sign-in, first steps, profile, change of level, preview, deleting the account) work online and offline. Every pull request passed CI and two independent reviews with no Blocker or Major open. Every recording was checked by two speech models and the bad cuts were repaired; twelve words or sentences need a new recording. `docs/simplicity-report-3.md` judges the screens. Left out: the AI check of sentences (no budget yet), and the mock exam papers, which are written at the start of phase 5. Not tried: a real phone, Safari, Firefox, a screen reader, a native speaker, the deletion of an account on the real project |
+| 5. Second wave | In progress since 27 Dec 2026 | Started: the mock exam papers of Content, the Mock exam, Talk To Me, the shared pieces of App core, and five simpler screens. Next: HSK Speaking, once the feedback of Talk To Me is merged |
 
 ## Agents
 
@@ -48,10 +49,8 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 | Before | What |
 |---|---|
 | The end of phase 2 | A Supabase project, with its keys in the `.env` files Platform prepares. Work that needs no project comes first |
-| Phase 5 content | A budget for recording the mock audio |
 | Whenever the owner wants it | An Anthropic API key with a budget, for Writing's sentence checking. The rest of Writing works without it |
-| Whenever the owner wants it | A budget for new recordings: 做, 哪, 中, 书, 花 have none; 字, 日, 题, 跳, 提高 and two sentences are doubtful |
-| Phase 5 | An ElevenLabs plan with a budget, and one for the Anthropic key |
+| Phase 5, the first real call | Keys for the server: one of the owner's ElevenLabs plan, and an Anthropic one with a budget. Until then Talk To Me and the marking run against stand-ins |
 | Release | In Supabase, Authentication, Audit Logs: stop writing them to the database. They keep the email of a deleted account |
 | Release | A Google sign-in client. Until then the app is tested with email links |
 | Release | An email sender of our own. Supabase's built-in one writes only to members of its organization, and its email cannot be changed. The mail filter case in `docs/account.md` needs one too |
@@ -97,7 +96,7 @@ Content still to be made, in the order the sections need it: complete mock forms
 6. Pictures are **flat illustrations made with Antigravity (Nano Banana)**, in the palette of the prototypes: one style, no text inside, and only one possible answer per picture. The prototypes' SVG pictures are placeholders.
 7. **Claude Opus 5.6** (`claude-opus-5-6`, medium effort) marks writing and writes conversation feedback.
 8. **ElevenLabs Scribe v3** transcribes HSK Speaking answers, after a trial with real learner recordings.
-9. The daily caps in `docs/contracts/api.md` apply. The spending limit is €0 until the owner sets a budget in `docs/coordinator.md`.
+9. The daily caps in `docs/contracts/api.md` apply. The spending limit is in `docs/coordinator.md`: €0, but for the recordings the owner allowed on 27 Dec 2026.
 10. Version 1 teaches writing only the **250 handwriting characters** of HSK 1 to 3. The switch "Include recognition-only characters" of the prototype is left out for now (26 December 2026).
 
 **Coordinator, open to change.** Each is stated in the spec it belongs to.
@@ -113,6 +112,10 @@ Content still to be made, in the order the sections need it: complete mock forms
 | A mock that ends offline is kept on the phone and scored later | `test-me.md` §10 |
 | Slow audio is the normal clip at 0.75× | `listening.md` §7.5 |
 | 6 seconds between the two plays in exam conditions | `listening.md` §9 |
+| A mock is stored and scored at once; the AI marking is a second call, so that a slow or failed marking never holds back other changes | `contracts/api.md`, Mock results |
+| The spoken part instructions of a mock are four recordings for all papers, and there are no worked examples | `test-me.md` §6, §9 |
+| A mock says nothing about right or wrong before its end, also in the writing box | `test-me.md` §6 |
+| The owner's five simpler screens (27 Dec 2026): repeated labels, Change level, the mock bar on Profile, the skills of Test Me, Finish in Recall | `simplicity-report-3.md` |
 | Content data stores no derivable display text, names every picture `image` and every recording path without "id"; HSK 7–9 has no mini mock | `content.md`, `test-me.md` §2.2 |
 | App core takes part in the pilot: the app opens offline, and Home gets its design. The refused changes stay on Home | Phases, above |
 | The gap-fill of word review waits for sentences written for it (the owner's choice, 26 Dec 2026); review is flashcards until then | `vocabulary.md` §5.3 |
