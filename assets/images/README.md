@@ -1,7 +1,8 @@
 # Pictures
 
 WebP, 1024 px wide at most. The people in them are made up: none is a real person, and none shows
-text. Recipe and style: `scripts/pictures/style.txt`.
+text. Recipe and style: `scripts/pictures/style.txt`. What each picture of a mock paper
+and speaking set was to show, so that it can be made again: `scripts/pictures/scenes.json`.
 
 | Folder | What | Made with |
 |---|---|---|

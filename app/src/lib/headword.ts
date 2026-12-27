@@ -1,7 +1,7 @@
 // The Chinese and the pinyin that name a missed question on the results
 // (docs/test-me.md §4.2).
 
-import type { TestItem } from "./content-types";
+import type { MockStimulus, TestItem } from "./content-types";
 
 // A word card's id is "word|pinyin", with "@N" for a later sense.
 const cardOf = (id: string) => {
@@ -37,4 +37,16 @@ export function underHeadword(
 ) {
   const said = `${word} (${pinyin}): `;
   return line?.startsWith(said) ? line.slice(said.length) : line;
+}
+
+// What an entry of a matching part's bank says: its word, or else its sentence,
+// with the pinyin, and its picture where it is one.
+export function bankSays(entry: NonNullable<MockStimulus["bank"]>[number]) {
+  const tokens = entry.tokensWithPinyin ?? [];
+  return {
+    word: entry.word ?? tokens.map((token) => token.hanzi).join(""),
+    pinyin: tokens.flatMap((token) => token.pinyin ?? []).join(" "),
+    image: entry.image,
+    alt: entry.alt,
+  };
 }
