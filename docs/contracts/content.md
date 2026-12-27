@@ -17,7 +17,7 @@ Owner: the Content agent. The shape of every file is its JSON Schema in `shared/
 
 ## Files
 
-Not made yet: `speaking/`. A section whose file is missing asks before it starts. A mock paper that still waits for recordings or pictures is a draft in `data/drafts/exams/`, with its pictures in `data/drafts/images/exams/`: it is checked by every rule except that those files may be missing, and the app never reads it.
+Not made yet: `speaking/`. A section whose file is missing asks before it starts. A mock paper or a speaking set that still waits for recordings or pictures is a draft in `data/drafts/exams/` or `data/drafts/speaking/`, with its pictures in `data/drafts/images/exams/` or `data/drafts/images/speaking/`: it is checked by every rule except that those files may be missing, and the app never reads it.
 
 ```
 data/content/
@@ -34,6 +34,8 @@ data/content/
   exams/<formId>.json          one mock form: stimuli + items
   speaking/hsk3-1.json         one HSK Speaking set
 ```
+
+A speaking set's pictures are under `assets/images/speaking/`, WebP of 1024 x 768 and at most 200,000 bytes. The `alt` of each is one plain English sentence that says what the picture shows, with no Chinese: it is also what the picture must show when it is made. A repeated sentence's recording says that sentence, and a released set has one for every sentence. No sentence, picture, description or question comes twice in a set. `speaking/hsk3-1.json` is still a draft: its five pictures are not made.
 
 ## Ids
 
@@ -65,7 +67,7 @@ A `gloss` has no Chinese, which would give the answer away. No two cards have ne
 
 A component group of `characters/groups.json` holds every one of the 250 cards that visibly has the component, taken from the decompositions of `scripts/characters/mmah/` (its source and licence are beside it). A shape read as one unit (日, 气, 曲 and the others on the `!` lines of `scripts/characters/groups.txt`, each with its reason) is not taken apart. A component found in very many characters may be left out as a group. Which components get a group, and their names, are reviewed by hand.
 
-Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/coordinator.md` describes, in the style the owner approved on 26 December 2026 (recipe: `scripts/pictures/style.txt`). The incomplete characters of HSK 2 Writing 1 are drawn from `data/strokes/`, never generated.
+Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/coordinator.md` describes, in the style the owner approved on 26 December 2026 (recipe: `scripts/pictures/style.txt`). The incomplete characters of HSK 2 Writing 1 are drawn from `data/strokes/` by `scripts/draw_components.py`, never generated.
 
 ## Writing task
 
@@ -99,7 +101,7 @@ In a script, 男： and 女： say who speaks and are not spoken; 问： is spok
 
 The items of a form stand in the file in the exam's order, parts as in `exam-formats.json` and numbered 1, 2, 3 through them. At HSK 1 to 3 a listening recording has one question, as the app would play it again for each.
 
-No sentence of six characters or more, gaps filled with their answer, comes twice in one paper, in two papers, or in a paper and a Quick Quiz; the spoken question after 问： is left out. No picture, and no `alt`, comes twice in a paper or in two (the incomplete characters of Writing 1 are all described alike). The banks of a paper do not all leave the same letter unused. Pinyin is spaced as in the word cards: a number is one token, and 们 belongs to its word.
+No sentence of six characters or more, gaps filled with their answer, comes twice in one paper, in two papers, or in a paper and a Quick Quiz; the spoken question after 问： is left out. No picture, and no `alt`, comes twice in a paper or in two (the incomplete characters of Writing 1 are all described alike). The banks of a paper do not all leave the same letter unused. Pinyin is spaced as in the word cards: a number is one token, and 们 belongs to its word. The right letters of a part run in no pattern (AAAA, ABABA, ABCAB), and two papers of one level and length share neither a part's letters nor the unused ones. In a paper a word above the level is an error even where its run splits another way (rule 3), except in the phrases of `TRUE_SPLITS` in `scripts/content_check.py`, each with its reason.
 
 The schemas are in `shared/schemas/` and the checks in `scripts/items_check.py`. They cover the question types of HSK 1 to 3: any other type or level is refused until its rules are written. The generated `TestItem` is one shape for every type, not a union: the app narrows by `type` (and `kind` for a stimulus) by hand.
 

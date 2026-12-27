@@ -2,6 +2,7 @@
 
 import copy
 import json
+import shutil
 import struct
 import sys
 import unicodedata
@@ -104,11 +105,13 @@ GOOD: dict[str, Any] = {
     },
     "speaking/hsk3-1.json": {
         "setId": "hsk3-1", "level": 3,
-        "repeat": [{"id": f"hsk3-1/S1/{n}", "hanzi": "我喝茶。", "pinyin": "Wǒ hē chá.",
-                    "grammarIds": [], "audio": None} for n in range(1, 9)],
-        "pictures": [{"id": f"hsk3-1/S2/{n}", "image": "tea.webp", "alt": "A cup of tea."}
-                     for n in range(1, 6)],
-        "questions": [{"id": f"hsk3-1/S3/{n}", "hanzi": "你喜欢喝茶吗？"} for n in (1, 2)],
+        "repeat": [{"id": f"hsk3-1/S1/{n}", "hanzi": "喝" * n + "茶。",
+                    "pinyin": "Hē " + "hē " * (n - 1) + "chá.",
+                    "grammarIds": [], "audio": "w.mp4"} for n in range(1, 9)],
+        "pictures": [{"id": f"hsk3-1/S2/{n}", "image": f"speaking/tea{n}.webp",
+                      "alt": f"Cup {n} of tea."} for n in range(1, 6)],
+        "questions": [{"id": f"hsk3-1/S3/{n}", "hanzi": text}
+                      for n, text in ((1, "你喜欢喝茶吗？"), (2, "你喝茶吗？"))],
     },
 }  # fmt: skip
 
@@ -123,7 +126,12 @@ def mp4(length: float) -> bytes:
 
 
 # what the fixtures' one recording says
-SAID = ("我喝茶。", "喝茶", "你好！", "the line of `hsk1-tea`")
+# the last one names the full recording of the clip
+SAID = (
+    "我喝茶。", "喝茶", "你好！",
+    *("喝" * n + "茶。" for n in range(1, 9)),  # the speaking set's sentences
+    "the line of `hsk1-tea`",
+)  # fmt: skip
 
 
 def webp(width: int = 1024, height: int = 768) -> bytes:
@@ -133,7 +141,12 @@ def webp(width: int = 1024, height: int = 768) -> bytes:
 
 
 def build(tmp_path: Path, docs: dict[str, Any]) -> Path:
-    files = {"audio/w.mp4": mp4(2), "images/tea.webp": b"", "images/writing/task-01.webp": webp()}
+    files = {
+        "audio/w.mp4": mp4(2),
+        "images/tea.webp": b"",
+        **{f"images/speaking/tea{n}.webp": webp() for n in range(1, 6)},
+        "images/writing/task-01.webp": webp(),
+    }
     for name, data in files.items():
         path = tmp_path / "assets" / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -378,6 +391,71 @@ def test_a_speaking_set_has_the_blueprint_counts(tmp_path: Path) -> None:
     for part in ("repeat", "pictures", "questions"):
         del docs[S][part][1:]
     assert any("[1, 1, 1]" in e and "[8, 5, 2]" in e for e in run(tmp_path, docs))
+
+
+def drafted_speaking(tmp_path: Path, change: Change) -> list[str]:
+    """The errors with the speaking set moved from the content to the drafts."""
+    docs = copy.deepcopy(GOOD)
+    change(docs)
+    drafted = docs.pop(S)
+    content = build(tmp_path, docs)
+    path = tmp_path / "drafts" / S
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(drafted, ensure_ascii=False), encoding="utf-8")
+    expected = {n: C.size(d) for n, d in docs.items()}
+    drafts = tmp_path / "drafts"
+    return C.check(content, tmp_path / "assets", expected, LISTS, drafts).errors
+
+
+def test_a_draft_speaking_set_may_wait_for_its_pictures(tmp_path: Path) -> None:
+    change = put(S, "pictures", 0, "image", value="speaking/later.webp")
+    assert drafted_speaking(tmp_path / "a", change) == []
+    released = copy.deepcopy(GOOD)
+    change(released)
+    errors = run(tmp_path / "b", released)
+    assert any("missing file assets/images/speaking/later.webp" in e for e in errors)
+
+
+def test_a_draft_speaking_set_is_checked(tmp_path: Path) -> None:
+    errors = drafted_speaking(tmp_path, put(S, "questions", 0, "hanzi", value="尽管"))
+    assert any(e.startswith(f"drafts/{S}: ") and "尽管 is above" in e for e in errors)
+
+
+def test_nothing_comes_twice_in_a_speaking_set(tmp_path: Path) -> None:
+    fields = (
+        ("sentence", "repeat", "hanzi"),
+        ("picture", "pictures", "image"),
+        ("description", "pictures", "alt"),
+        ("question", "questions", "hanzi"),
+    )
+    for what, part, field in fields:
+        docs = copy.deepcopy(GOOD)
+        docs[S][part][1][field] = docs[S][part][0][field]
+        assert any(f"the same {what} twice" in e for e in run(tmp_path / what, docs)), what
+
+
+@pytest.mark.parametrize(
+    "data, said",
+    [(webp(640, 480), "not a WebP of 1024 x 768"), (webp() + bytes(200_000), "over 200000 bytes")],
+    ids=["size", "weight"],
+)
+def test_a_wrong_speaking_picture_fails(tmp_path: Path, data: bytes, said: str) -> None:
+    content = build(tmp_path, GOOD)
+    (tmp_path / "assets" / "images" / "speaking" / "tea1.webp").write_bytes(data)
+    expected = {n: C.size(d) for n, d in GOOD.items()}
+    errors = C.check(content, tmp_path / "assets", expected, LISTS).errors
+    assert errors == [f"{S}: speaking/tea1.webp: {said}"]
+
+
+def test_a_speaking_set_is_a_draft_or_shipped_not_both(tmp_path: Path) -> None:
+    content = build(tmp_path, GOOD)
+    path = tmp_path / "drafts" / S
+    path.parent.mkdir(parents=True)
+    shutil.copy(content / S, path)
+    expected = {n: C.size(d) for n, d in GOOD.items()}
+    drafts = tmp_path / "drafts"
+    errors = C.check(content, tmp_path / "assets", expected, LISTS, drafts).errors
+    assert f"drafts/{S}: the file is in data/content/ already" in errors
 
 
 def test_a_missing_folder_fails(tmp_path: Path) -> None:
@@ -685,6 +763,12 @@ RULES: list[tuple[str, Change, str]] = [
      "'茶A': write numbers"),
     ("digit in a question", put(S, "questions", 0, "hanzi", value="茶3"), "'茶3': write numbers"),
     ("hard speaking question", put(S, "questions", 0, "hanzi", value="尽管"), "尽管 is above"),
+    ("speaking picture place", put(S, "pictures", 0, "image", value="tea.webp"), "under speaking/"),
+    ("speaking description", put(S, "pictures", 0, "alt", value="A cup of 茶."), "is in English"),
+    ("speaking recording", put(S, "repeat", 0, value={
+        "id": "hsk3-1/S1/1", "hanzi": "茶。", "pinyin": "Chá.", "grammarIds": [],
+        "audio": "w.mp4"}), "does not say"),
+    ("speaking unrecorded", put(S, "repeat", 0, "audio", value=None), "recording for each"),
     ("hard part meaning", put(W, 0, "parts", 0, "meaning", value="尽管"), "尽管 is above"),
     ("hard writing model", put(P, 0, "modelSentence", "english", value="尽管"), "尽管 is above"),
     ("hard topic scene", put(T, "topics", 0, "scene", value="尽管"), "尽管 is above"),
@@ -991,3 +1075,13 @@ def test_a_number_tells_words_spelt_alike_apart(
     first["id"], second["id"] = ids
     docs["writing/sentences.json"].append(second)
     assert any("the id of" in e for e in run(tmp_path, docs)) == refused
+
+
+@pytest.mark.parametrize(("text", "errors"), [("不同学", 1), ("十分钟", 0)])
+def test_in_a_paper_another_split_passes_only_where_it_is_the_true_one(
+    text: str, errors: int
+) -> None:
+    checker = C.Checker(C.ROOT / "assets", LISTS)
+    checker.paper = True
+    checker.text(2 if errors == 0 else 1, text)
+    assert len(checker.errors) == errors and not checker.resplit
