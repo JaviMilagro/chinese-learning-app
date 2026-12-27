@@ -300,6 +300,8 @@ export default defineConfig(({ mode }) => {
       // A test waits for a state, not for a time. A screen with a thousand
       // words takes seconds to draw in jsdom on a busy computer.
       testTimeout: 20_000,
+      // As test-setup.ts gives findBy and vi.waitFor.
+      expect: { poll: { timeout: 4000 } },
       coverage: {
         include: ["src/**/*.{ts,tsx}"],
         // docs/code-standards.md §3: every lib/ module is fully covered.
