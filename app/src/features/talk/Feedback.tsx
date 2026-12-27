@@ -2,7 +2,7 @@
 // It is what the finish of the talk answers, so "Try again" sends that again.
 // The server keeps it with the talk; the app shows it here alone.
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { saveSuggestedWords } from "../../data/functions";
 import { useSignInAgain } from "../../data/useSignInAgain";
 import type { Routes } from "../../lib/api-types";
@@ -47,12 +47,15 @@ function headerLine({ topic, level, durationSeconds }: Made): ReactNode {
 
 export function Feedback({
   about,
+  lost,
   ask,
   onAgain,
   onLeave,
 }: {
   // The talk's title, for the header until the feedback says more.
   about: string;
+  // Whether the call was cut off and not ended.
+  lost: boolean;
   // What the finish of the talk answers. Sends it again after a failure.
   ask: () => Promise<Finished>;
   onAgain: () => void;
@@ -67,6 +70,10 @@ export function Feedback({
     return { ...answer, opensAt: nextDay() };
   });
   const signInAgain = useSignInAgain();
+  // A lost call is said once, in the message that takes the focus on arrival.
+  // After that the words stand on the screen.
+  const [retried, setRetried] = useState(false);
+  const announces = lost && asked.status === "waiting" && !retried;
   const made = asked.status === "made" ? asked.value : undefined;
   const feedback = made?.feedback;
   return (
@@ -78,14 +85,20 @@ export function Feedback({
         backLabel="Back to Talk To Me"
         onBack={onLeave}
       />
+      {lost && !announces && (
+        <p className={styles.said}>The connection was lost.</p>
+      )}
       {!made ? (
         <section className={styles.card}>
           <FeedbackPending
             failure={asked.status === "failed" ? asked : undefined}
-            waiting="Getting your feedback. This can take a minute. If you leave now, you will not see it."
+            waiting={`${announces ? "The connection was lost. " : ""}Getting your feedback. This can take a minute. If you leave now, you will not see it.`}
             kept="Your talk is"
             leaveLabel="Back to Talk To Me"
-            onRetry={again}
+            onRetry={() => {
+              setRetried(true);
+              again();
+            }}
             onSignIn={signInAgain}
             onLeave={onLeave}
           />

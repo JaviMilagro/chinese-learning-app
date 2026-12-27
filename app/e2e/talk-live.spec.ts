@@ -34,6 +34,7 @@ const button = (page: Page, name: string) =>
 // her first line and the two go on, the learner at length.
 const sdk = (turns: number) => `export const Conversation = {
   async startSession(options) {
+    window.loseCall = () => options.onDisconnect({ reason: "error", context: { type: "connection_state_changed" } });
     setTimeout(() => {
       options.onMessage({ role: "agent", message: options.overrides.agent.firstMessage });
       for (let at = 1; at < ${String(turns)}; at++)
@@ -243,6 +244,23 @@ for (const [state, finished, says] of AFTER)
       fullPage: true,
     });
   });
+
+test("a lost call ends in its feedback, which says so", async ({
+  page,
+  context,
+}) => {
+  await standIns(context);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await start(page);
+  await expect(page.getByRole("listitem")).toHaveCount(2);
+  await page.evaluate(() => {
+    (window as unknown as { loseCall: () => void }).loseCall();
+  });
+  await expect(page.getByText("The connection was lost.")).toBeVisible();
+  await expect(button(page, "New talk")).toBeVisible();
+  await doubleText(page);
+  await fits(page);
+});
 
 test("a finish that failed is not taken over by a second tab", async ({
   page,
