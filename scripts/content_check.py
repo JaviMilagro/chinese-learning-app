@@ -66,7 +66,6 @@ TRUE_SPLITS = {
     "好多了": "好 and 多了, much better: not 好多",
     "唱歌唱": "唱歌 and the verb again before 得: not 歌唱",
     "有时间": "有 and 时间: not 有时",
-    "别看": "别 and 看, stop looking: not 别看",
     "走就是": "就 and 是 after 往前走: not 就是",
 }
 # a Chinese character the level rules would not see: they read HAN alone

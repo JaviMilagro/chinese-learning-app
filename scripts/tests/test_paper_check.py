@@ -243,10 +243,10 @@ def test_a_paper_repeats_no_quiz_and_no_paper() -> None:
     doc, other = load(f"{FORM}.json"), load(f"{FORM}.json")
     assert P.repeats({"a": doc}, {}) == []
     assert P.repeats({"a": doc}, quiz_with("好的。他每天在家。")) == []  # under six characters
-    said = P.repeats({"a": doc}, quiz_with("别看手机了，快睡觉吧！"))
-    assert said == ["a: 别看手机了快睡觉吧 is in quiz/hsk2.json already"]
+    said = P.repeats({"a": doc}, quiz_with("不要看手机了，快睡觉吧！"))
+    assert said == ["a: 不要看手机了快睡觉吧 is in quiz/hsk2.json already"]
     both = P.repeats({"a": doc, "b": other}, {})
-    assert any("b: 别看手机了快睡觉吧 is in a already" in e for e in both)
+    assert any("b: 不要看手机了快睡觉吧 is in a already" in e for e in both)
     assert any("b: writing/task-07.webp is shown in a already" in e for e in both)
 
 
@@ -338,6 +338,26 @@ def test_two_papers_of_a_level_do_not_share_their_letters() -> None:
     doc["items"] = [first | {"answer": {"correctKey": k}} for k in "BACC"]
     assert any("has the letters BACC, as in a" in e for e in P._alike({"a": doc, "b": doc}))
     assert not list(P._alike({"a": doc, "b": doc | {"level": 3, "stimuli": []}}))
+
+
+def test_a_paper_with_patterned_letters_is_a_fault() -> None:
+    doc = load(f"{FORM}.json")
+    for item in doc["items"]:
+        if item["part"] == "L3":
+            item["answer"]["correctKey"] = "A"
+    part = [i for i in doc["items"] if i["part"] == "L3"]
+    doc["items"] += [part[-1] | {"itemId": f"{FORM}/L3/{n}"} for n in (8, 9)]
+    assert any("run in a pattern: AAAA" in e for e in P.paper(doc, sections(2)))
+
+
+def test_the_check_of_all_papers_compares_their_letters(tmp_path: Path) -> None:
+    content = tmp_path / "content"
+    (content / "exams").mkdir(parents=True)
+    shutil.copy(C.ROOT / "data" / "content" / "exam-formats.json", content)
+    for name in ("a.json", "b.json"):
+        shutil.copy(FIXTURES / f"{FORM}.json", content / "exams" / name)
+    said = P.check(content, tmp_path / "drafts")
+    assert any("exams/b.json" in e and "has the letters" in e for e in said)
 
 
 def test_one_run_reports_the_faults_of_every_kind(
