@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from test_content_check import GOOD, build
+from test_content_check import GOOD, build, webp
 
 import content_check as C
 import items_check as I
@@ -166,6 +166,12 @@ def mock(form: str) -> dict[str, Any]:
         stimuli, items = part_of(form, part, len(doc["items"]) + 1, count)
         doc["stimuli"] += stimuli
         doc["items"] += items
+    # a paper's pictures are under exams/
+    for holder in [*doc["stimuli"], *doc["items"]]:
+        entries = [*(holder.get("bank") or []), *holder.get("options", []), holder.get("prompt")]
+        for entry in entries:
+            if entry and entry.get("image"):
+                entry["image"] = "exams/" + entry["image"]
     return doc
 
 
@@ -225,6 +231,8 @@ def run(tmp_path: Path, files: dict[str, Any]) -> list[str]:
         )
     for name in PICTURES:
         (tmp_path / "assets" / "images" / name).write_bytes(b"")
+        (tmp_path / "assets" / "images" / "exams").mkdir(exist_ok=True)
+        (tmp_path / "assets" / "images" / "exams" / name).write_bytes(webp())
     lists: C.Lists = {n: {} for n in range(1, 8)} | {1: {("喝", "hē"): [], ("茶", "chá"): []}}
     expected = {n: C.size(d) for n, d in files.items()}
     return C.check(content, tmp_path / "assets", expected, lists).errors
@@ -360,7 +368,7 @@ BAD: list[tuple[str, Change, str]] = [
     ("repeated key", mock_item("R4", "options", 1, "key", value="A"), "A, B and C"),
     ("no answer", mock_item("R4", "answer", "correctKey", value=None), "no option None"),
     ("same option", mock_item("R4", "options", 1, "word", value="茶"), TWICE),
-    ("same picture", mock_item("L1", "options", 1, "image", value="p1.webp"), TWICE),
+    ("same picture", mock_item("L1", "options", 1, "image", value="exams/p1.webp"), TWICE),
     ("picture with words", mock_item("L1", "options", 0, "word", value="茶"), "a picture only"),
     ("option without pinyin", mock_item("R4", "options", 0, "pinyin", value=None), "needs word"),
     ("option tone", mock_item("R4", "options", 0, "pinyin", value="chā"), "pinyin chā"),
@@ -381,8 +389,8 @@ BAD: list[tuple[str, Change, str]] = [
      "items for 3 letters"),
     ("picture entry", mock_stim("R1", "bank", 0, value={"letter": "A", "isSpare": False,
                                                         "word": "茶"}), "is its image"),
-    ("word entry", mock_stim("R2", "bank", 0, "image", value="p1.webp"), "is its word"),
-    ("same entry", mock_stim("R1", "bank", 1, "image", value="p1.webp"), "two entries"),
+    ("word entry", mock_stim("R2", "bank", 0, "image", value="exams/p1.webp"), "is its word"),
+    ("same entry", mock_stim("R1", "bank", 1, "image", value="exams/p1.webp"), "two entries"),
     ("component", mock_stim("W1", "bank", 0, "word", value="朋友"), "one character"),
     ("bank pinyin", mock_stim("R2", "bank", 0, "tokensWithPinyin", value=None),
      "is needed where"),
@@ -570,7 +578,8 @@ RULES: list[tuple[str, Change, str]] = [
     ("two characters", mock_item("W1", "answer", "targetChar", value="爱好"), "targetChar is"),
     ("character options", mock_item("W2", "options", value=DRINKS), "no options and no"),
     ("picture without one", no_image, "a picture only"),
-    ("word with picture", mock_item("R4", "options", 0, "image", value="p1.webp"), "needs word"),
+    ("word with picture", mock_item("R4", "options", 0, "image", value="exams/p1.webp"),
+     "needs word"),
     # one tone change for the sentence, as in the word cards
     ("bu before a fourth tone", prompt("R1", "不是。", "不:bù", "是:shì"), "must be bú"),
     ("gap bu", gap("我____是。", "不", "bù"), "must be bú"),
@@ -993,3 +1002,26 @@ def test_a_transcript_may_leave_out_the_question(said: str, found: bool) -> None
 )
 def test_the_neutral_yi_is_for_a_doubled_verb(sentence: str, words: str, accepted: bool) -> None:
     assert (printed(sentence, words).errors == []) == accepted
+
+
+def test_a_paper_names_who_reads_its_recording(tmp_path: Path) -> None:
+    files = docs()
+    stimulus = next(s for s in files[MOCK]["stimuli"] if s["audio"])
+    stimulus["audio"]["voices"] = ["zen"]  # the README says Yun reads w.mp4
+    errors = run(tmp_path, files)
+    assert any("voices is ['yun']: who reads w.mp4" in e for e in errors), errors
+
+
+def test_a_released_paper_takes_its_pictures_from_exams(tmp_path: Path) -> None:
+    files = docs()
+    item = next(i for i in files[MOCK]["items"] if i["part"] == "L1")
+    item["options"][0]["image"] = "p1.webp"
+    errors = run(tmp_path, files)
+    assert any("p1.webp: a paper's picture is under exams/" in e for e in errors), errors
+
+
+def test_a_quiz_still_says_its_marks() -> None:
+    check = C.Checker(C.ROOT / "assets", C.word_lists())
+    heard = audio("男：你喝茶还是喝咖啡？") | {"path": "r11/vs_10_21.mp4", "playCount": 1}
+    I._audio(check, heard, 2, "quick_quiz")
+    assert any("does not say 男：" in e for e in check.errors), check.errors

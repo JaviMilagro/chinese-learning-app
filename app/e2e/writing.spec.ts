@@ -115,27 +115,33 @@ for (const times of [1, 2]) {
     const before = await top();
     const finish = page.getByRole("button", { name: "Finish", exact: true });
     await expect(finish).toBeHidden();
-    // The step stands on one line at the usual size. Larger, it is longer than
-    // the screen is wide, and the level's name still stays whole.
-    const lines = (part: string) =>
+    // How many lines the step's words stand on: all of them, or the level's
+    // name alone, whichever kind of space is inside it.
+    const lines = (part: "step" | "level") =>
       page
         .locator("header span", { hasText: "FROM MEMORY" })
-        .evaluate((span, words) => {
+        .evaluate((span, part) => {
           const text = span.firstChild as Text;
           const range = document.createRange();
-          const from = words ? text.data.indexOf(words) : 0;
-          range.setStart(text, from);
-          range.setEnd(text, words ? from + words.length : text.length);
+          const name = /HSK\s2/.exec(text.data);
+          if (!name) throw new Error("no level in the step");
+          const whole = part === "step";
+          range.setStart(text, whole ? 0 : name.index);
+          range.setEnd(text, whole ? text.length : name.index + name[0].length);
           const tops = [...range.getClientRects()].map((r) =>
             Math.round(r.top),
           );
           return new Set(tops).size;
         }, part);
-    if (times === 1) expect(await lines("")).toBe(1);
-    expect(await lines("HSK\u00a02")).toBe(1);
+    // One line at the usual size; larger, it is longer than the screen is wide.
+    if (times === 1) expect(await lines("step")).toBe(1);
     await write(page, "八");
     await expect(finish).toBeVisible();
     expect(await top()).toBe(before);
+    // With doubled text the line breaks inside "HSK 2", were its space a plain
+    // one, only from about 400 to 406 px wide.
+    if (times === 2) await page.setViewportSize({ width: 402, height: 700 });
+    expect(await lines("level")).toBe(1);
   });
 }
 

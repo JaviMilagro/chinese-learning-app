@@ -7,6 +7,7 @@ from typing import Any
 import httpx2
 import psycopg
 from psycopg import sql
+from psycopg.types.json import Jsonb
 
 # The functions that answer with rows.
 SETS = ("access_report", "purge_job")
@@ -14,9 +15,9 @@ SETS = ("access_report", "purge_job")
 
 def answer(address: str, request: httpx2.Request, role: str, claims: dict[str, Any]) -> httpx2.Response:
     name = request.url.path.removeprefix("/rest/v1/")
-    body: dict[str, Any] = json.loads(request.content) if request.content else {}
+    body: Any = json.loads(request.content) if request.content else {}
     query: sql.Composable
-    values = list(body.values())
+    values: list[Any] = list(body.values()) if isinstance(body, dict) else []
     if name.startswith("rpc/"):
         function = name.removeprefix("rpc/")
         arguments = sql.SQL(",").join(sql.SQL("{} => %s").format(sql.Identifier(key)) for key in body)
@@ -36,11 +37,17 @@ def answer(address: str, request: httpx2.Request, role: str, claims: dict[str, A
             limit,
         )
     else:
-        query = sql.SQL("insert into {} ({}) values ({})").format(
-            sql.Identifier("public", name),
-            sql.SQL(",").join(map(sql.Identifier, body)),
-            sql.SQL(",").join(sql.Placeholder() * len(body)),
+        # As PostgREST does it: the columns named are written, the rest take their defaults.
+        given = body if isinstance(body, list) else [body]
+        named = sql.SQL(",").join(map(sql.Identifier, given[0]))
+        table = sql.Identifier("public", name)
+        query = sql.SQL("insert into {0} ({1}) select {1} from jsonb_populate_recordset(null::{0}, %s)").format(
+            table, named
         )
+        if "resolution=ignore-duplicates" in request.headers.get("prefer", ""):
+            taken = request.url.params["on_conflict"].split(",")
+            query += sql.SQL(" on conflict ({}) do nothing").format(sql.SQL(",").join(map(sql.Identifier, taken)))
+        values = [Jsonb(given)]
     try:
         with psycopg.connect(address) as db:
             db.execute(sql.SQL("set local role {}").format(sql.Identifier(role)))
