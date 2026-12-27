@@ -159,18 +159,21 @@ async function clear(page: Page, above: RegExp | string) {
     scrollTo(0, 0);
     (document.activeElement as HTMLElement | null)?.blur();
   });
+  // Found once: looking it up by its name after every key is slow on a long page.
+  const dock = await button(page, above).elementHandle();
   const hidden: string[] = [];
   for (const key of ["Tab", "Shift+Tab"])
     for (let press = 0; press < 16; press++) {
       await page.keyboard.press(key);
-      const under = await button(page, above).boundingBox();
-      const found = await page.evaluate((top) => {
+      const found = await page.evaluate((under) => {
+        // Gone, or drawn anew, it would measure nothing.
+        const top = under.isConnected ? under.getBoundingClientRect().top : 0;
         const at = document.activeElement;
         if (!at || at === document.body || at.closest("[data-long]")) return "";
         return at.getBoundingClientRect().bottom > top + 0.5
           ? at.outerHTML.slice(0, 80)
           : "";
-      }, under?.y ?? 0);
+      }, dock);
       if (found) hidden.push(`${key}: ${found}`);
     }
   expect(hidden).toEqual([]);
