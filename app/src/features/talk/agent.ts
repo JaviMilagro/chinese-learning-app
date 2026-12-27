@@ -17,6 +17,16 @@ export interface CallEvents {
   ended: (fault: boolean) => void;
 }
 
+// Why LiveKit's room closed when the service closed it on purpose: its numbers
+// for PARTICIPANT_REMOVED, ROOM_DELETED and ROOM_CLOSED.
+const CLOSED_ON_PURPOSE: ReadonlySet<number> = new Set([4, 5, 10]);
+
+// The SDK tells a room closed on purpose from a lost one only in what the room
+// itself says (its own report of both is "connection_state_changed").
+interface Room {
+  on: (event: "disconnected", heard: (why?: number) => void) => void;
+}
+
 // Its file is not stored with the app (sw/build.ts).
 export const loadSdk = () => import("./elevenLabsSdk");
 
@@ -25,6 +35,7 @@ export async function startCall(
   on: CallEvents,
 ) {
   const { Conversation } = await loadSdk();
+  let closed: number | undefined;
   const call = await Conversation.startSession({
     conversationToken: connection.conversationToken,
     connectionType: "webrtc",
@@ -47,9 +58,22 @@ export async function startCall(
     onModeChange: ({ mode }) => {
       on.speaking(mode === "speaking");
     },
-    onDisconnect: ({ reason }) => {
-      on.ended(reason === "error");
+    onDisconnect: (details) => {
+      // Out of time, and a room closed on purpose, are a talk's normal end.
+      const normal =
+        (details.reason === "error" &&
+          details.context.type === "max_duration_exceeded") ||
+        (closed !== undefined && CLOSED_ON_PURPOSE.has(closed));
+      on.ended(details.reason === "error" && !normal);
     },
+  });
+  // The SDK shows its room to no caller. The room speaks before the SDK has
+  // cleared up and reported, so the reason is here by then.
+  const { connection: link } = call as unknown as {
+    connection?: { getRoom?: () => Room };
+  };
+  link?.getRoom?.().on("disconnected", (why) => {
+    closed = why;
   });
   return {
     id: call.getId(),

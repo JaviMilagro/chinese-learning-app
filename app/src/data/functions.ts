@@ -74,6 +74,16 @@ export function useTalkHelp() {
   return [useView().talkHelp, saveTalkHelp] as const;
 }
 
+// The ids of the talks whose finish the server has not answered yet, kept on
+// this device alone.
+export async function openTalks() {
+  return (await currentLearner()).openTalks();
+}
+
+export async function setTalkOpen(id: string, open: boolean) {
+  await (await currentLearner()).setTalkOpen(id, open);
+}
+
 // One entry for each key, the last one given: a write must not name the same
 // row twice.
 const lastOfEach = <T>(items: T[], keyOf: (item: T) => string) => [

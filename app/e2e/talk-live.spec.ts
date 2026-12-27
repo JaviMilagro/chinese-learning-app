@@ -7,18 +7,20 @@ import { join } from "node:path";
 import { builtApp } from "./built";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
+import { settle } from "./settle";
 import { doubleText } from "./text";
 
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 
 // In place of the SDK's module as the development server serves it. 小雅 says
-// her first line and the learner answers at length.
-const SDK = `export const Conversation = {
+// her first line and the two go on, the learner at length.
+const sdk = (turns: number) => `export const Conversation = {
   async startSession(options) {
     setTimeout(() => {
       options.onMessage({ role: "agent", message: options.overrides.agent.firstMessage });
-      options.onMessage({ role: "user", message: "我今天很忙，上午去学校上课，下午跟朋友一起去商店买东西。" });
+      for (let at = 1; at < ${String(turns)}; at++)
+        options.onMessage({ role: at % 2 ? "user" : "agent", message: "我今天很忙，上午去学校上课，下午跟朋友一起去商店买东西。" });
     });
     return {
       getId: () => "conv_1",
@@ -28,10 +30,10 @@ const SDK = `export const Conversation = {
   },
 };`;
 
-async function standIns(context: BrowserContext) {
+async function standIns(context: BrowserContext, turns = 2) {
   await signedIn(context);
   await context.route("**/.vite/deps/@elevenlabs_client.js*", (route) =>
-    route.fulfill({ body: SDK, contentType: "text/javascript" }),
+    route.fulfill({ body: sdk(turns), contentType: "text/javascript" }),
   );
   const headers = { "access-control-allow-origin": "*" };
   await context.route("https://api.test/health", (route) =>
@@ -59,6 +61,11 @@ async function standIns(context: BrowserContext) {
   });
   return finishes;
 }
+
+const start = async (page: Page) => {
+  await page.goto("/talk");
+  await button(page, "Start talking").click();
+};
 
 test("from the start screen to a talk and back, and the talk is finished", async ({
   page,
@@ -92,7 +99,12 @@ for (const width of [320, 390])
     }, info) => {
       await standIns(context);
       await page.setViewportSize({ width, height: 844 });
-      await page.goto("/talk/live?topic=l2_route");
+      await page.goto("/talk");
+      await button(page, "Give me a topic").click();
+      // A sheet just opened takes no press yet.
+      await settle(page);
+      await page.getByRole("dialog").getByRole("link").first().click();
+      await expect(button(page, "End")).toBeVisible();
       await expect(page.getByRole("listitem")).toHaveCount(2);
       if (large) await doubleText(page);
       await fits(page);
@@ -105,6 +117,52 @@ for (const width of [320, 390])
         fullPage: true,
       });
     });
+
+// Twenty turns: only they scroll, and nothing is scrolled by the test.
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [1280, 800],
+] as const)
+  test(`a long talk at ${String(width)}x${String(height)} keeps the rest in view`, async ({
+    page,
+    context,
+  }, info) => {
+    await standIns(context, 20);
+    await page.setViewportSize({ width, height });
+    await start(page);
+    await expect(page.getByRole("listitem")).toHaveCount(20);
+    await expect(page.getByRole("listitem").last()).toBeInViewport();
+    for (const part of [
+      page.getByRole("heading"),
+      button(page, "Back to Talk To Me"),
+      page.getByRole("status"),
+      button(page, "Mute"),
+      button(page, "End"),
+    ])
+      await expect(part).toBeInViewport({ ratio: 1 });
+    // End sits at the foot of the window, on the page's padding.
+    const end = await button(page, "End").boundingBox();
+    expect(height - ((end?.y ?? 0) + (end?.height ?? 0))).toBeLessThan(24);
+    await page.screenshot({
+      path: info.outputPath(`long-${String(width)}.png`),
+    });
+  });
+
+test("a reload of the talk goes to the start screen and finishes it", async ({
+  page,
+  context,
+}) => {
+  const finishes = await standIns(context);
+  await start(page);
+  await expect(page.getByRole("status")).toHaveText("Listening to you");
+  await page.reload();
+  await expect(button(page, "Start talking")).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe("/talk");
+  await expect
+    .poll(() => finishes)
+    .toEqual([{ conversationId: null, turns: [] }]);
+});
 
 // The build, where the SDK is a file of its own, gone as after a new release:
 // the host answers with the page.
@@ -131,7 +189,11 @@ test.describe("in the build", () => {
       const found = !sdk && existsSync(file) && statSync(file).isFile();
       return route.fulfill({ path: found ? file : join(app, "index.html") });
     });
-    await page.goto("/talk/live");
+    // This build has no address of the server: what it last said is open stands.
+    await context.addInitScript(() => {
+      localStorage.setItem("open-sections", JSON.stringify(["talk"]));
+    });
+    await start(page);
     await expect(page.getByRole("button", { name: "Reload" })).toBeVisible();
     await expect(page.getByRole("status")).toContainText("could not start");
     await expect(button(page, "Try again")).toHaveCount(0);

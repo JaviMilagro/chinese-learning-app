@@ -506,6 +506,28 @@ export async function openOutbox(userId: string, send: Send) {
     changed();
   }
 
+  // The talks whose finish is not answered yet: their ids and nothing else.
+  const openTalks = async () =>
+    (await result(
+      database
+        .transaction("profile")
+        .objectStore("profile")
+        .get("talks") as IDBRequest<string[] | undefined>,
+    )) ?? [];
+  // Read and written in one transaction, so that two tabs lose neither's id.
+  async function setTalkOpen(id: string, open: boolean) {
+    const transaction = database.transaction("profile", "readwrite", {
+      durability: "strict",
+    });
+    const store = transaction.objectStore("profile");
+    const kept =
+      (await result(store.get("talks") as IDBRequest<string[] | undefined>)) ??
+      [];
+    const others = kept.filter((other) => other !== id);
+    store.put(open ? [...others, id] : others, "talks");
+    await committed(transaction);
+  }
+
   return {
     // Resolves once the write is stored on the device, not once it is sent.
     async add(write: Write): Promise<void> {
@@ -630,6 +652,8 @@ export async function openOutbox(userId: string, send: Send) {
     // Null takes it away.
     setExam: (exam: string | null) => own("exam", exam),
     setTalkHelp: (help: string) => own("talkHelp", help),
+    openTalks,
+    setTalkOpen,
     refused: () => all<Refused>("refused"),
     // The learner has seen the report.
     async dismiss(id: number): Promise<void> {

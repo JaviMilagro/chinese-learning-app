@@ -176,6 +176,8 @@ async function start(client: Client, id: string) {
       await outbox.setTalkHelp(help);
       await shown();
     },
+    openTalks: outbox.openTalks,
+    setTalkOpen: outbox.setTalkOpen,
     close() {
       listening.abort();
       outbox.close();

@@ -11,13 +11,16 @@ import {
 } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, test, vi } from "vitest";
+import { api } from "../../data/api";
 import { signIn } from "../../data/fake-supabase";
+import { openTalks, setTalkOpen } from "../../data/functions";
 import { forgetLearner } from "../../data/learner";
 import { askAgain } from "../../data/open";
 import { lockHint } from "../../lib/format";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { standInForDialog } from "../../ui/test-dialog";
 import { talkRoutes } from "./routes";
+import { tapTalk, wasTapped } from "./tap";
 import { topicsOf } from "./topics";
 
 vi.mock("./topics", async (original) => {
@@ -236,4 +239,40 @@ test("with no answer it says so aloud, and keeps the focus over Try again", asyn
   // The same element all along, so that the second answer is heard.
   expect(screen.getByText("Talk To Me needs a connection.")).toBe(before);
   expect(before).toHaveFocus();
+});
+
+test("opening the screen sends the finish of a talk left open", async () => {
+  const finish = vi
+    .spyOn(api, "finishTalk")
+    .mockResolvedValue({ feedback: null, reason: "too_short" });
+  await open();
+  await setTalkOpen("left", true);
+  cleanup();
+  await open();
+  await waitFor(async () => {
+    expect(await openTalks()).toEqual([]);
+  });
+  expect(finish).toHaveBeenCalledWith("left", {
+    conversationId: null,
+    turns: [],
+  });
+});
+
+test("each visit asks for a tap anew", async () => {
+  tapTalk();
+  await open();
+  expect(wasTapped()).toBe(false);
+});
+
+test("a tap on Start or on a topic is what a talk begins with", async () => {
+  await open();
+  click("Start talking");
+  expect(wasTapped()).toBe(true);
+  cleanup();
+  await open();
+  click("Give me a topic");
+  const sheet = within(screen.getByRole("dialog", { name: "Pick a topic" }));
+  const links = await sheet.findAllByRole("link");
+  fireEvent.click(links[0] as HTMLElement);
+  expect(wasTapped()).toBe(true);
 });

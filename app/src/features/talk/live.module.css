@@ -1,3 +1,12 @@
+/* As high as the page, which is the window's height: only what is said scrolls.
+   Where even the rest does not fit, the page does. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 12px;
+}
+
 .orb {
   display: flex;
   flex-direction: column;
@@ -15,10 +24,12 @@
 
 .turns {
   display: flex;
-  flex: 1;
+  flex: 1 1 0;
   flex-direction: column;
   gap: 10px;
   min-height: 120px;
+  /* What is in it gives the list no height of its own. */
+  contain: size;
   margin: 0;
   padding: 0;
   overflow-y: auto;
@@ -61,4 +72,11 @@
 
 .controls > * {
   flex: 1;
+}
+
+/* A low screen: 小雅 takes less of it. */
+@media (max-height: 700px) {
+  .orb > :first-child {
+    zoom: 0.6;
+  }
 }

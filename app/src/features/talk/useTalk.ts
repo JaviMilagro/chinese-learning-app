@@ -3,8 +3,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../../data/api";
+import { setTalkOpen } from "../../data/functions";
 import type { Routes } from "../../lib/api-types";
 import { loadSdk, startCall, type Turn } from "./agent";
+import { finishKept, finishTalk, holdTalk } from "./finish";
 
 export type TalkStart = Omit<Routes["POST /talk/sessions"]["body"], "id">;
 
@@ -36,6 +38,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     let asked = false;
     let booked = false;
     let finished = false;
+    let release: () => void = () => undefined;
+    let limit: number | undefined;
     let dialled: ReturnType<typeof startCall> | undefined;
     const show = () => {
       setTurns([...said]);
@@ -44,21 +48,31 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     const finish = async () => {
       if (finished) return;
       finished = true;
+      window.clearTimeout(limit);
       const call = await dialled?.catch(() => undefined);
       await call?.hangUp();
-      await api
-        .finishTalk(id, {
-          conversationId: call?.id ?? null,
-          turns: said.map((turn) => ({ ...turn, asrLowConfidence: false })),
-        })
-        .catch(() => undefined);
+      await finishTalk(id, {
+        conversationId: call?.id ?? null,
+        turns: said.map((turn) => ({ ...turn, asrLowConfidence: false })),
+      });
+      release();
     };
     const start = async () => {
       // Before the start: a file that cannot be fetched books no talking time.
       await loadSdk();
+      // Also before it: the talks left open are finished.
+      if (!gone()) await finishKept().catch(() => undefined);
       if (gone()) return;
+      release = holdTalk(id);
+      // Kept before the start is sent: a page that goes now has booked too.
+      await setTalkOpen(id, true).catch(() => undefined);
+      if (gone()) {
+        await setTalkOpen(id, false).catch(() => undefined);
+        release();
+        return;
+      }
       asked = true;
-      const { connection } = await api.startTalk({
+      const { connection, maxSeconds } = await api.startTalk({
         id,
         level,
         topicId,
@@ -72,19 +86,22 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       }
       dialled = startCall(connection, {
         turn: ({ speaker, zh }) => {
-          if (said.length >= MOST_TURNS) return;
+          if (said.length >= MOST_TURNS || !zh.trim()) return;
           said.push({ speaker, zh: clean(zh) });
           show();
         },
         cut: (whole, heard) => {
-          const at = said.findLastIndex((turn) => turn.zh === clean(whole));
+          const at = said.findLastIndex(
+            (turn) => turn.speaker === "agent" && turn.zh === clean(whole),
+          );
           if (at < 0) return;
-          said[at] = { speaker: "agent", zh: clean(heard) };
+          if (heard.trim()) said[at] = { speaker: "agent", zh: clean(heard) };
+          else said.splice(at, 1);
           show();
         },
         speaking: setSpeaking,
         ended: (fault) => {
-          if (gone() || finished) return;
+          if (finished) return;
           setPhase(fault ? "lost" : "ended");
           void finish();
         },
@@ -92,17 +109,24 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       const call = await dialled;
       mute.current = call.mute;
       setPhase((now) => (now === "connecting" ? "live" : now));
+      // Over already: left, or ended while it connected.
+      if (finished) return;
+      // At the time booked, counted from when it connected. The agent's own
+      // limit is the second guard.
+      limit = window.setTimeout(() => {
+        setPhase("ended");
+        void finish();
+      }, maxSeconds * 1000);
     };
-    // Not at once: React's development check mounts, leaves and mounts again,
-    // and each start reserves talking time.
-    queueMicrotask(() => {
-      if (gone()) return;
-      start().catch((error: unknown) => {
-        const full = error instanceof ApiError && error.code === "cap_reached";
-        setPhase(full ? "full" : "failed");
-        // A start with no answer may have booked the time all the same.
-        if (asked && !full) void finish();
-      });
+    start().catch((error: unknown) => {
+      const full = error instanceof ApiError && error.code === "cap_reached";
+      setPhase(full ? "full" : "failed");
+      // A start with no answer may have booked the time all the same.
+      if (asked && !full) void finish();
+      else
+        void setTalkOpen(id, false)
+          .catch(() => undefined)
+          .then(release);
     });
     return () => {
       left = true;

@@ -1,7 +1,7 @@
 // The talk itself (docs/talk-to-me.md §4.2): 小雅, what is said, Mute and End.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import { useProfile, useTalkHelp } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { byId } from "../../lib/levels";
@@ -15,6 +15,7 @@ import { useLeave } from "../../ui/useLeave";
 import { useLoaded } from "../../ui/WhenRead";
 import { englishHelp } from "./englishHelp";
 import styles from "./live.module.css";
+import { wasTapped } from "./tap";
 import { topicsOf } from "./topics";
 import { useTalk, type Phase, type TalkStart } from "./useTalk";
 
@@ -31,29 +32,32 @@ const SAYS: Record<Exclude<Phase, "live">, string> = {
 function Talk({
   onLeave,
   onAgain,
+  title,
   ...start
-}: TalkStart & { onLeave: () => void; onAgain: () => void }) {
-  const { level, topicId } = start;
+}: TalkStart & {
+  title: string;
+  onLeave: () => void;
+  onAgain: () => void;
+}) {
   const { phase, turns, speaking, muted, toggleMute } = useTalk(start);
   // A file of the app could not be fetched: the app offers Reload, and asking
   // again would fail the same way.
   const stale = useStale();
-  const topics = useLoaded(useCallback(() => topicsOf(level), [level]));
-  const topic =
-    topics === "failed" ? undefined : topics?.find(({ id }) => id === topicId);
-  const last = useRef<HTMLLIElement>(null);
+  // The newest turn in view. Only the list moves: the page stays put.
+  const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
-    last.current?.scrollIntoView({ block: "nearest" });
+    if (list.current) list.current.scrollTop = list.current.scrollHeight;
   }, [turns]);
-  const listening = muted ? "Muted" : "Listening to you";
-  const who = speaking ? "小雅 is speaking" : listening;
+  // Muted is said over who speaks: it is what the learner can change.
+  const listening = speaking ? "小雅 is speaking" : "Listening to you";
+  const who = muted ? "Muted" : listening;
   const tone = speaking ? "agent" : muted ? "muted" : "user";
   return (
-    <>
+    <div className={styles.screen}>
       <ScreenHeader
         label="Talk To Me · Live"
         labelLang="en"
-        title={topic ? topic.title : `小雅 · ${byId(level).label}`}
+        title={title}
         backLabel="Back to Talk To Me"
         onBack={onLeave}
       />
@@ -72,14 +76,14 @@ function Talk({
           {phase === "live" ? who : SAYS[phase]}
         </p>
       </div>
-      <ol role="log" aria-label="Live conversation" className={styles.turns}>
+      <ol
+        ref={list}
+        role="log"
+        aria-label="Live conversation"
+        className={styles.turns}
+      >
         {turns.map((turn, at) => (
-          <li
-            key={at}
-            ref={at === turns.length - 1 ? last : undefined}
-            className={styles.turn}
-            data-speaker={turn.speaker}
-          >
+          <li key={at} className={styles.turn} data-speaker={turn.speaker}>
             <span className={styles.name}>
               {turn.speaker === "agent" ? "小雅: " : "You: "}
             </span>
@@ -122,11 +126,16 @@ function Talk({
           </>
         )}
       </div>
-    </>
+    </div>
   );
 }
 
 export function Live() {
+  const [tapped] = useState(wasTapped);
+  return tapped ? <Call /> : <Navigate to="/talk" replace />;
+}
+
+function Call() {
   const profile = useProfile();
   const [kept] = useTalkHelp();
   const [params] = useSearchParams();
@@ -134,20 +143,41 @@ export function Live() {
   const [attempt, setAttempt] = useState(0);
   // As they stood when the talk was asked for: a change does not restart it.
   const [start, setStart] = useState<TalkStart>();
-  if (!start && profile?.hskLevel && kept !== undefined) {
-    const level = Math.min(profile.hskLevel, CONTENT_MAX_LEVEL);
+  const level = profile?.hskLevel
+    ? Math.min(profile.hskLevel, CONTENT_MAX_LEVEL)
+    : undefined;
+  const topics = useLoaded(
+    useCallback(
+      () => (level ? topicsOf(level) : Promise.resolve(undefined)),
+      [level],
+    ),
+  );
+  if (!start && level && kept !== undefined && topics !== undefined) {
+    const asked = params.get("topic");
+    // A topic that is not the level's is a free chat (talk-to-me.md §4.1). With
+    // no list to look in, the server is the one to say.
+    const known = topics === "failed" || topics.some(({ id }) => id === asked);
     setStart({
       level,
-      topicId: params.get("topic"),
+      topicId: known ? asked : null,
       englishHelp: englishHelp(level, kept),
     });
   }
+  const topic =
+    topics === "failed"
+      ? undefined
+      : topics?.find(({ id }) => id === start?.topicId);
   return (
     <SectionBackground section="talk">
       {start ? (
         <Talk
           key={attempt}
           {...start}
+          title={
+            topic
+              ? `${topic.title} · ${topic.hanzi}`
+              : `小雅 · ${byId(start.level).label}`
+          }
           onLeave={leave}
           onAgain={() => {
             setAttempt(attempt + 1);

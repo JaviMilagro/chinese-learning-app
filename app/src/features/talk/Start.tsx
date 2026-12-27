@@ -1,7 +1,7 @@
 // Where a talk starts from (docs/talk-to-me.md §4.1): free, about a topic, and
 // the two settings.
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { setLevel, useProfile, useTalkHelp } from "../../data/functions";
 import { askAgain, useKnownSections, useNoAnswer } from "../../data/open";
@@ -19,7 +19,9 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { Sheet } from "../../ui/Sheet";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { ENGLISH_HELP, englishHelp } from "./englishHelp";
+import { finishKept } from "./finish";
 import styles from "./start.module.css";
+import { forgetTap, tapTalk } from "./tap";
 import { topicsOf } from "./topics";
 
 // The call's address; without a topic the talk is free.
@@ -38,7 +40,7 @@ function Topics({ level }: { level: number }) {
           <ul className={styles.topics}>
             {read.map(({ id, title, hanzi, pinyin, scene }) => (
               <li key={id}>
-                <Link to={call(id)} className={styles.topic}>
+                <Link to={call(id)} className={styles.topic} onClick={tapTalk}>
                   <span className={styles.title}>{title}</span>{" "}
                   <span lang="zh-CN" className={styles.hanzi}>
                     {hanzi}
@@ -190,6 +192,15 @@ export function Start() {
   const close = () => {
     setSheet(undefined);
   };
+  const signedIn = profile !== undefined;
+  useEffect(() => {
+    // Each visit here asks for a tap anew.
+    forgetTap();
+  }, []);
+  useEffect(() => {
+    // Once the learner's store is open.
+    if (signedIn) void finishKept().catch(() => undefined);
+  }, [signedIn]);
   return (
     <SectionBackground section="talk">
       <ScreenHeader
@@ -239,6 +250,7 @@ export function Start() {
       <Ways
         level={level}
         onTalk={() => {
+          tapTalk();
           void navigate(call());
         }}
         onTopics={() => {
