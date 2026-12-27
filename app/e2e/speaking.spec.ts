@@ -145,8 +145,7 @@ test("a picture is described and sent as text", async ({ page }, info) => {
 
 test("a sentence the browser will not start is said so", async ({ page }) => {
   await page.addInitScript(() => {
-    // Called with the element as `this`, below.
-    // eslint-disable-next-line @typescript-eslint/unbound-method
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- called with the element as `this`, below
     const play = HTMLMediaElement.prototype.play;
     let refused = false;
     HTMLMediaElement.prototype.play = function () {
