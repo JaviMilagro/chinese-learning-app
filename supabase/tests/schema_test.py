@@ -441,8 +441,8 @@ ids = one("select conversation_ids from talk_sessions where id=%s", (talk,))
 check("their ids, in order", ids, ["c1", "c2", "c3"])
 # A call's length is noted before it is deleted at ElevenLabs, and its id goes only once it is deleted.
 note = "select note_talk_call(%s,%s,%s,%s)"
-for args in (("c1", 40, False), ("c1", None, True), ("c2", None, True)):
-    s(note, (talk, *args))
+for noting in (("c1", 40, False), ("c1", None, True), ("c2", None, True)):
+    s(note, (talk, *noting))
 noted = s("select conversation_ids, call_seconds from talk_sessions where id=%s", (talk,))[0]
 check("lengths noted, deleted ids gone", noted, (["c3"], {"c1": 40, "c2": None}))
 s("update talk_sessions set duration_seconds=0, conversation_ids='[]' where id=%s", (talk,))
