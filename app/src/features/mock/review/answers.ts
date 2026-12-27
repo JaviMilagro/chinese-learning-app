@@ -9,6 +9,8 @@ export interface Shown {
   pinyin: string;
   image?: string | undefined;
   alt?: string | undefined;
+  // The character that a right part belongs to.
+  of?: Shown;
 }
 
 type Bank = NonNullable<MockStimulus["bank"]>;
@@ -35,10 +37,14 @@ function lettered(item: TestItem, bank: Bank, key: string): Shown | undefined {
 }
 
 export function rightAnswer(item: TestItem, bank: Bank): Shown {
-  const { targetChar, correctOrder, correctKey } = item.answer;
-  // A character to write is named by itself, whatever letters its bank has.
-  if (targetChar || correctOrder || !correctKey) return headwordOf(item);
-  return lettered(item, bank, correctKey) ?? headwordOf(item);
+  const { correctKey } = item.answer;
+  // A character to write and an order of words have no letter.
+  const chosen = correctKey ? lettered(item, bank, correctKey) : undefined;
+  if (!chosen) return headwordOf(item);
+  // The part is shown with its character, to be compared with the one given.
+  return item.type === "write_component"
+    ? { ...chosen, of: headwordOf(item) }
+    : chosen;
 }
 
 // Null for a drawing that was not right: the drawing is not kept.
