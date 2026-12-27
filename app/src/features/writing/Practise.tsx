@@ -39,6 +39,7 @@ function Character({
   level,
   at,
   total,
+  anyRated,
   onSeen,
   onNext,
   onFinish,
@@ -51,6 +52,8 @@ function Character({
   level: number;
   at: number;
   total: number;
+  // Whether there is anything to sum up yet.
+  anyRated: boolean;
   onSeen: (seen: Seen) => void;
   onNext: () => void;
   onFinish: () => void;
@@ -101,7 +104,8 @@ function Character({
         current={at + 1}
         total={total}
         trailing={
-          !tracing && (
+          !tracing &&
+          anyRated && (
             <button type="button" className={styles.finish} onClick={onFinish}>
               Finish
             </button>
@@ -150,7 +154,6 @@ function Session({
   level: number;
   items: readonly ReviewItem[];
 }) {
-  const leave = useLeave("/writing");
   const navigate = useNavigate();
   const { state } = useLocation() as { state: { done?: Done } | null };
   const done = state?.done ?? {};
@@ -192,6 +195,7 @@ function Session({
       level={level}
       at={at}
       total={chosen.length}
+      anyRated={rated.length > 0}
       onSeen={(seen) => {
         keep(at, { ...done, [card.char]: seen });
       }}
@@ -199,8 +203,7 @@ function Session({
         move(at + 1);
       }}
       onFinish={() => {
-        if (rated.length === 0) leave();
-        else move(chosen.length);
+        move(chosen.length);
       }}
     />
   );

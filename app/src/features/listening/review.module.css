@@ -38,14 +38,6 @@ section.card {
   color: var(--secondary-text);
 }
 
-.badge {
-  composes: tone from "../../ui/Tag.module.css";
-}
-
-p.badge {
-  font-size: 12px;
-}
-
 .due {
   font-size: 12.5px;
   font-weight: 600;

@@ -21,7 +21,7 @@ import {
   useAuthUser,
 } from "../../data/account";
 import { useProfile } from "../../data/functions";
-import { count } from "../../lib/format";
+import { count, laterFrom } from "../../lib/format";
 import { byId, rangeLabel, selectable } from "../../lib/levels";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { validateDisplayName } from "../../lib/profile";
@@ -40,7 +40,6 @@ import { Settled } from "./Settled";
 import { useOnline } from "./useOnline";
 
 const LEVELS = selectable({ highestUnlockedLevel: CONTENT_MAX_LEVEL });
-const NEXT_LATER = byId(CONTENT_MAX_LEVEL + 1).label;
 
 function Page({
   swapped,
@@ -282,7 +281,7 @@ function LevelStep({
             {label}
           </label>
         ))}
-        <p className={styles.later}>{NEXT_LATER} and above · Coming later</p>
+        <p className={styles.later}>{laterFrom(CONTENT_MAX_LEVEL + 1)}</p>
       </fieldset>
       <section className={styles.card} aria-label={level.label}>
         <div>

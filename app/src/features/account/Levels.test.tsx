@@ -105,8 +105,14 @@ test("every level says where it stands", async () => {
   expect(row("HSK 3")).toHaveTextContent(
     "Score 180 / 300 on the HSK 2 mock to unlock HSK 3 Locked",
   );
-  expect(row("HSK 4")).toHaveTextContent("Coming later Locked");
-  expect(screen.getAllByRole("listitem")).toHaveLength(7);
+  // The first level without lessons says so once, and is not "Locked".
+  expect(row("HSK 4")).toHaveTextContent(/Coming later$/);
+  expect(row("HSK 4")).not.toHaveTextContent("Locked");
+  // Those above it are one line, which is no button.
+  const lines = screen.getAllByRole("listitem");
+  expect(lines).toHaveLength(5);
+  expect(lines[4]).toHaveTextContent(/^HSK 5 and above · Coming later$/);
+  expect(within(lines[4] as HTMLElement).queryByRole("button")).toBeNull();
   press("HSK 1");
   expect(screen.queryByRole("dialog")).toBeNull();
 });
@@ -198,9 +204,12 @@ test("above the content only the next level has a preview", async () => {
   expect(sheet("HSK 4 is coming later").getByRole("link")).toHaveTextContent(
     "Preview HSK 4",
   );
-  click("Close");
-  press("HSK 5");
-  expect(sheet("HSK 5 is coming later").queryByRole("link")).toBeNull();
+});
+
+test("a level without lessons that is not the next has no preview", async () => {
+  await picker(2);
+  press("HSK 4");
+  expect(sheet("HSK 4 is coming later").queryByRole("link")).toBeNull();
 });
 
 test("the preview lists the next level, and marks the saved words", async () => {
@@ -395,11 +404,11 @@ test("at the top level the profile offers no preview", async () => {
   expect(screen.queryByRole("link", { name: /Preview/ })).toBeNull();
 });
 
-test("the header names the level, and only the others open something", async () => {
+test("the header leaves the level to its row, and only the others open something", async () => {
   await picker(2);
   expect(
     screen.getByRole("heading", { name: "Your HSK level" }).closest("header"),
-  ).toHaveTextContent("HSK 2");
+  ).not.toHaveTextContent("HSK 2");
   expect(row("HSK 1")).toHaveAttribute("aria-haspopup", "dialog");
   expect(row("HSK 2")).not.toHaveAttribute("aria-haspopup");
 });
