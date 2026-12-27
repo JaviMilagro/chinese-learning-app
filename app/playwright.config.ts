@@ -13,8 +13,6 @@ const address = `http://localhost:${port}`;
 
 // Where e2e/built.ts keeps the build of this run. The workers inherit it.
 process.env.E2E_BUILD ??= join(tmpdir(), `app-build-${String(process.pid)}`);
-// The mock's made-up papers, in the server below and in e2e/built.ts.
-process.env.EXAMS_DIR = "e2e/exams";
 
 export default defineConfig({
   globalTeardown: "./e2e/built.ts",
@@ -35,6 +33,9 @@ export default defineConfig({
       VITE_SUPABASE_URL: "https://supabase.test",
       VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
       VITE_API_URL: "https://api.test",
+      // The mock's made-up papers. Not set for the whole process: knip reads
+      // this file and then vite.config.ts, which would refuse it.
+      EXAMS_DIR: "e2e/exams",
     },
   },
 });
