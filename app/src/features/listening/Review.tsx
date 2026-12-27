@@ -7,7 +7,6 @@ import { optionLetter } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { hasHanzi } from "../../lib/pinyin";
 import { formatDue } from "../../lib/srs";
-import { answerTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { Chips } from "../../ui/Chips";
 import { LOADING } from "../../ui/clipWords";
@@ -129,11 +128,6 @@ export function Review({
           {clip.titleEn} · <span lang="zh-CN">{clip.titleZh}</span> (
           <span lang="zh-Latn">{clip.titlePinyin}</span>)
         </p>
-        {missed.length > 0 && (
-          <p className={styles.badge} style={toneVariables(answerTone.wrong)}>
-            {missed.length} {missed.length === 1 ? "phrase" : "phrases"} missed
-          </p>
-        )}
         <p className={styles.due}>{schedule(result, missed.length, now)}</p>
       </section>
       <div className={styles.tools}>
