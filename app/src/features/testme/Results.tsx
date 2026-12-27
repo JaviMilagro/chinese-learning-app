@@ -13,7 +13,7 @@ import { Dock } from "../../ui/Dock";
 import { RouteButton } from "../../ui/RouteButton";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { retestAddress } from "./addresses";
-import { headwordOf } from "./headword";
+import { headwordOf, underHeadword } from "../../lib/headword";
 import { skillLabel, skillsIn } from "./picks";
 import { RETEST_AT_ONCE, waiting } from "./retest";
 import styles from "./results.module.css";
@@ -86,13 +86,6 @@ function BySkill({
       </Disclosure>
     </div>
   );
-}
-
-// The explanation under a question's word and pinyin, which many begin by
-// saying again: "机场 (jīchǎng): airport."
-function underHeadword(line: string | null, word: string, pinyin: string) {
-  const said = `${word} (${pinyin}): `;
-  return line?.startsWith(said) ? line.slice(said.length) : line;
 }
 
 function Missed({

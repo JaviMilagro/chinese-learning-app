@@ -1,7 +1,7 @@
 // The Chinese and the pinyin that name a missed question on the results
 // (docs/test-me.md §4.2).
 
-import type { TestItem } from "../../lib/content-types";
+import type { TestItem } from "./content-types";
 
 // A word card's id is "word|pinyin", with "@N" for a later sense.
 const cardOf = (id: string) => {
@@ -26,4 +26,15 @@ export function headwordOf(item: TestItem): { word: string; pinyin: string } {
   }
   const right = item.options.find((o) => o.key === item.answer.correctKey);
   return { word: right?.word ?? "", pinyin: right?.pinyin ?? "" };
+}
+
+// The explanation under a question's word and pinyin, which many begin by
+// saying again: "机场 (jīchǎng): airport."
+export function underHeadword(
+  line: string | null,
+  word: string,
+  pinyin: string,
+) {
+  const said = `${word} (${pinyin}): `;
+  return line?.startsWith(said) ? line.slice(said.length) : line;
 }

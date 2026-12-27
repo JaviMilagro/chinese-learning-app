@@ -273,7 +273,7 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
 
 ### 5.4 Review Routing Contract (T3)
 
-Per [`docs/fix-round-1.md`](fix-round-1.md) §3 and [`docs/srs.md`](srs.md), every missed item has one explicit destination — never a vague `"Send to Review"`. Nothing is sent by itself: the learner taps the item's button, after the answer or on the results, or `Save all missed items` on the results, which sends each to its own destination. Words and characters start as new spaced-repetition items in their section; Retest items are a plain list with no schedule:
+Per [`docs/fix-round-1.md`](fix-round-1.md) §3 and [`docs/srs.md`](srs.md), every missed item has one explicit destination — never a vague `"Send to Review"`. Nothing is sent by itself: the learner taps the item's button, after the answer or on the results, or `Save all missed items` on the results, which sends each to its own destination. After a mock that one button is `Save missed words`: it saves the words and characters, and an item whose place is the retest list has no button until the retest list takes the misses of mocks. Words and characters start as new spaced-repetition items in their section; Retest items are a plain list with no schedule:
 
 | Missed Item Kind | Button Label | Destination |
 | :--- | :--- | :--- |

@@ -51,6 +51,7 @@ const marking = result({
 
 function show(props: Partial<Parameters<typeof Report>[0]> = {}) {
   const retry = vi.fn();
+  const review = vi.fn();
   const done = vi.fn();
   render(
     <MemoryRouter>
@@ -59,12 +60,13 @@ function show(props: Partial<Parameters<typeof Report>[0]> = {}) {
         marking="running"
         online
         onRetry={retry}
+        onReview={review}
         onDone={done}
         {...props}
       />
     </MemoryRouter>,
   );
-  return { retry, done };
+  return { retry, review, done };
 }
 const main = () => document.body.textContent;
 
@@ -145,6 +147,7 @@ test("one line stays through the changes and ends by saying the result", () => {
     marking: "running" as const,
     online: true,
     onRetry: vi.fn(),
+    onReview: vi.fn(),
     onDone: vi.fn(),
   };
   const page = (state: TestResult | "waiting") => (
@@ -239,4 +242,17 @@ test("a result that is not there says so, and Done leaves", () => {
   fireEvent.click(button, { detail: 1 });
   fireEvent.click(button, { detail: 2 });
   expect(done).toHaveBeenCalledTimes(1);
+});
+
+test("what was missed is one button away, and only when there is some", () => {
+  const missed = [{ itemId: "one", answer: null }];
+  const { review } = show({ result: result({ missed }) });
+  const button = screen.getByRole("button", { name: "Items missed · 1" });
+  fireEvent.click(button, { detail: 2 });
+  expect(review).not.toHaveBeenCalled();
+  fireEvent.click(button, { detail: 1 });
+  expect(review).toHaveBeenCalledTimes(1);
+  cleanup();
+  show();
+  expect(screen.queryByRole("button", { name: /Items missed/ })).toBeNull();
 });

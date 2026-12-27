@@ -48,7 +48,7 @@ const final = {
 };
 
 // The learner has the one result, and the server marks it, or fails to.
-async function stored(page: Page, row: typeof marking | typeof final) {
+async function stored(page: Page, row: object) {
   await signedIn(page.context());
   await page.route("https://supabase.test/**/test_results**", (route) =>
     route.fulfill({
@@ -103,4 +103,33 @@ test("a marking that fails can be asked for again", async ({ page }) => {
   await fitsSmallAndLarge(page);
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page).toHaveURL(/\/test\?tab=mock$/);
+});
+
+test("what was missed is listed from the paper, and Done leads back", async ({
+  page,
+}) => {
+  // Two questions of the made-up paper the server has.
+  await stored(page, {
+    ...final,
+    level: 2,
+    form_id: "hsk2-full-1",
+    missed: [
+      { itemId: "hsk2-full-1/L1/1", answer: "B" },
+      { itemId: "hsk2-full-1/L2/1", answer: null },
+    ],
+  });
+  await page.goto(ADDRESS);
+  await page.getByRole("button", { name: "Items missed · 2" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Missed items",
+  );
+  await expect(page.getByRole("listitem")).toHaveCount(2);
+  await expect(page.getByText("Question 2 · Left blank")).toBeVisible();
+  await page.screenshot({
+    path: "test-results/mock-missed.png",
+    fullPage: true,
+  });
+  await fitsSmallAndLarge(page);
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByText("223 / 300", { exact: true })).toBeVisible();
 });

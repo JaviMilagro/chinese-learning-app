@@ -1,0 +1,46 @@
+.count {
+  margin: 0;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--secondary-text);
+}
+
+.list {
+  composes: list from "../../../ui/Dock.module.css";
+}
+
+.all {
+  composes: list from "../../../ui/Dock.module.css";
+}
+
+.item {
+  composes: card from "../../../ui/shared.module.css";
+}
+
+li.item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.item p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.item .where {
+  font-size: 11.5px;
+  color: var(--secondary-text);
+}
+
+.item strong {
+  font-family: var(--font-chinese);
+  font-size: 18px;
+}
+
+.pinyin {
+  font-weight: 500;
+  color: var(--accent-text);
+}
