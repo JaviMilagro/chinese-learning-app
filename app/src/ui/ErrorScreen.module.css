@@ -1,0 +1,24 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  text-align: center;
+  /* Large text wraps. */
+  overflow-wrap: anywhere;
+}
+
+/* With large text on a narrow phone, "Something" still fits on its line. */
+.screen h1 {
+  font-size: min(1.5rem, 7.5vw);
+}
+
+.screen a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--text);
+}

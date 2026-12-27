@@ -2,6 +2,7 @@
 // never Supabase itself.
 
 import { useMemo, useState, useSyncExternalStore } from "react";
+import type { MockRequest } from "../lib/api-types";
 import { isVisible } from "../lib/profile";
 import {
   currentClient,
@@ -288,16 +289,19 @@ const CHANGES = {
   add_retests: "saved",
   clear_retest: "saved",
   save_quiz_result: "practice",
-  submit_mock: "practice",
+  submit_mock: "mock",
 } as const satisfies Record<QueuedFn, string>;
 
 export function useRefused() {
   const { refused } = useSyncExternalStore(subscribeView, currentView);
   return useMemo(
     () =>
-      refused.map(({ id, fn }) => ({
+      refused.map(({ id, fn, args }) => ({
         id,
         change: CHANGES[fn as QueuedFn],
+        // Which mock it was, for one of those.
+        mock:
+          fn === "submit_mock" ? (args.p_request as MockRequest) : undefined,
       })),
     [refused],
   );
