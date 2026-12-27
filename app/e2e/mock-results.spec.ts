@@ -143,6 +143,13 @@ test("what was missed is listed from the paper, and Done leads back", async ({
   await expect(page.getByRole("heading", { level: 2 })).toHaveText(
     "Listening · 2 missed",
   );
+  // A picture question opens to all three pictures in a row, and its closed
+  // row's picture goes, so that none shows twice.
+  const pictured = page.getByRole("button", { name: /Question 1 / });
+  const row = page.getByRole("listitem").filter({ has: pictured });
+  await pictured.click();
+  await expect(row.getByRole("img")).toHaveCount(3);
+  await expect(row.getByText("Your answer", { exact: true })).toBeVisible();
   // A closed row says the question and its right answer, and opens to the rest.
   const blank = page.getByRole("button", { name: /Question 2 .* Left blank/ });
   await blank.click();

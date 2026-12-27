@@ -6,6 +6,7 @@ import { audioUrl, recordingsOf } from "../../../lib/audio";
 import { headwordOf, underHeadword } from "../../../lib/headword";
 import { imageUrl } from "../../../lib/media";
 import { pinyinByRecording } from "../../../lib/pinyin";
+import { answerTone, toneVariables } from "../../../lib/theme";
 import { AudioButton } from "../../../ui/AudioButton";
 import { Disclosure } from "../../../ui/Disclosure";
 import { RouteButton } from "../../../ui/RouteButton";
@@ -43,6 +44,41 @@ function Said({ shown }: { shown: Shown }) {
         </>
       )}
     </>
+  );
+}
+
+// Answers that are pictures of the question's own are all shown, since an
+// explanation may speak of any of them. Each says in words what it was.
+function Pictures({
+  pictures,
+  right,
+  given,
+}: {
+  pictures: readonly { key: string; image: string; alt: string }[];
+  right: string | null;
+  given: string | null;
+}) {
+  return (
+    <ul className={styles.pictures}>
+      {pictures.map(({ key, image, alt }) => {
+        const mark =
+          key === right
+            ? ({ tone: "correct", says: "Right answer" } as const)
+            : key === given
+              ? ({ tone: "wrong", says: "Your answer" } as const)
+              : undefined;
+        return (
+          <li
+            key={key}
+            data-mark={mark?.tone}
+            style={mark && toneVariables(answerTone[mark.tone])}
+          >
+            <img src={imageUrl(image)} alt={alt} />
+            {mark && <span>{mark.says}</span>}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -124,6 +160,9 @@ export function Miss({
     right.pinyin,
   );
   const { destination } = item.review;
+  const pictures = item.options.flatMap(({ key, image, alt }) =>
+    image ? [{ key, image, alt: alt ?? "Picture" }] : [],
+  );
   return (
     <li className={styles.item}>
       <Disclosure
@@ -135,15 +174,26 @@ export function Miss({
               {part && ` · ${part}`}
               {answer === null && " · Left blank"}
             </span>{" "}
-            <span className={styles.right}>
+            {/* Open, the row of pictures below says it. */}
+            <span
+              className={pictures.length > 0 ? styles.closedOnly : styles.right}
+            >
               Right answer: <Said shown={right} />
             </span>
           </span>
         }
       >
         <Asked item={item} stimulus={stimulus} />
-        {given !== undefined && (
-          <p>Your answer: {given ? <Said shown={given} /> : "not right"}</p>
+        {pictures.length > 0 ? (
+          <Pictures
+            pictures={pictures}
+            right={item.answer.correctKey}
+            given={answer}
+          />
+        ) : (
+          given !== undefined && (
+            <p>Your answer: {given ? <Said shown={given} /> : "not right"}</p>
+          )
         )}
         {explanation && <p>{explanation}</p>}
         <RouteButton
