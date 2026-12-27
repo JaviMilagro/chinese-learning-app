@@ -92,7 +92,9 @@ def waited(voice: Voice, monkeypatch: pytest.MonkeyPatch) -> list[float]:
     def pause(seconds: float) -> None:
         waits.append(seconds)
         if seconds:
-            voice.held.update({call: ("done", length) for call, (at, length) in voice.held.items() if at == "processing"})
+            voice.held.update(
+                {call: ("done", length) for call, (at, length) in voice.held.items() if at == "processing"}
+            )
 
     monkeypatch.setattr(talk, "pause", pause)
     return waits
@@ -757,7 +759,7 @@ def test_a_call_is_deleted_only_once_it_has_been_processed(
     assert rows(address, session)[0][1] == 30
     assert voice.deleted == (["conv_1"] if ready else [])
     assert left(address, session)[0] == ([] if ready else ["conv_1"])
-    assert waited == [0, *talk.LATER][: 2 if ready else None]
+    assert waited == list(talk.LATER)[: 1 if ready else None]
 
 
 def test_a_call_still_going_is_not_deleted_by_the_tidying(api: TestClient, address: str, voice: Voice) -> None:

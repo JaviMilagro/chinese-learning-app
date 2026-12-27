@@ -103,7 +103,8 @@ def finish_talk(
 ) -> TalkFinished:
     turns = [turn.model_dump() for turn in body.turns]
     row = talk.finish(db, voice, user, id, body.conversationId, turns)
-    after.add_task(talk.delete_processed, db, voice, id)
+    if row["processing"]:
+        after.add_task(talk.delete_processed, db, voice, id)
     after.add_task(talk.delete_left_over, db, voice, user, id)
     if len(coaching.learner_turns(row["turns"])) < 2:
         return TalkFinished(reason="too_short")

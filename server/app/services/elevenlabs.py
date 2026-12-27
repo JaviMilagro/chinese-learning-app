@@ -6,8 +6,8 @@ HSK Speaking's, with the model Scribe v3:
 https://elevenlabs.io/docs/api-reference/speech-to-text/convert
 https://elevenlabs.io/docs/api-reference/speech-to-text/delete
 
-The real service was first called on 27 Dec 2026. The tests answer as it did then, and as the reference says where it was
-not seen.
+The real service was first called on 27 Dec 2026. The tests answer as it did then, and as the reference says where
+it was not seen.
 """
 
 import logging

@@ -270,7 +270,8 @@ def finish(
         # Still not finished: a start added a call while this counted them.
         if row is None or row["duration_seconds"] is None:
             raise ProviderError
-    return row
+    # Now, so that it is done even when what follows fails; what is still being processed is for delete_processed.
+    return row | {"processing": _delete_calls(db, voice, row)}
 
 
 def under_way(db: Supabase, user: UUID, session: UUID) -> None:
@@ -378,10 +379,10 @@ def _delete_calls(db: Supabase, voice: ElevenLabs | None, row: dict[str, Any]) -
 
 
 def delete_processed(db: Supabase, voice: ElevenLabs | None, session: UUID) -> None:
-    """Run after the answer of a finish: deletes the talk's calls, waiting for one ElevenLabs is still processing. What
-    is left after the last try is left to delete_left_over, and to the agent's own retention.
+    """Run after the answer of a finish that found a call still being processed: waits for it and deletes it. What is
+    left after the last try is left to delete_left_over, and to the agent's own retention.
     """
-    for wait in (0, *LATER):
+    for wait in LATER:
         pause(wait)
         try:
             row = _talk_of(db, session)
