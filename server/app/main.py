@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import errors
 from app.auth import TokenVerifier, signed_in
-from app.routers import account
+from app.routers import account, mock
 from app.services.supabase import Supabase
 from app.settings import Settings
 
@@ -34,5 +34,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Feature routers are registered here, with app.include_router(...); they are signed-in only. A router takes
     # what it needs as UserId, Database and AppSettings.
     app.include_router(account.router)
+    app.include_router(mock.router)
 
     return app
