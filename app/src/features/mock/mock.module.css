@@ -69,6 +69,132 @@
   border-radius: var(--radius-control);
 }
 
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* The entries of a matching bank: pictures and words three to a row, two where
+   large text leaves a word no room in a third. */
+.bank {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(4.2em, calc((100% - 16px) / 3)), 1fr)
+  );
+  gap: 8px;
+}
+
+.replies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.entry {
+  composes: option from "../../ui/QuizOption.module.css";
+}
+
+/* The letter over what it stands for; beside it for a reply. */
+.bank > .entry {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  text-align: center;
+}
+
+.replies > .entry {
+  gap: 4px 10px;
+  min-height: var(--tap);
+  padding: 4px 10px;
+}
+
+/* Beside its letter where there is room, and under it with large text. */
+.replies > .entry > [lang="zh-CN"] {
+  flex: 1 1 7em;
+  min-width: 0;
+}
+
+.bank img {
+  min-width: 0;
+  max-width: 100%;
+  max-height: max(56px, calc((100dvh - 500px) / 2));
+  border-radius: var(--radius-control);
+}
+
+.used {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--secondary-text);
+}
+
+.replies .used {
+  margin-inline-start: auto;
+}
+
+.unseen {
+  composes: unseen from "../../ui/shared.module.css";
+}
+
+/* Large text: the space after a word that ends a line has its room. */
+.card > p[lang="zh-CN"] {
+  padding-inline-end: 0.2em;
+}
+
+.number {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--secondary-text);
+}
+
+.strip {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.jump {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jump[data-answered="true"] {
+  background: var(--accent-soft);
+}
+
+.jump[aria-current="page"] {
+  border: 3px solid var(--action);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Large text puts one under the other rather than breaking a word. */
+.foot > button {
+  min-width: min-content;
+  overflow-wrap: normal;
+}
+
 .note {
   composes: card from "../../ui/shared.module.css";
   margin: 0;
