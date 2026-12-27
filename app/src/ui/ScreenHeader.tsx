@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useScreenHeading } from "./focus";
 import styles from "./Header.module.css";
 import { HeaderRow, type HeaderProps } from "./HeaderRow";
@@ -11,7 +12,7 @@ export function ScreenHeader({
 }: HeaderProps & {
   // Above the title: the section's name in Chinese with its pinyin, or another
   // line with its language named.
-  label?: string;
+  label?: ReactNode;
   labelLang?: string;
   title: string;
   // The page's name, where the title alone would not say which page it is.

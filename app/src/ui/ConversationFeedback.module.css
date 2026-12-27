@@ -13,6 +13,13 @@
   composes: listHead from "./shared.module.css";
 }
 
+/* The list head sets no size, which leaves a heading at the browser's own. */
+.head h2 {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--accent-text);
+}
+
 .body h2,
 .body p {
   margin: 0;
@@ -44,15 +51,20 @@ ul.list {
   gap: 4px;
 }
 
-.wrong,
 .small {
   font-size: 13px;
   color: var(--secondary-text);
 }
 
+.wrong {
+  font-size: 13px;
+  color: var(--tone-text);
+}
+
 .right {
   font-size: 17px;
   font-weight: 600;
+  color: var(--tone-text, var(--text));
 }
 
 .small {

@@ -2,6 +2,8 @@
 // or sent, and what can then be done. Every state of trouble has a way on.
 
 import { useEffect, useState } from "react";
+import { clockTime } from "../../lib/format";
+import { once } from "../../lib/once";
 import { Button } from "../../ui/Button";
 import { Notice } from "../../ui/focus";
 import styles from "./speaking.module.css";
@@ -23,12 +25,6 @@ const SAID: Record<Exclude<Trouble, "cap">, string> = {
   none: "No microphone was found. Connect one, then try again.",
   busy: "The microphone is busy. End your call or close the app that uses it, then try again.",
   unsupported: "This browser cannot record. Try another browser.",
-};
-
-// The button that appears where another was takes no second tap of a double
-// tap.
-export const once = (act: () => void) => (clicks: number) => {
-  if (clicks <= 1) act();
 };
 
 // How long a sending takes before the learner is told, and offered a way out.
@@ -54,13 +50,6 @@ export function SlowSending({ onCancel }: { onCancel: () => void }) {
     </>
   );
 }
-
-// A time on the learner's clock.
-export const clockTime = (at: string) =>
-  new Date(at).toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
 // The day's limit, and when it opens again. It follows UTC, so no day is named
 // where the time is not known.

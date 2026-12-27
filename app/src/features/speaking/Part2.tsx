@@ -9,7 +9,7 @@ import { Notice } from "../../ui/focus";
 import { Loading, SLOW_MS } from "../../ui/Loading";
 import { SpeakingCard } from "./SpeakingCard";
 import styles from "./speaking.module.css";
-import { once } from "./Trouble";
+import { once } from "../../lib/once";
 import { useAnswers, type Answer } from "./useAnswers";
 import { useRecording, type Send } from "./useRecording";
 

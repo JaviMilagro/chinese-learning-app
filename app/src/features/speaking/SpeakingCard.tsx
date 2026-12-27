@@ -11,7 +11,8 @@ import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionTimer } from "../../ui/SectionTimer";
 import styles from "./speaking.module.css";
 import { StepsContext } from "./steps";
-import { once, SlowSending, TroublePanel } from "./Trouble";
+import { once } from "../../lib/once";
+import { SlowSending, TroublePanel } from "./Trouble";
 import type { Heard, useRecording } from "./useRecording";
 
 const CHINESE = ["听后重复", "看图说话", "回答问题"];

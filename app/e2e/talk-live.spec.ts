@@ -1,7 +1,13 @@
 // A talk in a real browser (docs/talk-to-me.md §4.2), with a stand-in for
 // ElevenLabs' SDK and for the server.
 
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import {
+  expect,
+  test,
+  type BrowserContext,
+  type Page,
+  type Route,
+} from "@playwright/test";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { builtApp } from "./built";
@@ -30,33 +36,44 @@ const sdk = (turns: number) => `export const Conversation = {
   },
 };`;
 
-async function standIns(context: BrowserContext, turns = 2) {
+type Answer = (route: Route) => Promise<void> | void;
+const headers = { "access-control-allow-origin": "*" };
+const answers =
+  (json: unknown, status = 200): Answer =>
+  (route) =>
+    route.fulfill({ json, status, headers });
+
+// `finished` answers the finish of a talk: too short, unless said otherwise.
+async function standIns(
+  context: BrowserContext,
+  turns = 2,
+  finished: Answer = answers({ feedback: null, reason: "too_short" }),
+) {
   await signedIn(context);
   await context.route("**/.vite/deps/@elevenlabs_client.js*", (route) =>
     route.fulfill({ body: sdk(turns), contentType: "text/javascript" }),
   );
-  const headers = { "access-control-allow-origin": "*" };
   await context.route("https://api.test/health", (route) =>
     route.fulfill({ json: { ok: true, open: ["talk"] }, headers }),
   );
   const finishes: unknown[] = [];
   await context.route("https://api.test/talk/sessions**", (route) => {
-    const finish = route.request().url().endsWith("/finish");
-    if (finish) finishes.push(route.request().postDataJSON());
+    if (route.request().url().endsWith("/finish")) {
+      finishes.push(route.request().postDataJSON());
+      return finished(route);
+    }
     return route.fulfill({
       headers,
-      json: finish
-        ? { feedback: null, reason: "too_short" }
-        : {
-            sessionId: "2b6f0cc9-0c4f-4b8e-9f0e-6a3f5d1b7c11",
-            connection: {
-              conversationToken: "stand-in",
-              dynamicVariables: {},
-              firstMessage: "你好！今天天气不错，你准备做什么？",
-              speed: 1,
-            },
-            maxSeconds: 300,
-          },
+      json: {
+        sessionId: "2b6f0cc9-0c4f-4b8e-9f0e-6a3f5d1b7c11",
+        connection: {
+          conversationToken: "stand-in",
+          dynamicVariables: {},
+          firstMessage: "你好！今天天气不错，你准备做什么？",
+          speed: 1,
+        },
+        maxSeconds: 300,
+      },
     });
   });
   return finishes;
@@ -79,6 +96,10 @@ test("from the start screen to a talk and back, and the talk is finished", async
   await button(page, "Mute").click();
   await expect(page.getByRole("status")).toHaveText("Muted");
   await button(page, "End").click();
+  await expect(
+    page.getByText("Chat was too short for feedback."),
+  ).toBeVisible();
+  await button(page, "Back to Talk To Me").first().click();
   await expect(button(page, "Start talking")).toBeVisible();
   expect(new URL(page.url()).pathname).toBe("/talk");
   await expect.poll(() => finishes).toHaveLength(1);
@@ -117,6 +138,132 @@ for (const width of [320, 390])
         fullPage: true,
       });
     });
+
+const MADE = {
+  sessionId: "2b6f0cc9-0c4f-4b8e-9f0e-6a3f5d1b7c11",
+  topic: null,
+  level: 3,
+  durationSeconds: 220,
+  turnCount: 8,
+  learnerTurnCount: 4,
+  takeaway: "You kept the conversation about your weekend going.",
+  grammarUsed: [
+    {
+      grammarId: "G3-001",
+      pattern: "因为…… 所以…… (yīnwèi…… suǒyǐ……)",
+      note: "You gave your reason clearly.",
+    },
+  ],
+  fixes: [
+    {
+      id: "fix1",
+      wrongZh: "我吃了两个米饭",
+      wrongPy: "wǒ chī le liǎng ge mǐfàn",
+      rightZh: "我吃了两碗米饭",
+      rightPy: "wǒ chī le liǎng wǎn mǐfàn",
+      note: "Rice comes in bowls: 碗 (wǎn).",
+      grammarId: null,
+    },
+  ],
+  practicePhrases: [
+    {
+      id: "pr1",
+      word: "饭馆",
+      pinyin: "fànguǎn",
+      reasonTag: "hesitated",
+      note: "Say it in one go.",
+    },
+  ],
+  words: [
+    { word: "饭馆", pinyin: "fànguǎn", level: 2, meanings: ["restaurant"] },
+    { word: "菜单", pinyin: "càidān", level: 3, meanings: ["menu"] },
+  ],
+};
+
+// Each state of the screen after a talk, on a phone (talk-to-me.md §4.3, §8).
+const AFTER: [string, Answer, string][] = [
+  ["waiting", () => new Promise(() => {}), "Getting your feedback."],
+  [
+    "made",
+    answers({ feedback: MADE }),
+    "You kept the conversation about your weekend going.",
+  ],
+  [
+    "no-fixes",
+    answers({ feedback: { ...MADE, fixes: [] } }),
+    "No fixes needed — smooth conversation!",
+  ],
+  [
+    "too-short",
+    answers({ feedback: null, reason: "too_short" }),
+    "Chat was too short for feedback.",
+  ],
+  [
+    "used-up",
+    answers({ feedback: null, reason: "cap_reached" }),
+    "Today's feedback is used up.",
+  ],
+  [
+    "failed",
+    answers({ error: { code: "provider_unavailable" } }, 503),
+    "The feedback could not be made.",
+  ],
+  ["offline", (route) => route.abort(), "You are offline."],
+  [
+    "signed-out",
+    answers({ error: { code: "not_signed_in" } }, 401),
+    "Please sign in again.",
+  ],
+];
+
+for (const [state, finished, says] of AFTER)
+  test(`after a talk: ${state}`, async ({ page, context }, info) => {
+    await standIns(context, 2, finished);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await start(page);
+    await expect(page.getByRole("listitem")).toHaveCount(2);
+    if (state === "offline") await context.setOffline(true);
+    await button(page, "End").click();
+    await expect(page.getByText(says)).toBeVisible();
+    await expect(button(page, "Reload")).toHaveCount(0);
+    await fits(page);
+    await page.screenshot({
+      path: info.outputPath(`after-${state}.png`),
+      fullPage: true,
+    });
+  });
+
+test("a finish that failed is not taken over by a second tab", async ({
+  page,
+  context,
+}) => {
+  let up = false;
+  const finishes = await standIns(context, 2, (route) =>
+    up
+      ? answers({ feedback: null, reason: "too_short" })(route)
+      : answers({ error: { code: "provider_unavailable" } }, 503)(route),
+  );
+  await start(page);
+  await expect(page.getByRole("listitem")).toHaveCount(2);
+  await button(page, "End").click();
+  await expect(page.getByText("The feedback could not be made.")).toBeVisible();
+  up = true;
+  const other = await context.newPage();
+  await other.goto("/talk");
+  await expect(button(other, "Start talking")).toBeVisible();
+  // Its sending of the kept talks has had its turn.
+  await other.evaluate(() =>
+    navigator.locks.request("talk-kept", () => undefined),
+  );
+  expect(finishes).toHaveLength(1);
+  await other.close();
+  await button(page, "Try again").click();
+  await expect(
+    page.getByText("Chat was too short for feedback."),
+  ).toBeVisible();
+  expect(finishes).toHaveLength(2);
+  expect(finishes[1]).toEqual(finishes[0]);
+});
 
 // Twenty turns: only they scroll, and nothing is scrolled by the test.
 for (const [width, height] of [
