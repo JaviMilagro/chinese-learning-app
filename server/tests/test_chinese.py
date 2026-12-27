@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.services.chinese import has_hanzi, has_id, listed, paired, toned, toned_brackets, without_ids
+from app.services.chinese import has_hanzi, has_id, listed, numbered_pinyin, paired, toned, toned_brackets, without_ids
 
 
 @pytest.mark.parametrize(
@@ -129,3 +129,19 @@ def test_a_word_comes_from_the_syllabus_with_the_reading_given() -> None:
     long, grow = listed("长", "cháng"), listed("长", "zhǎng")
     assert long and grow and long["pinyin"] != grow["pinyin"]
     assert listed("踢足球赛", "tī") is None
+
+
+@pytest.mark.parametrize(
+    "sentence, numbered",
+    [
+        ("Say ni3 again.", True),
+        ("Nihao3", True),
+        ("hǎo3", True),
+        ("lv4 and nü3", True),
+        ("我3点起床", False),
+        ("Good HSK3 words", False),
+        ("A 2 and room 12", False),
+    ],
+)
+def test_a_tone_number_is_one_after_pinyin(sentence: str, numbered: bool) -> None:
+    assert numbered_pinyin(sentence) is numbered

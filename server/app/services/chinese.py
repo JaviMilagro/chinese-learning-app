@@ -45,6 +45,20 @@ def toned(pinyin: str) -> bool:
     return bool(syllables) and "".join(syllables) == letters and LIGHT.issuperset(syllables)
 
 
+# Latin letters and the number after them, the letters in one piece.
+NUMBERED = re.compile("(?<![A-Za-zÀ-ɏ])([A-Za-zÀ-ɏ]+)[1-5]")
+
+
+def numbered_pinyin(text: str) -> bool:
+    """Whether a sentence has pinyin with a tone number, as "ni3". A digit after Chinese, or after letters that are
+    not pinyin, as in "HSK3", is none."""
+    for found in NUMBERED.finditer(text):
+        letters = found[1].lower()
+        if "".join(SYLLABLE.findall(letters)) == letters:
+            return True
+    return False
+
+
 def has_hanzi(text: str) -> bool:
     """Whether there is any Chinese in it."""
     return re.search(f"[{HANZI}]", text) is not None

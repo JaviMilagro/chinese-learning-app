@@ -32,8 +32,9 @@ from app.settings import Settings
 
 # As much of a talk as is sent, counted from its end.
 SAID_LIMIT = 20_000
-# What the model reads where the learner's name was said.
+# What the model reads where the learner's name was said, and the pinyin it gives it.
 SOMEONE = "同学"
+SOMEONE_PINYIN = re.compile("t[óo]ng ?xu[ée]", re.IGNORECASE)
 # What to correct and how to say it at each level (docs/talk-to-me.md §5.1).
 LEVEL_RULES = {
     1: "Correct only what blocks the meaning and let small slips pass. Explain in very simple English, with no grammar "
@@ -153,11 +154,12 @@ def _shown(text: str) -> str:
     """A sentence as the learner may see it: empty when a grammar id, a tone number or pinyin without its tones is left
     in it."""
     text = without_ids(text)
-    return text if not chinese.TONE_NUMBERS.search(text) and chinese.toned_brackets(text) else ""
+    return text if not chinese.numbered_pinyin(text) and chinese.toned_brackets(text) else ""
 
 
-def _unnamed(data: Any, name: str) -> Any:
-    """The text, or all the text inside, without the learner's name or a part of it: the model is not told it."""
+def _name_pattern(name: str) -> re.Pattern[str] | None:
+    """Finds the learner's name or a part of it. A name of one Chinese character is left alone: it stands inside other
+    words, as 安 in 安静."""
     # A Latin name is not looked for inside a longer word: "Li" is no part of "like".
     parts = sorted({name, *(part for part in name.split() if len(part) > 1)}, key=len, reverse=True)
     letter = "A-Za-zÀ-ɏ"
@@ -166,11 +168,18 @@ def _unnamed(data: Any, name: str) -> Any:
         + re.escape(part)
         + (f"(?![{letter}])" if re.search(f"[{letter}]$", part) else "")
         for part in parts
+        if len(part) > 1 or (part and not chinese.has_hanzi(part))
     )
+    return re.compile(found, re.IGNORECASE) if found else None
+
+
+def _unnamed(data: Any, name: str) -> Any:
+    """The text, or all the text inside, without the learner's name: the model is not told it."""
+    pattern = _name_pattern(name)
 
     def replaced(value: Any) -> Any:
         if isinstance(value, str):
-            return re.sub(found, SOMEONE, value, flags=re.IGNORECASE)
+            return pattern.sub(SOMEONE, value) if pattern else value
         if isinstance(value, list):
             return [replaced(one) for one in value]
         if isinstance(value, dict):
@@ -178,6 +187,48 @@ def _unnamed(data: Any, name: str) -> Any:
         return value
 
     return replaced(data)
+
+
+def _as_said(text: str, name: str) -> str | None:
+    """The name as it was said in the text. None when it was not, or when the text says 同学 itself, which could then
+    not be told from the name."""
+    pattern = _name_pattern(name)
+    found = pattern.search(text) if pattern and SOMEONE not in text else None
+    return found[0] if found else None
+
+
+def _named(text: str, said_as: str | None) -> str:
+    """With the name back where the model wrote what stood for it."""
+    if said_as is None:
+        return text
+    return SOMEONE_PINYIN.sub(lambda _: said_as, text.replace(SOMEONE, said_as))
+
+
+def _restored(checked: dict[str, Any], turns: list[dict[str, Any]], name: str) -> dict[str, Any]:
+    """The checked feedback with the learner's name in place of what the model read for it. A correction follows the
+    turn it is of; the other sentences, the whole talk."""
+    whole = _as_said("\n".join(turn["zh"] for turn in turns), name)
+    own = learner_turns(turns)
+
+    def of_fix(fix: NumberedFix) -> NumberedFix:
+        wrong = _bare(fix.wrongZh)
+        turn = next((turn for turn in own if wrong in _bare(_unnamed(turn, name))), "")
+        said_as = _as_said(turn, name)
+        texts = ("wrongZh", "wrongPy", "rightZh", "rightPy", "note")
+        return fix.model_copy(update={field: _named(getattr(fix, field), said_as) for field in texts})
+
+    return {
+        "takeaway": _named(checked["takeaway"], whole),
+        "grammarUsed": [
+            use.model_copy(update={"pattern": _named(use.pattern, whole), "note": _named(use.note, whole)})
+            for use in checked["grammarUsed"]
+        ],
+        "fixes": [of_fix(fix) for fix in checked["fixes"]],
+        "practicePhrases": [
+            item.model_copy(update={"note": _named(item.note, whole)}) for item in checked["practicePhrases"]
+        ],
+        "words": checked["words"],
+    }
 
 
 def _bare(text: str) -> str:
@@ -205,7 +256,7 @@ def _corrects(fix: Fix, said: list[str]) -> bool:
 
 def check(draft: Draft, said: list[str]) -> dict[str, Any]:
     """docs/contracts/api.md, rule 7: drops what fails, and takes the level of a word from the syllabus. `said` is
-    what the learner said, turn by turn."""
+    what the learner said, turn by turn, as the model read it."""
     ids = grammar_ids()
     used = [
         use.model_copy(update={"pattern": pattern, "note": _shown(use.note)})
@@ -322,7 +373,7 @@ def _make(
         durationSeconds=row["duration_seconds"],
         turnCount=len(turns),
         learnerTurnCount=len(said),
-        **check(draft, said),
+        **_restored(check(draft, learner_turns(_unnamed(turns, name))), turns, name),
     )
     stored: dict[str, object] = {"feedback": feedback.model_dump(mode="json")}
     keep(lambda: db.update(TABLE, stored, id=f"eq.{session}", feedback="is.null"))
