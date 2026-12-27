@@ -61,6 +61,17 @@ class Settings(BaseSettings):
     cap_speaking_feedback: Cap = 3
     cap_tts_characters: Cap = 1000
 
+    # A key or an id left blank is none.
+    @field_validator("elevenlabs_api_key", "anthropic_api_key")
+    @classmethod
+    def stripped_key(cls, value: SecretStr) -> SecretStr:
+        return SecretStr(value.get_secret_value().strip())
+
+    @field_validator("elevenlabs_agent_id", "elevenlabs_voice_id")
+    @classmethod
+    def stripped_id(cls, value: str) -> str:
+        return value.strip()
+
     @property
     def open_sections(self) -> list[Section]:
         """What GET /health tells the app: only whether each is set, never a value."""

@@ -2,7 +2,8 @@
 
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { useOpenSections } from "./open";
+import { TIMEOUT_MS } from "./account";
+import { useOpenSections, useSpeakingOpen } from "./open";
 
 // Each test starts the app anew: with a server of its own.
 let run = 0;
@@ -84,6 +85,53 @@ test("a failed read is made again when the connection returns", async () => {
     expect(sections.current).toEqual(["marking"]);
   });
   expect(asked).toHaveLength(2);
+});
+
+test("a server that never answers is given up, and asked again", async () => {
+  const limit = new AbortController();
+  const timeout = vi
+    .spyOn(AbortSignal, "timeout")
+    .mockReturnValue(limit.signal);
+  const sent: (RequestInit | undefined)[] = [];
+  vi.stubGlobal("fetch", (_: string, init?: RequestInit) => {
+    sent.push(init);
+    return new Promise<Response>((_, reject) => {
+      init?.signal?.addEventListener("abort", () => {
+        reject(new DOMException("aborted", "TimeoutError"));
+      });
+    });
+  });
+  open();
+  // A redirect could end on another's answer.
+  expect(sent[0]?.redirect).toBe("error");
+  expect(timeout).toHaveBeenCalledWith(TIMEOUT_MS);
+  act(() => {
+    limit.abort();
+  });
+  await settle();
+  act(() => {
+    window.dispatchEvent(new Event("online"));
+  });
+  expect(sent).toHaveLength(2);
+});
+
+test("whether speaking can be used is not known before the answer", async () => {
+  says("speaking");
+  const hsk3 = renderHook(() => useSpeakingOpen(3)).result;
+  const hsk2 = renderHook(() => useSpeakingOpen(2)).result;
+  expect([hsk3.current, hsk2.current]).toEqual([undefined, false]);
+  await waitFor(() => {
+    expect(hsk3.current).toBe(true);
+  });
+  expect(hsk2.current).toBe(false);
+});
+
+test("no answer and nothing kept is closed", async () => {
+  answer = () => Promise.reject(new TypeError("Failed to fetch"));
+  const hsk3 = renderHook(() => useSpeakingOpen(3)).result;
+  await waitFor(() => {
+    expect(hsk3.current).toBe(false);
+  });
 });
 
 test("with no server set, nothing is asked", async () => {

@@ -171,6 +171,11 @@ AGENT: dict[str, Any] = {"elevenlabs_agent_id": "agent-private", "elevenlabs_voi
         (AGENT | {"elevenlabs_api_key": "xi-private", "speaking_open": "true"}, []),
         ({"speaking_open": "true"}, []),
         ({}, []),
+        # Blank is not set.
+        (KEYS | AGENT | {"anthropic_api_key": " ", "speaking_open": "true"}, []),
+        (KEYS | AGENT | {"elevenlabs_api_key": " ", "speaking_open": "true"}, ["marking"]),
+        (KEYS | AGENT | {"elevenlabs_agent_id": " "}, ["marking"]),
+        (KEYS | AGENT | {"elevenlabs_voice_id": " "}, ["marking"]),
     ],
 )
 def test_health_names_the_open_sections(settings: dict[str, Any], sections: list[str]) -> None:
@@ -179,3 +184,10 @@ def test_health_names_the_open_sections(settings: dict[str, Any], sections: list
     # Without a token, and with no value of a setting in it.
     assert response.json() == {"ok": True, "open": sections}
     assert "private" not in response.text
+
+
+def test_speaking_is_closed_unless_someone_opens_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("SPEAKING_OPEN", raising=False)
+    given = NOTHING | KEYS
+    del given["speaking_open"]
+    assert "speaking" not in Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, **given).open_sections

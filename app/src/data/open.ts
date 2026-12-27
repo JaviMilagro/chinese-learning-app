@@ -4,6 +4,7 @@
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { Health } from "../lib/api-types";
+import { byId } from "../lib/levels";
 import { TIMEOUT_MS } from "./account";
 import { apiUrl } from "./supabase";
 
@@ -13,6 +14,14 @@ const KEY = "open-sections";
 const listeners = new Set<() => void>();
 // The server that has answered, or is being asked, since the app started.
 let asked: string | undefined;
+// The server whose last asking brought nothing.
+let silent: string | undefined;
+
+const tellAll = () => {
+  listeners.forEach((tell) => {
+    tell();
+  });
+};
 
 async function ask() {
   const base = apiUrl();
@@ -28,12 +37,12 @@ async function ask() {
     if (!response.ok || !Array.isArray(body?.open))
       throw new Error("no answer");
     localStorage.setItem(KEY, JSON.stringify(body.open));
-    listeners.forEach((tell) => {
-      tell();
-    });
+    tellAll();
   } catch {
     // Asked again when the connection returns, or by the next screen.
     asked = undefined;
+    silent = base;
+    tellAll();
   }
 }
 
@@ -44,10 +53,17 @@ function subscribe(tell: () => void) {
   };
 }
 
-const kept = () => localStorage.getItem(KEY) ?? "[]";
+// What is known: the answer kept, or none open once there is none to wait for.
+// Null while the first answer may still come.
+function known() {
+  const answer = localStorage.getItem(KEY);
+  if (answer) return answer;
+  const base = apiUrl();
+  return !base || silent === base ? "[]" : null;
+}
 
-// None until the server has once said so.
-export function useOpenSections(): readonly Section[] {
+// Undefined until it is known which sections are open.
+function useKnownSections(): readonly Section[] | undefined {
   useEffect(() => {
     const online = () => {
       void ask();
@@ -58,6 +74,24 @@ export function useOpenSections(): readonly Section[] {
       window.removeEventListener("online", online);
     };
   }, []);
-  const text = useSyncExternalStore(subscribe, kept);
-  return useMemo(() => JSON.parse(text) as Section[], [text]);
+  const text = useSyncExternalStore(subscribe, known);
+  return useMemo(
+    () => (text === null ? undefined : (JSON.parse(text) as Section[])),
+    [text],
+  );
+}
+
+const NONE: readonly Section[] = [];
+
+// None until the server has once said so.
+export const useOpenSections = (): readonly Section[] =>
+  useKnownSections() ?? NONE;
+
+// Whether HSK Speaking can be used at `level`: the server has it open, and HSK 1
+// and 2 have no speaking test. Undefined while that is not known.
+export function useSpeakingOpen(level: number | null | undefined) {
+  const sections = useKnownSections();
+  if (!level) return undefined;
+  if (byId(level).exam.speaking === null) return false;
+  return sections?.includes("speaking");
 }

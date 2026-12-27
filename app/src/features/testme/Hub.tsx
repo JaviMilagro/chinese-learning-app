@@ -3,7 +3,7 @@
 import type { ComponentType } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { setLevel, useProfile } from "../../data/functions";
-import { useOpenSections } from "../../data/open";
+import { useSpeakingOpen } from "../../data/open";
 import { HubHeader } from "../../ui/HubHeader";
 import { Loading } from "../../ui/Loading";
 import { SectionBackground } from "../../ui/SectionBackground";
@@ -29,7 +29,7 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
   const [params, setParams] = useSearchParams();
   const tab = TABS.find(({ id }) => id === params.get("tab"))?.id ?? "quiz";
   const level = profile?.hskLevel;
-  const speakingOpen = useOpenSections().includes("speaking");
+  const speakingOpen = useSpeakingOpen(level);
   const silent = level ? !hasSpeakingTest(level) : false;
   // In place, so that Back leaves the hub.
   const change = (
@@ -77,7 +77,7 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
             <QuizTab key={level} level={level} change={change} />
           ) : tab === "mock" ? (
             <Mock level={level} />
-          ) : speakingOpen && !silent ? (
+          ) : speakingOpen ? (
             <Speaking level={level} />
           ) : (
             <SpeakingLater level={level} />
