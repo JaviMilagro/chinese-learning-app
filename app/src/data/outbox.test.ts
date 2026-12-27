@@ -40,7 +40,7 @@ beforeEach(() => {
   userId = `user-${String(++user)}`;
   log.length = 0;
   answers = {};
-  send.mockClear();
+  send.mockReset();
 });
 afterEach(() => {
   for (const box of opened.splice(0)) box.close();
@@ -587,4 +587,207 @@ test("the connection coming back during a send retries it at once", async () => 
   await idle();
   fail();
   await until(() => slow.mock.calls.length === 2);
+});
+
+// Mocks (docs/contracts/app.md, A finished mock).
+const aMock = (name: string): Write => ({
+  fn: "submit_mock",
+  args: { p: name },
+});
+const mocksSent = () =>
+  send.mock.calls.flatMap(([one]) =>
+    one.fn === "submit_mock" ? [one.args.p] : [],
+  );
+// One mock that the server does not take, on fake timers.
+async function waitingMock() {
+  fakeTimers();
+  answers = { submit_mock: "retry" };
+  const box = await outbox();
+  await box.add(aMock("one"));
+  await idle();
+  expect(sends()).toBe(1);
+  return box;
+}
+
+// A mock that fails after the outbox was empty waits no longer than the first.
+async function newMockIsSoonTriedAgain(
+  box: Awaited<ReturnType<typeof outbox>>,
+) {
+  answers = { submit_mock: "retry" };
+  await box.add(aMock("two"));
+  await idle();
+  const before = sends();
+  await pass(FIRST_RETRY_MS);
+  expect(sends()).toBe(before + 1);
+}
+
+async function aMockAdded(name: string) {
+  const box = opened.at(-1);
+  await box?.add(aMock(name));
+  await idle();
+}
+
+test("a mock is tried again later each time, up to a cap", async () => {
+  await waitingMock();
+  let wait = FIRST_RETRY_MS;
+  for (let tries = 2; tries <= 11; tries++) {
+    await pass(wait - 1);
+    expect(sends()).toBe(tries - 1);
+    await pass(1);
+    expect(sends()).toBe(tries);
+    wait = Math.min(wait * 2, LAST_RETRY_MS);
+  }
+  expect(wait).toBe(LAST_RETRY_MS);
+});
+
+test("flush sends a waiting mock at once", async () => {
+  const box = await waitingMock();
+  await box.flush();
+  expect(sends()).toBe(2);
+});
+
+test("the connection coming back sends a waiting mock at once", async () => {
+  await waitingMock();
+  for (const wait of [1, 2, 4]) await pass(wait * FIRST_RETRY_MS);
+  network.dispatchEvent(new Event("online"));
+  await idle();
+  expect(sends()).toBe(5);
+  // And the wait is short again.
+  await pass(FIRST_RETRY_MS);
+  expect(sends()).toBe(6);
+});
+
+test("a mock that gets through makes the next wait short", async () => {
+  const box = await waitingMock();
+  for (const wait of [1, 2, 4]) await pass(wait * FIRST_RETRY_MS);
+  answers = {};
+  await pass(8 * FIRST_RETRY_MS);
+  expect(await box.unsent()).toEqual([]);
+  await newMockIsSoonTriedAgain(box);
+});
+
+test("a mock that gets through shortens the wait of one still waiting", async () => {
+  await waitingMock();
+  for (const wait of [1, 2, 4]) await pass(wait * FIRST_RETRY_MS);
+  send.mockResolvedValueOnce({ outcome: "sent" });
+  await aMockAdded("two");
+  // The clock already set runs out, and the next is short.
+  await pass(8 * FIRST_RETRY_MS);
+  const before = sends();
+  await pass(2 * FIRST_RETRY_MS);
+  expect(sends()).toBe(before + 1);
+});
+
+test("a queue without the waiting mock makes the next wait short", async () => {
+  const box = await waitingMock();
+  for (const wait of [1, 2, 4]) await pass(wait * FIRST_RETRY_MS);
+  // Another tab sends it.
+  answers = {};
+  const other = await outbox();
+  await other.flush();
+  other.close();
+  // This one hears of it, and its clock goes.
+  await idle();
+  expect(await box.unsent()).toEqual([]);
+  expect(vi.getTimerCount()).toBe(0);
+  await newMockIsSoonTriedAgain(box);
+});
+
+test("closing stops the mock's retry", async () => {
+  const box = await waitingMock();
+  box.close();
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+test("a new write leaves a waiting mock to its time; a new mock is sent", async () => {
+  const box = await waitingMock();
+  await box.add(write("a"));
+  await idle();
+  expect(log).toEqual(["submit_mock", "a"]);
+  await box.add(aMock("two"));
+  await idle();
+  expect(mocksSent()).toEqual(["one", "two"]);
+  // One clock for both.
+  await pass(FIRST_RETRY_MS);
+  expect(mocksSent()).toEqual(["one", "two", "one", "two"]);
+});
+
+// Two mocks queued on a server that takes `ms` to answer a mock, and a read
+// asked for behind them: whether it has run, and what was sent.
+async function readBehind(ms: number, answer: Answer) {
+  fakeTimers();
+  answers = { submit_mock: "retry" };
+  const first = await outbox();
+  await first.add(aMock("one"));
+  await first.add(aMock("two"));
+  await idle();
+  first.close();
+  send.mockImplementation((one) => {
+    log.push(String(one.args.p));
+    return new Promise((done) => setTimeout(done, ms, answer));
+  });
+  send.mockClear();
+  log.length = 0;
+  const box = await outbox();
+  let read = false;
+  void box.replace(() => {
+    read = true;
+    return Promise.resolve({ profile: null, rows: [] });
+  });
+  await idle();
+  return { read: () => read };
+}
+
+test("a read waits for one round, each mock in it once", async () => {
+  const { read } = await readBehind(10_000, { outcome: "retry" });
+  await pass(10_000);
+  expect(read()).toBe(false);
+  // The first one's retry time came long ago, and does not send it again.
+  await pass(10_000);
+  expect(read()).toBe(true);
+  expect(log.slice(0, 2)).toEqual(["one", "two"]);
+});
+
+test("a mock that gets no answer ends the round", async () => {
+  const { read } = await readBehind(SEND_TIMEOUT_MS + 1, { outcome: "sent" });
+  await pass(SEND_TIMEOUT_MS);
+  expect(read()).toBe(true);
+  expect(log).toEqual(["one"]);
+  // Both wait for the same time.
+  await pass(FIRST_RETRY_MS);
+  expect(log).toEqual(["one", "one"]);
+});
+
+test("a send told that nothing came back ends the round too", async () => {
+  const { read } = await readBehind(1000, {
+    outcome: "retry",
+    unanswered: true,
+  });
+  await pass(1000);
+  expect(read()).toBe(true);
+  expect(log).toEqual(["one"]);
+});
+
+test("a mock whose answer cannot be stored waits longer each time", async () => {
+  fakeTimers();
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- called with the store
+  const real = IDBObjectStore.prototype.delete;
+  vi.spyOn(IDBObjectStore.prototype, "delete").mockImplementation(function (
+    this: IDBObjectStore,
+    key,
+  ) {
+    if (this.name === "queue") throw new Error("full");
+    return real.call(this, key);
+  });
+  const box = await outbox();
+  await box.add(aMock("one"));
+  await box.add(aMock("two"));
+  await idle();
+  // Ten minutes, in steps no longer than the shortest wait.
+  for (let step = 0; step < 300; step++) await pass(FIRST_RETRY_MS);
+  // 2, 4, 8 and so on seconds apart: nine rounds, not three hundred. The round
+  // ends at the mock that could not be stored.
+  expect(sends()).toBeLessThan(12);
+  expect(mocksSent()).not.toContain("two");
+  expect(await box.unsent()).toHaveLength(2);
 });

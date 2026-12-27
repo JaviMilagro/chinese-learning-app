@@ -38,19 +38,22 @@ test("the later sections take their minutes from the level's exam", () => {
   expect(mini.transferMin).toBe(0);
 });
 
-test("items of one bank share a page, others have one each", () => {
+test("a matching item has a page to itself, though it shares its bank", () => {
   const { sections } = paperOf(testForm);
   expect(
     sections.map((one) =>
       one.pages.map((page) => page.map((item) => item.part)),
     ),
-  ).toEqual([[["R2", "R2"]], [["W1"], ["W2"]]]);
+  ).toEqual([
+    [["R2"], ["R2"]],
+    [["W1"], ["W2"]],
+  ]);
 });
 
-test("two banks side by side are two pages", () => {
-  const bank = (number: number, stimulus: string) =>
-    item("R2", number, "read_word_bank", { stimulusId: stimulus });
-  const items = [bank(1, "one"), bank(2, "one"), bank(3, "two")];
+test("the questions on one text share a page, and two texts do not", () => {
+  const on = (number: number, stimulus: string) =>
+    item("R3", number, "read_star_mcq", { stimulusId: stimulus });
+  const items = [on(1, "one"), on(2, "one"), on(3, "two")];
   const [reading] = paperOf({ ...testForm, items }).sections;
   expect(reading?.pages.map((page) => page.length)).toEqual([2, 1]);
 });
