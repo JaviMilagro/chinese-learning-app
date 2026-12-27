@@ -717,6 +717,10 @@ test.each([
     getUserMedia.mockRejectedValueOnce(new DOMException("", name));
     await open();
     await says(said);
+    expect(document.querySelector("[data-orb]")).toHaveAttribute(
+      "data-orb",
+      "sleeping",
+    );
     expect(screen.getByText("No microphone audio is stored.")).toBeVisible();
     expect(api.startTalk).not.toHaveBeenCalled();
     expect(await openIds()).toEqual([]);
@@ -724,6 +728,36 @@ test.each([
     await says("Listening to you");
     expect(api.startTalk).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("No microphone audio is stored.")).toBeNull();
+  },
+);
+
+test.each([
+  ["the start is refused", () => vi.mocked(api.startTalk)],
+  ["the call fails", () => vi.mocked(startCall)],
+])("where %s, the microphone is let go", async (_, failing) => {
+  failing().mockRejectedValue(new Error("no"));
+  await open();
+  await says("Talk To Me could not start.");
+  await vi.waitFor(() => {
+    expect(track.stop).toHaveBeenCalled();
+  });
+  expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+});
+
+test.each([
+  ["NotFoundError", "No microphone was found."],
+  ["NotAllowedError", "Microphone access is off."],
+  ["NotReadableError", "The microphone is busy."],
+  ["InvalidStateError", "Talk To Me could not start."],
+])(
+  "a call that fails with %s says what it comes to, and is finished",
+  async (name, said) => {
+    vi.mocked(startCall).mockRejectedValue(new DOMException("", name));
+    await open();
+    await says(said);
+    await vi.waitFor(() => {
+      expect(finished()).toEqual({ conversationId: null, turns: [] });
+    });
   },
 );
 

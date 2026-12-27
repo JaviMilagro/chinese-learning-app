@@ -73,7 +73,9 @@ function Talk({
               ? tone
               : phase === "connecting"
                 ? "thinking"
-                : "idle"
+                : isMic(phase)
+                  ? "sleeping"
+                  : "idle"
           }
         />
         <p role="status" className={styles.status}>

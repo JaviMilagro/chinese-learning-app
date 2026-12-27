@@ -20,6 +20,9 @@ const clean = (text: string) =>
 const MOST_TURNS = 200;
 // The longest a talk waits for the finishes of the ones left open.
 const KEPT_WAIT_MS = 3000;
+// The call asks for the microphone again: one gone by then is said as one that
+// was never there.
+const MIC_GONE = ["NotAllowedError", "NotFoundError", "NotReadableError"];
 
 export type Phase =
   "connecting" | "live" | "ended" | "lost" | "full" | "failed" | MicTrouble;
@@ -104,8 +107,6 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
           new Promise((waited) => setTimeout(waited, KEPT_WAIT_MS)),
         ]);
       if (gone() || !(await listen())) return;
-      // Left while the browser was asking.
-      if (gone()) return;
       release = holdTalk(id);
       // Kept before the start is sent: a page that goes now has booked too.
       talk.at = Date.now();
@@ -167,7 +168,9 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     const run = start().finally(letGo);
     run.catch((error: unknown) => {
       const full = error instanceof ApiError && error.code === "cap_reached";
-      setPhase(full ? "full" : "failed");
+      const mic =
+        error instanceof DOMException && MIC_GONE.includes(error.name);
+      setPhase(full ? "full" : mic ? refusal(error) : "failed");
       // A start with no answer may have booked the time all the same.
       if (asked && !full) void finish();
       else void forget().then(release);
