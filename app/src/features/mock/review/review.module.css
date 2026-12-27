@@ -47,6 +47,43 @@ li.item {
   font-weight: 500;
 }
 
+.closedOnly {
+  composes: right;
+}
+
+.item button[aria-expanded="true"] .closedOnly {
+  display: none;
+}
+
+/* One row, which wraps when the text is large. */
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pictures > li {
+  display: flex;
+  flex: 1 1 6em;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 7.5rem;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--tone-text);
+}
+
+.pictures img {
+  width: 100%;
+  border: 3px solid var(--tone-border, transparent);
+  border-radius: var(--radius-small);
+}
+
 .item .chinese {
   font-family: var(--font-chinese);
   font-size: 16px;
