@@ -29,7 +29,6 @@ export function SaveAll({
   onSave: () => void;
 }) {
   return (
-    // Of the Dock's list, so that it is kept above the docked buttons.
     <div className={styles.all}>
       <Button
         variant="secondary"

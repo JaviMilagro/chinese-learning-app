@@ -4,6 +4,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
+import { restsAboveDock } from "./tabbing";
+import { doubleText } from "./text";
 
 const ID = "00000000-0000-4000-8000-00000000000a";
 const ADDRESS = `/test/mock/results/${ID}`;
@@ -208,4 +210,23 @@ test("a written sentence shows its feedback", async ({ page }) => {
     fullPage: true,
   });
   await fitsSmallAndLarge(page);
+});
+
+test("with doubled text no control is focused behind Done", async ({
+  page,
+}) => {
+  await stored(page, final);
+  await page.route("https://supabase.test/**/writing_submissions**", (route) =>
+    route.fulfill({ json: [sentence] }),
+  );
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const [address, reads] of [
+    [ADDRESS, "223 / 300"],
+    [`${ADDRESS}/writing`, "Estimated 78 / 100"],
+  ] as const) {
+    await page.goto(address);
+    await expect(page.getByText(reads, { exact: true })).toBeVisible();
+    await doubleText(page);
+    await restsAboveDock(page, page.getByRole("button", { name: "Done" }));
+  }
 });
