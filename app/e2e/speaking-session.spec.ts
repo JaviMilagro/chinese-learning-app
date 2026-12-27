@@ -17,7 +17,11 @@ test.use({
 const press = (page: Page, name: string) =>
   page.getByRole("button", { name }).click();
 const status = (page: Page) => page.locator("p[role=status]");
-const step = (page: Page) => page.locator('[aria-current="step"]');
+// Which part of three is heard, and the header names it.
+const onPart = async (page: Page, part: number, name: string) => {
+  await expect(page.getByText(`Part ${String(part)} of 3`)).toBeAttached();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+};
 
 // Records for a moment of real time: the recorder's own clock cannot be moved.
 const speak = async (page: Page) => {
@@ -74,7 +78,7 @@ for (const width of [390, 320]) {
     page,
   }, info) => {
     await start(page, width);
-    await expect(step(page)).toHaveText("Part 1: Listen & repeat");
+    await onPart(page, 1, "Listen & repeat");
     await fits(page);
     await page.screenshot({ path: info.outputPath("part1.png") });
 
@@ -91,7 +95,7 @@ for (const width of [390, 320]) {
     await sent(page);
     await press(page, "Finish part 1");
 
-    await expect(step(page)).toHaveText("Part 2: Describe a picture");
+    await onPart(page, 2, "Describe a picture");
     // The Chinese breaks where it is punctuated, never inside a clause.
     const asked = page.getByText("请看这张照片，说一说你看到了什么。");
     expect(await breaks(asked)).toEqual(["，说"]);
@@ -113,7 +117,7 @@ for (const width of [390, 320]) {
     await sent(page);
     await press(page, "Finish part 2");
 
-    await expect(step(page)).toHaveText("Part 3: Answer questions");
+    await onPart(page, 3, "Answer questions");
     await fits(page);
     await page.screenshot({ path: info.outputPath("part3.png") });
     // Three minutes to prepare, and the answer begins with no tap.
@@ -137,7 +141,7 @@ for (const width of [390, 320]) {
     await fits(page);
     await page.screenshot({ path: info.outputPath("leave.png") });
     await press(page, "Cancel");
-    await expect(step(page)).toHaveText("Part 1: Listen & repeat");
+    await onPart(page, 1, "Listen & repeat");
     // Back with the question open leaves.
     await page.goBack();
     await expect(asked).toBeVisible();

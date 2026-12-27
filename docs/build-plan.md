@@ -128,6 +128,7 @@ What phase 5 left to look at. The flows, offline use, privacy and running costs 
 | A mock says nothing about right or wrong before its end, also in the writing box | `test-me.md` §6 |
 | A talk whose connection is lost ends in its feedback; there is no automatic retry in v1 | `talk-to-me.md` §8 |
 | After a passed HSK 3 mock, HSK 4 is the level previewed and named next, though it is coming later | `account.md` §4 |
+| The owner's six smaller changes and two privacy sentences (27 Dec 2026): no strikethrough on "You said", starters only before the first words, a three-step bar in HSK Speaking, "Practice feedback", one number of words for a level, "Estimated scores" once on writing feedback; where the name goes, and HSK Speaking under AI services | `talk-to-me.md` §4.3, §5; `test-me-speaking.md`; `test-me.md` §8; `account.md` §9, decision 8 |
 | The owner's five simpler screens (27 Dec 2026): repeated labels, Change level, the mock bar on Profile, the skills of Test Me, Finish in Recall | `simplicity-report-3.md` |
 | The small points of the fourth simplicity report were built at the end of phase 5. Those that change a drawing wait for the owner | `simplicity-report-4.md` |
 | Content data stores no derivable display text, names every picture `image` and every recording path without "id"; HSK 7–9 has no mini mock | `content.md`, `test-me.md` §2.2 |

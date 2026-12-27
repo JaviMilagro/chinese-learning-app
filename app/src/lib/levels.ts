@@ -145,7 +145,9 @@ export const levels: readonly HskLevel[] = /* @__PURE__ */ levelData.map(
     return {
       id: data.level,
       label: data.label,
-      cumulativeWords: data.officialCumulativeWords,
+      // The words the app holds up to the level, which progress counts
+      // (docs/vocabulary.md §5.1), not the syllabus's own number.
+      cumulativeWords: data.cumulativeEntries,
       handwritingCharacters: data.handwritingCharacters,
       exam: examOf(ofLevel(formats, data.level)),
       recommendedHelp: own.help,

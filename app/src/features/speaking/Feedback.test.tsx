@@ -103,7 +103,7 @@ test("the feedback is shown, marked as estimated, part by part", async () => {
     answers: ATTEMPT.answers,
   });
   for (const text of [
-    "Estimated",
+    "Practice feedback",
     "1 of 3 parts done",
     "You kept going.",
     "Fixes to try · 1",

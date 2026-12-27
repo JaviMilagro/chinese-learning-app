@@ -527,10 +527,10 @@ for (const [width, height, large] of [
   }) => {
     await page.setViewportSize({ width, height });
     await page.clock.install();
-    await standIns(context, 7);
+    // 小雅 has asked and the learner has not spoken yet.
+    await standIns(context, 1);
     await start(page);
     await expect(page.getByRole("status")).toHaveText("Listening to you");
-    await page.clock.runFor(10_000);
     const starter = page.getByRole("button", { name: /^Talk about:/ });
     await expect(starter).toBeVisible();
     if (large) {

@@ -106,7 +106,7 @@ test("a Google learner is told so", async () => {
 test("with no paper of the level there is no mock line, bar or pass mark", async () => {
   papers.levels = [1, 2];
   await open({ hsk_level: 3, highest_unlocked_level: 3 });
-  expect(level()).toHaveTextContent("HSK 3 1,011 words");
+  expect(level()).toHaveTextContent("HSK 3 993 words");
   expect(level()).not.toHaveTextContent(/mock|Pass/);
 });
 
@@ -366,7 +366,7 @@ test("the breakdown counts the words started and names the next rule", async () 
   await vi.waitFor(() => {
     expect(level()).toHaveTextContent("Vocabulary started2 / 497");
   });
-  expect(level()).toHaveTextContent("Next level: HSK 3 (1,011 words)");
+  expect(level()).toHaveTextContent("Next level: HSK 3 (993 words)");
   expect(level()).toHaveTextContent(
     "Score 180 / 300 on the HSK 2 mock to unlock HSK 3",
   );
@@ -375,7 +375,7 @@ test("the breakdown counts the words started and names the next rule", async () 
 test("moved down, the next level is the one above the highest", async () => {
   await open({ hsk_level: 1, highest_unlocked_level: 2 });
   click("View breakdown");
-  expect(level()).toHaveTextContent("Next to unlock: HSK 3 (1,011 words)");
+  expect(level()).toHaveTextContent("Next to unlock: HSK 3 (993 words)");
   expect(level()).toHaveTextContent(
     "Score 180 / 300 on the HSK 2 mock to unlock HSK 3",
   );
@@ -495,7 +495,7 @@ test("the privacy sheet says the approved words, all five parts", async () => {
   ).toEqual([
     "Account: Your display name, HSK level and study progress. Our sign-in provider, Supabase, keeps your email address and, if you use Google, the name and picture Google sends. Google and email links with the same verified email share one account.",
     "Voice: The app never stores microphone audio. Talk To Me transcripts and their feedback are deleted after 7 days.",
-    "AI services: When you use Talk To Me or AI feedback, what you say or write is processed by AI services. Anthropic keeps requests to its AI model for 30 days. ElevenLabs, which provides the voice, also keeps a copy for a while.",
+    "AI services: When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Anthropic keeps requests to its AI model for 30 days. ElevenLabs, which provides the voice, also keeps a copy for a while.",
     "This device: A copy of your progress is kept on this device and removed when you sign out.",
     "Delete: Delete account in your profile permanently removes your account and learning data from our database. AI services delete their copies on their own schedule.",
   ]);
