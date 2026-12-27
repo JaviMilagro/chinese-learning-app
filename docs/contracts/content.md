@@ -95,7 +95,7 @@ A mock form is `{ formId, level, length, stimuli: MockStimulus[], items: TestIte
 
 Every picture of an item or of a bank has an `alt`: one plain English sentence that says what it shows, with no Chinese, and which does not give the answer away. A paper's pictures, draft or released, are under `exams/`.
 
-In a script, 男： and 女： say who speaks and are not spoken; 问： is spoken. `audio.voices` names who reads, in the order of their first line: `yun` for 女： and `zen` for 男： (either of them for a line with no mark), and `nostos` for 问：. A dialogue marks every line, two lines or more. A spoken question starts with 问：, in the recording with its text or on the item, never both. Once a recording has a `path`, `voices` is who reads that clip.
+In a script, 男： and 女： say who speaks and are not spoken; 问： is spoken. `audio.voices` names who reads, in the order of their first line: `yun` for 女： and `zen` for 男： (either of them for a line with no mark), and `nostos` for 问：. A dialogue marks every line, two lines or more, and is between a man and a woman (the one exception, the example paper of the tests, is named by item id in `scripts/paper_check.py`). A spoken question starts with 问：, in the recording with its text or on the item, never both. Once a recording has a `path`, `voices` is who reads that clip.
 
 The items of a form stand in the file in the exam's order, parts as in `exam-formats.json` and numbered 1, 2, 3 through them. At HSK 1 to 3 a listening recording has one question, as the app would play it again for each.
 

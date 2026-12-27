@@ -154,15 +154,79 @@ def test_a_broken_paper_fails(change: Change, message: str) -> None:
 
 def test_a_dialogue_in_one_voice_lists_it_once() -> None:
     doc = load(f"{FORM}.json")
+    audio = of(doc, "L2/1")["audio"]  # one of the named exceptions, P.ONE_VOICE
+    audio.update(script="女：明天见。女：好啊。", voices=["yun"])
+    assert P.paper(doc, sections(2)) == []
+
+
+def test_a_dialogue_is_a_man_and_a_woman() -> None:
+    doc = load(f"{FORM}.json")
     audio = stim(doc, "L3/s1")["audio"]
     assert audio["script"] == DIALOGUE
     audio.update(script="女：明天见。女：好啊。", voices=["yun"])
-    assert P.paper(doc, sections(2)) == []
+    assert any("a man and a woman" in e for e in P.paper(doc, sections(2)))
 
 
 def quiz_with(hanzi: str) -> dict[str, Any]:
     passage = {"stimulusId": "s", "audio": None, "bank": None, "passage": {"hanzi": hanzi}}
     return {"quiz/hsk2.json": {"stimuli": [passage], "items": []}}
+
+
+@pytest.mark.parametrize("said,found", [("明天见面", 0), ("明天再见面", 0), ("明天早上见面", 1)])
+def test_a_sentence_counts_from_six_characters(said: str, found: int) -> None:
+    doc = load(f"{FORM}.json")
+    stim(doc, "L1/s1")["audio"]["script"] = said + "。"
+    assert len(P.repeats({"a": doc}, quiz_with(said + "。"))) == found
+
+
+def test_a_sentence_printed_in_an_option_is_read() -> None:
+    doc = load(f"{FORM}.json")
+    of(doc, "L3/1")["options"][0]["word"] = "明天早上见面"
+    assert P.repeats({"a": doc}, quiz_with("明天早上见面。")) == [
+        "a: 明天早上见面 is in quiz/hsk2.json already"
+    ]
+
+
+def test_a_paper_of_no_known_shape_is_a_fault(tmp_path: Path) -> None:
+    content, drafts = tmp_path / "content", tmp_path / "drafts"
+    (drafts / "exams").mkdir(parents=True)
+    content.mkdir()
+    shutil.copy(C.ROOT / "data/content/exam-formats.json", content)
+    doc = load(f"{FORM}.json") | {"level": 7}
+    (drafts / NAME).write_text(json.dumps(doc), encoding="utf-8")
+    assert P.check(content, drafts) == [
+        f"drafts/{NAME}: exam-formats.json has no mini paper of level 7"
+    ]
+
+
+def test_broken_formats_end_in_an_error_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    content = tmp_path / "content"
+    shutil.copytree(C.ROOT / "data" / "content", content)
+    (content / "exam-formats.json").write_text("{", encoding="utf-8")
+    (tmp_path / "drafts" / "exams").mkdir(parents=True)
+    shutil.copy(FIXTURES / f"{FORM}.json", tmp_path / "drafts" / NAME)
+    assert C.main([str(content)]) == 1
+    assert "exam-formats.json: " in capsys.readouterr().out
+
+
+def test_every_clip_of_r11_is_read_by_yun() -> None:
+    readers = C.Checker(C.ROOT / "assets", C.word_lists()).readers
+    of_r11 = [voices for name, voices in readers.items() if name.startswith("r11/")]
+    assert of_r11 and all(voices == ["yun"] for voices in of_r11)
+
+
+@pytest.mark.parametrize("voice,found", [("nostos", 0), ("yun", 1)])
+def test_nostos_reads_the_instructions(tmp_path: Path, voice: str, found: int) -> None:
+    check = C.Checker(tmp_path / "assets", C.word_lists())
+    doc = copy.deepcopy(INSTRUCTIONS)
+    line = doc["listening"][0]
+    line["path"] = "exams/one.mp4"
+    check.recorded[line["path"]] = {line["script"]}
+    check.readers[line["path"]] = [voice]
+    check.exam_instructions(doc, "")
+    assert len(check.errors) == found, check.errors
 
 
 def test_a_paper_repeats_no_quiz_and_no_paper() -> None:
