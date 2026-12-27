@@ -15,6 +15,88 @@
         "title": "Code",
         "type": "string"
       },
+      "ConversationFeedback": {
+        "properties": {
+          "durationSeconds": {
+            "title": "Durationseconds",
+            "type": "integer"
+          },
+          "fixes": {
+            "items": {
+              "$ref": "#/components/schemas/NumberedFix"
+            },
+            "title": "Fixes",
+            "type": "array"
+          },
+          "grammarUsed": {
+            "items": {
+              "$ref": "#/components/schemas/GrammarUse"
+            },
+            "title": "Grammarused",
+            "type": "array"
+          },
+          "learnerTurnCount": {
+            "title": "Learnerturncount",
+            "type": "integer"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "practicePhrases": {
+            "items": {
+              "$ref": "#/components/schemas/NumberedPractice"
+            },
+            "title": "Practicephrases",
+            "type": "array"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "title": "Sessionid",
+            "type": "string"
+          },
+          "takeaway": {
+            "title": "Takeaway",
+            "type": "string"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Topic"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "turnCount": {
+            "title": "Turncount",
+            "type": "integer"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/Word"
+            },
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sessionId",
+          "topic",
+          "level",
+          "durationSeconds",
+          "turnCount",
+          "learnerTurnCount",
+          "takeaway",
+          "grammarUsed",
+          "fixes",
+          "practicePhrases",
+          "words"
+        ],
+        "title": "ConversationFeedback",
+        "type": "object"
+      },
       "ErrorDetail": {
         "properties": {
           "code": {
@@ -54,6 +136,29 @@
           "error"
         ],
         "title": "ErrorResponse",
+        "type": "object"
+      },
+      "GrammarUse": {
+        "properties": {
+          "grammarId": {
+            "title": "Grammarid",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "pattern": {
+            "title": "Pattern",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grammarId",
+          "pattern",
+          "note"
+        ],
+        "title": "GrammarUse",
         "type": "object"
       },
       "Health": {
@@ -297,6 +402,127 @@
         "title": "MockResult",
         "type": "object"
       },
+      "NumberedFix": {
+        "properties": {
+          "grammarId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grammarid"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "rightPy": {
+            "title": "Rightpy",
+            "type": "string"
+          },
+          "rightZh": {
+            "title": "Rightzh",
+            "type": "string"
+          },
+          "wrongPy": {
+            "title": "Wrongpy",
+            "type": "string"
+          },
+          "wrongZh": {
+            "title": "Wrongzh",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wrongZh",
+          "wrongPy",
+          "rightZh",
+          "rightPy",
+          "note",
+          "grammarId",
+          "id"
+        ],
+        "title": "NumberedFix",
+        "type": "object"
+      },
+      "NumberedPractice": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "pinyin": {
+            "title": "Pinyin",
+            "type": "string"
+          },
+          "reasonTag": {
+            "enum": [
+              "asr_uncertain",
+              "used_help",
+              "hesitated"
+            ],
+            "title": "Reasontag",
+            "type": "string"
+          },
+          "word": {
+            "title": "Word",
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "pinyin",
+          "reasonTag",
+          "note",
+          "id"
+        ],
+        "title": "NumberedPractice",
+        "type": "object"
+      },
+      "PartCheck": {
+        "properties": {
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "part": {
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "title": "Part",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "done",
+              "partly",
+              "not_yet"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "note",
+          "part"
+        ],
+        "title": "PartCheck",
+        "type": "object"
+      },
       "PartCount": {
         "properties": {
           "correct": {
@@ -336,6 +562,153 @@
           "score"
         ],
         "title": "SectionScore",
+        "type": "object"
+      },
+      "Signals": {
+        "description": "What the learner asked help for, or stopped at, during the talk.",
+        "properties": {
+          "hesitated": {
+            "default": [],
+            "items": {
+              "maxLength": 100,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Hesitated",
+            "type": "array"
+          },
+          "usedHelp": {
+            "default": [],
+            "items": {
+              "maxLength": 100,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Usedhelp",
+            "type": "array"
+          }
+        },
+        "title": "Signals",
+        "type": "object"
+      },
+      "SpeakingAttempt": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/SpokenAnswer"
+            },
+            "maxItems": 50,
+            "title": "Answers",
+            "type": "array"
+          },
+          "level": {
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "setId": {
+            "pattern": "^hsk[3-6]-[1-9][0-9]{0,3}$",
+            "title": "Setid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "setId",
+          "answers"
+        ],
+        "title": "SpeakingAttempt",
+        "type": "object"
+      },
+      "SpeakingFeedback": {
+        "description": "The blocks of ConversationFeedback, and how each part went.",
+        "properties": {
+          "fixes": {
+            "items": {
+              "$ref": "#/components/schemas/NumberedFix"
+            },
+            "title": "Fixes",
+            "type": "array"
+          },
+          "grammarUsed": {
+            "items": {
+              "$ref": "#/components/schemas/GrammarUse"
+            },
+            "title": "Grammarused",
+            "type": "array"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "partChecks": {
+            "items": {
+              "$ref": "#/components/schemas/PartCheck"
+            },
+            "title": "Partchecks",
+            "type": "array"
+          },
+          "practicePhrases": {
+            "items": {
+              "$ref": "#/components/schemas/NumberedPractice"
+            },
+            "title": "Practicephrases",
+            "type": "array"
+          },
+          "takeaway": {
+            "title": "Takeaway",
+            "type": "string"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/Word"
+            },
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "level",
+          "takeaway",
+          "grammarUsed",
+          "fixes",
+          "practicePhrases",
+          "words",
+          "partChecks"
+        ],
+        "title": "SpeakingFeedback",
+        "type": "object"
+      },
+      "SpokenAnswer": {
+        "description": "What one answer of a practice came to, as POST /speaking/transcribe gave it.",
+        "properties": {
+          "itemId": {
+            "maxLength": 60,
+            "title": "Itemid",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 1000,
+            "title": "Text",
+            "type": "string"
+          },
+          "uncertain": {
+            "default": [],
+            "items": {
+              "maxLength": 100,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Uncertain",
+            "type": "array"
+          }
+        },
+        "required": [
+          "itemId",
+          "text"
+        ],
+        "title": "SpokenAnswer",
         "type": "object"
       },
       "TalkConnection": {
@@ -390,6 +763,13 @@
             ],
             "title": "Conversationid"
           },
+          "signals": {
+            "$ref": "#/components/schemas/Signals",
+            "default": {
+              "hesitated": [],
+              "usedHelp": []
+            }
+          },
           "turns": {
             "items": {
               "$ref": "#/components/schemas/Turn"
@@ -408,13 +788,22 @@
       "TalkFinished": {
         "properties": {
           "feedback": {
-            "title": "Feedback",
-            "type": "null"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConversationFeedback"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "reason": {
             "anyOf": [
               {
-                "const": "too_short",
+                "enum": [
+                  "too_short",
+                  "cap_reached"
+                ],
                 "type": "string"
               },
               {
@@ -493,6 +882,34 @@
         "title": "TalkStarted",
         "type": "object"
       },
+      "Topic": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "pinyin": {
+            "title": "Pinyin",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "zh": {
+            "title": "Zh",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "zh",
+          "pinyin"
+        ],
+        "title": "Topic",
+        "type": "object"
+      },
       "Transcription": {
         "properties": {
           "text": {
@@ -540,6 +957,37 @@
           "zh"
         ],
         "title": "Turn",
+        "type": "object"
+      },
+      "Word": {
+        "properties": {
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "meanings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Meanings",
+            "type": "array"
+          },
+          "pinyin": {
+            "title": "Pinyin",
+            "type": "string"
+          },
+          "word": {
+            "title": "Word",
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "pinyin",
+          "meanings",
+          "level"
+        ],
+        "title": "Word",
         "type": "object"
       }
     },
@@ -703,6 +1151,49 @@
           }
         ],
         "summary": "Mark Result"
+      }
+    },
+    "/speaking/feedback": {
+      "post": {
+        "operationId": "speaking_feedback_of_speaking_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpeakingAttempt"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeakingFeedback"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "An error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Speaking Feedback Of"
       }
     },
     "/speaking/transcribe": {

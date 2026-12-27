@@ -1,4 +1,4 @@
-"""POST /speaking/transcribe (docs/contracts/api.md, HSK Speaking).
+"""POST /speaking/transcribe and /speaking/feedback (docs/contracts/api.md, HSK Speaking).
 
 The recording is the body itself, held in memory and nowhere else: a multipart upload would be spooled to disk.
 """
@@ -6,16 +6,19 @@ The recording is the body itself, held in memory and nowhere else: a multipart u
 from typing import Annotated, NamedTuple
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from starlette.requests import ClientDisconnect
 
 from app.auth import UserId
 from app.errors import ApiError, Code, ProviderError
+from app.services import speaking_feedback
 from app.services.caps import Feature, reserved
+from app.services.claude import Claude
 from app.services.elevenlabs import Scribe
 from app.services.speaking import uncertain
 from app.services.supabase import Database
 from app.settings import AppSettings
+from app.text import Text
 
 router = APIRouter()
 
@@ -84,3 +87,27 @@ def transcribe(
     afterwards.add_task(scribe.forget, heard.transcription_id)
     # The database and the model take no NUL character, and the app sends this text back for feedback.
     return Transcription(text=heard.text.replace("\0", "").strip(), uncertain=uncertain(heard.words))
+
+
+class SpokenAnswer(BaseModel):
+    """What one answer of a practice came to, as POST /speaking/transcribe gave it."""
+
+    itemId: Annotated[Text, Field(max_length=60)]
+    # 90 s of speech are about 450 characters.
+    text: Annotated[Text, Field(max_length=1000)]
+    uncertain: Annotated[list[Annotated[Text, Field(max_length=100)]], Field(max_length=100)] = []
+
+
+class SpeakingAttempt(BaseModel):
+    level: int = Field(ge=1, le=7)
+    # As the schema of the sets has it, so that it is never a path.
+    setId: str = Field(pattern=r"^hsk[3-6]-[1-9][0-9]{0,3}$")
+    answers: list[SpokenAnswer] = Field(max_length=50)
+
+
+@router.post("/speaking/feedback")
+def speaking_feedback_of(
+    body: SpeakingAttempt, user: UserId, db: Database, settings: AppSettings, claude: Claude
+) -> speaking_feedback.SpeakingFeedback:
+    answers = [speaking_feedback.Answer(**answer.model_dump()) for answer in body.answers]
+    return speaking_feedback.of_practice(db, settings, claude, user, body.level, body.setId, answers)

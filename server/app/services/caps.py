@@ -26,6 +26,7 @@ class Feature(StrEnum):
     SPEAKING_FEEDBACK = "speaking_feedback"
     SPEAKING_TRANSCRIPTS = "speaking_transcripts"
     TTS_CHARACTERS = "tts_characters"
+    TALK_FEEDBACK = "talk_feedback"
 
 
 def next_day() -> datetime:
