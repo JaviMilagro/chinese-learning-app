@@ -22,7 +22,7 @@ from app.services.elevenlabs import ElevenLabs
 from app.services.supabase import Supabase
 from app.settings import Settings
 from tests.conftest import KEY, URL
-from tests.test_caps import data_api, learner, today, used
+from tests.test_caps import data_api, learner, today, usage
 
 SAID = "我很喜欢喝茶"
 GRAMMAR = json.loads((Path(__file__).parents[2] / "data/hsk/2025/grammar.json").read_text("utf-8"))
@@ -112,6 +112,16 @@ def rows(address: str, session: UUID) -> list[tuple[Any, ...]]:
         ).fetchall()
 
 
+def used(address: str, user: UUID) -> int:
+    """The seconds booked, on any day."""
+    return sum(units for (feature, _), units in usage(address, user).items() if feature == "talk_seconds")
+
+
+def given(address: str, user: UUID) -> int:
+    """The tokens counted today."""
+    return usage(address, user).get(("talk_starts", today()), 0)
+
+
 def code(response: httpx2.Response) -> tuple[int, str]:
     return response.status_code, response.json()["error"]["code"]
 
@@ -185,7 +195,7 @@ def test_a_token_refused_gives_the_seconds_back(
     voice.broken["token"] = status
     session = uuid4()
     assert code(start(api, session)) == (503, "provider_unavailable")
-    assert used(address, user) == 0 and rows(address, session) == []
+    assert used(address, user) == 0 and given(address, user) == 0 and rows(address, session) == []
 
 
 def test_a_talk_that_cannot_be_stored_gives_the_seconds_back(
@@ -196,7 +206,7 @@ def test_a_talk_that_cannot_be_stored_gives_the_seconds_back(
 
     monkeypatch.setattr(app.state.supabase, "insert", fail)
     assert code(start(api, uuid4())) == (500, "internal")
-    assert used(address, user) == 0
+    assert used(address, user) == 0 and given(address, user) == 0
 
 
 def test_the_day_limits_the_call(api: TestClient, address: str, voice: Voice, user: UUID) -> None:
@@ -276,6 +286,81 @@ def test_talks_never_finished_hold_no_more_than_is_booked(api: TestClient, voice
     answers = [start(api, session) for session in sessions for _ in range(3)]
     granted = [each.json()["maxSeconds"] for each in answers if each.status_code == 200]
     assert sum(granted) == 600 and len(voice.issued) == 2
+
+
+def test_talks_finished_before_they_connect_get_no_more_than_the_days_tokens(
+    api: TestClient, address: str, voice: Voice, user: UUID
+) -> None:
+    for _ in range(12):
+        session = uuid4()
+        assert start(api, session).status_code == 200
+        assert finish(api, session, spoken=0).status_code == 200
+    assert used(address, user) == 0
+    refused = start(api, uuid4())
+    assert code(refused) == (429, "cap_reached") and refused.json()["error"]["resetsAt"]
+    assert len(voice.issued) == 12 and used(address, user) == 0 and given(address, user) == 12
+
+
+def test_the_token_is_not_counted_when_its_seconds_cannot_be_reserved(
+    api: TestClient, app: FastAPI, address: str, user: UUID, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rpc = app.state.supabase.rpc
+
+    def fail(function: str, **args: object) -> Any:
+        if args.get("p_feature") == "talk_seconds":
+            raise httpx2.ConnectError("down")
+        return rpc(function, **args)
+
+    monkeypatch.setattr(app.state.supabase, "rpc", fail)
+    assert code(start(api, uuid4())) == (500, "internal")
+    assert given(address, user) == 0
+
+
+def test_a_token_for_a_talk_finished_meanwhile_is_not_given_out(
+    api: TestClient, app: FastAPI, address: str, user: UUID, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = uuid4()
+    start(api, session)
+    rpc = app.state.supabase.rpc
+
+    def finished_first(function: str, **args: object) -> Any:
+        if function == "add_talk_conversation":
+            admin(address, "update talk_sessions set duration_seconds = 0 where id=%s", session)
+        return rpc(function, **args)
+
+    monkeypatch.setattr(app.state.supabase, "rpc", finished_first)
+    assert code(start(api, session)) == (409, "conflict")
+    assert used(address, user) == 300 and given(address, user) == 1
+
+
+def test_a_start_that_lost_to_its_twin_and_its_answer_gives_back(
+    api: TestClient, app: FastAPI, address: str, user: UUID, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = uuid4()
+    insert = app.state.supabase.insert
+
+    def beaten(table: str, rows: list[dict[str, Any]], on_conflict: str) -> None:
+        # The same request, run at once, stored its own token first; this one's answer never comes.
+        insert(table, [rows[0] | {"conversation_ids": ["conv_of_the_twin"]}], on_conflict)
+        raise httpx2.ReadTimeout("lost")
+
+    monkeypatch.setattr(app.state.supabase, "insert", beaten)
+    assert code(start(api, session)) == (500, "internal")
+    assert used(address, user) == 0 and given(address, user) == 0
+
+
+def test_copies_kept_as_not_listed_hold_no_older_one_back(
+    api: TestClient, app: FastAPI, address: str, voice: Voice
+) -> None:
+    older = uuid4()
+    recent = [uuid4() for _ in range(3)]
+    for session in (*recent, older):
+        start(api, session)
+        finish(api, session, spoken=0)
+    admin(address, "update talk_sessions set started_at = now() - interval '2 hours' where id=%s", older)
+    voice.held["conv_4"] = ("done", 5)
+    start(api, uuid4())
+    assert "conv_4" not in voice.held and left(address, older)[0] == []
 
 
 @pytest.mark.parametrize("committed", [True, False])

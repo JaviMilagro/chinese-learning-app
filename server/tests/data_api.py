@@ -47,11 +47,15 @@ def answer(address: str, request: httpx2.Request, role: str, claims: dict[str, A
         params = dict(request.url.params)
         limit = int(params.pop("limit", "1000"))
         columns = params.pop("select", "*").split(",")
+        column, _, way = params.pop("order", "").partition(".")
+        assert way in ("", "asc")
+        order = sql.SQL("order by {}").format(sql.Identifier(column)) if column else sql.SQL("")
         wanted, values = _filters(params)
-        query = sql.SQL("select to_jsonb(r) from (select {} from {} where {} limit {}) r").format(
+        query = sql.SQL("select to_jsonb(r) from (select {} from {} where {} {} limit {}) r").format(
             sql.SQL(",").join(sql.SQL("*") if c == "*" else sql.Identifier(c) for c in columns),
             sql.Identifier("public", name),
             sql.SQL(" and ").join(wanted) if wanted else sql.SQL("true"),
+            order,
             limit,
         )
     elif request.method == "PATCH":
