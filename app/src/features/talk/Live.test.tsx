@@ -44,8 +44,22 @@ const call = {
   }),
 };
 
+// The microphone, as the browser gives it.
+const track = { stop: vi.fn() };
+const stream = { getTracks: () => [track] } as unknown as MediaStream;
+const getUserMedia = vi.fn<() => Promise<MediaStream>>();
+const microphone = (media: object | undefined) => {
+  Object.defineProperty(navigator, "mediaDevices", {
+    configurable: true,
+    value: media,
+  });
+};
+
 beforeEach(() => {
   log = [];
+  getUserMedia.mockReset().mockResolvedValue(stream);
+  microphone({ getUserMedia });
+  track.stop.mockClear();
   vi.mocked(api.startTalk).mockReset().mockResolvedValue(started);
   vi.mocked(api.finishTalk)
     .mockReset()
@@ -708,6 +722,127 @@ test("a talk under way elsewhere is not finished under it", async () => {
   expect(await openIds()).toContain("other-tab");
   release();
 });
+
+test("the microphone is held from before the start until the call is up", async () => {
+  let up: () => void = () => undefined;
+  vi.mocked(startCall).mockImplementation((_, events) => {
+    on = events;
+    return new Promise((resolve) => {
+      up = () => {
+        resolve(call);
+      };
+    });
+  });
+  await open();
+  await vi.waitFor(() => {
+    expect(startCall).toHaveBeenCalled();
+  });
+  expect(getUserMedia).toHaveBeenCalledTimes(1);
+  expect(track.stop).not.toHaveBeenCalled();
+  up();
+  await vi.waitFor(() => {
+    expect(track.stop).toHaveBeenCalled();
+  });
+});
+
+test.each([
+  ["NotAllowedError", "Microphone access is off."],
+  ["NotFoundError", "No microphone was found."],
+  ["NotReadableError", "The microphone is busy."],
+])(
+  "with the microphone refused (%s) no time is booked, and the next tap asks again",
+  async (name, said) => {
+    getUserMedia.mockRejectedValueOnce(new DOMException("", name));
+    await open();
+    await says(said);
+    expect(document.querySelector("[data-orb]")).toHaveAttribute(
+      "data-orb",
+      "sleeping",
+    );
+    expect(screen.getByText("No microphone audio is stored.")).toBeVisible();
+    expect(api.startTalk).not.toHaveBeenCalled();
+    expect(await openIds()).toEqual([]);
+    click("Try again");
+    await says("Listening to you");
+    expect(api.startTalk).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("No microphone audio is stored.")).toBeNull();
+  },
+);
+
+test.each([
+  ["the start is refused", () => vi.mocked(api.startTalk)],
+  ["the call fails", () => vi.mocked(startCall)],
+])("where %s, the microphone is let go", async (_, failing) => {
+  failing().mockRejectedValue(new Error("no"));
+  await open();
+  await says("Talk To Me could not start.");
+  await vi.waitFor(() => {
+    expect(track.stop).toHaveBeenCalled();
+  });
+  expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+});
+
+test.each([
+  ["NotFoundError", "No microphone was found."],
+  ["NotAllowedError", "Microphone access is off."],
+  ["NotReadableError", "The microphone is busy."],
+  ["InvalidStateError", "Talk To Me could not start."],
+])(
+  "a call that fails with %s says what it comes to, and is finished",
+  async (name, said) => {
+    vi.mocked(startCall).mockRejectedValue(new DOMException("", name));
+    await open();
+    await says(said);
+    await vi.waitFor(() => {
+      expect(finished()).toEqual({ conversationId: null, turns: [] });
+    });
+  },
+);
+
+test("a browser that cannot record says so, and books nothing", async () => {
+  microphone(undefined);
+  await open();
+  await says("This browser cannot record.");
+  expect(api.startTalk).not.toHaveBeenCalled();
+});
+
+test.each([["while the browser asks"], ["while the start is on its way"]])(
+  "left %s, the microphone is let go",
+  async (when) => {
+    let give: () => void = () => undefined;
+    if (when === "while the browser asks")
+      getUserMedia.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            give = () => {
+              resolve(stream);
+            };
+          }),
+      );
+    else
+      vi.mocked(api.startTalk).mockImplementation(
+        () => new Promise(() => undefined),
+      );
+    const router = await open();
+    await vi.waitFor(() => {
+      expect(
+        when === "while the browser asks" ? getUserMedia : api.startTalk,
+      ).toHaveBeenCalled();
+    });
+    click("End");
+    await vi.waitFor(() => {
+      expect(router.state.location.pathname).toBe("/talk");
+    });
+    give();
+    // Released once the start has given up, which writes to the device first.
+    await vi.waitFor(() => {
+      expect(track.stop).toHaveBeenCalled();
+    });
+    await settled();
+    if (when === "while the browser asks")
+      expect(api.startTalk).not.toHaveBeenCalled();
+  },
+);
 
 const unavailable = () => new ApiError("provider_unavailable");
 // A talk with a line of the learner's, ended by them.
