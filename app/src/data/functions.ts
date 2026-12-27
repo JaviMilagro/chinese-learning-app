@@ -4,6 +4,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import type { MockRequest } from "../lib/api-types";
 import { selectable } from "../lib/levels";
+import { findWord } from "../lib/words";
 import { call } from "./api";
 import {
   currentLearner,
@@ -11,7 +12,7 @@ import {
   currentView,
   subscribeView,
 } from "./learner";
-import type { Write } from "./outbox";
+import type { OpenTalk, Write } from "./outbox";
 import {
   type WaitingMock,
   askedOf,
@@ -42,7 +43,7 @@ export type {
   SaveItem,
 } from "./rows";
 export type { Missed, QuizResult, RetestItem, TestResult } from "./results";
-export type { MockRequest };
+export type { MockRequest, OpenTalk };
 
 const saveExam = async (session: unknown) => {
   const learner = await currentLearner();
@@ -72,6 +73,16 @@ const saveTalkHelp = async (help: string) => {
 // picked.
 export function useTalkHelp() {
   return [useView().talkHelp, saveTalkHelp] as const;
+}
+
+// The talks whose finish the server has not answered yet, kept on this device
+// alone. `setTalk` keeps one as given, or takes it away with null.
+export async function openTalks() {
+  return (await currentLearner()).openTalks();
+}
+
+export async function setTalk(id: string, talk: OpenTalk | null) {
+  await (await currentLearner()).setTalk(id, talk);
 }
 
 // One entry for each key, the last one given: a write must not name the same
@@ -152,6 +163,23 @@ export const saveWords = (words: SaveItem[], from: From) =>
 
 export const saveCharacters = (chars: SaveItem[], from: From) =>
   save("character", chars, from);
+
+// "Save to Vocabulary" for words a feedback suggests: each goes as its card, or
+// with what there is to show where the app has none for it.
+export async function saveSuggestedWords(
+  words: { word: string; pinyin: string; level: number; meanings: string[] }[],
+  from: From,
+): Promise<void> {
+  const items = await Promise.all(
+    words.map(async ({ word, pinyin, level, meanings }) => {
+      const itemKey = `${word}|${pinyin}`;
+      return (await findWord(itemKey, level))
+        ? { itemKey, level }
+        : { itemKey, level, snapshot: { word, pinyin, meanings } };
+    }),
+  );
+  await saveWords(items, from);
+}
 
 // The retest list, oldest first. Undefined until it has been read once.
 export function useRetest() {

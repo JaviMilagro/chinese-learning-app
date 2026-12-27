@@ -34,6 +34,12 @@
   overflow-wrap: anywhere;
 }
 
+.note {
+  display: block;
+  font-weight: 400;
+  color: var(--secondary-text);
+}
+
 .count {
   composes: count from "./shared.module.css";
 }

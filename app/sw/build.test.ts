@@ -9,7 +9,7 @@ import { expect, test } from "vitest";
 import { CLIP_LIMIT_MS } from "../src/lib/config";
 import { serviceWorker, writeServiceWorker } from "./build";
 
-test("the list holds the app and its strokes, without clips, pictures and later levels", () => {
+test("the list holds the app and its strokes, without clips, pictures, later levels and the SDK of a talk", () => {
   const out = mkdtempSync(join(tmpdir(), "sw-"));
   const files = {
     "index.html": '<script type="module" src="/assets/index-a.js"></script>',
@@ -18,6 +18,7 @@ test("the list holds the app and its strokes, without clips, pictures and later 
     "assets/hsk1-a.js": "",
     "assets/hsk3-a.js": "",
     "assets/hsk4-a.js": "",
+    "assets/elevenLabsSdk-a.js": "",
     "assets/hsk7-9-a.js": "",
     "audio/r11/a.mp4": "",
     "images/a.webp": "",

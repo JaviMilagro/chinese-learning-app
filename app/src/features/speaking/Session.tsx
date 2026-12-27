@@ -74,7 +74,7 @@ export function Session({
         {ended ? (
           <Notice className={styles.notice}>
             {ended.capped
-              ? "Today's limit for recordings is used up, and no answer was recorded. Practice opens again tomorrow."
+              ? "Today's limit for recordings is used up, and no answer was recorded."
               : "No answer was recorded, so there is nothing to give feedback on."}
           </Notice>
         ) : (
