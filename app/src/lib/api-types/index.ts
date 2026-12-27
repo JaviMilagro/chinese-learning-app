@@ -16,21 +16,74 @@ export interface Api {
 }
 export interface Models {
   Code: Code;
+  ConversationFeedback: ConversationFeedback;
   ErrorDetail: ErrorDetail;
   ErrorResponse: ErrorResponse;
+  GrammarUse: GrammarUse;
   Health: Health;
   MockAnswer: MockAnswer;
   MockRequest: MockRequest;
   MockResult: MockResult;
+  NumberedFix: NumberedFix;
+  NumberedPractice: NumberedPractice;
   PartCount: PartCount;
   SectionScore: SectionScore;
+  Signals: Signals;
   TalkConnection: TalkConnection;
   TalkFinish: TalkFinish;
   TalkFinished: TalkFinished;
   TalkStart: TalkStart;
   TalkStarted: TalkStarted;
+  Topic: Topic;
   Transcription: Transcription;
   Turn: Turn;
+  Word: Word;
+}
+export interface ConversationFeedback {
+  durationSeconds: number;
+  fixes: NumberedFix[];
+  grammarUsed: GrammarUse[];
+  learnerTurnCount: number;
+  level: number;
+  practicePhrases: NumberedPractice[];
+  sessionId: string;
+  takeaway: string;
+  topic: Topic | null;
+  turnCount: number;
+  words: Word[];
+}
+export interface NumberedFix {
+  grammarId: string | null;
+  id: string;
+  note: string;
+  rightPy: string;
+  rightZh: string;
+  wrongPy: string;
+  wrongZh: string;
+}
+export interface GrammarUse {
+  grammarId: string;
+  note: string;
+  pattern: string;
+}
+export interface NumberedPractice {
+  id: string;
+  note: string;
+  pinyin: string;
+  reasonTag: "asr_uncertain" | "used_help" | "hesitated";
+  word: string;
+}
+export interface Topic {
+  id: string;
+  pinyin: string;
+  title: string;
+  zh: string;
+}
+export interface Word {
+  level: number;
+  meanings: string[];
+  pinyin: string;
+  word: string;
 }
 export interface ErrorDetail {
   code: Code;
@@ -89,6 +142,19 @@ export interface SectionScore {
   id: string;
   score: number;
 }
+/**
+ * What the learner asked help for, or stopped at, during the talk.
+ */
+export interface Signals {
+  /**
+   * @maxItems 50
+   */
+  hesitated?: string[];
+  /**
+   * @maxItems 50
+   */
+  usedHelp?: string[];
+}
 export interface TalkConnection {
   conversationToken: string;
   dynamicVariables: Dynamicvariables;
@@ -100,10 +166,24 @@ export interface Dynamicvariables {
 }
 export interface TalkFinish {
   conversationId?: string | null;
+  signals?: Signals1;
   /**
    * @maxItems 200
    */
   turns: Turn[];
+}
+/**
+ * What the learner asked help for, or stopped at, during the talk.
+ */
+export interface Signals1 {
+  /**
+   * @maxItems 50
+   */
+  hesitated?: string[];
+  /**
+   * @maxItems 50
+   */
+  usedHelp?: string[];
 }
 export interface Turn {
   asrLowConfidence?: boolean;
@@ -111,8 +191,8 @@ export interface Turn {
   zh: string;
 }
 export interface TalkFinished {
-  feedback?: null;
-  reason?: "too_short" | null;
+  feedback?: ConversationFeedback | null;
+  reason?: ("too_short" | "cap_reached") | null;
 }
 export interface TalkStart {
   englishHelp: "none" | "stuck" | "guided";
