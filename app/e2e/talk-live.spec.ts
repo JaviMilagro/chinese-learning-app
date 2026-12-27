@@ -449,6 +449,47 @@ for (const [width, height] of [
     await expect(help.getByText("Last words.").last()).toBeInViewport();
   });
 
+for (const [width, height, large] of [
+  [375, 667, false],
+  [320, 568, false],
+  [390, 844, true],
+] as const)
+  test(`End and the replies are in view at ${String(width)}x${String(height)} (double text: ${String(large)})`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await standIns(context, 8);
+    await start(page);
+    await button(page, "I'm stuck").click();
+    const help = page.getByRole("region", { name: "English help" });
+    await expect(help).toContainText("You could say:");
+    // With the text doubled the box scrolls inside, and keeps End on the screen.
+    if (large) await doubleText(page);
+    else
+      for (const reply of ["我想去公园走走。", "我在家看书。"])
+        await expect(help.getByText(reply)).toBeInViewport({ ratio: 1 });
+    for (const name of ["Hide help", "End"])
+      await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+  });
+
+test("where even the least does not fit, the help keeps some room", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await standIns(context, 8);
+  await start(page);
+  await button(page, "I'm stuck").click();
+  const help = page.getByRole("region", { name: "English help" });
+  await expect(help).toContainText("You could say:");
+  await doubleText(page);
+  // The page scrolls instead.
+  expect((await help.boundingBox())?.height).toBeGreaterThan(100);
+  await button(page, "End").scrollIntoViewIfNeeded();
+  await expect(button(page, "End")).toBeInViewport({ ratio: 1 });
+});
+
 for (const large of [false, true])
   test(`a starter fits and is asked (double text: ${String(large)})`, async ({
     page,

@@ -724,12 +724,14 @@ test("left while the talk's id is being kept, no start is sent", async () => {
   await learner();
   const store = await currentLearner();
   const real = store.setTalk;
-  let stored: () => void = () => undefined;
+  let stored: () => Promise<void> = () => Promise.resolve();
   const slow = vi.spyOn(store, "setTalk").mockImplementationOnce(
     (id, talk) =>
       new Promise((done) => {
         stored = () => {
-          done(real(id, talk));
+          const written = real(id, talk);
+          done(written);
+          return written;
         };
       }),
   );
@@ -738,13 +740,13 @@ test("left while the talk's id is being kept, no start is sent", async () => {
     expect(slow).toHaveBeenCalled();
   });
   click("End");
-  await act(async () => {
-    stored();
-    await Promise.resolve();
+  await act(() => stored());
+  // Written, and then taken out again.
+  await vi.waitFor(async () => {
+    expect(await openTalks()).toEqual([]);
   });
   await settled();
   expect(api.startTalk).not.toHaveBeenCalled();
-  expect(await openTalks()).toEqual([]);
 });
 
 test("leaving takes the time limit away with it", async () => {
@@ -1379,7 +1381,7 @@ test("I'm stuck asks once, and shows what 小雅 gives until the reply", async (
   expect(drawer()).toHaveTextContent("Asking 小雅…");
   gives();
   expect(drawer()).toHaveTextContent(
-    "What are you doing today?You could say:我看书。Wǒ kàn shū.I read.",
+    "小雅 just saidWhat are you doing today?You could say:我看书。Wǒ kàn shū.I read.",
   );
   const hide = screen.getByRole("button", { name: "Hide help" });
   expect(hide.getAttribute("aria-expanded")).toBe("true");
@@ -1607,6 +1609,18 @@ test("the drawer, a tip and a correction move the list only for one at its end",
   scrolledTo(500);
   list.scrollTop = 400;
   click("Hide help");
+  expect(list.scrollTop).toBe(700);
+});
+
+test("the pinyin toggle keeps a learner at the end there", async () => {
+  await open();
+  await says("Listening to you");
+  const scrolledTo = laidOut();
+  turn("agent", "嗯，好的。");
+  const list = scrolledTo(500);
+  // Lines with pinyin more or less change how far the end is.
+  list.scrollTop = 400;
+  fireEvent.click(toggle());
   expect(list.scrollTop).toBe(700);
 });
 
