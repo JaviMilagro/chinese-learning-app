@@ -280,6 +280,7 @@ test("a dialogue matched to a picture is answered from the bank", () => {
     bank: (["A", "B"] as const).map((letter) => ({
       letter,
       image: `${letter}.webp`,
+      alt: `Picture of ${letter}.`,
       isSpare: false,
     })),
   };
@@ -308,7 +309,7 @@ test("a dialogue matched to a picture is answered from the bank", () => {
       />
     </BrowserRouter>,
   );
-  fireEvent.click(button("Picture B"));
+  fireEvent.click(button("Picture B. Picture of B."));
   expect((kept as Session | null)?.answers).toEqual({
     [matched.form.items[0]?.itemId ?? ""]: "B",
   });
