@@ -23,6 +23,7 @@ Object.assign(window, { sent });
 
 createRoot(document.getElementById("root") as HTMLElement).render(
   <Part1
+    level={3}
     items={items}
     send={(audio) => {
       sent.push({ size: audio.size, type: audio.type });

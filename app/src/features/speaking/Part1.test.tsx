@@ -1,101 +1,29 @@
-// Part 1 of HSK Speaking and the recording all three parts share
-// (docs/test-me-speaking.md).
+// Part 1 of HSK Speaking, listen and repeat (docs/test-me-speaking.md §3.1).
 
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ApiError } from "../../data/api";
 import { button, fakeMedia, tap } from "../../lib/test-media";
+import { fakeMicrophone, removeFakeMicrophone, show } from "./fake-microphone";
 import { Part1, REPEAT_SECONDS, type Answer } from "./Part1";
-import { LEVEL_MS, type Heard, type Send } from "./useRecording";
+import type { Heard, Send } from "./useRecording";
 
 const ITEMS = [
   { id: "set/S1/1", audio: "rep1.mp4" },
   { id: "set/S1/2", audio: "rep2.mp4" },
 ];
 
-// jsdom has no microphone. These stand in for it, its recorder and its level.
-let microphone: {
-  asked: number;
-  open: number;
-  refusal: string | null;
-  loudness: number;
-  bytes: number;
-  context: "running" | "suspended";
-};
-
-class FakeRecorder {
-  static isTypeSupported = (type: string) => type === "audio/webm";
-  state = "inactive";
-  mimeType: string;
-  ondataavailable: ((event: { data: Blob }) => void) | null = null;
-  onstop: (() => void) | null = null;
-  constructor(_: unknown, options: { mimeType?: string }) {
-    this.mimeType = options.mimeType ?? "";
-  }
-  start() {
-    this.state = "recording";
-  }
-  stop() {
-    this.state = "inactive";
-    this.ondataavailable?.({
-      data: new Blob(["x".repeat(microphone.bytes)]),
-    });
-    this.onstop?.();
-  }
-}
-
-class FakeContext {
-  get state() {
-    return microphone.context;
-  }
-  resume = () => Promise.resolve();
-  close = () => Promise.resolve();
-  createMediaStreamSource = () => ({ connect: () => undefined });
-  createAnalyser = () => ({
-    fftSize: 4,
-    getFloatTimeDomainData: (samples: Float32Array) => {
-      samples.fill(microphone.loudness);
-    },
-  });
-}
-
-const getUserMedia = () => {
-  microphone.asked++;
-  if (microphone.refusal)
-    return Promise.reject(new DOMException("", microphone.refusal));
-  microphone.open++;
-  const track = {
-    stop: () => {
-      microphone.open--;
-    },
-  };
-  return Promise.resolve({ getTracks: () => [track] });
-};
-
+let mic: ReturnType<typeof fakeMicrophone>;
 let media: ReturnType<typeof fakeMedia>;
 beforeEach(() => {
   vi.useFakeTimers();
   media = fakeMedia();
-  microphone = {
-    asked: 0,
-    open: 0,
-    refusal: null,
-    loudness: 0.2,
-    bytes: 100,
-    context: "running",
-  };
-  vi.stubGlobal("MediaRecorder", FakeRecorder);
-  vi.stubGlobal("AudioContext", FakeContext);
-  Object.defineProperty(navigator, "mediaDevices", {
-    configurable: true,
-    value: { getUserMedia },
-  });
+  mic = fakeMicrophone();
 });
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-  Reflect.deleteProperty(navigator, "mediaDevices");
+  removeFakeMicrophone();
 });
 
 const wait = async (seconds: number) => {
@@ -104,15 +32,27 @@ const wait = async (seconds: number) => {
 const heard = (text: string): Heard => ({ text, uncertain: [] });
 const answers = (text = "你好") => vi.fn<Send>().mockResolvedValue(heard(text));
 
-const show = (send: Send = answers()) => {
+const open = (send: Send = answers()) => {
   const done = vi.fn<(all: Answer[]) => void>();
   const screenIs = render(
-    <Part1 items={ITEMS} send={send} onDone={done} onBack={() => undefined} />,
+    <Part1
+      level={3}
+      items={ITEMS}
+      send={send}
+      onDone={done}
+      onBack={() => undefined}
+    />,
   );
   return { done, ...screenIs };
 };
 // The clock has a status of its own.
 const status = () => document.querySelector("p[role=status]")?.textContent;
+// The sentence's number in the header.
+const at = (n: number) => screen.queryByText(`${String(n)} of 2`) !== null;
+const says = (text: string) =>
+  screen.queryByText(text, { exact: false }) !== null;
+// The message that has the focus, so that it is read out.
+const alerted = () => document.activeElement?.textContent;
 // Plays the sentence to its end, so that the answer is being recorded.
 const listen = async () => {
   await tap("Play sentence");
@@ -123,26 +63,36 @@ const say = async (seconds = 1) => {
   await wait(seconds);
   await tap("Done");
 };
+// The second tap of a double tap, on the button that came under the first.
+const secondTap = async (name: string) => {
+  await act(async () => {
+    fireEvent.click(button(name), { detail: 2 });
+    await Promise.resolve();
+  });
+};
 
 test("each sentence is heard once, said again, and sent as text", async () => {
   const send = answers();
-  const { done } = show(send);
-  expect(screen.queryByText("1 of 2")).not.toBeNull();
+  const { done } = open(send);
+  expect(screen.getByRole("heading").textContent).toBe("Listen & repeat");
+  expect(document.title).toContain("HSK 3 Speaking · Part 1");
+  expect(at(1)).toBe(true);
 
   await tap("Play sentence");
   // Open before the sentence ends, so that no first syllable is lost.
-  expect(microphone.open).toBe(1);
+  expect(mic.open).toBe(1);
   expect(status()).toBe("Listen");
   expect(send).not.toHaveBeenCalled();
   media.end();
   await wait(0);
   expect(status()).toBe("Recording");
-  await wait(LEVEL_MS / 1000);
+  expect(document.activeElement).toBe(button("Done"));
+  await wait(0.1);
   expect(screen.getByRole("meter").getAttribute("value")).toBe("1");
 
   await say();
-  expect(status()).toBe("Saved");
-  expect(microphone.open).toBe(0);
+  expect(status()).toBe("Answer sent");
+  expect(mic.open).toBe(0);
   expect(send.mock.lastCall?.[0]).toMatchObject({
     size: 100,
     type: "audio/webm",
@@ -150,7 +100,8 @@ test("each sentence is heard once, said again, and sent as text", async () => {
   expect(document.activeElement).toBe(button("Next sentence"));
   await tap("Next sentence");
 
-  expect(screen.queryByText("2 of 2")).not.toBeNull();
+  expect(status()).toBe("Sentence 2 of 2");
+  expect(document.activeElement?.textContent).toBe("Sentence 2 of 2");
   await listen();
   await say();
   await tap("Finish part 1");
@@ -161,13 +112,19 @@ test("each sentence is heard once, said again, and sent as text", async () => {
   expect(media.played).toEqual(["rep1.mp4", "rep2.mp4"]);
 });
 
-test("the recording stops by itself after ten seconds", async () => {
+test("the clock warns at 5 and 3 seconds, and ends the recording", async () => {
   const send = answers();
-  show(send);
+  open(send);
   await listen();
-  await wait(REPEAT_SECONDS - 0.1);
+  const warning = () => screen.getByRole("timer").dataset.warning;
+  await wait(REPEAT_SECONDS - 6);
+  expect(warning()).toBeUndefined();
+  await wait(1);
+  expect(warning()).toBe("1");
+  await wait(2);
+  expect(warning()).toBe("2");
   expect(send).not.toHaveBeenCalled();
-  await wait(0.1);
+  await wait(3);
   expect(send).toHaveBeenCalledOnce();
 });
 
@@ -175,114 +132,231 @@ test.each([
   ["nothing was recorded", { bytes: 0 }],
   ["no words came back", {}],
 ])("says it when %s, and records again", async (_, change) => {
-  Object.assign(microphone, change);
+  Object.assign(mic, change);
   const send = answers("");
-  show(send);
+  open(send);
   await listen();
   await say();
-  expect(screen.queryByText("We heard nothing.")).not.toBeNull();
-  microphone.bytes = 100;
+  expect(alerted()).toBe("We heard nothing.");
+  mic.bytes = 100;
   send.mockResolvedValue(heard("好"));
   await tap("Record again");
   // The sentence is not heard again.
   expect(status()).toBe("Recording");
   expect(media.played).toHaveLength(1);
   await say();
-  expect(status()).toBe("Saved");
+  expect(status()).toBe("Answer sent");
 });
 
-test("a very quiet answer is kept, to be sent all the same", async () => {
-  microphone.loudness = 0.001;
-  const send = answers();
-  show(send);
-  await listen();
-  await say();
-  expect(screen.queryByText("That was very quiet.")).not.toBeNull();
-  expect(send).not.toHaveBeenCalled();
-  await tap("Send it anyway");
-  expect(send).toHaveBeenCalledOnce();
-  expect(status()).toBe("Saved");
-});
-
-test("nothing is judged quiet when the level cannot be measured", async () => {
-  microphone.context = "suspended";
-  microphone.loudness = 0;
-  const send = answers();
-  show(send);
-  await listen();
-  await say();
-  expect(send).toHaveBeenCalledOnce();
-});
-
-test("a recording that was not sent can be sent again", async () => {
+test("a second tap presses none of the buttons that took its place", async () => {
+  mic.loudness = 0.001;
   const send = answers().mockRejectedValueOnce(new Error("offline"));
-  show(send);
+  open(send);
+  await secondTap("Play sentence");
+  expect(mic.asked).toHaveLength(0);
   await listen();
-  await say();
-  expect(screen.queryByText("Your answer was not sent.")).not.toBeNull();
+  await wait(1);
+  await secondTap("Done");
+  expect(status()).toBe("Recording");
+  await tap("Done");
+  expect(alerted()).toBe("That was very quiet.");
+  await secondTap("Send it anyway");
+  await secondTap("Record again");
+  await secondTap("Skip this sentence");
+  expect(send).not.toHaveBeenCalled();
+  expect(at(1)).toBe(true);
+  expect(mic.open).toBe(0);
+  await tap("Send it anyway");
+  expect(alerted()).toBe("Your answer was not sent.");
+  await secondTap("Send again");
+  expect(send).toHaveBeenCalledOnce();
   await tap("Send again");
-  expect(send).toHaveBeenCalledTimes(2);
   expect(send.mock.calls[1]?.[0]).toBe(send.mock.calls[0]?.[0]);
-  expect(status()).toBe("Saved");
+  await secondTap("Next sentence");
+  expect(at(1)).toBe(true);
 });
 
-test("at the day's limit, the sentence can only be skipped", async () => {
-  const send = answers().mockRejectedValue(new ApiError("cap_reached"));
-  const { done } = show(send);
+test("at the day's limit the part ends, with what was answered", async () => {
+  const send = answers();
+  const { done } = open(send);
   await listen();
   await say();
-  expect(
-    screen.queryByText("Today's limit for recordings is used up."),
-  ).not.toBeNull();
-  expect(screen.queryByRole("button", { name: /again/ })).toBeNull();
-  await tap("Skip this sentence");
+  await tap("Next sentence");
+  const resets = "2026-12-28T00:00:00Z";
+  send.mockRejectedValue(new ApiError("cap_reached", resets));
   await listen();
   await say();
-  await tap("Skip this sentence");
-  expect(done).toHaveBeenCalledExactlyOnceWith([]);
+  // Europe/Madrid, as the tests run.
+  expect(alerted()).toBe(
+    "Today's limit for recordings is used up. It opens again at 01:00.",
+  );
+  expect(screen.queryByRole("button", { name: /again|Skip/ })).toBeNull();
+  await tap("Finish part 1");
+  expect(done).toHaveBeenCalledExactlyOnceWith([
+    { itemId: "set/S1/1", text: "你好", uncertain: [] },
+  ]);
+});
+
+test("a limit with no time still says when to come back", async () => {
+  open(answers().mockRejectedValue(new ApiError("cap_reached")));
+  await listen();
+  await say();
+  expect(says("Try again tomorrow.")).toBe(true);
 });
 
 test.each([
   ["NotAllowedError", "Microphone access is off."],
   ["NotFoundError", "No microphone was found."],
+  ["NotReadableError", "The microphone is busy."],
 ])("with %s nothing plays until it is put right", async (name, said) => {
-  microphone.refusal = name;
-  show();
+  mic.refusal = name;
+  open();
   await tap("Play sentence");
-  expect(screen.queryByText(said, { exact: false })).not.toBeNull();
+  expect(alerted()).toContain(said);
+  const first = document.activeElement;
+  // A second refusal is said again.
+  await tap("Try again");
+  expect(alerted()).toContain(said);
+  expect(document.activeElement).not.toBe(first);
   expect(media.played).toEqual([]);
-  microphone.refusal = null;
-  await tap("Play sentence");
-  expect(screen.queryByText(said, { exact: false })).toBeNull();
+  mic.refusal = null;
+  await tap("Try again");
   expect(status()).toBe("Listen");
 });
 
-test("a microphone refused when recording again can be asked again", async () => {
-  show(answers(""));
+test("a browser that cannot record says so, and can skip on", async () => {
+  vi.stubGlobal("MediaRecorder", undefined);
+  const { done } = open();
+  await tap("Play sentence");
+  expect(alerted()).toContain("This browser cannot record.");
+  await tap("Skip this sentence");
+  await tap("Play sentence");
+  await tap("Skip this sentence");
+  expect(done).toHaveBeenCalledExactlyOnceWith([]);
+});
+
+test("waiting for the microphone is said, and can be skipped", async () => {
+  mic.waits = true;
+  open();
+  await tap("Play sentence");
+  expect(status()).toBe("Waiting for the microphone");
+  expect(screen.queryByRole("button", { name: "Play sentence" })).toBeNull();
+  await tap("Skip this sentence");
+  await mic.answer();
+  expect(mic.open).toBe(0);
+  expect(media.played).toEqual([]);
+});
+
+test("a sentence that cannot be played holds no microphone", async () => {
+  open();
+  await tap("Play sentence");
+  media.fail();
+  await wait(0);
+  expect(mic.open).toBe(0);
+  expect(alerted()).toBe("The sentence could not be played.");
+  await tap("Play sentence");
+  expect(status()).toBe("Listen");
+  media.fail();
+  await wait(0);
+  await tap("Skip this sentence");
+  expect(at(2)).toBe(true);
+});
+
+test("a sound the browser will not start holds no microphone", async () => {
+  media.play.mockImplementationOnce(() =>
+    Promise.reject(new DOMException("", "NotAllowedError")),
+  );
+  open();
+  await tap("Play sentence");
+  await wait(0);
+  expect(mic.open).toBe(0);
   await listen();
-  await say();
-  microphone.refusal = "NotAllowedError";
-  await tap("Record again");
-  microphone.refusal = null;
-  await tap("Try again");
   expect(status()).toBe("Recording");
 });
 
-test("a browser that cannot record says so", async () => {
-  vi.stubGlobal("MediaRecorder", undefined);
-  show();
+test.each(["another sound", "the background"])(
+  "a sentence cut off by %s is said so and played whole again",
+  async (by) => {
+    open();
+    await tap("Play sentence");
+    media.reach(2);
+    if (by === "another sound") media.interrupt();
+    else show("hidden");
+    await wait(0);
+    expect(mic.open).toBe(0);
+    expect(says("You left while the sentence was playing.")).toBe(true);
+    show("visible");
+    await listen();
+    expect(media.element.currentTime).toBe(0);
+    expect(status()).toBe("Recording");
+  },
+);
+
+test("a permission given after the app was left records nothing", async () => {
+  mic.waits = true;
+  open();
   await tap("Play sentence");
-  expect(
-    screen.queryByText("No microphone was found.", { exact: false }),
-  ).not.toBeNull();
+  show("hidden");
+  await mic.answer();
+  show("visible");
+  expect(mic.open).toBe(0);
+  expect(media.played).toEqual([]);
+  mic.waits = false;
+  await tap("Try again");
+  media.end();
+  await wait(0);
+  expect(status()).toBe("Recording");
+});
+
+test("leaving the app while recording says why it stopped", async () => {
+  const send = answers();
+  open(send);
+  await listen();
+  await wait(1);
+  show("hidden");
+  show("visible");
+  expect(alerted()).toBe("Recording stopped because you left the app.");
+  expect(send).not.toHaveBeenCalled();
+  expect(button("Send it anyway")).toBeDefined();
+  expect(button("Record again")).toBeDefined();
+});
+
+test("a microphone lost while the sentence plays is said at once", async () => {
+  const { done } = open();
+  await tap("Play sentence");
+  mic.take();
+  await wait(0);
+  expect(alerted()).toBe("The microphone stopped.");
+  expect(media.paused).toBe(true);
+  await tap("Try again");
+  media.end();
+  await wait(0);
+  expect(status()).toBe("Recording");
+  expect(done).not.toHaveBeenCalled();
+});
+
+test("a microphone lost unannounced leaves the screen and answers", async () => {
+  const { done } = open();
+  await listen();
+  await say();
+  await tap("Next sentence");
+  await tap("Play sentence");
+  mic.take(false);
+  media.end();
+  await wait(0);
+  expect(alerted()).toBe("The microphone stopped.");
+  await tap("Skip this sentence");
+  expect(done).toHaveBeenCalledExactlyOnceWith([
+    { itemId: "set/S1/1", text: "你好", uncertain: [] },
+  ]);
 });
 
 test("leaving lets the microphone go and sends nothing", async () => {
   const send = answers();
-  const { unmount } = show(send);
+  const { unmount } = open(send);
   await listen();
   unmount();
   await wait(REPEAT_SECONDS);
-  expect(microphone.open).toBe(0);
+  expect(mic.open).toBe(0);
   expect(send).not.toHaveBeenCalled();
 });

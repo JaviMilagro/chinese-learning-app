@@ -29,24 +29,38 @@ section.card {
   min-height: 1.3em;
   margin: 0;
   font-family: var(--font-title);
-  font-size: 26px;
+  font-size: min(26px, 6vw);
   font-weight: 600;
   line-height: 1.3;
+  /* A word is never broken: with large text the letters stop growing. */
+  overflow-wrap: normal;
 }
 
 /* The microphone is on: a red dot beside the word. */
 .status[data-recording]::before {
   content: "";
   display: inline-block;
-  width: 0.6em;
-  height: 0.6em;
-  margin-inline-end: 0.4em;
+  width: 0.45em;
+  height: 0.45em;
+  margin-inline-end: 0.25em;
   border-radius: 50%;
   background: currentcolor;
 }
 
 p.status[data-recording] {
+  /* The dot stays beside its word. */
+  white-space: nowrap;
   color: var(--danger);
+}
+
+/* Heard, not seen: the sentence's number, where nothing else is said. */
+.unseen {
+  composes: unseen from "../../ui/shared.module.css";
+}
+
+/* The button that goes on, which takes the focus. */
+.actions:empty {
+  display: none;
 }
 
 .level {

@@ -2,6 +2,7 @@
 // each sentence is heard once, with no text, and said again within 10 seconds.
 
 import { useEffect, useRef, useState } from "react";
+import { byId } from "../../lib/levels";
 import { sectionVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { Notice } from "../../ui/focus";
@@ -9,7 +10,8 @@ import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionTimer } from "../../ui/SectionTimer";
 import { useExamPlayback } from "../../ui/useExamPlayback";
 import styles from "./speaking.module.css";
-import { useRecording, type Send, type Trouble } from "./useRecording";
+import { once, TroublePanel } from "./Trouble";
+import { useRecording, type Send } from "./useRecording";
 
 export const REPEAT_SECONDS = 10;
 // Orange, then red (docs/test-me-speaking.md §1).
@@ -27,25 +29,14 @@ export interface RepeatItem {
   audio: string;
 }
 
-const TROUBLE: Record<Trouble, string> = {
-  empty: "We heard nothing.",
-  quiet: "That was very quiet.",
-  unsent: "Your answer was not sent.",
-  cap: "Today's limit for recordings is used up.",
-};
-
-const NO_MICROPHONE = {
-  denied:
-    "Microphone access is off. Allow it for this site in your browser, then try again.",
-  none: "No microphone was found. Connect one, then try again.",
-};
-
 export function Part1({
+  level,
   items,
   send,
   onDone,
   onBack,
 }: {
+  level: number;
   items: readonly RepeatItem[];
   send: Send;
   // The answers given, one for each sentence that was not skipped.
@@ -54,65 +45,105 @@ export function Part1({
 }) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
-  const [microphone, setMicrophone] = useState<"denied" | "none" | null>(null);
+  // The sentence was asked to play; and was cut off before its end.
+  const [asked, setAsked] = useState(false);
+  const [cut, setCut] = useState(false);
   const item = items[index] as RepeatItem;
   const playback = useExamPlayback({ clip: item.audio, plays: 1 });
-  const { state, level, open, record, stop, resend, reset } = useRecording({
-    seconds: REPEAT_SECONDS,
-    send,
-  });
+  const recording = useRecording({ seconds: REPEAT_SECONDS, send });
+  const { state, prepare, record, release, reset } = recording;
+  const { label, exam } = byId(level);
+
+  const heard = playback.phase === "done";
+  const failed = playback.phase === "failed";
+  const interrupted = playback.phase === "interrupted";
+  // The browser refused to start the sound.
+  const blocked = asked && playback.phase === "ready";
 
   // The sentence has ended: the answer begins.
-  const heard = playback.phase === "done";
   useEffect(() => {
-    if (heard && state.phase === "idle") record();
+    if (heard && state.phase === "ready") record();
   }, [heard, state.phase, record]);
 
-  // The button that goes on takes the focus of the one that was there.
-  const onward = useRef<HTMLButtonElement>(null);
+  // No sentence is coming: the microphone is let go.
   useEffect(() => {
-    if (state.phase === "done") onward.current?.focus();
-  }, [state.phase]);
+    if (failed || blocked) release();
+  }, [failed, blocked, release, state.phase]);
 
-  // Asks for the microphone first, then does what needs it.
-  const withMicrophone = async (then: () => void) => {
-    const opened = await open();
-    if (opened === "open") then();
-    if (opened !== "gone") setMicrophone(opened === "open" ? null : opened);
-  };
+  // A sentence not heard whole, or one during which the microphone was lost,
+  // is heard again from its start.
+  const spoilt = state.phase === "trouble" && playback.phase === "playing";
+  if (interrupted && !cut) setCut(true);
+  if ((interrupted || spoilt) && asked) setAsked(false);
+  const restart = playback.reset;
+  useEffect(() => {
+    if (!interrupted && !spoilt) return;
+    release();
+    restart();
+  }, [interrupted, spoilt, release, restart]);
 
-  const play = () => void withMicrophone(playback.start);
-  // The sentence is not heard again.
-  const recordAgain = () => {
-    reset();
-    void withMicrophone(record);
+  // The focus follows what is on screen (docs/contracts/app.md, Screens): the
+  // button that goes on, or the status when the pressed button has gone. A
+  // message takes it itself.
+  const stopping = useRef<HTMLDivElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (state.phase === "recording" || state.phase === "done")
+      stopping.current?.querySelector("button")?.focus();
+    else if (document.activeElement === document.body) status.current?.focus();
+  }, [state.phase, playback.phase, index]);
+
+  const play = () => {
+    setCut(false);
+    void prepare().then((open) => {
+      if (!open) return;
+      setAsked(true);
+      playback.start();
+    });
   };
 
   const next = (answer?: Answer) => {
     const all = answer ? [...answers, answer] : answers;
-    setAnswers(all);
     reset();
-    if (index + 1 < items.length) setIndex(index + 1);
-    else onDone(all);
+    setAsked(false);
+    setCut(false);
+    if (index + 1 < items.length) {
+      setAnswers(all);
+      setIndex(index + 1);
+    } else onDone(all);
   };
+  const skip = (
+    <Button
+      variant="ghost"
+      onClick={once(() => {
+        next();
+      })}
+    >
+      Skip this sentence
+    </Button>
+  );
 
-  const status =
-    state.phase === "recording"
-      ? "Recording"
-      : state.phase === "sending"
-        ? "Saving your answer…"
-        : state.phase === "done"
-          ? "Saved"
-          : playback.phase === "playing"
-            ? "Listen"
-            : "";
+  // What is said, and whether the sentence still has to be heard.
+  const playing = playback.phase === "playing";
+  const said = {
+    idle: playing ? "Listen" : "",
+    asking: "Waiting for the microphone",
+    ready: playing ? "Listen" : "",
+    recording: "Recording",
+    sending: "Sending your answer",
+    done: "Answer sent",
+    trouble: "",
+  }[state.phase];
+  const waiting =
+    (state.phase === "idle" || state.phase === "ready") && !playing;
+  const capped = state.phase === "trouble" && state.trouble === "cap";
 
   return (
     <main className={styles.page} style={sectionVariables("writing")}>
       <ScreenHeader
         label="第一部分 · 听后重复"
-        title="Listen and repeat"
-        documentTitle="HSK Speaking 3 · Part 1"
+        title={exam.speaking?.parts[0]?.name ?? ""}
+        documentTitle={`${label} Speaking · Part 1`}
         backLabel="Back to Test Me"
         onBack={onBack}
         trailing={
@@ -123,11 +154,13 @@ export function Part1({
       />
       <section className={styles.card}>
         <p
+          ref={status}
           role="status"
-          className={styles.status}
+          tabIndex={-1}
+          className={said ? styles.status : styles.unseen}
           data-recording={state.phase === "recording" || undefined}
         >
-          {status}
+          {said || `Sentence ${String(index + 1)} of ${String(items.length)}`}
         </p>
         {state.phase === "recording" && (
           <>
@@ -135,65 +168,70 @@ export function Part1({
             <meter
               className={styles.level}
               aria-label="Microphone level"
-              value={level}
+              value={recording.level}
             />
-            <Button onClick={stop}>Done</Button>
           </>
         )}
-        {state.phase === "idle" && !heard && playback.phase !== "playing" && (
+        <div ref={stopping} className={styles.actions}>
+          {state.phase === "recording" && (
+            <Button onClick={once(recording.stop)}>Done</Button>
+          )}
+          {state.phase === "done" && (
+            <Button
+              onClick={once(() => {
+                next({ itemId: item.id, ...state.heard });
+              })}
+            >
+              {index + 1 < items.length ? "Next sentence" : "Finish part 1"}
+            </Button>
+          )}
+        </div>
+        {waiting && failed && (
+          <Notice className={styles.notice}>
+            The sentence could not be played.
+          </Notice>
+        )}
+        {waiting && cut && (
+          <Notice className={styles.notice}>
+            You left while the sentence was playing.
+          </Notice>
+        )}
+        {waiting && !heard && (
           <>
-            <p className={styles.quiet}>
-              {playback.phase === "failed"
-                ? "The sentence could not be played."
-                : "You hear the sentence once. Then say it."}
-            </p>
-            <Button onClick={play}>Play sentence</Button>
+            {!failed && !cut && (
+              <p className={styles.quiet}>
+                You hear the sentence once. Then say it.
+              </p>
+            )}
+            <Button onClick={once(play)}>Play sentence</Button>
           </>
-        )}
-        {state.phase === "idle" && heard && microphone && (
-          <Button onClick={recordAgain}>Try again</Button>
-        )}
-        {state.phase === "done" && (
-          <Button
-            ref={onward}
-            onClick={(clicks) => {
-              // The second tap of a double tap does nothing.
-              if (clicks > 1) return;
-              next({ itemId: item.id, ...state.heard });
-            }}
-          >
-            {index + 1 < items.length ? "Next sentence" : "Finish part 1"}
-          </Button>
         )}
         {state.phase === "trouble" && (
-          <>
-            <Notice className={styles.notice}>{TROUBLE[state.trouble]}</Notice>
-            {state.trouble === "unsent" && (
-              <Button onClick={resend}>Send again</Button>
-            )}
-            {state.trouble === "quiet" && (
-              <Button onClick={resend}>Send it anyway</Button>
-            )}
-            {state.trouble !== "cap" && (
-              <Button
-                variant={state.trouble === "empty" ? "primary" : "tinted"}
-                onClick={recordAgain}
-              >
-                Record again
-              </Button>
-            )}
-            <Button
-              variant="ghost"
-              onClick={(clicks) => {
-                if (clicks <= 1) next();
-              }}
-            >
-              Skip this sentence
-            </Button>
-          </>
+          <TroublePanel
+            state={state}
+            retry={
+              heard
+                ? { label: "Record again", act: record }
+                : { label: "Try again", act: play }
+            }
+            onSend={recording.resend}
+          />
         )}
-        {microphone && (
-          <Notice className={styles.notice}>{NO_MICROPHONE[microphone]}</Notice>
+        {capped ? (
+          // The part ends here; what was answered is kept for the feedback.
+          <Button
+            onClick={once(() => {
+              reset();
+              onDone(answers);
+            })}
+          >
+            Finish part 1
+          </Button>
+        ) : (
+          (state.phase === "trouble" ||
+            state.phase === "asking" ||
+            (waiting && (failed || cut))) &&
+          skip
         )}
       </section>
     </main>
