@@ -22,6 +22,7 @@
      - **Full Mock:** exact official sections, parts, item counts, and section timers (§2.1).
      - **Mini Mock (~¼ length):** at HSK 1–6 (HSK 7–9 has none), includes **every real part and question type** for the chosen level at roughly one-quarter of the items and proportional section times (§2.2).
    - A level has several papers of a length. The next one is the one the learner has sat least, the lowest number first, so that a retake is not the same paper.
+   - While a mock is under way on the device, the Mock tab offers only to go back to it.
    - Strict exam discipline: auto-played locked audio (`×2` at HSK 1–3, `×1` at HSK 4+ and 7–9), no free navigation in Listening, per-section countdown timers with auto-submit at `0:00`, Chinese-only items and options (no English until post-test review), level-accurate pinyin visibility, and deferred grading ending in an estimated score report plus AI writing feedback.
 
 3. **HSK Speaking (Timed Speaking Test Practice)**

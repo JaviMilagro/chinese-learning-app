@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { hasMock, paperIds } from "./mocks";
+import { hasMock, paperIds, paperLength } from "./mocks";
 
 // docs/contracts/content.md: a paper is named by its level and length.
 test.each(["full", "mini"])("a %s paper is a mock of its level", (length) => {
@@ -28,4 +28,8 @@ test("the papers of a level and a length, by their names", () => {
     .reverse();
   expect(paperIds(1, "full", papers)).toEqual(["hsk1-full-2", "hsk1-full-1"]);
   expect(paperIds(2, "mini", papers)).toEqual([]);
+});
+
+test.each(["full", "mini"])("a paper's name says it is %s", (length) => {
+  expect(paperLength(`hsk2-${length}-3`)).toBe(length);
 });
