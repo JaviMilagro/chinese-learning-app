@@ -56,9 +56,10 @@ export function HandIn({
       .then(
         () => {
           if (left) return;
+          // Not asked again if the screen is drawn once more.
+          setState("stored");
           // Where the clock ended it, that is said first.
-          if (timeUp) setState("stored");
-          else void navigate(result, { replace: true });
+          if (!timeUp) void navigate(result, { replace: true });
         },
         () => {
           if (!left) setState("failed");
@@ -91,7 +92,9 @@ export function HandIn({
           </Button>
         </>
       )}
-      {state === "stored" && <Button onClick={show}>See your result</Button>}
+      {state === "stored" && timeUp && (
+        <Button onClick={show}>See your result</Button>
+      )}
     </>
   );
 }
