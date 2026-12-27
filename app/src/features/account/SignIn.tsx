@@ -30,7 +30,7 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import styles from "./account.module.css";
 import { Privacy } from "./Privacy";
 import { Settled } from "./Settled";
-import { useOnline } from "./useOnline";
+import { useOnline } from "../../ui/useOnline";
 
 // docs/account.md, edge cases.
 const PROBLEMS = {

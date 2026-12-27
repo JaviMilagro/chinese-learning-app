@@ -15,7 +15,7 @@ import { PrivacySheet } from "./Privacy";
 import styles from "./profile.module.css";
 import { LinkRow, Row } from "./Row";
 import { SignOutSheet } from "./SignOutSheet";
-import { useOnline } from "./useOnline";
+import { useOnline } from "../../ui/useOnline";
 
 type Open = "privacy" | "credits" | "signOut" | "delete" | null;
 
