@@ -18,6 +18,11 @@ export interface Models {
   Code: Code;
   ErrorDetail: ErrorDetail;
   ErrorResponse: ErrorResponse;
+  MockAnswer: MockAnswer;
+  MockRequest: MockRequest;
+  MockResult: MockResult;
+  PartCount: PartCount;
+  SectionScore: SectionScore;
   TalkConnection: TalkConnection;
   TalkFinish: TalkFinish;
   TalkFinished: TalkFinished;
@@ -32,6 +37,51 @@ export interface ErrorDetail {
 }
 export interface ErrorResponse {
   error: ErrorDetail;
+}
+export interface MockAnswer {
+  answer: string | null;
+  itemId: string;
+}
+export interface MockRequest {
+  /**
+   * @maxItems 200
+   */
+  answers: MockAnswer[];
+  delivery: "paper" | "computer";
+  formId: string;
+  id: string;
+  length: "full" | "mini";
+  level: number;
+}
+/**
+ * A test_results row of a mock.
+ */
+export interface MockResult {
+  band: string | null;
+  correct_items: number;
+  created_at: string;
+  delivery: "paper" | "computer";
+  form_id: string;
+  id: string;
+  length: "full" | "mini";
+  level: number;
+  missed: MockAnswer[];
+  mode: "mock";
+  parts: PartCount[];
+  passed: boolean | null;
+  sections: SectionScore[];
+  status: "marking" | "final";
+  total: number | null;
+  total_items: number;
+}
+export interface PartCount {
+  correct: number;
+  id: string;
+  items: number;
+}
+export interface SectionScore {
+  id: string;
+  score: number;
 }
 export interface TalkConnection {
   conversationToken: string;
@@ -73,6 +123,16 @@ export interface Routes {
   "DELETE /account": {
     answer: undefined;
   };
+  "POST /mock/results": {
+    body: MockRequest;
+    answer: MockResult;
+  };
+  "POST /mock/results/{id}/mark": {
+    path: {
+      id: string;
+    };
+    answer: MockResult;
+  };
   "POST /talk/sessions": {
     body: TalkStart;
     answer: TalkStarted;
@@ -89,6 +149,8 @@ export interface Routes {
 // The status of each route's answer when all went well, and its media type.
 export const ROUTES = {
   "DELETE /account": { status: 204, type: null },
+  "POST /mock/results": { status: 200, type: "application/json" },
+  "POST /mock/results/{id}/mark": { status: 200, type: "application/json" },
   "POST /talk/sessions": { status: 200, type: "application/json" },
   "POST /talk/sessions/{id}/finish": { status: 200, type: "application/json" },
 } as const;

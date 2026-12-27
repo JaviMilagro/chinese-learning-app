@@ -141,6 +141,7 @@ section.group {
 
 .all {
   composes: pressable from "../../ui/shared.module.css";
+  composes: clears from "../../ui/Dock.module.css";
   min-height: var(--tap);
   padding: 0 12px;
   border: 1.5px solid var(--accent-line);

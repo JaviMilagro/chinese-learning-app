@@ -116,16 +116,16 @@ def start(
     seconds = reservation.units
     token, answer = _token(db, voice, reservation, connection)
     try:
-        stored = db.insert(
-            TABLE,
-            id=str(session),
-            user_id=str(user),
-            level=level,
-            topic_id=topic_id,
-            reserved_seconds=seconds,
-            booked_day=reservation.day.isoformat(),
-            conversation_ids=[token.conversation_id],
-        )
+        talk = {
+            "id": str(session),
+            "user_id": str(user),
+            "level": level,
+            "topic_id": topic_id,
+            "reserved_seconds": seconds,
+            "booked_day": reservation.day.isoformat(),
+            "conversation_ids": [token.conversation_id],
+        }
+        stored = db.insert(TABLE, [talk], on_conflict="id")
     except Exception:
         # The talk may be stored and only the answer lost: its finish then gives the seconds back, not this. When
         # that cannot be read either, they stay booked.

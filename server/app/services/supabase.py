@@ -32,13 +32,17 @@ class Supabase:
         rows: list[dict[str, Any]] = response.json()
         return rows
 
-    def insert(self, table: str, **row: object) -> bool:
-        """Adds one row. False when one with its key is there already."""
-        response = self.client.post(table, json=row)
-        if response.status_code == 409 and (_json_object(response) or {}).get("code") == "23505":
-            return False
+    def insert(self, table: str, rows: list[dict[str, Any]], on_conflict: str) -> list[dict[str, Any]]:
+        """Adds the rows and answers those added: one whose `on_conflict` columns are already taken is left as it is."""
+        response = self.client.post(
+            table,
+            json=rows,
+            params={"on_conflict": on_conflict},
+            headers={"Prefer": "resolution=ignore-duplicates,return=representation"},
+        )
         response.raise_for_status()
-        return True
+        added: list[dict[str, Any]] = response.json()
+        return added
 
     def update(self, table: str, values: dict[str, object], **params: str) -> list[dict[str, Any]]:
         """Changes the rows the filters name, in one statement, and answers them."""

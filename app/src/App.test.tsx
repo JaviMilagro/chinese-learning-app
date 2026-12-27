@@ -36,9 +36,7 @@ test("another user gets a new tree", async () => {
   expect(tree()).toBe(first);
   await act(() => signIn(client, "two"));
   expect(tree()).not.toBe(first);
-  act(() => {
-    stop();
-  });
+  await act(() => stop());
   localStorage.clear();
   vi.unstubAllGlobals();
 });

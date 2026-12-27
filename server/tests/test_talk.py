@@ -191,7 +191,7 @@ def test_a_token_refused_gives_the_seconds_back(
 def test_a_talk_that_cannot_be_stored_gives_the_seconds_back(
     api: TestClient, app: FastAPI, address: str, user: UUID, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def fail(*args: object, **row: object) -> bool:
+    def fail(*args: object, **row: object) -> None:
         raise httpx2.ConnectError("down")
 
     monkeypatch.setattr(app.state.supabase, "insert", fail)
@@ -671,8 +671,8 @@ def test_a_talk_stored_with_its_answer_lost_keeps_its_seconds(
 ) -> None:
     insert = app.state.supabase.insert
 
-    def lost(table: str, **row: object) -> bool:
-        insert(table, **row)
+    def lost(table: str, rows: list[dict[str, Any]], on_conflict: str) -> None:
+        insert(table, rows, on_conflict)
         raise httpx2.ReadTimeout("lost")
 
     monkeypatch.setattr(app.state.supabase, "insert", lost)
@@ -688,7 +688,7 @@ def test_seconds_stay_booked_when_it_cannot_be_known_whether_the_talk_was_stored
     def unreadable(table: str, **params: str) -> Any:
         raise httpx2.ConnectError("down")
 
-    def fail(table: str, **row: object) -> bool:
+    def fail(*args: object, **row: object) -> None:
         monkeypatch.setattr(app.state.supabase, "select", unreadable)
         raise httpx2.ConnectError("down")
 
