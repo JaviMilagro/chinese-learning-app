@@ -11,9 +11,9 @@ text alone. A list or a take that is wrong stops the run with a message.
 
 `build` hears every take with the two models of audio_check.py (same environment), uses the first
 take both hear as written, or else the first that one hears, and lists the lines where no take has
-both. TAKES/picks.json ({key: n}) overrides the choice, for a take judged by its pitch. A clip is
-assets/audio/exams/<clip with "/" as "_">.mp4, written whole or not at all; its row has to be in
-assets/audio/README.md, and `build` prints the rows that are not.
+both. TAKES/picks.json ({key: n}) overrides the choice, for a take judged by its pitch, and may name
+only lines of LIST. A clip is assets/audio/exams/<clip with "/" as "_">.mp4, written whole or not at
+all; its row has to be in assets/audio/README.md, and `build` prints the rows that are not.
 """
 
 import hashlib
@@ -53,7 +53,7 @@ Samples = Any
 def parse(listing: str) -> list[Clip]:
     found: dict[str, Clip] = {}
     for line in (s.strip() for s in listing.splitlines()):
-        if not line.startswith("|") or re.fullmatch(r"\|[\s:|-]+|\| *Clip *\|.*", line):
+        if "|" not in line or re.fullmatch(r"\|[\s:|-]+|\| *Clip *\|.*", line):
             continue
         cells = re.fullmatch(
             r"\| *([\w-]+(?:/[\w-]+)+) *\| *([^|]+?) *\| *([^|]+?) *\| *\d+ *\|", line
@@ -199,6 +199,9 @@ def build(clips: list[Clip], folder: Path, listener: Any, reading: A.Reading) ->
     picks_file = folder / "picks.json"
     picks = json.loads(picks_file.read_text(encoding="utf-8")) if picks_file.is_file() else {}
     # every take and pick is looked for before the first clip is written
+    stray = sorted(set(picks) - {key for _, _, lines in clips for key, _, _ in lines})
+    if stray:
+        sys.exit(f"picks.json: no line of the list has the key {', '.join(stray)}")
     found: dict[str, dict[int, Path]] = {}
     for _, _, lines in clips:
         for key, _, text in lines:
