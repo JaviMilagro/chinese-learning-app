@@ -23,7 +23,7 @@ import {
   turnTo,
 } from "./session";
 import { useDue } from "./useDue";
-import { Compose, Draw } from "./Writing";
+import { Compose, Draw, Pick } from "./Writing";
 
 const WARNINGS = [300, 60];
 const ASKS: Partial<Record<TestItem["type"], string>> = {
@@ -191,7 +191,16 @@ export function Section({
       <h1 ref={heading} tabIndex={-1} lang="zh-CN" className={styles.ask}>
         第 {numbers} 题 · {ASKS[first.type]}
       </h1>
-      {first.type === "write_char_pinyin" ? (
+      {first.type === "write_char_pinyin" && session.delivery === "computer" ? (
+        <Pick
+          key={first.itemId}
+          item={first}
+          picked={session.answers[first.itemId]}
+          onPick={(value) => {
+            pick(first, value);
+          }}
+        />
+      ) : first.type === "write_char_pinyin" ? (
         // Its own writing box for each item.
         <Draw
           key={first.itemId}
