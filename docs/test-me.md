@@ -274,7 +274,7 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
 
 ### 5.4 Review Routing Contract (T3)
 
-Per [`docs/fix-round-1.md`](fix-round-1.md) §3 and [`docs/srs.md`](srs.md), every missed item has one explicit destination — never a vague `"Send to Review"`. Nothing is sent by itself: the learner taps the item's button, after the answer or on the results, or `Save all missed items` on the results, which sends each to its own destination. After a mock that one button is `Save missed words`: it saves the words and characters, and an item whose place is the retest list has no button until the retest list takes the misses of mocks. Words and characters start as new spaced-repetition items in their section; Retest items are a plain list with no schedule:
+Per [`docs/fix-round-1.md`](fix-round-1.md) §3 and [`docs/srs.md`](srs.md), every missed item has one explicit destination — never a vague `"Send to Review"`. Nothing is sent by itself: the learner taps the item's button, after the answer or on the results, or `Save all missed items` on the results, which sends each to its own destination. After a mock that one button is `Save missed words`: it saves the words and characters, and an item whose place is the retest list is added by its own button. Words and characters start as new spaced-repetition items in their section; Retest items are a plain list with no schedule:
 
 | Missed Item Kind | Button Label | Destination |
 | :--- | :--- | :--- |
@@ -359,7 +359,7 @@ Real exam scores use proprietary IRT scaling; Test Me therefore labels each mock
 - **Results Page Hierarchy (`TestMeMockResults.dc.html`):**
   1. **Top:** Score report card (`Estimated score`, total `/200` or `/300` or `/100 mean`, section scores `/100`, pass/benchmark/band line, level-unlock badge when passed).
   2. **Middle:** **Part breakdown** collapsed behind a 44 px disclosure button (`aria-expanded`, `aria-controls="parts-panel"`, plain-English part names such as `Listening · pictures`, `Dialogues & talks`, `Reading · word bank`, `Writing`) + **Writing feedback** entry card (`TestMeWritingFeedback.dc.html`, guarded by `hasWriting`; `TestMeWritingFeedback` is only reachable when `LAST_MOCK` has a Writing section and fails loudly otherwise).
-  3. **Bottom:** **`Items missed · N`**, a button to the missed items' own screen: a heading for each section with its number of misses, and each miss one closed row (question number, part name, `Left blank` where it was, and the right answer) that opens to what was asked, the learner's answer, the explanation, and **`Save to Vocabulary`** or **`Add to Writing`** where the item has a card. `Save missed words` stands above the list. There is no `Add to Retest` after a mock (§5.4).
+  3. **Bottom:** **`Items missed · N`**, a button to the missed items' own screen: a heading for each section with its number of misses, and each miss one closed row (question number, part name, `Left blank` where it was, and the right answer) that opens to what was asked, the learner's answer, the explanation and the button of its place (§5.4): **`Save to Vocabulary`**, **`Add to Writing`** or **`Add to Retest`**. `Save missed words` stands above the list.
 
 ---
 
