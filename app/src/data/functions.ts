@@ -2,7 +2,7 @@
 // Supabase itself.
 
 import { useMemo, useSyncExternalStore } from "react";
-import type { MockRequest } from "../lib/api-types";
+import type { MockRequest, Routes } from "../lib/api-types";
 import { selectable } from "../lib/levels";
 import { findWord } from "../lib/words";
 import { call } from "./api";
@@ -271,22 +271,33 @@ export function useRefusedMock(id: string): MockRequest | undefined {
     .find((request) => request.id === id);
 }
 
-// Asks for the marking. It is not queued: it resolves once the marked row is
-// stored, and rejects with an ApiError.
-export async function markMock(id: string): Promise<void> {
+// Keeps what the server answers about a marking, and says where the marking is.
+async function keptMock(
+  answer: () => Promise<Routes["POST /mock/results/{id}/mark"]["answer"]>,
+) {
   const asked = currentUserId();
-  const row = await call(
-    "POST /mock/results/{id}/mark",
-    { path: { id } },
-    MARK_LIMIT_MS,
-  );
+  const row = await answer();
   // Another has signed in since: it is not theirs to keep.
-  if (currentUserId() !== asked) return;
+  if (currentUserId() !== asked) return row.status;
   const learner = await currentLearner();
   // The columns a mock's row has none of (supabase/migrations).
   const mock: ResultRow = { ...row, skills: null, asked: null };
   await learner.keepMock(mock);
+  return row.status;
 }
+
+// Asks for the marking. It is not queued: it resolves once the answered row is
+// stored, with "marking" when another request is still marking it, and rejects
+// with an ApiError, a NoAnswer when nothing came back.
+export const markMock = (id: string) =>
+  keptMock(() =>
+    call("POST /mock/results/{id}/mark", { path: { id } }, MARK_LIMIT_MS),
+  );
+
+// Looks how a marking goes, and asks for none. As markMock resolves and rejects;
+// `provider_unavailable` is also the answer when nothing is marking the result.
+export const lookAtMarking = (id: string) =>
+  keptMock(() => call("GET /mock/results/{id}/mark", { path: { id } }));
 
 // Undefined until they have been read once.
 export function useWritingSubmissions(resultId: string) {

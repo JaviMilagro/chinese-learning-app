@@ -170,7 +170,8 @@ export function Report({
   marking: Marking;
   // The name of this mock, when the server refused it and there is no result.
   refused?: string | undefined;
-  // Which mock it is, while it has still to be sent.
+  // Which mock it is, while there is no result of it: still to be sent, or
+  // refused.
   unsent?: { level: number; length: string } | undefined;
   // With "capped": when a marking is free again.
   resetsAt?: string | undefined;
@@ -236,7 +237,11 @@ export function Report({
           >
             {found.total === null ? (
               <>
-                <p>Your total and result appear once Writing is marked.</p>
+                <p>
+                  {online && marking === "running"
+                    ? "You can leave this screen. Your result will be here."
+                    : "Your total and result appear once Writing is marked."}
+                </p>
                 {online && marking !== "running" && marking !== "capped" && (
                   <Button
                     variant="secondary"

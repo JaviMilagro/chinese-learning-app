@@ -19,6 +19,7 @@ interface Held {
   waiting: unknown;
   // What useMockResult answers for the mock kept.
   handedIn: unknown;
+  look: () => Promise<string>;
 }
 const held = vi.hoisted((): Held => ({
   papers: [],
@@ -26,6 +27,7 @@ const held = vi.hoisted((): Held => ({
   last: null,
   waiting: undefined,
   handedIn: null,
+  look: () => new Promise<string>(() => {}),
 }));
 // `stuck`: a copy that cannot be removed. It is no spy, which would see to the
 // rejection itself and hide one the tab left unhandled.
@@ -38,6 +40,8 @@ vi.mock("../../data/functions", () => {
     (value as { level: number } | null | undefined)?.level === level;
   return {
     useExamSession: () => [held.kept, stuck.on ? stuck.save : save],
+    markMock: () => new Promise(() => {}),
+    lookAtMarking: () => held.look(),
     useMockResult: () => held.handedIn,
     useLatestResult: (mode: string, level: number) =>
       mode === "mock" && atLevel(held.last, level)
@@ -77,6 +81,7 @@ beforeEach(() => {
   held.last = null;
   held.waiting = undefined;
   held.handedIn = null;
+  held.look = () => new Promise(() => {});
   save.mockClear();
   stuck.on = false;
   history.replaceState(null, "", "/test?tab=mock");
@@ -261,4 +266,13 @@ test("one still to be sent is the last, over an older result", async () => {
   await open();
   expect(card().getAttribute("href")).toBe("/test/mock/results/id-2");
   expect(card().textContent).toBe("Last HSK 2 mini mock Waiting to be sent");
+});
+
+test("a marking under way is said here as on the result page", async () => {
+  held.last = { id: "id-1", level: 2, total: null, length: "mini" };
+  held.look = () => Promise.resolve("marking");
+  await open();
+  expect(card().textContent).toBe(
+    "Last HSK 2 mini mock Writing is being marked…",
+  );
 });

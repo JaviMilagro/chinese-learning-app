@@ -176,7 +176,7 @@ export function Compose({
   // cut at once, the box when the composing ends.
   const [typed, setTyped] = useState(text);
   return (
-    <section className={styles.card}>
+    <section className={`${styles.card ?? ""} ${styles.sentence ?? ""}`}>
       {image && (
         <img className={styles.photo} src={imageUrl(image)} alt={alt ?? ""} />
       )}

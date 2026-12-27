@@ -9,8 +9,8 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, expect, test, vi } from "vitest";
-import { ApiError } from "../../../data/api";
+import { afterEach, expect, onTestFinished, test, vi } from "vitest";
+import { ApiError, NoAnswer } from "../../../data/api";
 import { signIn } from "../../../data/fake-supabase";
 import { markMock, submitMock } from "../../../data/functions";
 import { onboarded, setUpShell } from "../../../data/test-shell";
@@ -25,7 +25,13 @@ afterEach(() => {
 const shell = setUpShell("mock-results");
 
 const marks = () =>
-  shell.server.calls.filter((call) => call.path.endsWith("/mark"));
+  shell.server.calls.filter(
+    (call) => call.path.endsWith("/mark") && call.method === "POST",
+  );
+const looks = () =>
+  shell.server.calls.filter(
+    (call) => call.path.endsWith("/mark") && call.method === "GET",
+  );
 const network = (online: boolean) => {
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(online);
   act(() => {
@@ -34,7 +40,10 @@ const network = (online: boolean) => {
 };
 
 // Submits a full mock as a learner who is signed in, and returns its id.
-async function submitted(answers: { itemId: string; answer: string }[]) {
+async function submitted(
+  answers: { itemId: string; answer: string }[],
+  formId = "hsk2-full-1",
+) {
   vi.stubEnv("VITE_API_URL", "https://api.test");
   shell.server.profiles.set(shell.me, onboarded());
   await act(() => signIn(shell.client, shell.me));
@@ -43,9 +52,9 @@ async function submitted(answers: { itemId: string; answer: string }[]) {
     submitMock({
       id,
       level: 2,
-      length: "full",
+      length: formId.includes("-mini-") ? "mini" : "full",
       delivery: "paper",
-      formId: "hsk2-full-1",
+      formId,
       answers,
     }),
   );
@@ -117,9 +126,9 @@ test("offline nothing is asked, and the connection coming back asks", async () =
 });
 
 // A marking that has not answered.
-const pending = () => new Promise<void>(() => {});
+const pending = () => new Promise<"final">(() => {});
 const refused = () =>
-  Promise.reject(new ApiError("provider_unavailable", undefined));
+  Promise.reject<"final">(new ApiError("provider_unavailable", undefined));
 const line = () => screen.getByRole("status");
 
 test("coming back while the marking runs asks no second time", async () => {
@@ -216,6 +225,7 @@ test("a mock the server refused is named at its address", async () => {
   shell.server.state.apiError = { status: 422, code: "invalid" };
   open(await submitted([]));
   await said("This HSK 2 full mock could not be saved.");
+  expect(screen.getByText("HSK 2 · Full mock")).not.toBeNull();
 });
 
 test("a mock still to be sent says which mock it is", async () => {
@@ -225,4 +235,100 @@ test("a mock still to be sent says which mock it is", async () => {
   open(id);
   await said(/^Saved on this phone/);
   expect(screen.getByText("HSK 2 · Full mock")).not.toBeNull();
+});
+
+const LEAVE = "You can leave this screen. Your result will be here.";
+// Moves the looks' clock on, 5 s at a time, each look given real time to end:
+// only their interval is faked, so that the device and the server still answer.
+async function later(ms: number) {
+  for (let passed = 0; passed < ms; passed += 5_000) {
+    await act(() => vi.advanceTimersByTimeAsync(Math.min(5_000, ms - passed)));
+    await act(() => new Promise((done) => setTimeout(done, 50)));
+  }
+}
+const failure = () => screen.queryByText("Writing could not be marked yet.");
+
+// A result that another request is marking, on the screen.
+async function marking() {
+  const made = await waiting();
+  shell.server.state.marking = true;
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  open(made.id);
+  return made;
+}
+// The other request ends well.
+const marked = (row: object) => {
+  Object.assign(row, { status: "final", total: 200, passed: true });
+  shell.server.state.marking = false;
+};
+
+test("asked while another marks it, it is being marked until the result is there", async () => {
+  const { row } = await marking();
+  await said(LEAVE);
+  expect(line().textContent).toBe("Writing is being marked…");
+  await later(15_000);
+  expect(failure()).toBeNull();
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  // At once, and then every 5 s.
+  expect(looks().length).toBeGreaterThanOrEqual(3);
+  expect(looks().length).toBeLessThanOrEqual(5);
+  marked(row);
+  await later(5_000);
+  await said("Passed");
+  const asked = looks().length;
+  await later(30_000);
+  expect(looks()).toHaveLength(asked);
+  expect(marks()).toHaveLength(1);
+});
+
+test("a marking that ends badly is said to have failed, after two looks", async () => {
+  await marking();
+  await said(LEAVE);
+  shell.server.state.marking = false;
+  // One refusal can come from a server that is waking up.
+  await later(5_000);
+  expect(failure()).toBeNull();
+  await later(5_000);
+  await said("Writing could not be marked yet.");
+  expect(screen.getByRole("button", { name: "Try again" })).not.toBeNull();
+  const asked = looks().length;
+  await later(30_000);
+  expect(looks()).toHaveLength(asked);
+  expect(marks()).toHaveLength(1);
+});
+
+test.each([
+  ["no answer came", new NoAnswer() as Error],
+  ["something else answered", new ApiError("provider_unavailable") as Error],
+])("asked, and %s while it is being marked: no failure", async (_, error) => {
+  vi.mocked(markMock).mockRejectedValue(error);
+  await marking();
+  await later(15_000);
+  expect(line().textContent).toBe("Writing is being marked…");
+  expect(failure()).toBeNull();
+});
+
+test("a hidden page is not looked for", async () => {
+  const { row } = await marking();
+  await said(LEAVE);
+  const seen = vi.spyOn(document, "visibilityState", "get");
+  seen.mockReturnValue("hidden");
+  const asked = looks().length;
+  marked(row);
+  await later(20_000);
+  expect(looks()).toHaveLength(asked);
+  seen.mockReturnValue("visible");
+  await later(5_000);
+  await said("Passed");
+});
+
+test("a mini mock still to be sent is not called full", async () => {
+  shell.server.state.apiError = { status: 503, code: "provider_unavailable" };
+  const id = await submitted([], "hsk2-mini-1");
+  open(id);
+  await said(/^Saved on this phone/);
+  expect(screen.getByText("HSK 2 · Mini mock")).not.toBeNull();
 });

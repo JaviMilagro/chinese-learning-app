@@ -85,3 +85,23 @@ ul.words {
   flex-direction: column;
   gap: 4px;
 }
+
+/* The picture and the sentence about it side by side, or one over the other
+   where the sentence would have no room. */
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+}
+
+.about > img {
+  width: min(150px, 100%);
+  height: auto;
+  border-radius: var(--radius-small);
+}
+
+.about > div {
+  flex: 1 1 8em;
+  min-width: 0;
+}

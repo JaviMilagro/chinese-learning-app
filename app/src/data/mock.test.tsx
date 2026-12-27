@@ -380,7 +380,7 @@ test("signing out while the marks are read is no failure", async () => {
     if (sent.url.includes("writing_submissions")) await act(() => signOut());
     return real(sent);
   });
-  await expect(markMock(request.id)).resolves.toBeUndefined();
+  await expect(markMock(request.id)).resolves.toBe("final");
 });
 
 test("marks that arrive for a learner who has left are not kept", async () => {

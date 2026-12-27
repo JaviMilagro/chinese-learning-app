@@ -119,6 +119,9 @@ export function fakeSupabase() {
     down: false,
     portal: false,
     offline: false,
+    // Another request is marking: asking answers the row as it is, and so does
+    // a look.
+    marking: false,
     revoked: false,
     // Why a sign-in link is refused: a status and an error code.
     noLink: null as { status: number; code: string } | null,
@@ -514,7 +517,11 @@ export function fakeSupabase() {
     }
     const row = mine.get(id);
     if (!row) return refuse(404, "not_found");
-    if (!body) {
+    if (request.method === "GET")
+      return state.marking || row.status === "final"
+        ? Response.json(row)
+        : refuse(503, "provider_unavailable");
+    if (!body && !state.marking) {
       Object.assign(row, { status: "final", total: 200, passed: true });
       for (const sentence of submissionsOf(userId).values())
         if (sentence.test_result_id === id) sentence.feedback ??= {};

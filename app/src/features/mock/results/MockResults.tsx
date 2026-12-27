@@ -3,9 +3,8 @@
 
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
-import { ApiError } from "../../../data/api";
+import { ApiError, NoAnswer } from "../../../data/api";
 import {
-  markMock,
   useMockResult,
   useRefusedMock,
   useWaitingMockById,
@@ -15,21 +14,8 @@ import { mockName } from "../../../lib/levels";
 import { paperLength } from "../../../lib/mocks";
 import { useOnline } from "../../../ui/useOnline";
 import { isMarked } from "../review/feedback";
+import { follow, mark } from "./marking";
 import { Report, type Marking } from "./Report";
-
-// The marking under way of each result, so that coming back to the screen waits
-// for the same one: the server refuses a second while the first runs.
-const running = new Map<string, Promise<void>>();
-
-function mark(id: string) {
-  const current =
-    running.get(id) ??
-    markMock(id).finally(() => {
-      running.delete(id);
-    });
-  running.set(id, current);
-  return current;
-}
 
 function Result({ id }: { id: string }) {
   const result = useMockResult(id);
@@ -64,17 +50,40 @@ function Result({ id }: { id: string }) {
 
   useEffect(() => {
     if (!waits || !navigator.onLine) return;
-    mark(id).catch((error: unknown) => {
-      if (!(error instanceof ApiError && error.code === "cap_reached")) {
-        setFailed({ attempt, why: "failed" });
-        return;
-      }
-      const { resetsAt } = error;
-      // A time already past can be this device's clock running ahead, so the
-      // cap is still said.
-      const past = resetsAt !== undefined && Date.parse(resetsAt) <= Date.now();
-      setFailed({ attempt, why: past ? "overdue" : "capped", resetsAt });
-    });
+    let left = false;
+    let stop: (() => void) | undefined;
+    const watch = (refusals: number) => {
+      if (left) return;
+      stop = follow(id, refusals, {
+        onFailed: () => {
+          setFailed({ attempt, why: "failed" });
+        },
+      });
+    };
+    mark(id).then(
+      (status) => {
+        // Another request is marking it.
+        if (status === "marking") watch(0);
+      },
+      (error: unknown) => {
+        if (!(error instanceof ApiError && error.code === "cap_reached")) {
+          // Not yet a failure: the answer may only have been lost, or cut off
+          // on its way. A look tells.
+          watch(error instanceof NoAnswer ? 0 : 1);
+          return;
+        }
+        const { resetsAt } = error;
+        // A time already past can be this device's clock running ahead, so the
+        // cap is still said.
+        const past =
+          resetsAt !== undefined && Date.parse(resetsAt) <= Date.now();
+        setFailed({ attempt, why: past ? "overdue" : "capped", resetsAt });
+      },
+    );
+    return () => {
+      left = true;
+      stop?.();
+    };
   }, [id, waits, attempt]);
 
   // A screen left open until the cap is free says so.
@@ -97,10 +106,9 @@ function Result({ id }: { id: string }) {
       timeUp={state?.timeUp ?? false}
       refused={refused && mockName(refused.level, refused.length)}
       unsent={
-        unsent && {
-          level: unsent.level,
-          length: paperLength(unsent.formId),
-        }
+        unsent
+          ? { level: unsent.level, length: paperLength(unsent.formId) }
+          : refused
       }
       marking={failed?.attempt === attempt ? failed.why : "running"}
       resetsAt={failed?.resetsAt}
