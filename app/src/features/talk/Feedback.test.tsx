@@ -1,7 +1,6 @@
 // The feedback on a talk (docs/talk-to-me.md §4.3, §8).
 
-import { act, render, screen } from "@testing-library/react";
-import { StrictMode } from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
 import * as account from "../../data/account";
@@ -28,6 +27,8 @@ const again = vi.fn();
 const leave = vi.fn();
 afterEach(() => {
   vi.restoreAllMocks();
+  again.mockClear();
+  leave.mockClear();
   vi.useRealTimers();
 });
 
@@ -48,14 +49,16 @@ async function open(ask: () => Promise<Finished>) {
     ],
     { initialEntries: ["/talk/live"] },
   );
-  const shown = render(
-    <StrictMode>
-      <RouterProvider router={router} />
-    </StrictMode>,
-  );
+  // With no StrictMode, as in production: its second run of the effects would
+  // hide where the focus goes.
+  const shown = render(<RouterProvider router={router} />);
   await act(() => Promise.resolve());
   return { router, ...shown };
 }
+// The second click of a double click.
+const second = (name: string) => {
+  fireEvent.click(button(name), { detail: 2 });
+};
 const answers = (finished: Finished) => () => Promise.resolve(finished);
 const fails = (code: ApiError["code"]) => () =>
   Promise.reject(new ApiError(code));
@@ -162,4 +165,24 @@ test("signed out, signing in again is offered", async () => {
   await tap("Sign in again");
   await act(() => Promise.resolve());
   expect(router.state.location.pathname).toBe("/profile");
+});
+
+test("a second tap starts no new talk", async () => {
+  await open(answers({ reason: "too_short" }));
+  second("New talk");
+  expect(again).not.toHaveBeenCalled();
+});
+
+test("Try again stands alone, with the header's way out", async () => {
+  await open(fails("provider_unavailable"));
+  expect(
+    screen.getAllByRole("button", { name: "Back to Talk To Me" }),
+  ).toHaveLength(1);
+});
+
+test("a second tap does not sign in again", async () => {
+  const count = vi.spyOn(account, "countUnsaved").mockResolvedValue(1);
+  await open(fails("not_signed_in"));
+  second("Sign in again");
+  expect(count).not.toHaveBeenCalled();
 });

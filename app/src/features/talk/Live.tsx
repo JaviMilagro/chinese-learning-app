@@ -16,7 +16,7 @@ import { useLoaded } from "../../ui/WhenRead";
 import { englishHelp } from "./englishHelp";
 import { Feedback } from "./Feedback";
 import styles from "./live.module.css";
-import { wasTapped } from "./tap";
+import { forgetTap, wasTapped } from "./tap";
 import { topicsOf } from "./topics";
 import { useTalk, type Phase, type TalkStart } from "./useTalk";
 
@@ -145,6 +145,9 @@ function Talk({
 
 export function Live() {
   const [tapped] = useState(wasTapped);
+  // Used up: wherever the learner goes from here, the way back starts no talk.
+  // The state above is already read where an effect is run twice.
+  useEffect(() => forgetTap, []);
   return tapped ? <Call /> : <Navigate to="/talk" replace />;
 }
 

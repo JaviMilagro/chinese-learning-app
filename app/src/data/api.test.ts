@@ -416,6 +416,10 @@ test.each([
   { ...made, takeaway: 1 },
   { ...made, partChecks: "" },
   { ...made, partChecks: [] },
+  ...[{ part: "1" }, { state: 1 }, { note: null }].map((wrong) => ({
+    ...made,
+    partChecks: made.partChecks.map((check) => ({ ...check, ...wrong })),
+  })),
   { ...made, fixes: [null] },
   { ...made, words: [{ word: "茶" }] },
   { ...made, words: [{ ...word, level: 9 }] },
@@ -437,6 +441,13 @@ const talked = {
   durationSeconds: 90,
 };
 const finish = () => api.finishTalk("t", { conversationId: null, turns: [] });
+
+test("a talk's finish may take 120 seconds", async () => {
+  await server(() => Response.json({ feedback: null, reason: "too_short" }));
+  const timeout = vi.spyOn(AbortSignal, "timeout");
+  await finish();
+  expect(timeout.mock.calls).toEqual([[120_000]]);
+});
 
 test.each([
   { feedback: talked },

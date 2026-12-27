@@ -16,6 +16,7 @@ import { Notice } from "../../ui/focus";
 import { Pattern } from "../../ui/Pattern";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import styles from "./feedback.module.css";
+import { Refused } from "./finish";
 
 export type Finished = Routes["POST /talk/sessions/{id}/finish"]["answer"];
 type Made = NonNullable<Finished["feedback"]>;
@@ -57,10 +58,14 @@ export function Feedback({
   onAgain: () => void;
   onLeave: () => void;
 }) {
-  const { asked, again } = useAsked(async () => ({
-    ...(await ask()),
-    opensAt: nextDay(),
-  }));
+  const { asked, again } = useAsked(async () => {
+    // Refused for good is an answer too: there is nothing to send again.
+    const answer = await ask().catch((error: unknown) => {
+      if (!(error instanceof Refused)) throw error;
+      return { feedback: undefined, reason: "refused" as const };
+    });
+    return { ...answer, opensAt: nextDay() };
+  });
   const signInAgain = useSignInAgain();
   const made = asked.status === "made" ? asked.value : undefined;
   const feedback = made?.feedback;
@@ -96,9 +101,12 @@ export function Feedback({
           ) : (
             <section className={styles.card}>
               <Notice className={styles.said}>
-                {made.reason === "cap_reached"
-                  ? `Today's feedback is used up. It opens again at ${clockTime(made.opensAt)}.`
-                  : "Chat was too short for feedback."}
+                {made.reason === "cap_reached" &&
+                  `Today's feedback is used up. It opens again at ${clockTime(made.opensAt)}.`}
+                {made.reason === "too_short" &&
+                  "Chat was too short for feedback."}
+                {made.reason === "refused" &&
+                  "No feedback can be made for this talk."}
               </Notice>
             </section>
           )}

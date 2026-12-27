@@ -233,6 +233,38 @@ for (const [state, finished, says] of AFTER)
     });
   });
 
+test("a finish that failed is not taken over by a second tab", async ({
+  page,
+  context,
+}) => {
+  let up = false;
+  const finishes = await standIns(context, 2, (route) =>
+    up
+      ? answers({ feedback: null, reason: "too_short" })(route)
+      : answers({ error: { code: "provider_unavailable" } }, 503)(route),
+  );
+  await start(page);
+  await expect(page.getByRole("listitem")).toHaveCount(2);
+  await button(page, "End").click();
+  await expect(page.getByText("The feedback could not be made.")).toBeVisible();
+  up = true;
+  const other = await context.newPage();
+  await other.goto("/talk");
+  await expect(button(other, "Start talking")).toBeVisible();
+  // Its sending of the kept talks has had its turn.
+  await other.evaluate(() =>
+    navigator.locks.request("talk-kept", () => undefined),
+  );
+  expect(finishes).toHaveLength(1);
+  await other.close();
+  await button(page, "Try again").click();
+  await expect(
+    page.getByText("Chat was too short for feedback."),
+  ).toBeVisible();
+  expect(finishes).toHaveLength(2);
+  expect(finishes[1]).toEqual(finishes[0]);
+});
+
 // Twenty turns: only they scroll, and nothing is scrolled by the test.
 for (const [width, height] of [
   [320, 568],

@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { beforeEach, expect, test, vi } from "vitest";
+import * as account from "../../data/account";
 import { api, ApiError } from "../../data/api";
 import { signIn } from "../../data/fake-supabase";
 import { openTalks, setTalk } from "../../data/functions";
@@ -706,6 +707,97 @@ test("a talk under way elsewhere is not finished under it", async () => {
   expect(api.finishTalk).not.toHaveBeenCalled();
   expect(await openIds()).toContain("other-tab");
   release();
+});
+
+const unavailable = () => new ApiError("provider_unavailable");
+// A talk with a line of the learner's, ended by them.
+async function endedTalk() {
+  const router = await open();
+  await says("Listening to you");
+  turn("user", "好");
+  click("End");
+  await vi.waitFor(() => {
+    expect(api.finishTalk).toHaveBeenCalledTimes(1);
+  });
+  return router;
+}
+const sends = () => vi.mocked(api.finishTalk).mock.calls;
+
+test("while the finish is out, what sends the kept talks leaves it alone", async () => {
+  vi.mocked(api.finishTalk).mockReturnValue(new Promise(() => {}));
+  await endedTalk();
+  await finishKept();
+  expect(sends()).toHaveLength(1);
+});
+
+test("a talk whose finish failed stays its screen's, until that is left", async () => {
+  vi.mocked(api.finishTalk).mockRejectedValueOnce(unavailable());
+  await endedTalk();
+  await seen("The feedback could not be made. Your talk is still here.");
+  await finishKept();
+  expect(sends()).toHaveLength(1);
+  click("Back to Talk To Me");
+  await vi.waitFor(async () => {
+    await finishKept();
+    expect(sends()).toHaveLength(2);
+  });
+  expect(sends()[1]).toEqual(sends()[0]);
+});
+
+test("left with the finish out, the talk is let go when that fails", async () => {
+  let fail: () => void = () => undefined;
+  vi.mocked(api.finishTalk).mockReturnValueOnce(
+    new Promise((_, reject) => {
+      fail = () => {
+        reject(unavailable());
+      };
+    }),
+  );
+  await endedTalk();
+  click("Back to Talk To Me");
+  await settled();
+  await finishKept();
+  expect(sends()).toHaveLength(1);
+  fail();
+  await vi.waitFor(async () => {
+    await finishKept();
+    expect(sends()).toHaveLength(2);
+  });
+  expect(sends()[1]).toEqual(sends()[0]);
+});
+
+test("a finish refused for good offers a new talk and no second try", async () => {
+  vi.mocked(api.finishTalk).mockRejectedValue(new ApiError("conflict"));
+  await endedTalk();
+  await seen("No feedback can be made for this talk.");
+  expect(screen.queryByText(/still here/)).toBeNull();
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  expect(screen.getByRole("button", { name: "New talk" })).toBeDefined();
+  expect(await openTalks()).toEqual([]);
+});
+
+test("back from signing in again, no talk starts without a tap", async () => {
+  vi.spyOn(account, "countUnsaved").mockResolvedValue(1);
+  vi.mocked(api.finishTalk).mockRejectedValue(new ApiError("not_signed_in"));
+  const router = await endedTalk();
+  await seen("Please sign in again. Your feedback was not made.");
+  click("Sign in again");
+  await vi.waitFor(() => {
+    expect(router.state.location.pathname).toBe("/profile");
+  });
+  await act(() => router.navigate(-1));
+  await settled();
+  expect(router.state.location.pathname).toBe("/talk");
+  expect(api.startTalk).toHaveBeenCalledTimes(1);
+});
+
+test("the second click of a double click on End does not end the talk", async () => {
+  await open();
+  await says("Listening to you");
+  fireEvent.click(screen.getByRole("button", { name: "End" }), { detail: 2 });
+  await settled();
+  expect(api.finishTalk).not.toHaveBeenCalled();
+  expect(screen.getByRole("status")).toHaveTextContent("Listening to you");
 });
 
 // Last: once told that a file is gone, the app stays so.
