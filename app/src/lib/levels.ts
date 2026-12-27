@@ -222,3 +222,7 @@ export function canSwitchTo(
     )
   );
 }
+
+// A mock as the learner knows it, such as "HSK 2 full mock".
+export const mockName = (level: number, length: "full" | "mini") =>
+  `${byId(level).label} ${length} mock`;

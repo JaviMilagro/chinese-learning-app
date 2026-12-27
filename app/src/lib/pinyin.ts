@@ -95,6 +95,11 @@ function readQuery(query: string) {
   return { text, pinyin, empty: !/[\p{L}\p{N}]/u.test(text) };
 }
 
+// Typed pinyin as searchKey writes it: no tones, marked or numbered, no spaces
+// or punctuation, full-width letters as plain ones and ü as v. Empty when what
+// was typed cannot be pinyin.
+export const typedPinyin = (text: string) => readQuery(text).pinyin;
+
 // A query with no letter, digit or hanzi counts as empty, and an empty query
 // matches every word. Tones in the query are ignored, as marks or as numbers.
 export function matches(query: string, word: SearchableWord): boolean {
