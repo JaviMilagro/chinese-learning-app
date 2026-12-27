@@ -26,6 +26,17 @@ const OPENERS = import.meta.glob<Line>(
   { import: "opener" },
 );
 
+// A question offered in a free talk.
+export interface Starter extends Line {
+  id: string;
+  english: string;
+}
+
+const STARTERS = import.meta.glob<readonly Starter[]>(
+  "../../../../data/content/talk/hsk*.json",
+  { import: "starters" },
+);
+
 function fileOf<T>(files: Record<string, () => Promise<T>>, level: number) {
   const file = Object.entries(files).find(([path]) =>
     path.endsWith(`/hsk${String(level)}.json`),
@@ -37,3 +48,4 @@ function fileOf<T>(files: Record<string, () => Promise<T>>, level: number) {
 
 export const topicsOf = (level: number) => fileOf(FILES, level);
 export const openerOf = (level: number) => fileOf(OPENERS, level);
+export const startersOf = (level: number) => fileOf(STARTERS, level);

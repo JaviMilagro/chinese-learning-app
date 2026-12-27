@@ -62,6 +62,8 @@ const sdk = (turns: number, tip?: Tip) => `export const Conversation = {
       getId: () => "conv_1",
       setMicMuted() {},
       sendUserMessage(text) {
+        if (text.startsWith("starter_picked: "))
+          options.onMessage({ role: "agent", message: text.slice("starter_picked: ".length) });
         if (text === "user_requested_help") options.clientTools.emit_help_suggestions({
           lastLineEn: "The weather is nice today. What are you going to do?",
           zh1: "我想去公园走走。", pinyin1: "Wǒ xiǎng qù gōngyuán zǒuzou.", english1: "I want to take a walk in the park.",
@@ -418,6 +420,27 @@ for (const large of [false, true])
     await button(page, "Hide help").click();
     await expect(help).toHaveCount(0);
     await expect(button(page, "End")).toBeVisible();
+  });
+
+for (const large of [false, true])
+  test(`a starter fits and is asked (double text: ${String(large)})`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    // 小雅 has asked and the learner has not spoken yet.
+    await standIns(context, 1);
+    await start(page);
+    const starter = page.getByRole("button", { name: /^Talk about:/ });
+    // Typed out, its English stands under it.
+    await expect(starter).toContainText("Tell me about a good friend.");
+    if (large) await doubleText(page);
+    await fits(page);
+    await starter.scrollIntoViewIfNeeded();
+    await expect(starter).toBeInViewport({ ratio: 1 });
+    await starter.click();
+    await expect(page.getByRole("listitem")).toHaveCount(2);
+    await expect(starter).toHaveCount(0);
   });
 
 for (const large of [false, true])

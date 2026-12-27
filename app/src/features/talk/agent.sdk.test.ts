@@ -47,6 +47,7 @@ test.each([
       speaking: vi.fn(),
       tip: vi.fn(),
       help: vi.fn(),
+      heard: vi.fn(),
       ended,
     },
   );

@@ -47,6 +47,9 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     open: false,
   });
   const ask = useRef<() => void>(() => undefined);
+  const pick = useRef<(question: string) => void>(() => undefined);
+  const [heard, setHeard] = useState(0);
+  const [taken, setTaken] = useState(false);
   // The talk's own id, once there is one.
   const [session, setSession] = useState<string>();
   const mute = useRef<(muted: boolean) => void>(() => undefined);
@@ -224,6 +227,9 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
           show();
         },
         speaking: setSpeaking,
+        heard: () => {
+          setHeard((times) => times + 1);
+        },
         help: (found) => {
           // One that arrives after the reply is for nothing on the screen.
           if (stuck) setHelp((now) => ({ ...now, found }));
@@ -242,6 +248,13 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       });
       const call = await dialled;
       mute.current = call.mute;
+      pick.current = (question) => {
+        setTaken(true);
+        // She goes on to another line: what was offered is behind.
+        stuck = false;
+        setHelp({ open: false });
+        call.askStarter(question);
+      };
       ask.current = () => {
         stuck = true;
         call.askHelp();
@@ -293,6 +306,11 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     },
     feedback: () => finishing.current(),
     help,
+    heard,
+    taken,
+    pickStarter: (question: string) => {
+      pick.current(question);
+    },
     toggleHelp: () => {
       // Asked again only while nothing has come.
       if (!help.open && !help.found) ask.current();

@@ -26,10 +26,18 @@ import { useLoaded } from "../../ui/WhenRead";
 import { englishHelp } from "./englishHelp";
 import { Feedback } from "./Feedback";
 import { Help } from "./Help";
+import { Starters } from "./Starters";
 import styles from "./live.module.css";
 import { forgetTap, wasTapped } from "./tap";
-import { openerOf, topicsOf, type Line } from "./topics";
+import {
+  openerOf,
+  startersOf,
+  topicsOf,
+  type Line,
+  type Starter,
+} from "./topics";
 import { usePinyin } from "./usePinyin";
+import { useStarters } from "./useStarters";
 import { useTalk, type Phase, type TalkStart } from "./useTalk";
 
 // What the line under the orb says once it is not a matter of who speaks.
@@ -64,6 +72,7 @@ function Talk({
   onAgain,
   title,
   content,
+  starters,
   withPinyin,
   ...start
 }: TalkStart & {
@@ -72,6 +81,8 @@ function Talk({
   title: string;
   // The lines whose pinyin the content has.
   content: readonly Line[];
+  // None in a talk about a topic.
+  starters: readonly Starter[];
   onLeave: () => void;
   onAgain: () => void;
 }) {
@@ -86,6 +97,9 @@ function Talk({
     toggleMute,
     help,
     toggleHelp,
+    heard,
+    taken,
+    pickStarter,
   } = useTalk(start);
   const [kept, keep] = useTalkPinyin();
   // Picked in this talk, and so held even where the device refuses to keep it.
@@ -100,6 +114,16 @@ function Talk({
   const offersHelp = start.englishHelp !== "none";
   // The newest turn in view. Only the list moves: the page stays put.
   const list = useRef<HTMLOListElement>(null);
+  const offered = useStarters({
+    waiting:
+      phase === "live" &&
+      !speaking &&
+      !muted &&
+      turns.at(-1)?.speaker === "agent",
+    begun: taken || turns.some(({ speaker }) => speaker === "user"),
+    heard,
+  });
+  const offering = offered && starters.length > 0;
   // Whether the learner stands at the end of the list, and not further back.
   const atEnd = useRef(true);
   // Where it stood when last looked at.
@@ -114,7 +138,7 @@ function Talk({
   // Pinyin and the help drawer change what fits: no jump for one reading back.
   useEffect(() => {
     if (atEnd.current) follow();
-  }, [shown, pinyin.answers, help, follow]);
+  }, [shown, pinyin.answers, help, offering, follow]);
   // Muted is said over who speaks: it is what the learner can change.
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
   const who = muted ? "Muted" : listening;
@@ -221,6 +245,9 @@ function Talk({
           </Fragment>
         ))}
       </ol>
+      {offering && (
+        <Starters starters={starters} withPinyin={shown} onPick={pickStarter} />
+      )}
       {offersHelp && phase === "live" && help.open && (
         <Help id={helpId} found={help.found} />
       )}
@@ -312,9 +339,21 @@ function Call() {
       [level],
     ),
   );
+  const starters = useLoaded(
+    useCallback(
+      () => (level ? startersOf(level) : Promise.resolve(undefined)),
+      [level],
+    ),
+  );
   const [content, setContent] = useState<readonly Line[]>();
   // The kept English help is read with the profile, which gives the level.
-  if (!start && level && topics !== undefined && opener !== undefined) {
+  if (
+    !start &&
+    level &&
+    topics !== undefined &&
+    opener !== undefined &&
+    starters !== undefined
+  ) {
     const asked = params.get("topic");
     // A topic that is not the level's is a free chat (talk-to-me.md §4.1). With
     // no list to look in, the server is the one to say.
@@ -342,6 +381,11 @@ function Call() {
           key={attempt}
           {...start}
           content={content}
+          starters={
+            start.topicId === null && starters !== "failed"
+              ? (starters ?? [])
+              : []
+          }
           // Up to HSK 4, by the learner's own level (talk-to-me.md §5.1).
           withPinyin={(profile?.hskLevel ?? 1) <= 4}
           title={

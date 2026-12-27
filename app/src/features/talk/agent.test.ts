@@ -22,6 +22,7 @@ const reports = () => ({
   speaking: vi.fn(),
   tip: vi.fn(),
   help: vi.fn(),
+  heard: vi.fn(),
   ended: vi.fn(),
 });
 
@@ -229,4 +230,36 @@ test("a tip is no longer than fits the screen, and has Chinese in it", async () 
     [{ zh, pinyin, note }],
     [{ zh: "好", pinyin: "", note: `${"b".repeat(199)}…` }],
   ]);
+});
+
+test("a taken starter is sent as the prompt names it, and is no turn", async () => {
+  const sendUserMessage = vi.fn();
+  sdk.startSession.mockResolvedValue({
+    getId: () => "conv_1",
+    sendUserMessage,
+  });
+  const on = reports();
+  const call = await startCall(
+    {
+      conversationToken: "token",
+      dynamicVariables: {},
+      firstMessage: "你好！",
+      speed: 1,
+    },
+    on,
+  );
+  call.askStarter("说说你的家人。");
+  expect(sendUserMessage.mock.calls).toEqual([
+    ["starter_picked: 说说你的家人。"],
+  ]);
+  const { onMessage, onVadScore } = sdk.startSession.mock.lastCall?.[0] as {
+    onMessage: (said: { role: string; message: string }) => void;
+    onVadScore: (heard: { vadScore: number }) => void;
+  };
+  onMessage({ role: "user", message: "starter_picked: 说说你的家人。" });
+  expect(on.turn).not.toHaveBeenCalled();
+  onVadScore({ vadScore: 0.5 });
+  expect(on.heard).not.toHaveBeenCalled();
+  onVadScore({ vadScore: 0.6 });
+  expect(on.heard).toHaveBeenCalledTimes(1);
 });

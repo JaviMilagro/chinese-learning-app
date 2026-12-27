@@ -142,6 +142,33 @@
   composes: button neutral from "../../ui/Button.module.css";
 }
 
+.starters {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--secondary-text);
+}
+
+/* As high as a whole starter, so that typing one moves nothing. */
+.starter {
+  min-height: 72px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  overflow-wrap: break-word;
+}
+
+.question {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;

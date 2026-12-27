@@ -21,7 +21,7 @@ import { englishHelp } from "./englishHelp";
 import { finishKept, holdTalk } from "./finish";
 import { talkRoutes } from "./routes";
 import { forgetTap, tapTalk } from "./tap";
-import { openerOf, topicsOf } from "./topics";
+import { openerOf, startersOf, topicsOf } from "./topics";
 
 vi.mock("../../data/api", async (original) => ({
   ...(await original<object>()),
@@ -45,6 +45,7 @@ const call = {
   id: "conv_1",
   mute: vi.fn(),
   askHelp: vi.fn(),
+  askStarter: vi.fn(),
   hangUp: vi.fn(() => {
     log.push("hang up");
     return Promise.resolve(undefined);
@@ -91,6 +92,7 @@ beforeEach(() => {
   tapTalk();
   call.mute.mockClear();
   call.askHelp.mockClear();
+  call.askStarter.mockClear();
   call.hangUp.mockClear();
 });
 
@@ -1495,4 +1497,151 @@ test("a tip that goes takes the scroll it asked for with it", async () => {
   cleanup();
   expect(cancel).toHaveBeenCalledWith(frame);
   vi.restoreAllMocks();
+});
+
+const starter = () => screen.queryByRole("button", { name: /^Talk about:/ });
+const wait = (ms: number) => {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+};
+const speaks = (speaking: boolean) => {
+  act(() => {
+    on.speaking(speaking);
+  });
+};
+const hears = () => {
+  act(() => {
+    on.heard();
+  });
+};
+
+test("a starter types itself out, stands, and gives way to the next", async () => {
+  const [first, second] = await startersOf(2);
+  await open();
+  await says("Listening to you");
+  vi.useFakeTimers();
+  expect(starter()).toBeNull();
+  turn("agent", "你好！");
+  const letters = Array.from(first?.hanzi ?? "");
+  expect(starter()).toHaveTextContent(new RegExp(`^${letters[0] ?? ""}$`, "u"));
+  expect(starter()?.getAttribute("aria-label")).toBe(
+    `Talk about: ${first?.english ?? ""} — ${first?.hanzi ?? ""} (${first?.pinyin ?? ""})`,
+  );
+  for (let at = 1; at < letters.length; at++) wait(75);
+  const whole = `${first?.hanzi ?? ""}${first?.pinyin ?? ""}${first?.english ?? ""}`;
+  expect(starter()?.textContent).toBe(whole);
+  wait(2999);
+  expect(starter()?.textContent).toBe(whole);
+  wait(1);
+  expect(starter()?.getAttribute("aria-label")).toContain(second?.hanzi);
+  fireEvent.click(toggle());
+  Array.from(second?.hanzi ?? "").forEach(() => {
+    wait(75);
+  });
+  expect(starter()?.textContent).toBe(
+    `${second?.hanzi ?? ""}${second?.english ?? ""}`,
+  );
+  vi.useRealTimers();
+});
+
+test("with less motion a starter stands whole, 3.5 s", async () => {
+  const [first, second] = await startersOf(2);
+  const still = vi.spyOn(window, "matchMedia").mockImplementation(
+    (query) =>
+      ({
+        matches: query.includes("reduced-motion"),
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }) as unknown as MediaQueryList,
+  );
+  await open();
+  await says("Listening to you");
+  vi.useFakeTimers();
+  turn("agent", "你好！");
+  expect(starter()).toHaveTextContent(first?.hanzi ?? "");
+  wait(3499);
+  expect(starter()).toHaveTextContent(first?.hanzi ?? "");
+  wait(1);
+  expect(starter()).toHaveTextContent(second?.hanzi ?? "");
+  vi.useRealTimers();
+  still.mockRestore();
+});
+
+test("starters show only on the learner's turn, and after 10 s of silence", async () => {
+  await open();
+  await says("Listening to you");
+  vi.useFakeTimers();
+  turn("agent", "你好！");
+  expect(starter()).not.toBeNull();
+  speaks(true);
+  expect(starter()).toBeNull();
+  speaks(false);
+  click("Mute");
+  expect(starter()).toBeNull();
+  click("Unmute");
+  expect(starter()).not.toBeNull();
+  // Gone at the learner's voice, and back 10 s after the last of it.
+  hears();
+  expect(starter()).toBeNull();
+  wait(9000);
+  hears();
+  wait(9999);
+  expect(starter()).toBeNull();
+  wait(1);
+  expect(starter()).not.toBeNull();
+  turn("user", "你好");
+  expect(starter()).toBeNull();
+  wait(20_000);
+  expect(starter()).toBeNull();
+  turn("agent", "你呢？");
+  wait(9999);
+  expect(starter()).toBeNull();
+  wait(1);
+  expect(starter()).not.toBeNull();
+  // A silence is counted anew each time.
+  speaks(true);
+  speaks(false);
+  expect(starter()).toBeNull();
+  vi.useRealTimers();
+});
+
+test("a tapped starter is asked of 小雅, and the next waits 10 s", async () => {
+  const [first] = await startersOf(2);
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  click("I'm stuck");
+  vi.useFakeTimers();
+  fireEvent.click(starter() as HTMLElement);
+  expect(call.askStarter.mock.calls).toEqual([[first?.hanzi]]);
+  expect(starter()).toBeNull();
+  expect(drawer()).toBeNull();
+  // Help asked for before is for a line she has left.
+  gives();
+  expect(drawer()).toBeNull();
+  expect(lines()).toEqual(["小雅: 你好！"]);
+  turn("agent", "说说你的家人。");
+  wait(10_000);
+  expect(starter()).not.toBeNull();
+  vi.useRealTimers();
+});
+
+test("a talk about a topic has no starters", async () => {
+  await open("/talk/live?topic=l2_route");
+  await says("Listening to you");
+  turn("agent", "你好！");
+  expect(starter()).toBeNull();
+});
+
+test("after the learner has spoken, a starter waits for silence", async () => {
+  await open();
+  await says("Listening to you");
+  vi.useFakeTimers();
+  turn("user", "你好");
+  turn("agent", "你呢？");
+  expect(starter()).toBeNull();
+  wait(10_000);
+  expect(starter()).not.toBeNull();
+  vi.useRealTimers();
 });

@@ -157,6 +157,8 @@ Speech rates track the GF0025-2021 listening/speaking benchmarks (`docs/hsk-curr
 | **HSK 6** (`6`) | 5,400 | `1..6` (5,400 words) | Multi-sentence turns & counterpoints (45–85 chars) | ~220–240 chars/min (`1.05×`) | Formal, idiomatic (`成语 chéngyǔ`), analytical discussion | **None** | OFF (toggleable) | Precision, discourse cohesion & idiomatic upgrades |
 | **HSK 7–9** (`7`) | 11,000 | `1..7` (11,000 words) | Unscripted extended turns (60–120 chars) | 240+ chars/min (`1.05–1.1×`) | Formal, academic & diplomatic with discourse markers | **None** | OFF (toggleable) | Stylistic precision, domain terminology & pragmatic nuance |
 
+**Conversation starters in the app** (free talk only): they show at once on the learner's first turn, and later once the learner has been silent for 10 s; the learner's voice is what the service scores above 0.5 (`vad_score`). A tapped one is sent to the agent as `starter_picked: <the question in Chinese>`, which her prompt answers by asking exactly that; her line arrives in the transcript like any other. The message is never a turn of the learner's.
+
 **Pinyin in the app:** a line that got none is asked again when the talk goes on. The list follows a new turn; pinyin arriving, the toggle and the help drawer move it only for a learner who is at its end.
 
 **"I'm stuck"** is offered while the English help is **When stuck** or **Guided**, and not with **None**, which is Mandarin only. It asks the agent with the message `user_requested_help`; the answer (her last line in English and two replies) stays until the learner's next turn. The lines it was asked for go with the finish as `signals.usedHelp`.
