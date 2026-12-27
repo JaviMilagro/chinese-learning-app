@@ -11,6 +11,7 @@ const SAID: Record<Exclude<Trouble, "cap">, string> = {
   quiet: "That was very quiet.",
   full: "That is as long as a recording can be.",
   hidden: "Recording stopped because you left the app.",
+  held: "Recording ended while you were deciding.",
   lost: "The microphone stopped.",
   unsent: "Your answer was not sent.",
   denied:

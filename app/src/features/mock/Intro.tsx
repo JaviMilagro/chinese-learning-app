@@ -8,7 +8,7 @@ import { Button } from "../../ui/Button";
 import { Chips } from "../../ui/Chips";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import styles from "./mock.module.css";
-import { mediaOf, type Paper, SECTION_NAMES } from "./paper";
+import { mediaOf, MOCK_NAMES, type Paper, SECTION_NAMES } from "./paper";
 import type { Session } from "./session";
 
 // Each recording of a mock is played this often (data/content/exam-formats.json).
@@ -155,7 +155,7 @@ export function Intro({
         onBack={onBack}
         label={byId(level).label}
         labelLang="en"
-        title={length === "full" ? "Full mock" : "Mini mock"}
+        title={MOCK_NAMES[length]}
       />
       <section className={styles.card}>
         <h2 className={styles.number}>{head}</h2>

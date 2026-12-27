@@ -13,6 +13,7 @@ import {
 } from "./learner";
 import type { Write } from "./outbox";
 import {
+  type WaitingMock,
   askedOf,
   levelOfItem,
   toResultRow,
@@ -273,6 +274,13 @@ export function useWritingSubmissions(resultId: string) {
         })),
     [submissions, resultId],
   );
+}
+
+// The newest mock of the level still to be sent: it is newer than every result
+// read (docs/contracts/app.md, A finished mock).
+export function useWaitingMock(level: number): WaitingMock | undefined {
+  const { waitingMocks } = useView();
+  return waitingMocks?.filter((mock) => mock.level === level).at(-1);
 }
 
 // The paper of the mocks sat at a level, of the newest 100 the device holds and

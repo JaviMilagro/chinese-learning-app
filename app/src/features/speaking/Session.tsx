@@ -7,6 +7,7 @@ import type { SpeakingSet } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
 import { sectionVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
+import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { Notice } from "../../ui/focus";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { useLeave } from "../../ui/useLeave";
@@ -14,8 +15,9 @@ import { Part1 } from "./Part1";
 import { Part2 } from "./Part2";
 import { Part3 } from "./Part3";
 import styles from "./speaking.module.css";
-import { StepsContext } from "./steps";
+import { HeldContext, StepsContext } from "./steps";
 import { once } from "./Trouble";
+import { useAskBeforeLeaving } from "./useAskBeforeLeaving";
 import type { Answer } from "./useAnswers";
 import type { Send } from "./useRecording";
 
@@ -43,6 +45,7 @@ export function Session({
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [ended, setEnded] = useState<{ capped: boolean }>();
   const leave = useLeave(HUB);
+  const leaving = useAskBeforeLeaving(part > 0 && !ended, HUB);
   const { label, exam } = byId(set.level);
   const names = exam.speaking?.parts.map((one) => one.name) ?? [];
   const title = `${label} Speaking`;
@@ -89,6 +92,7 @@ export function Session({
               </p>
               <Button
                 onClick={once(() => {
+                  leaving.enter();
                   setPart(1);
                 })}
               >
@@ -100,7 +104,7 @@ export function Session({
       </main>
     );
 
-  const rest = { level: set.level, send, onDone: done, onBack: leave };
+  const rest = { level: set.level, send, onDone: done, onBack: leaving.ask };
   return (
     <StepsContext
       value={
@@ -117,18 +121,35 @@ export function Session({
         </ol>
       }
     >
-      {part === 1 ? (
-        <Part1
-          items={set.repeat.map(({ id, audio }) => ({
-            id,
-            audio: audio ?? "",
-          }))}
-          {...rest}
-        />
-      ) : part === 2 ? (
-        <Part2 items={set.pictures} {...rest} />
-      ) : (
-        <Part3 items={set.questions} {...rest} />
+      {/* Behind the question nothing starts by itself or is sent. */}
+      <HeldContext value={leaving.asking}>
+        {part === 1 ? (
+          <Part1
+            items={set.repeat.map(({ id, audio }) => ({
+              id,
+              audio: audio ?? "",
+            }))}
+            {...rest}
+          />
+        ) : part === 2 ? (
+          <Part2 items={set.pictures} {...rest} />
+        ) : (
+          <Part3 items={set.questions} {...rest} />
+        )}
+      </HeldContext>
+      {leaving.asking && (
+        <ConfirmDialog
+          title="Leave this practice?"
+          confirmLabel="Leave"
+          danger
+          // The button hands over its click count; Escape hands over nothing.
+          onCancel={(clicks?: number) => {
+            leaving.stay(clicks !== undefined);
+          }}
+          onConfirm={leaving.leave}
+        >
+          <p>Your answers will be lost.</p>
+        </ConfirmDialog>
       )}
     </StepsContext>
   );

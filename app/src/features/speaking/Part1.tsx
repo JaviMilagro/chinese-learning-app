@@ -1,13 +1,14 @@
 // Part 1 of HSK Speaking, listen and repeat (docs/test-me-speaking.md §3.1):
 // each sentence is heard once, with no text, and said again within 10 seconds.
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import type { SpeakingSet } from "../../lib/content-types";
 import { Button } from "../../ui/Button";
 import { Notice } from "../../ui/focus";
 import { useExamPlayback } from "../../ui/useExamPlayback";
 import { SpeakingCard } from "./SpeakingCard";
 import styles from "./speaking.module.css";
+import { HeldContext } from "./steps";
 import { once } from "./Trouble";
 import { useAnswers, type Answer } from "./useAnswers";
 import { useRecording, type Send } from "./useRecording";
@@ -52,10 +53,16 @@ export function Part1({
   const playing = playback.phase === "playing";
   const interrupted = playback.phase === "interrupted";
 
+  // A sentence that ended behind a question waits for a tap.
+  const held = useContext(HeldContext);
+  const [waited, setWaited] = useState(false);
+  const unbegun = state.phase === "idle" || state.phase === "ready";
+  if (held && heard && unbegun && !waited) setWaited(true);
+
   // The sentence has ended: the answer begins.
   useEffect(() => {
-    if (heard && state.phase === "ready") record();
-  }, [heard, state.phase, record]);
+    if (heard && state.phase === "ready" && !waited) record();
+  }, [heard, state.phase, waited, record]);
 
   // A sentence not heard whole, or one during which the microphone was lost,
   // is heard again from its start.
@@ -84,6 +91,7 @@ export function Part1({
   // Also the way to record again: a sentence already heard is not played.
   const play = () => {
     setStopped(null);
+    setWaited(false);
     void prepare().then((open) => {
       if (open) playback.start();
     });
@@ -114,6 +122,19 @@ export function Part1({
       onFinish={answered.finish}
       onBack={onBack}
     >
+      {waited && heard && unbegun && (
+        <>
+          <p className={styles.quiet}>Time to answer.</p>
+          <Button
+            onClick={once(() => {
+              setWaited(false);
+              record();
+            })}
+          >
+            Start answer
+          </Button>
+        </>
+      )}
       {waiting && !heard && (
         <>
           {why ? (
