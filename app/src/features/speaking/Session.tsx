@@ -45,7 +45,7 @@ export function Session({
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [ended, setEnded] = useState<{ capped: boolean }>();
   const leave = useLeave(HUB);
-  const leaving = useAskBeforeLeaving(part > 0 && !ended);
+  const leaving = useAskBeforeLeaving(part > 0 && !ended, HUB);
   const { label, exam } = byId(set.level);
   const names = exam.speaking?.parts.map((one) => one.name) ?? [];
   const title = `${label} Speaking`;
@@ -92,6 +92,7 @@ export function Session({
               </p>
               <Button
                 onClick={once(() => {
+                  leaving.enter();
                   setPart(1);
                 })}
               >
@@ -141,10 +142,11 @@ export function Session({
           title="Leave this practice?"
           confirmLabel="Leave"
           danger
-          onCancel={leaving.stay}
-          onConfirm={() => {
-            leaving.leave(leave);
+          // The button hands over its click count; Escape hands over nothing.
+          onCancel={(clicks?: number) => {
+            leaving.stay(clicks !== undefined);
           }}
+          onConfirm={leaving.leave}
         >
           <p>Your answers will be lost.</p>
         </ConfirmDialog>

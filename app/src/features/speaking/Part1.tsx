@@ -61,8 +61,8 @@ export function Part1({
 
   // The sentence has ended: the answer begins.
   useEffect(() => {
-    if (heard && state.phase === "ready" && !held && !waited) record();
-  }, [heard, state.phase, held, waited, record]);
+    if (heard && state.phase === "ready" && !waited) record();
+  }, [heard, state.phase, waited, record]);
 
   // A sentence not heard whole, or one during which the microphone was lost,
   // is heard again from its start.
@@ -114,13 +114,9 @@ export function Part1({
       listening={playing}
       retry={{ label: heard ? "Record again" : "Try again", act: play }}
       skippable={waiting && why !== null}
-      onNext={(answer) => {
-        setWaited(false);
-        answered.next(answer);
-      }}
+      onNext={answered.next}
       onSkip={() => {
         setStopped(null);
-        setWaited(false);
         answered.next();
       }}
       onFinish={answered.finish}
