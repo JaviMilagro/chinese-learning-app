@@ -38,11 +38,9 @@ def sections(level: int, length: str = "mini") -> Any:
 def test_the_example_paper_passes_every_rule(tmp_path: Path) -> None:
     content = tmp_path / "content"
     shutil.copytree(C.ROOT / "data" / "content", content)
-    # its instructions have no recording yet, which a paper in content/ may not ship without
-    (content / "exam-instructions.json").unlink()
     (content / "exams").mkdir(exist_ok=True)
     shutil.copy(FIXTURES / f"{FORM}.json", content / NAME)
-    expected = {n: c for n, c in C.EXPECTED.items() if n != "exam-instructions.json"}
+    expected = dict(C.EXPECTED)
     expected[NAME] = C.size(load(f"{FORM}.json"))
     # the one exception: its pictures stand in from writing/, a real paper's are under exams/
     assert all("under exams/" in e for e in C.check(content, expected=expected).errors)
@@ -487,6 +485,9 @@ def test_the_command_runs_the_rules_of_a_paper(
 INSTRUCTIONS = json.loads(
     (C.ROOT / "data/content/exam-instructions.json").read_text(encoding="utf-8")
 )
+# the tests below give a line its recording themselves
+for said in INSTRUCTIONS["listening"]:
+    said["path"] = None
 
 
 @pytest.mark.parametrize(
