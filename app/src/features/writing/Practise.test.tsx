@@ -378,11 +378,25 @@ test("Finish ends early with what was rated", async () => {
   expect(screen.getAllByRole("listitem")).toHaveLength(1);
 });
 
-test("Finish with nothing rated goes back", async () => {
+test("no Finish before the first character is written", async () => {
+  await at("爱八");
+  const finish = () => screen.queryByRole("button", { name: "Finish" });
+  recall();
+  expect(finish()).toBeNull();
+  complete();
+  expect(finish()).toBeVisible();
+  // It stays for the characters after.
+  click("Next character");
+  recall();
+  expect(finish()).toBeVisible();
+});
+
+test("a character given up counts for Finish", async () => {
   await at("爱");
   recall();
+  click("I don’t remember");
   click("Finish");
-  expect(window.location.pathname).toBe("/writing");
+  expect(screen.getByRole("heading", { name: "Round complete" })).toBeVisible();
 });
 
 test("a reload goes on where the address says", async () => {
@@ -520,9 +534,11 @@ test("I don’t remember waits for the box", async () => {
 
 test("Finish is in Recall, not in Trace", async () => {
   await at("爱");
-  expect(screen.queryByRole("button", { name: "Finish" })).toBeNull();
   recall();
+  complete();
   expect(button("Finish")).toBeVisible();
+  click("Back to Trace");
+  expect(screen.queryByRole("button", { name: "Finish" })).toBeNull();
 });
 
 test("a wrong first stroke has started the drawing", async () => {
@@ -736,8 +752,8 @@ test("practising the tricky ones is a session of its own", async () => {
   expect(history.state).not.toHaveProperty("usr.done");
   recall();
   expect(button("Next character")).toBeDisabled();
-  click("Finish");
-  await screen.findByRole("heading", { name: "Quick handwriting" });
+  // Nothing of the session before counts in this one.
+  expect(screen.queryByRole("button", { name: "Finish" })).toBeNull();
 });
 
 test("finishing it early sums up what it rated alone", async () => {
