@@ -183,6 +183,39 @@ for (const [width, height] of [
     if (width === 320) await uncovered(page, "Answers");
   });
 
+// Under its sentence too: the made-up mini's Reading bank has four.
+test("four pictures of Reading stand two by two, at 320px", async ({
+  page,
+  context,
+}, info) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await signedIn(context);
+  await page.clock.install();
+  await page.goto("/test/mock/mini");
+  await button(page, "Begin without saving").click();
+  await expect(status(page)).toHaveText("Playing 1 of 2");
+  await expect(status(page)).toHaveText("Pause");
+  await page.clock.runFor(6_000);
+  await expect(status(page)).toContainText("Answer now");
+  await page.clock.fastForward(16_000);
+  await button(page, "Start Reading").click();
+  const four = page
+    .getByRole("group", { name: /^Answers to question/ })
+    .locator("button");
+  await expect(four).toHaveCount(4);
+  const [first, second, third, fourth] = await Promise.all(
+    (await four.all()).map((one) => one.boundingBox()),
+  );
+  expect(second?.y).toBe(first?.y);
+  expect(third?.x).toBe(first?.x);
+  expect(third?.y).toBeGreaterThan(first?.y ?? Infinity);
+  expect(fourth?.y).toBe(third?.y);
+  await snapper(page, info)("four-read");
+  // All four are seen without scrolling.
+  for (const one of await four.all())
+    await expect(one).toBeInViewport({ ratio: 1 });
+});
+
 // The same under a sentence, on the smallest phone.
 test("large text leaves a picture of Reading to be seen", async ({
   page,
@@ -194,8 +227,16 @@ test("large text leaves a picture of Reading to be seen", async ({
   await uncovered(page, /^Answers to question/);
 });
 
-// Through Listening and the pause, to the first page of Reading.
+// A very short real recording.
+const SHORT_CLIP = "../assets/audio/r9/r9_088.mp4";
+
+// Through Listening and the pause, to the first page of Reading. The paper's own
+// recordings play in real time, half of what a test has: that they play is the
+// Listening test's to see, and here every one is a very short one.
 async function toReading(page: Page, delivery = "Paper") {
+  await page.route("**/audio/**", (route) =>
+    route.fulfill({ path: SHORT_CLIP, contentType: "video/mp4" }),
+  );
   await page.clock.install();
   await page.goto("/test/mock/full");
   await button(page, delivery).click();
@@ -203,7 +244,6 @@ async function toReading(page: Page, delivery = "Paper") {
   // Past both Listening items, without waiting for them.
   for (const part of ["第一部分", "第二部分"]) {
     await expect(page.getByText(part)).toBeVisible();
-    await expect(status(page)).toHaveText("Playing 1 of 2");
     await expect(status(page)).toHaveText("Pause");
     await page.clock.runFor(6_000);
     await expect(status(page)).toContainText("Answer now");

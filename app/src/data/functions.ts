@@ -322,6 +322,13 @@ export function useWaitingMock(level: number): WaitingMock | undefined {
   return waitingMocks?.filter((mock) => mock.level === level).at(-1);
 }
 
+// The mock with this id while it is still to be sent: what its results screen
+// calls it by.
+export function useWaitingMockById(id: string): WaitingMock | undefined {
+  const { waitingMocks } = useView();
+  return waitingMocks?.find((mock) => mock.id === id);
+}
+
 // The paper of the mocks sat at a level, of the newest 100 the device holds and
 // those still to be sent, oldest first: for choosing the next one. Undefined until the results have
 // been read once.

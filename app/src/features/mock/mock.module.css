@@ -182,14 +182,19 @@
   width: min(100%, max(75px, (100dvh - 405px) * 4 / 9));
 }
 
-/* A screen too short for three rows under a sentence takes two. */
+/* A screen too short for three rows under a sentence takes two, of three
+   pictures each; four stay two by two. */
 @media (max-height: 600px) {
-  .pictures {
+  .pictures.many {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .pictures > .entry img {
+  .many > .entry img {
     width: 100%;
+  }
+
+  .few > .entry img {
+    width: min(100%, 110px);
   }
 }
 

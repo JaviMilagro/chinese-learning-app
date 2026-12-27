@@ -70,7 +70,7 @@ export function Match({
           item.type === "read_reply_match"
             ? styles.replies
             : bank.some(({ image }) => image)
-              ? `${styles.bank ?? ""} ${styles.pictures ?? ""}`
+              ? `${styles.bank ?? ""} ${styles.pictures ?? ""} ${(bank.length > 4 ? styles.many : styles.few) ?? ""}`
               : styles.bank
         }
       >

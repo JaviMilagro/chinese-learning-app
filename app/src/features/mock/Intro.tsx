@@ -136,7 +136,7 @@ export function Intro({
   // What is read out: the start and the end of the download, not its count.
   const said = {
     fetching: "Downloading the mock…",
-    ready: "Ready. Turn your sound on.",
+    ready: "Ready. You can take it without a connection. Turn your sound on.",
     "cannot-keep":
       "The recordings are not saved on this device yet. Stay connected while you sit the mock. Turn your sound on.",
     "not-fetched":

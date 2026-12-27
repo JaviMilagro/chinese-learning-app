@@ -13,7 +13,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { ApiError } from "../../../data/api";
 import { signIn } from "../../../data/fake-supabase";
 import { markMock, submitMock } from "../../../data/functions";
-import { onboarded, setUpShell } from "../../../data/test-shell";
+import { onboarded, setUpShell, shownStored } from "../../../data/test-shell";
 import { mockResultRoutes } from "./routes";
 
 // Spied on, each still doing what it does until a test says otherwise.
@@ -56,9 +56,7 @@ async function submitted(answers: { itemId: string; answer: string }[]) {
 async function waiting() {
   // A sentence, so that the result waits to be marked.
   const id = await submitted([{ itemId: "one", answer: "我很好。" }]);
-  await waitFor(() => {
-    expect(shell.server.results(shell.me).has(id)).toBe(true);
-  });
+  await shownStored(id);
   const row = shell.server.results(shell.me).get(id);
   if (!row) throw new Error("not stored");
   return { id, row };
@@ -216,4 +214,13 @@ test("a mock the server refused is named at its address", async () => {
   shell.server.state.apiError = { status: 422, code: "invalid" };
   open(await submitted([]));
   await said("This HSK 2 full mock could not be saved.");
+});
+
+test("a mock still to be sent says which mock it is", async () => {
+  // The server cannot take it, so it stays on the device.
+  shell.server.state.apiError = { status: 503, code: "provider_unavailable" };
+  const id = await submitted([{ itemId: "one", answer: "B" }]);
+  open(id);
+  await said(/^Saved on this phone/);
+  expect(screen.getByText("HSK 2 · Full mock")).not.toBeNull();
 });

@@ -15,12 +15,13 @@ import {
   useRefusedMock,
   useSatForms,
   useWaitingMock,
+  useWaitingMockById,
   useWritingSubmissions,
   type MockRequest,
 } from "./functions";
 import { currentLearner } from "./learner";
 import { FIRST_RETRY_MS } from "./outbox";
-import { onboarded, setUpShell } from "./test-shell";
+import { onboarded, setUpShell, shownStored } from "./test-shell";
 
 const shell = setUpShell("mock");
 
@@ -66,11 +67,10 @@ const fail = (status: number, code: string) => {
 const offline = () => {
   fail(503, "provider_unavailable");
 };
+// Stored by the server, and shown so.
 const stored = async (request: MockRequest) => {
   await act(() => submitMock(request));
-  await waitFor(async () => {
-    expect(await unsent()).toEqual([]);
-  });
+  await shownStored(request.id);
 };
 
 // docs/contracts/app.md, A finished mock.
@@ -90,6 +90,7 @@ test("the newest mock of a level that waits to be sent is known", async () => {
   const waiting = renderHook(() => ({
     two: useWaitingMock(2),
     one: useWaitingMock(1),
+    older: useWaitingMockById(first.id),
   })).result;
   expect(waiting.current.two).toBeUndefined();
   offline();
@@ -100,6 +101,12 @@ test("the newest mock of a level that waits to be sent is known", async () => {
     formId: "hsk2-full-1",
   });
   expect(waiting.current.one).toBeUndefined();
+  // Any of them by its id, not only the newest.
+  expect(waiting.current.older).toEqual({
+    id: first.id,
+    level: 2,
+    formId: "hsk2-mini-1",
+  });
 });
 
 test("a mock waits in the outbox and is sent with the same id", async () => {
