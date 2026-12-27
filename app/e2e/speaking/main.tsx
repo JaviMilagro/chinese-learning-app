@@ -1,10 +1,13 @@
-// One part of HSK Speaking by itself, ?part=2 or 3, or else part 1, for the browser test: the app's sentences,
+// HSK Speaking before the app has a way in: one part by itself, ?part=1, 2 or 3,
+// or else a whole short practice, for the browser test: the app's sentences,
 // the browser's microphone, and a stand-in for the transcription.
 
 import { createRoot } from "react-dom/client";
+import { BrowserRouter, Route, Routes } from "react-router";
 import { Part1 } from "../../src/features/speaking/Part1";
 import { Part2 } from "../../src/features/speaking/Part2";
 import { Part3 } from "../../src/features/speaking/Part3";
+import { Session } from "../../src/features/speaking/Session";
 import type { Send } from "../../src/features/speaking/useRecording";
 import { writeTheme } from "../../src/lib/theme";
 import "../../src/ui/base";
@@ -57,12 +60,48 @@ const rest = {
 };
 const part = new URLSearchParams(location.search).get("part");
 
+// Two sentences, one picture and one question.
+const set = {
+  setId: "hsk3-1",
+  level: 3 as const,
+  repeat: items.slice(0, 2).map((item) => ({
+    ...item,
+    hanzi: "",
+    pinyin: "",
+    grammarIds: [],
+  })),
+  pictures: pictures.slice(0, 1),
+  questions: questions.slice(0, 1),
+};
+// The feedback's stand-in says what it was handed.
+const session = (
+  <BrowserRouter>
+    <Routes>
+      <Route
+        path="/e2e/speaking/index.html"
+        element={
+          <Session
+            set={set}
+            send={send}
+            feedback={({ answers }) => (
+              <p>Feedback on {answers.map((one) => one.itemId).join(" ")}</p>
+            )}
+          />
+        }
+      />
+      <Route path="*" element={<p>Left</p>} />
+    </Routes>
+  </BrowserRouter>
+);
+
 createRoot(document.getElementById("root") as HTMLElement).render(
-  part === "2" ? (
+  part === "1" ? (
+    <Part1 items={items} {...rest} />
+  ) : part === "2" ? (
     <Part2 items={pictures} {...rest} />
   ) : part === "3" ? (
     <Part3 items={questions} {...rest} />
   ) : (
-    <Part1 items={items} {...rest} />
+    session
   ),
 );

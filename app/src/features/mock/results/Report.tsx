@@ -12,6 +12,7 @@ import { Dock } from "../../../ui/Dock";
 import { Loading } from "../../../ui/Loading";
 import { ScreenHeader } from "../../../ui/ScreenHeader";
 import { SectionBackground } from "../../../ui/SectionBackground";
+import { TimeUp } from "../TimeUp";
 import { partName, SECTIONS } from "./partNames";
 import styles from "./report.module.css";
 
@@ -149,6 +150,7 @@ function Parts({ result }: { result: TestResult }) {
 
 export function Report({
   result,
+  refused,
   marking,
   resetsAt,
   online,
@@ -156,11 +158,16 @@ export function Report({
   onReview,
   onWriting,
   onDone,
+  timeUp = false,
 }: {
+  // The clock handed the mock in, which is said above the score.
+  timeUp?: boolean;
   // As useMockResult answers: undefined while read, null when there is none,
   // "waiting" while it has still to be sent.
   result: TestResult | null | undefined | "waiting";
   marking: Marking;
+  // The name of this mock, when the server refused it and there is no result.
+  refused?: string | undefined;
   // With "capped": when a marking is free again.
   resetsAt?: string | undefined;
   online: boolean;
@@ -197,8 +204,15 @@ export function Report({
         labelLang="en"
         title="Score report"
       />
+      {timeUp && <TimeUp />}
       {result === undefined && <Loading />}
-      {result === null && <p>This result could not be found.</p>}
+      {result === null && (
+        <p>
+          {refused
+            ? `This ${refused} could not be saved.`
+            : "This result could not be found."}
+        </p>
+      )}
       <p
         ref={line}
         role="status"

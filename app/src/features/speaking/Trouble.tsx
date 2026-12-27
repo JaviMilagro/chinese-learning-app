@@ -35,7 +35,7 @@ const capMessage = (resetsAt: string | undefined) =>
           minute: "2-digit",
         })}.`
       : "Try again tomorrow."
-  }`;
+  } The practice ends here.`;
 
 export function TroublePanel({
   state,

@@ -33,8 +33,8 @@ const network = (online: boolean) => {
   });
 };
 
-// A full mock that the server has stored and that waits to be marked.
-async function waiting() {
+// Submits a full mock as a learner who is signed in, and returns its id.
+async function submitted(answers: { itemId: string; answer: string }[]) {
   vi.stubEnv("VITE_API_URL", "https://api.test");
   shell.server.profiles.set(shell.me, onboarded());
   await act(() => signIn(shell.client, shell.me));
@@ -46,10 +46,16 @@ async function waiting() {
       length: "full",
       delivery: "paper",
       formId: "hsk2-full-1",
-      // A sentence, so that the result waits to be marked.
-      answers: [{ itemId: "one", answer: "我很好。" }],
+      answers,
     }),
   );
+  return id;
+}
+
+// A full mock that the server has stored and that waits to be marked.
+async function waiting() {
+  // A sentence, so that the result waits to be marked.
+  const id = await submitted([{ itemId: "one", answer: "我很好。" }]);
   await waitFor(() => {
     expect(shell.server.results(shell.me).has(id)).toBe(true);
   });
@@ -186,4 +192,28 @@ test("a cap whose time is already past is still said, with Try again", async () 
   await act(() => vi.advanceTimersByTimeAsync(1000));
   expect(line().textContent).toContain("Today's markings are used up.");
   vi.useRealTimers();
+});
+
+test("a mock the clock handed in says so above the score", async () => {
+  const { id } = await waiting();
+  const router = open(id);
+  await said("Passed");
+  expect(screen.queryByText(/Time’s up/)).toBeNull();
+  await act(() =>
+    router.navigate(`/test/mock/results/${id}`, {
+      replace: true,
+      state: { timeUp: true },
+    }),
+  );
+  const notice = screen.getByText("Time’s up. Your answers were handed in.");
+  const score = screen.getByText("Passed");
+  expect(
+    notice.compareDocumentPosition(score) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});
+
+test("a mock the server refused is named at its address", async () => {
+  shell.server.state.apiError = { status: 422, code: "invalid" };
+  open(await submitted([]));
+  await said("This HSK 2 full mock could not be saved.");
 });

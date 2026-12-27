@@ -162,6 +162,28 @@ test("refused changes name each kind once, and are dismissed together", async ()
   expect(await outbox.refused()).toEqual([]);
 });
 
+test("a refused mock is listed by its name", async () => {
+  vi.stubEnv("VITE_API_URL", "https://api.test");
+  await home();
+  await shown();
+  shell.server.state.apiError = { status: 422, code: "invalid" };
+  const { outbox } = await currentLearner();
+  const request = {
+    id: crypto.randomUUID(),
+    level: 2,
+    length: "full",
+    delivery: "paper",
+    formId: "hsk2-full-1",
+    answers: [],
+  };
+  await act(() =>
+    outbox.add({ fn: "submit_mock", args: { p_request: request } }),
+  );
+  await says(/HSK 2 full mock/);
+  screen.getByRole("heading", { name: "Changes that could not be saved" });
+  expect(document.body).not.toHaveTextContent("Practice results");
+});
+
 test("a change refused while the list is dismissed stays listed", async () => {
   const outbox = await refusedOnce();
   const dismiss = outbox.dismiss.bind(outbox);

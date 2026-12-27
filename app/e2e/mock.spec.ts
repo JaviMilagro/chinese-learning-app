@@ -1,7 +1,14 @@
 // A mock in a real browser, on a made-up paper (e2e/exams). The database is
 // answered here: no real project is touched.
 
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import {
+  expect,
+  test,
+  type Page,
+  type TestInfo,
+  type BrowserContext,
+} from "@playwright/test";
+import type { MockRequest } from "../src/data/functions";
 import { fits as whole } from "./fits";
 import { signedIn } from "./learner";
 import { write } from "./pen";
@@ -139,9 +146,10 @@ test("only the tab that opened the mock last has it", async ({
 });
 
 // Through Listening and the pause, to the first page of Reading.
-async function toReading(page: Page) {
+async function toReading(page: Page, delivery = "Paper") {
   await page.clock.install();
   await page.goto("/test/mock/full");
+  await button(page, delivery).click();
   await button(page, "Begin without saving").click();
   // Past both Listening items, without waiting for them.
   for (const part of ["第一部分", "第二部分"]) {
@@ -152,8 +160,11 @@ async function toReading(page: Page) {
     await expect(status(page)).toContainText("Answer now");
     await page.clock.fastForward(16_000);
   }
-  await expect(page.getByRole("timer")).toBeVisible();
-  await button(page, "Skip wait").click();
+  // On a computer there is no pause to count down.
+  if (delivery === "Paper") {
+    await expect(page.getByRole("timer")).toBeVisible();
+    await button(page, "Skip wait").click();
+  } else await button(page, "Start Reading").click();
 }
 
 const snapper = (page: Page, info: TestInfo) => async (name: string) => {
@@ -255,14 +266,141 @@ for (const width of [390, 320]) {
     await write(page, "学");
     await expect(button(page, /^Question 6, .*answered$/)).toBeVisible();
     await snap("character");
-    await button(page, "Next").click();
+  });
+
+  // A whole mock, handed in with a connection: the last page, and the result.
+  test(`a sentence, and the mock handed in, at ${String(width)}px`, async ({
+    page,
+    context,
+  }, info) => {
+    await page.setViewportSize({ width, height: 844 });
+    await signedIn(context);
+    const { sent } = await scoring(context);
+    await toReading(page);
+    const snap = snapper(page, info);
+    await button(page, /^Question 4,/).click();
+    await handIn(page, "Reading");
+    await button(page, "Start Writing").click();
+    await button(page, /^Question 7,/).click();
     await page
       .getByRole("textbox", { name: /using 比赛$/ })
       .fill("我喜欢看足球比赛。");
     await snap("sentence");
     await handIn(page, "Writing");
-    await expect(
-      page.getByRole("heading", { name: "The mock is over" }),
-    ).toBeVisible();
+    // The result takes the mock's place.
+    await expect(page).toHaveURL(RESULT);
+    await expect(page.getByText("223 / 300", { exact: true })).toBeVisible();
+    expect(sent.map(({ id }) => page.url().endsWith(id))).toEqual([true]);
   });
 }
+
+const RESULT = /\/test\/mock\/results\/[0-9a-f-]{36}$/;
+
+// The stand-ins for the server, which scores what it is sent, and for the
+// project, which then has the result. Cut off, the server is not reached: a
+// stand-in answers even a browser that is offline.
+async function scoring(context: BrowserContext) {
+  const sent: MockRequest[] = [];
+  const server = { cut: false };
+  await context.route("https://api.test/mock/results", (route) => {
+    if (server.cut) return route.abort("internetdisconnected");
+    if (route.request().method() === "POST")
+      sent.push(route.request().postDataJSON() as MockRequest);
+    return route.fulfill({
+      headers: {
+        "access-control-allow-origin": "*",
+        "access-control-allow-headers": "*",
+      },
+      json: {},
+    });
+  });
+  await context.route("https://supabase.test/**/test_results**", (route) => {
+    const [mock] = sent;
+    return route.fulfill({
+      json:
+        mock && route.request().url().includes("mock")
+          ? [
+              {
+                id: mock.id,
+                mode: "mock",
+                level: mock.level,
+                length: mock.length,
+                delivery: mock.delivery,
+                form_id: mock.formId,
+                status: "final",
+                created_at: new Date().toISOString(),
+                total_items: mock.answers.length,
+                correct_items: 2,
+                missed: [],
+                skills: null,
+                asked: null,
+                sections: [
+                  { id: "L", score: 80 },
+                  { id: "R", score: 77 },
+                  { id: "W", score: 66 },
+                ],
+                parts: [],
+                total: 223,
+                passed: true,
+                band: null,
+              },
+            ]
+          : [],
+    });
+  });
+  return { sent, server };
+}
+
+// A whole mock, handed in without a connection (docs/test-me.md §10).
+test("a mock that ends offline is sent when the connection returns", async ({
+  page,
+  context,
+}, info) => {
+  await signedIn(context);
+  const { sent, server } = await scoring(context);
+  await toReading(page, "Computer");
+  await button(page, /^Question 4,/).click();
+  await handIn(page, "Reading");
+  await button(page, "Start Writing").click();
+  await button(page, /^Question 6,/).click();
+  await page.getByRole("textbox", { name: /pinyin/ }).fill("xue");
+  await page.getByRole("button", { name: "学", exact: true }).click();
+  await button(page, "Next").click();
+  server.cut = true;
+  await context.setOffline(true);
+  await handIn(page, "Writing");
+  await expect(page).toHaveURL(RESULT);
+  await expect(
+    page.getByText(
+      "Saved on this phone. Your results will be ready when you're back online.",
+    ),
+  ).toBeVisible();
+  await snapper(page, info)("offline");
+  expect(sent).toHaveLength(0);
+
+  server.cut = false;
+  await context.setOffline(false);
+  await expect(page.getByText("223 / 300", { exact: true })).toBeVisible();
+  expect(sent).toHaveLength(1);
+  expect(page.url()).toContain(sent[0]?.id);
+  // Every item, blank or not: the one typed is among them.
+  expect(sent[0]?.answers).toHaveLength(9);
+  expect(sent[0]?.answers.map(({ answer }) => answer)).toContain("学");
+});
+
+test("on a computer a character is typed and picked, at 320px", async ({
+  page,
+  context,
+}, info) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await signedIn(context);
+  await toReading(page, "Computer");
+  await button(page, /^Question 4,/).click();
+  await handIn(page, "Reading");
+  await button(page, "Start Writing").click();
+  await button(page, /^Question 6,/).click();
+  await page.getByRole("textbox", { name: /pinyin/ }).fill("xue");
+  await page.getByRole("button", { name: "学", exact: true }).click();
+  await expect(button(page, /^Question 6, .*answered$/)).toBeVisible();
+  await snapper(page, info)("typed");
+});

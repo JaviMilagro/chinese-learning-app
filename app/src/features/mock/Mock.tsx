@@ -1,10 +1,14 @@
-// The mock at /test/mock/:length (docs/test-me.md §6), so far up to where it
-// is handed in.
+// The mock at /test/mock/:length (docs/test-me.md §6).
 // The one under way is kept on the device, so that a reload returns to it.
 
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router";
-import { useExamSession, useProfile } from "../../data/functions";
+import {
+  useExamSession,
+  useMockResult,
+  useProfile,
+  useSatForms,
+} from "../../data/functions";
 import { paperIds } from "../../lib/mocks";
 import { Button } from "../../ui/Button";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
@@ -14,13 +18,13 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { Break } from "./Break";
+import { HandIn } from "./HandIn";
 import { Intro } from "./Intro";
 import { Listening } from "./Listening";
 import styles from "./mock.module.css";
 import { nextForm, type Paper } from "./paper";
 import { loadPaper } from "./papers";
 import { Section } from "./Section";
-import { TimeUp } from "./TimeUp";
 import { begin, catchUp, restore, type Session } from "./session";
 
 const HUB = "/test?tab=mock";
@@ -59,8 +63,13 @@ export function Running({
   );
   const [leaving, setLeaving] = useState(false);
   const { tab, lost } = useOwnership(kept);
-  // Set by leaving, which empties the device's copy.
+  // Set by leaving or handing in, which empties the device's copy.
   const [gone, setGone] = useState(false);
+  // The same function at each drawing: the hand-in starts again with another.
+  const drop = useCallback(() => {
+    setGone(true);
+    return save(null);
+  }, [save]);
   useEffect(() => {
     if (!lost && !gone) void save({ ...session, tab });
   }, [session, tab, lost, gone, save]);
@@ -105,17 +114,16 @@ export function Running({
           onExit={exit}
         />
       ) : (
-        <>
-          <ScreenHeader
-            backLabel="Leave the mock"
-            onBack={exit}
-            title="The mock is over"
-          />
-          {stage.timeUp && <TimeUp />}
-          <p className={styles.note}>The result is not in the app yet.</p>
-        </>
+        <HandIn
+          paper={paper}
+          session={session}
+          timeUp={stage.timeUp ?? false}
+          drop={drop}
+          onBack={leave}
+        />
       )}
-      {leaving && (
+      {/* A mock the clock has handed in has nothing left to leave. */}
+      {leaving && stage.at !== "done" && (
         <ConfirmDialog
           title="Leave this mock?"
           confirmLabel="Leave"
@@ -124,8 +132,7 @@ export function Running({
             setLeaving(false);
           }}
           onConfirm={() => {
-            setGone(true);
-            void save(null).then(leave);
+            void drop().then(leave);
           }}
         >
           <p>Your progress won’t be scored.</p>
@@ -151,9 +158,19 @@ function Loader({
 }) {
   const leave = useLeave(HUB);
   // As it was when the screen opened: what is saved later is the screen's own.
-  const [first] = useState(kept);
+  // A copy of a mock already in the outbox, or scored, is no mock under way.
+  const stored = kept as Partial<Session> | null;
+  const handedIn = useMockResult(stored?.resultId ?? "");
+  const [old] = useState(() => (handedIn ? stored?.resultId : undefined));
+  const [first] = useState(old ? null : kept);
+  useEffect(() => {
+    if (old) void save(null);
+  }, [old, save]);
   const keptId = (first as Partial<Session> | null)?.formId;
-  const next = nextForm(paperIds(level, length), []);
+  // The paper sat least often. As it was when the screen opened: handing this
+  // one in must not change it.
+  const sat = useSatForms(level);
+  const [next] = useState(() => nextForm(paperIds(level, length), sat ?? []));
   const load = useCallback(async () => {
     const running = keptId ? await loadPaper(keptId) : undefined;
     const found = restore(first, (id) =>
@@ -181,10 +198,11 @@ function Loader({
           <Intro
             paper={paper}
             onBack={leave}
-            onBegin={() => {
+            onBegin={(delivery) => {
               // Another tab began one meanwhile: that one, not a second.
-              if (kept !== null && kept !== first) onTake();
-              else setStarted(begin(paper, crypto.randomUUID(), "paper"));
+              const under = kept as Partial<Session> | null;
+              if (under && kept !== first && under.resultId !== old) onTake();
+              else setStarted(begin(paper, crypto.randomUUID(), delivery));
             }}
           />
         );
