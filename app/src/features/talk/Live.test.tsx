@@ -1,0 +1,687 @@
+// A talk, from its start to its finish (docs/talk-to-me.md §4.2).
+
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { beforeEach, expect, test, vi } from "vitest";
+import { api, ApiError } from "../../data/api";
+import { signIn } from "../../data/fake-supabase";
+import { openTalks, setTalk } from "../../data/functions";
+import { currentLearner } from "../../data/learner";
+import { onboarded, setUpShell } from "../../data/test-shell";
+import { loadSdk, startCall, type CallEvents } from "./agent";
+import { englishHelp } from "./englishHelp";
+import { finishKept, holdTalk } from "./finish";
+import { talkRoutes } from "./routes";
+import { forgetTap, tapTalk } from "./tap";
+import { topicsOf } from "./topics";
+
+vi.mock("../../data/api", async (original) => ({
+  ...(await original<object>()),
+  api: { startTalk: vi.fn(), finishTalk: vi.fn() },
+}));
+vi.mock("./agent", () => ({ startCall: vi.fn(), loadSdk: vi.fn() }));
+
+const shell = setUpShell("live");
+
+const connection = {
+  conversationToken: "token",
+  dynamicVariables: {},
+  firstMessage: "你好！",
+  speed: 1,
+};
+const started = { sessionId: "s", connection, maxSeconds: 300 };
+// What happened, in order.
+let log: string[] = [];
+let on: CallEvents;
+const call = {
+  id: "conv_1",
+  mute: vi.fn(),
+  hangUp: vi.fn(() => {
+    log.push("hang up");
+    return Promise.resolve(undefined);
+  }),
+};
+
+beforeEach(() => {
+  log = [];
+  vi.mocked(api.startTalk).mockReset().mockResolvedValue(started);
+  vi.mocked(api.finishTalk)
+    .mockReset()
+    .mockImplementation(() => {
+      log.push("finish");
+      return Promise.resolve({ feedback: null, reason: "too_short" });
+    });
+  vi.mocked(startCall)
+    .mockReset()
+    .mockImplementation((_, events) => {
+      on = events;
+      return Promise.resolve(call);
+    });
+  vi.mocked(loadSdk).mockReset();
+  // As after a tap on Start.
+  tapTalk();
+  call.mute.mockClear();
+  call.hangUp.mockClear();
+});
+
+async function learner(profile: object = {}) {
+  shell.server.profiles.set(shell.me, { ...onboarded(), ...profile });
+  await act(async () => {
+    await signIn(shell.client, shell.me);
+  });
+}
+
+function show(address = "/talk/live") {
+  const router = createMemoryRouter(
+    [...talkRoutes.filter(({ path }) => path === "/talk/live"), elsewhere],
+    { initialEntries: [address] },
+  );
+  render(
+    <StrictMode>
+      <RouterProvider router={router} />
+    </StrictMode>,
+  );
+  return router;
+}
+async function open(address = "/talk/live", profile?: object) {
+  await learner(profile);
+  return show(address);
+}
+// Lets whatever was started run to its end.
+const settled = () => act(() => new Promise((done) => setTimeout(done)));
+const startSent = () => vi.mocked(api.startTalk).mock.calls[0]?.[0];
+const openIds = async () => (await openTalks()).map((talk) => talk.id);
+const elsewhere = { path: "*", element: null };
+
+const click = (name: string) => {
+  fireEvent.click(screen.getByRole("button", { name }));
+};
+const says = (text: string) =>
+  vi.waitFor(() => {
+    expect(screen.getByRole("status")).toHaveTextContent(text);
+  });
+const lines = () =>
+  screen.queryAllByRole("listitem").map((line) => line.textContent);
+const turn = (speaker: "agent" | "user", zh: string) => {
+  act(() => {
+    on.turn({ speaker, zh });
+  });
+};
+// What the finish of the only talk was sent.
+const finished = () => {
+  expect(api.finishTalk).toHaveBeenCalledTimes(1);
+  const [id, body] = vi.mocked(api.finishTalk).mock.calls[0] ?? [];
+  expect(id).toBe(vi.mocked(api.startTalk).mock.calls[0]?.[0].id);
+  return body;
+};
+
+test("a free talk is started once, shown as it goes, and finished on End", async () => {
+  const router = await open();
+  await says("Listening to you");
+  expect(api.startTalk).toHaveBeenCalledTimes(1);
+  expect(api.startTalk).toHaveBeenCalledWith({
+    id: expect.stringMatching(/^[0-9a-f-]{36}$/) as string,
+    level: 2,
+    topicId: null,
+    englishHelp: englishHelp(2, null),
+  });
+  expect(vi.mocked(startCall).mock.calls[0]?.[0]).toBe(connection);
+  expect(screen.getByRole("heading")).toHaveTextContent("小雅 · HSK 2");
+  turn("agent", "你好！你今天忙吗？");
+  turn("user", "我很忙");
+  // Nothing said, such as a laugh the SDK strips, is no turn.
+  turn("agent", " ");
+  expect(lines()).toEqual(["小雅: 你好！你今天忙吗？", "You: 我很忙"]);
+  act(() => {
+    on.cut("你好！你今天忙吗？", "你好！");
+    // One that was never shown changes nothing.
+    on.cut("再见", "再");
+    on.speaking(true);
+  });
+  expect(lines()[0]).toBe("小雅: 你好！");
+  await says("小雅 is speaking");
+  act(() => {
+    on.speaking(false);
+  });
+  click("Mute");
+  expect(call.mute).toHaveBeenLastCalledWith(true);
+  await says("Muted");
+  click("Unmute");
+  expect(call.mute).toHaveBeenLastCalledWith(false);
+  await says("Listening to you");
+  expect(log).toEqual([]);
+  click("End");
+  await vi.waitFor(() => {
+    expect(log).toEqual(["hang up", "finish"]);
+  });
+  expect(router.state.location.pathname).toBe("/talk");
+  expect(finished()).toEqual({
+    conversationId: "conv_1",
+    turns: [
+      { speaker: "agent", zh: "你好！", asrLowConfidence: false },
+      { speaker: "user", zh: "我很忙", asrLowConfidence: false },
+    ],
+  });
+});
+
+test("a turn is sent as the server takes one, and no more than 200", async () => {
+  await open();
+  await says("Listening to you");
+  turn("user", `好\0\uD800${"𠀀".repeat(600)}`);
+  for (let at = 0; at < 210; at++) turn("user", "好");
+  click("Back to Talk To Me");
+  await vi.waitFor(() => {
+    expect(api.finishTalk).toHaveBeenCalled();
+  });
+  const sent = finished()?.turns ?? [];
+  expect(sent).toHaveLength(200);
+  expect(sent[0]?.zh).toBe(`好\uFFFD${"𠀀".repeat(498)}`);
+});
+
+test("a topic names the screen and goes with the start", async () => {
+  await open("/talk/live?topic=l2_route");
+  await says("Listening to you");
+  expect(vi.mocked(api.startTalk).mock.calls[0]?.[0].topicId).toBe("l2_route");
+  await vi.waitFor(() => {
+    expect(screen.getByRole("heading")).not.toHaveTextContent("小雅");
+  });
+});
+
+test("left before the server has answered, the talk is finished once it has", async () => {
+  let answer: (value: typeof started) => void = () => undefined;
+  vi.mocked(api.startTalk).mockReturnValue(
+    new Promise((resolve) => {
+      answer = resolve;
+    }),
+  );
+  await open();
+  await vi.waitFor(() => {
+    expect(api.startTalk).toHaveBeenCalled();
+  });
+  click("End");
+  expect(api.finishTalk).not.toHaveBeenCalled();
+  await act(async () => {
+    answer(started);
+    await Promise.resolve();
+  });
+  expect(startCall).not.toHaveBeenCalled();
+  expect(finished()).toEqual({ conversationId: null, turns: [] });
+});
+
+test("left while the call connects, it is hung up and then finished", async () => {
+  let connect: (value: typeof call) => void = () => undefined;
+  vi.mocked(startCall).mockReturnValue(
+    new Promise((resolve) => {
+      connect = resolve;
+    }),
+  );
+  await open();
+  await vi.waitFor(() => {
+    expect(startCall).toHaveBeenCalled();
+  });
+  await says("Connecting…");
+  expect(screen.getByRole("button", { name: "Mute" })).toBeDisabled();
+  click("End");
+  expect(log).toEqual([]);
+  await act(async () => {
+    connect(call);
+    await Promise.resolve();
+  });
+  await vi.waitFor(() => {
+    expect(log).toEqual(["hang up", "finish"]);
+  });
+  expect(finished()?.conversationId).toBe("conv_1");
+});
+
+test("with the day's talks used, it says so and finishes nothing", async () => {
+  vi.mocked(api.startTalk).mockRejectedValue(new ApiError("cap_reached"));
+  await open();
+  await says("No more talks can be started today.");
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  click("Done");
+  expect(api.finishTalk).not.toHaveBeenCalled();
+});
+
+test("a start that fails gives its time back, and can be tried again", async () => {
+  vi.mocked(api.startTalk).mockRejectedValueOnce(
+    new ApiError("provider_unavailable"),
+  );
+  await open();
+  await says("Talk To Me could not start.");
+  expect(finished()).toEqual({ conversationId: null, turns: [] });
+  click("Try again");
+  await says("Listening to you");
+  const [first, second] = vi.mocked(api.startTalk).mock.calls;
+  expect(second?.[0].id).not.toBe(first?.[0].id);
+});
+
+test("a call that cannot connect is finished without one", async () => {
+  vi.mocked(startCall).mockRejectedValue(new Error("no microphone"));
+  await open();
+  await says("Talk To Me could not start.");
+  await vi.waitFor(() => {
+    expect(api.finishTalk).toHaveBeenCalled();
+  });
+  expect(finished()).toEqual({ conversationId: null, turns: [] });
+});
+
+test.each([
+  [false, "The talk has ended."],
+  [true, "The connection was lost."],
+])(
+  "a call that ends by itself (fault: %s) is finished",
+  async (fault, text) => {
+    await open();
+    await says("Listening to you");
+    act(() => {
+      on.ended(fault);
+    });
+    await says(text);
+    await vi.waitFor(() => {
+      expect(log).toEqual(["hang up", "finish"]);
+    });
+    expect(screen.queryByRole("button", { name: "Try again" }) !== null).toBe(
+      fault,
+    );
+    click("Done");
+    // Lets whatever leaving started run to its end.
+    await act(() => new Promise((done) => setTimeout(done)));
+    expect(api.finishTalk).toHaveBeenCalledTimes(1);
+  },
+);
+
+test("a call that ends while it connects stays ended", async () => {
+  vi.mocked(startCall).mockImplementation((_, events) => {
+    events.ended(false);
+    return Promise.resolve(call);
+  });
+  const timers = vi.spyOn(window, "setTimeout");
+  await open();
+  await says("The talk has ended.");
+  await act(() => new Promise((done) => setTimeout(done)));
+  // No time limit is left to run on a talk that is over.
+  expect(timers.mock.calls.some(([, ms]) => ms === 300_000)).toBe(false);
+  timers.mockRestore();
+  expect(screen.getByRole("status")).toHaveTextContent("The talk has ended.");
+});
+
+test("the second click of a double click on End leaves nothing more", async () => {
+  const router = await open();
+  await says("Listening to you");
+  fireEvent.click(screen.getByRole("button", { name: "End" }), { detail: 2 });
+  expect(router.state.location.pathname).toBe("/talk/live");
+});
+
+test("without a tap, a reload or a typed address goes to /talk and books nothing", async () => {
+  forgetTap();
+  const router = await open();
+  await settled();
+  expect(router.state.location.pathname).toBe("/talk");
+  expect(loadSdk).not.toHaveBeenCalled();
+  expect(api.startTalk).not.toHaveBeenCalled();
+});
+
+test("left while the SDK loads, no start is sent", async () => {
+  let loaded: () => void = () => undefined;
+  vi.mocked(loadSdk).mockReturnValue(
+    new Promise<never>((resolve) => {
+      loaded = resolve as () => void;
+    }),
+  );
+  await open();
+  await vi.waitFor(() => {
+    expect(loadSdk).toHaveBeenCalled();
+  });
+  click("End");
+  await act(async () => {
+    loaded();
+    await Promise.resolve();
+  });
+  await settled();
+  expect(api.startTalk).not.toHaveBeenCalled();
+  expect(await openIds()).toEqual([]);
+});
+
+test("at the time booked, counted from the connection, the app hangs up", async () => {
+  let connect: (value: typeof call) => void = () => undefined;
+  vi.mocked(startCall).mockImplementation((_, events) => {
+    on = events;
+    return new Promise((resolve) => {
+      connect = resolve;
+    });
+  });
+  vi.mocked(api.startTalk).mockResolvedValue({ ...started, maxSeconds: 60 });
+  const timers = vi.spyOn(window, "setTimeout");
+  const limit = () => timers.mock.calls.find(([, ms]) => ms === 60_000)?.[0];
+  await open();
+  await vi.waitFor(() => {
+    expect(startCall).toHaveBeenCalled();
+  });
+  await settled();
+  expect(limit()).toBeUndefined();
+  await act(async () => {
+    connect(call);
+    await Promise.resolve();
+  });
+  await says("Listening to you");
+  expect(log).toEqual([]);
+  act(() => {
+    (limit() as () => void)();
+  });
+  timers.mockRestore();
+  await says("The talk has ended.");
+  await vi.waitFor(() => {
+    expect(log).toEqual(["hang up", "finish"]);
+  });
+  // What the SDK reports after that changes nothing.
+  act(() => {
+    on.ended(true);
+  });
+  expect(screen.getByRole("status")).toHaveTextContent("The talk has ended.");
+});
+
+test("the second click of a double click on Try again starts nothing more", async () => {
+  vi.mocked(api.startTalk).mockRejectedValue(
+    new ApiError("provider_unavailable"),
+  );
+  await open();
+  await says("Talk To Me could not start.");
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }), {
+    detail: 2,
+  });
+  await settled();
+  await settled();
+  expect(api.startTalk).toHaveBeenCalledTimes(1);
+});
+
+test("above the levels with content the talk is at the highest of them", async () => {
+  await open("/talk/live", { hsk_level: 5, highest_unlocked_level: 5 });
+  await says("Listening to you");
+  expect(startSent()?.level).toBe(3);
+});
+
+test("the English help the learner kept goes with the start", async () => {
+  await learner();
+  await act(async () => {
+    await (await currentLearner()).setTalkHelp("none");
+  });
+  show();
+  await says("Listening to you");
+  expect(startSent()?.englishHelp).toBe("none");
+});
+
+test("a topic that is not the level's is a free chat", async () => {
+  await open("/talk/live?topic=housing");
+  await says("Listening to you");
+  expect(startSent()?.topicId).toBeNull();
+  expect(screen.getByRole("heading")).toHaveTextContent("小雅 · HSK 2");
+});
+
+test("a topic's title has its Chinese", async () => {
+  const [topic] = await topicsOf(2);
+  await open(`/talk/live?topic=${topic?.id ?? ""}`);
+  await says("Listening to you");
+  await vi.waitFor(() => {
+    expect(screen.getByRole("heading")).toHaveTextContent(
+      `${topic?.title ?? ""} · ${topic?.hanzi ?? ""}`,
+    );
+  });
+});
+
+test("the microphone off is said also while 小雅 speaks", async () => {
+  await open();
+  await says("Listening to you");
+  click("Mute");
+  act(() => {
+    on.speaking(true);
+  });
+  expect(screen.getByRole("status")).toHaveTextContent("Muted");
+});
+
+test("a correction changes 小雅's own turn, not the learner's same words", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "今天天气很好。");
+  turn("user", "今天天气很好。");
+  act(() => {
+    on.cut("今天天气很好。", "今天天气");
+  });
+  expect(lines()).toEqual(["小雅: 今天天气", "You: 今天天气很好。"]);
+  act(() => {
+    on.cut("今天天气", "");
+  });
+  expect(lines()).toEqual(["You: 今天天气很好。"]);
+});
+
+test("the talk's id is kept from before the start until its finish is answered", async () => {
+  vi.mocked(api.startTalk).mockImplementation(async () => {
+    log.push(`start with ${String((await openIds()).length)} kept`);
+    return started;
+  });
+  await open();
+  await says("Listening to you");
+  expect(log).toEqual(["start with 1 kept"]);
+  expect(await openIds()).toEqual([startSent()?.id]);
+  click("End");
+  await vi.waitFor(async () => {
+    expect(await openIds()).toEqual([]);
+  });
+});
+
+test.each(["conflict", "invalid"])(
+  "a talk whose finish is refused (%s) is not kept",
+  async (code) => {
+    vi.mocked(api.finishTalk).mockRejectedValue(new ApiError(code as never));
+    await open();
+    await says("Listening to you");
+    click("End");
+    await vi.waitFor(async () => {
+      expect(api.finishTalk).toHaveBeenCalled();
+      expect(await openTalks()).toEqual([]);
+    });
+  },
+);
+
+test.each([
+  [9, ["young"]],
+  [11, []],
+])(
+  "a talk unknown to the server %i minutes after its start: kept %j",
+  async (minutes, left) => {
+    vi.mocked(api.finishTalk).mockRejectedValue(new ApiError("not_found"));
+    await learner();
+    await setTalk("young", {
+      id: "young",
+      at: Date.now() - minutes * 60_000,
+      conversationId: null,
+    });
+    await finishKept();
+    expect(await openIds()).toEqual(left);
+  },
+);
+
+test("after a page load a kept talk is finished with its call and no words", async () => {
+  await learner();
+  await setTalk("old", { id: "old", at: 0, conversationId: "conv_9" });
+  await finishKept();
+  expect(api.finishTalk).toHaveBeenCalledWith("old", {
+    conversationId: "conv_9",
+    turns: [],
+  });
+});
+
+test("the call's id is kept beside the talk's as soon as the call has one", async () => {
+  await open();
+  await says("Listening to you");
+  await vi.waitFor(async () => {
+    expect(await openTalks()).toEqual([
+      {
+        id: startSent()?.id,
+        at: expect.any(Number) as number,
+        conversationId: "conv_1",
+      },
+    ]);
+  });
+});
+
+test("left while the call connects, its finish keeps the call's id", async () => {
+  vi.mocked(api.finishTalk).mockRejectedValue(
+    new ApiError("provider_unavailable"),
+  );
+  let connect: (value: typeof call) => void = () => undefined;
+  vi.mocked(startCall).mockReturnValue(
+    new Promise((resolve) => {
+      connect = resolve;
+    }),
+  );
+  await open();
+  await vi.waitFor(() => {
+    expect(startCall).toHaveBeenCalled();
+  });
+  click("End");
+  await act(async () => {
+    connect(call);
+    await Promise.resolve();
+  });
+  await vi.waitFor(async () => {
+    expect((await openTalks())[0]?.conversationId).toBe("conv_1");
+  });
+});
+
+test("a kept talk whose finish hangs holds the next talk 3 seconds at most", async () => {
+  let answer: () => void = () => undefined;
+  vi.mocked(api.finishTalk).mockReturnValueOnce(
+    new Promise((resolve) => {
+      answer = () => {
+        resolve({ feedback: null, reason: "too_short" });
+      };
+    }),
+  );
+  await learner();
+  await setTalk("slow", { id: "slow", at: 0, conversationId: null });
+  const timers = vi.spyOn(window, "setTimeout");
+  show();
+  await vi.waitFor(() => {
+    expect(api.finishTalk).toHaveBeenCalled();
+  });
+  expect(api.startTalk).not.toHaveBeenCalled();
+  const waited = timers.mock.calls.find(([, ms]) => ms === 3000)?.[0];
+  act(() => {
+    (waited as () => void)();
+  });
+  timers.mockRestore();
+  await says("Listening to you");
+  // Its finish went on, and is answered in its own time.
+  answer();
+  await vi.waitFor(async () => {
+    expect(await openIds()).not.toContain("slow");
+  });
+});
+
+test("left while the talk's id is being kept, no start is sent", async () => {
+  await learner();
+  const store = await currentLearner();
+  const real = store.setTalk;
+  let stored: () => void = () => undefined;
+  const slow = vi.spyOn(store, "setTalk").mockImplementationOnce(
+    (id, talk) =>
+      new Promise((done) => {
+        stored = () => {
+          done(real(id, talk));
+        };
+      }),
+  );
+  show();
+  await vi.waitFor(() => {
+    expect(slow).toHaveBeenCalled();
+  });
+  click("End");
+  await act(async () => {
+    stored();
+    await Promise.resolve();
+  });
+  await settled();
+  expect(api.startTalk).not.toHaveBeenCalled();
+  expect(await openTalks()).toEqual([]);
+});
+
+test("leaving takes the time limit away with it", async () => {
+  const set = vi.spyOn(window, "setTimeout");
+  const clear = vi.spyOn(window, "clearTimeout");
+  await open();
+  await says("Listening to you");
+  const at = set.mock.calls.findIndex(([, ms]) => ms === 300_000);
+  click("End");
+  await vi.waitFor(() => {
+    expect(clear).toHaveBeenCalledWith(set.mock.results[at]?.value);
+  });
+  set.mockRestore();
+  clear.mockRestore();
+});
+
+test("a finish with no answer is sent again before the next start", async () => {
+  vi.mocked(api.finishTalk).mockRejectedValueOnce(
+    new ApiError("provider_unavailable"),
+  );
+  await open();
+  await says("Listening to you");
+  turn("user", "好");
+  act(() => {
+    on.ended(true);
+  });
+  await vi.waitFor(() => {
+    expect(api.finishTalk).toHaveBeenCalledTimes(1);
+  });
+  const first = startSent()?.id;
+  expect(await openIds()).toEqual([first]);
+  vi.mocked(api.startTalk).mockImplementation(() => {
+    log.push("start");
+    return Promise.resolve(started);
+  });
+  log = [];
+  click("Try again");
+  await says("Listening to you");
+  expect(log).toEqual(["finish", "start"]);
+  // While the page lives it goes again whole.
+  expect(vi.mocked(api.finishTalk).mock.calls[1]).toEqual(
+    vi.mocked(api.finishTalk).mock.calls[0],
+  );
+  expect(vi.mocked(api.finishTalk).mock.calls[0]?.[1].turns).toHaveLength(1);
+  expect(await openIds()).toEqual([
+    vi.mocked(api.startTalk).mock.calls[1]?.[0].id,
+  ]);
+});
+
+test("the talk under way is not finished by what sends the kept ones", async () => {
+  await open();
+  await says("Listening to you");
+  await finishKept();
+  expect(api.finishTalk).not.toHaveBeenCalled();
+});
+
+test("a talk under way elsewhere is not finished under it", async () => {
+  await learner();
+  await setTalk("other-tab", { id: "other-tab", at: 0, conversationId: null });
+  const release = holdTalk("other-tab");
+  show();
+  await says("Listening to you");
+  expect(api.finishTalk).not.toHaveBeenCalled();
+  expect(await openIds()).toContain("other-tab");
+  release();
+});
+
+// Last: once told that a file is gone, the app stays so.
+test("where the SDK cannot be loaded, no time is booked and Reload is the way", async () => {
+  vi.mocked(loadSdk).mockRejectedValue(new TypeError("Failed to fetch"));
+  await open();
+  await says("Talk To Me could not start.");
+  expect(api.startTalk).not.toHaveBeenCalled();
+  expect(api.finishTalk).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+  // As the build's loader says it.
+  act(() => {
+    dispatchEvent(new Event("vite:preloadError"));
+  });
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});

@@ -1,7 +1,7 @@
 // Where a talk starts from (docs/talk-to-me.md §4.1): free, about a topic, and
 // the two settings.
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { setLevel, useProfile, useTalkHelp } from "../../data/functions";
 import { askAgain, useKnownSections, useNoAnswer } from "../../data/open";
@@ -19,7 +19,9 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { Sheet } from "../../ui/Sheet";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { ENGLISH_HELP, englishHelp } from "./englishHelp";
+import { finishKept } from "./finish";
 import styles from "./start.module.css";
+import { forgetTap, tapTalk } from "./tap";
 import { topicsOf } from "./topics";
 
 // The call's address; without a topic the talk is free.
@@ -38,7 +40,7 @@ function Topics({ level }: { level: number }) {
           <ul className={styles.topics}>
             {read.map(({ id, title, hanzi, pinyin, scene }) => (
               <li key={id}>
-                <Link to={call(id)} className={styles.topic}>
+                <Link to={call(id)} className={styles.topic} onClick={tapTalk}>
                   <span className={styles.title}>{title}</span>{" "}
                   <span lang="zh-CN" className={styles.hanzi}>
                     {hanzi}
@@ -116,21 +118,41 @@ function Ways({
 }) {
   const sections = useKnownSections();
   const noAnswer = useNoAnswer();
+  // Stays from one answer to the next, so that each is read out, and takes the
+  // focus from "Try again" as it goes.
+  const line = useRef<HTMLParagraphElement>(null);
   // The guard sends away anyone without a level.
-  if (noAnswer)
+  const waiting = !noAnswer && (!level || !sections);
+  const open = !noAnswer && !waiting && sections?.includes("talk");
+  const said = noAnswer
+    ? "Talk To Me needs a connection."
+    : !waiting && !open && "Talk To Me is coming soon.";
+  const status = (
+    <p ref={line} role="status" tabIndex={-1} className={styles.soon}>
+      {said}
+    </p>
+  );
+  if (!open)
     return (
       <>
-        <p className={styles.soon}>Talk To Me needs a connection.</p>
-        <Button variant="neutral" onClick={askAgain}>
-          Try again
-        </Button>
+        {status}
+        {waiting && <Loading />}
+        {noAnswer && (
+          <Button
+            variant="neutral"
+            onClick={() => {
+              line.current?.focus();
+              askAgain();
+            }}
+          >
+            Try again
+          </Button>
+        )}
       </>
     );
-  if (!level || !sections) return <Loading />;
-  if (!sections.includes("talk"))
-    return <p className={styles.soon}>Talk To Me is coming soon.</p>;
   return (
     <>
+      {status}
       <Button
         onClick={(clicks) => {
           if (clicks <= 1) onTalk();
@@ -170,6 +192,15 @@ export function Start() {
   const close = () => {
     setSheet(undefined);
   };
+  const signedIn = profile !== undefined;
+  useEffect(() => {
+    // Each visit here asks for a tap anew.
+    forgetTap();
+  }, []);
+  useEffect(() => {
+    // Once the learner's store is open.
+    if (signedIn) void finishKept().catch(() => undefined);
+  }, [signedIn]);
   return (
     <SectionBackground section="talk">
       <ScreenHeader
@@ -219,6 +250,7 @@ export function Start() {
       <Ways
         level={level}
         onTalk={() => {
+          tapTalk();
           void navigate(call());
         }}
         onTopics={() => {

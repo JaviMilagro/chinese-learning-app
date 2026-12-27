@@ -11,12 +11,16 @@ import {
 } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, test, vi } from "vitest";
+import { api } from "../../data/api";
 import { signIn } from "../../data/fake-supabase";
+import { openTalks, setTalk } from "../../data/functions";
 import { forgetLearner } from "../../data/learner";
+import { askAgain } from "../../data/open";
 import { lockHint } from "../../lib/format";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { standInForDialog } from "../../ui/test-dialog";
 import { talkRoutes } from "./routes";
+import { tapTalk, wasTapped } from "./tap";
 import { topicsOf } from "./topics";
 
 vi.mock("./topics", async (original) => {
@@ -202,4 +206,73 @@ test("the level's own English help follows the level", async () => {
   expect(
     await screen.findByRole("button", { name: "When stuck", pressed: true }),
   ).toBeInTheDocument();
+});
+
+test("with no answer it says so aloud, and keeps the focus over Try again", async () => {
+  vi.stubEnv("VITE_API_URL", "https://silent.test/");
+  const real = fetch;
+  let asked = 0;
+  vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) => {
+    if (!new Request(input, init).url.endsWith("/health"))
+      return real(input, init);
+    asked += 1;
+    return Promise.reject(new TypeError("Failed to fetch"));
+  });
+  await open(2, 3, []);
+  localStorage.removeItem("open-sections");
+  act(() => {
+    askAgain();
+  });
+  const line = () => screen.getByRole("status");
+  await vi.waitFor(() => {
+    expect(line()).toHaveTextContent("Talk To Me needs a connection.");
+  });
+  const before = line();
+  const tries = asked;
+  const button = screen.getByRole("button", { name: "Try again" });
+  button.focus();
+  fireEvent.click(button);
+  await vi.waitFor(() => {
+    expect(asked).toBe(tries + 1);
+    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+  // The same element all along, so that the second answer is heard.
+  expect(screen.getByText("Talk To Me needs a connection.")).toBe(before);
+  expect(before).toHaveFocus();
+});
+
+test("opening the screen sends the finish of a talk left open", async () => {
+  const finish = vi
+    .spyOn(api, "finishTalk")
+    .mockResolvedValue({ feedback: null, reason: "too_short" });
+  await open();
+  await setTalk("left", { id: "left", at: 0, conversationId: null });
+  cleanup();
+  await open();
+  await waitFor(async () => {
+    expect(await openTalks()).toEqual([]);
+  });
+  expect(finish).toHaveBeenCalledWith("left", {
+    conversationId: null,
+    turns: [],
+  });
+});
+
+test("each visit asks for a tap anew", async () => {
+  tapTalk();
+  await open();
+  expect(wasTapped()).toBe(false);
+});
+
+test("a tap on Start or on a topic is what a talk begins with", async () => {
+  await open();
+  click("Start talking");
+  expect(wasTapped()).toBe(true);
+  cleanup();
+  await open();
+  click("Give me a topic");
+  const sheet = within(screen.getByRole("dialog", { name: "Pick a topic" }));
+  const links = await sheet.findAllByRole("link");
+  fireEvent.click(links[0] as HTMLElement);
+  expect(wasTapped()).toBe(true);
 });
