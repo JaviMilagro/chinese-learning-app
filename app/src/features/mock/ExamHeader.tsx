@@ -12,6 +12,7 @@ const PARTS = ["一", "二", "三", "四"];
 const NAMES: Partial<Record<TestItem["section"], string>> = {
   listening: "听力",
   reading: "阅读",
+  writing: "书写",
 };
 
 export function ExamHeader({

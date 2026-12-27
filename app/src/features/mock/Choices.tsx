@@ -11,6 +11,8 @@ interface Option {
   word?: string | null | undefined;
   pinyin?: string | null | undefined;
   image?: string | null | undefined;
+  // What the picture shows, for those who cannot see it.
+  alt?: string | undefined;
 }
 
 export function Choices({
@@ -33,13 +35,13 @@ export function Choices({
       // More than the three of a choice stand two to a row.
       className={options.length > 4 ? styles.grid : styles.choices}
     >
-      {options.map(({ key, word, pinyin, image }) =>
+      {options.map(({ key, word, pinyin, image, alt }) =>
         image ? (
           <button
             key={key}
             type="button"
             className={styles.picture}
-            aria-label={`Picture ${key}`}
+            aria-label={alt ? `Picture ${key}. ${alt}` : `Picture ${key}`}
             aria-pressed={chosen === key}
             // The second tap of a double tap on what stood here before, such
             // as the play button, does not answer.

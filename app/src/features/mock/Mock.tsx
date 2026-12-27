@@ -1,5 +1,5 @@
-// The mock at /test/mock/:length (docs/test-me.md §6), so far up to the end of
-// Reading.
+// The mock at /test/mock/:length (docs/test-me.md §6), so far up to where it
+// is handed in.
 // The one under way is kept on the device, so that a reload returns to it.
 
 import { useCallback, useEffect, useState } from "react";
@@ -96,7 +96,7 @@ export function Running({
         />
       ) : stage.at === "break" ? (
         <Break paper={paper} stage={stage} change={setSession} onExit={exit} />
-      ) : stage.at === "work" && stage.section === "reading" ? (
+      ) : stage.at === "work" ? (
         <Section
           paper={paper}
           session={session}
@@ -109,14 +109,10 @@ export function Running({
           <ScreenHeader
             backLabel="Leave the mock"
             onBack={exit}
-            title={stage.at === "work" ? "Writing" : "The mock is over"}
+            title="The mock is over"
           />
-          {stage.at === "done" && stage.timeUp && <TimeUp />}
-          <p className={styles.note}>
-            {stage.at === "work"
-              ? "This section is not in the app yet."
-              : "The result is not in the app yet."}
-          </p>
+          {stage.timeUp && <TimeUp />}
+          <p className={styles.note}>The result is not in the app yet.</p>
         </>
       )}
       {leaving && (
