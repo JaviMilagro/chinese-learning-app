@@ -2,41 +2,28 @@
 // (docs/test-me-speaking.md §1, §2).
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ApiError } from "../../data/api";
-import type { SpeakingSet } from "../../lib/content-types";
-import { button, fakeMedia, tap } from "../../lib/test-media";
+import { button, fakeMedia } from "../../lib/test-media";
 import {
   answers,
   secondTap,
   startFakes,
   stopFakes,
+  type FakeMicrophone,
   wait,
 } from "./fake-microphone";
+import { press, say, SET } from "./fake-practice";
 import { standInForDialog } from "../../ui/test-dialog";
 import { Session, type Attempt } from "./Session";
 import type { Send } from "./useRecording";
 
-const SET: SpeakingSet = {
-  setId: "set",
-  level: 3,
-  repeat: [
-    {
-      id: "set/S1/1",
-      hanzi: "你好。",
-      pinyin: "Nǐ hǎo.",
-      grammarIds: ["G3-001"],
-      audio: "rep1.mp4",
-    },
-  ],
-  pictures: [{ id: "set/S2/1", image: "speaking/1.webp", alt: "A picture." }],
-  questions: [{ id: "set/S3/1", hanzi: "你喜欢什么？" }],
-};
-
 let media: ReturnType<typeof fakeMedia>;
+let mic: FakeMicrophone;
 beforeEach(() => {
-  startFakes();
+  mic = startFakes();
   media = fakeMedia();
   standInForDialog();
   window.history.replaceState({ idx: 0 }, "", "/test/speaking");
@@ -72,31 +59,21 @@ const back = async () => {
     await vi.advanceTimersByTimeAsync(50);
   });
 };
-const press = async (name: string) => {
-  await tap(name);
-  await wait(0.05);
-};
 // A dangerous answer takes only a press made once it could be read.
 const leaveIt = async () => {
   await wait(1);
   fireEvent.pointerDown(button("Leave"));
   await press("Leave");
 };
-const say = async () => {
-  await press("Play sentence");
-  media.end();
-  await wait(1);
-  await press("Done");
-};
 // Parts 1 and 2 with nothing answered.
 const skipToPartThree = async () => {
-  await say();
+  await say(media);
   await press("Skip this sentence");
   fireEvent.error(screen.getByRole("img"));
   await press("Skip this picture");
 };
 const sentence = async () => {
-  await say();
+  await say(media);
   await press("Finish part 1");
 };
 const picture = async () => {
@@ -169,13 +146,16 @@ test("skipped and unsent answers do not stop it; nothing gives no feedback", asy
 
 test.each([
   [1, "Feedback on 1"],
-  [0, "Today's limit for recordings is used up, and no answer was recorded."],
+  [
+    0,
+    "Today's limit for recordings is used up, and no answer was recorded. Practice opens again tomorrow.",
+  ],
 ])(
   "the day's limit after %i answers ends the practice with them",
   async (before, then) => {
     const send = answers();
     if (!before) send.mockRejectedValue(new ApiError("cap_reached"));
-    open(send);
+    const feedback = open(send);
     await press("Start");
     if (before) {
       await sentence();
@@ -184,9 +164,12 @@ test.each([
       await press("Start recording");
       await wait(1);
       await press("Done");
-    } else await say();
+    } else await say(media);
     await press("Finish practice");
     expect(says(then)).toBe(true);
+    // The feedback is told that the limit ended it.
+    if (before)
+      expect(feedback.mock.lastCall?.[0]).toMatchObject({ capped: true });
   },
 );
 
@@ -198,24 +181,149 @@ const fromHub = () => {
 const asked = () => says("Your answers will be lost.");
 const state = () => window.history.state as { idx: number; speaking?: true };
 
-test("Back asks; Back again, as Cancel, closes the question", async () => {
+const forward = async () => {
+  await act(async () => {
+    window.history.forward();
+    await vi.advanceTimersByTimeAsync(50);
+  });
+};
+const escape = async () => {
+  fireEvent(
+    screen.getByRole("dialog"),
+    new Event("cancel", { cancelable: true }),
+  );
+  await wait(0.05);
+};
+
+test("Back asks; Cancel stays, and Back asks again", async () => {
+  fromHub();
   open();
   await press("Start");
-  expect(state()).toEqual({ idx: 0, speaking: true });
+  expect(state()).toEqual({ idx: 1, speaking: true });
   const entries = history.length;
+  // Nothing is added to the history but by a tap.
+  const pushed = vi.spyOn(window.history, "pushState");
   await back();
   expect(asked()).toBe(true);
-  await back();
-  expect(asked()).toBe(false);
-  await back();
+  expect(pushed).not.toHaveBeenCalled();
   await press("Cancel");
   expect(asked()).toBe(false);
   expect(step()).toBe("Part 1: Listen & repeat");
   expect(history.length).toBe(entries);
-  // It is asked again the next time.
   await back();
-  await leaveIt();
+  expect(asked()).toBe(true);
+});
+
+test("Back with the question open leaves to the hub", async () => {
+  fromHub();
+  open();
+  await press("Start");
+  await back();
+  await back();
   expect(says("Left")).toBe(true);
+  expect(location.pathname).toBe("/test");
+});
+
+// The router takes the screen away before this listener is called. Should it
+// not have yet, the step it took is the only one.
+test("a Back that went to another address takes no second step", async () => {
+  window.history.replaceState({ idx: 0 }, "", "/");
+  window.history.pushState({ idx: 1 }, "", "/test");
+  window.history.pushState({ idx: 2 }, "", "/test/speaking");
+  // No routes: the practice stays on screen at any address.
+  render(
+    <BrowserRouter>
+      <Session set={SET} send={answers()} feedback={() => null} />
+    </BrowserRouter>,
+  );
+  await press("Start");
+  await back();
+  await back();
+  await wait(0.05);
+  expect(location.pathname).toBe("/test");
+});
+
+test("so does Back when the arrow opened it", async () => {
+  fromHub();
+  open();
+  await press("Start");
+  await press("Back to Test Me");
+  await back();
+  expect(says("Left")).toBe(true);
+  expect(location.pathname).toBe("/test");
+});
+
+test("Escape adds no entry: the next Back goes to the hub", async () => {
+  fromHub();
+  open();
+  await press("Start");
+  await back();
+  const pushed = vi.spyOn(window.history, "pushState");
+  await escape();
+  expect(asked()).toBe(false);
+  expect(pushed).not.toHaveBeenCalled();
+  await back();
+  expect(says("Left")).toBe(true);
+  expect(location.pathname).toBe("/test");
+});
+
+test("Cancel after the arrow adds no second entry", async () => {
+  fromHub();
+  open();
+  await press("Start");
+  const pushed = vi.spyOn(window.history, "pushState");
+  await press("Back to Test Me");
+  await press("Cancel");
+  expect(pushed).not.toHaveBeenCalled();
+});
+
+test("Forward onto the entry is no Back", async () => {
+  fromHub();
+  open();
+  await press("Start");
+  await back();
+  await forward();
+  expect(asked()).toBe(true);
+  expect(state()).toEqual({ idx: 1, speaking: true });
+});
+
+test("opened at its own address, Back still ends at the hub", async () => {
+  open();
+  await press("Start");
+  await back();
+  expect(asked()).toBe(true);
+  await back();
+  expect(says("Left")).toBe(true);
+  expect(location.pathname + location.search).toBe("/test?tab=speaking");
+});
+
+test("in StrictMode an extra entry is stepped off once", async () => {
+  fromHub();
+  window.history.pushState({ idx: 1, speaking: true }, "");
+  const stepped = vi.spyOn(window.history, "back");
+  render(
+    <StrictMode>
+      <BrowserRouter>
+        <Session set={SET} send={answers()} feedback={() => null} />
+      </BrowserRouter>
+    </StrictMode>,
+  );
+  await wait(0.05);
+  expect(stepped).toHaveBeenCalledOnce();
+});
+
+test("a sentence held by the question can be recorded again", async () => {
+  open();
+  await press("Start");
+  await press("Play sentence");
+  await press("Back to Test Me");
+  media.end();
+  await wait(1);
+  await press("Cancel");
+  mic.take();
+  await wait(0.05);
+  await press("Record again");
+  expect(button("Done")).toBeDefined();
 });
 
 test("the header's arrow asks too, and Leave leaves", async () => {
@@ -245,10 +353,7 @@ test("an entry left by a reload or Forward is stepped off", async () => {
   open();
   await wait(0.05);
   expect(state()).toEqual({ idx: 1 });
-  await act(async () => {
-    window.history.forward();
-    await vi.advanceTimersByTimeAsync(50);
-  });
+  await forward();
   expect(state()).toEqual({ idx: 1 });
 });
 
@@ -307,4 +412,52 @@ test("time to prepare that runs out behind the question starts nothing", async (
   expect(says("Time to answer.")).toBe(true);
   expect(button("Start answer")).toBeDefined();
   expect(screen.queryByRole("button", { name: "Done" })).toBeNull();
+});
+
+const NOT_SENT = "Your answer was not sent.";
+
+test("a sending that takes long says so, and can be given up", async () => {
+  let given: AbortSignal | undefined;
+  open(
+    vi.fn<Send>((_, signal) => {
+      given = signal;
+      return new Promise<never>(() => {});
+    }),
+  );
+  await press("Start");
+  await say(media);
+  await wait(14);
+  expect(says("This is taking a while.")).toBe(false);
+  await wait(2);
+  expect(document.activeElement?.textContent).toBe("This is taking a while.");
+  await press("Cancel");
+  expect(given?.aborted).toBe(true);
+  expect(says(NOT_SENT)).toBe(true);
+  for (const name of ["Send again", "Record again", "Skip this sentence"])
+    expect(button(name)).toBeDefined();
+  // Sent again, it is given its own 15 seconds.
+  await press("Send again");
+  expect(says("This is taking a while.")).toBe(false);
+});
+
+test.each([
+  [
+    "offline",
+    false,
+    new ApiError("provider_unavailable"),
+    "You are offline. Your answer is still here: send it when you are connected again.",
+  ],
+  [
+    "signed out",
+    true,
+    new ApiError("not_signed_in"),
+    "Please sign in again. Your answer was not sent.",
+  ],
+])("an answer not sent when %s says so", async (_, online, error, text) => {
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(online);
+  open(answers().mockRejectedValue(error));
+  await press("Start");
+  await say(media);
+  expect(says(text)).toBe(true);
+  expect(button("Send again")).toBeDefined();
 });

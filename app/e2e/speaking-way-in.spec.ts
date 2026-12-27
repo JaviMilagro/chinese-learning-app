@@ -4,6 +4,7 @@
 import { expect, test } from "@playwright/test";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
+import { settle } from "./settle";
 
 test.use({
   permissions: ["microphone"],
@@ -68,7 +69,7 @@ test("a learner at HSK 3 opens the practice, and an answer is sent as it is", as
 
   // Leaving from within the app comes back to the tab.
   await page.getByRole("button", { name: "Back to Test Me" }).click();
-  await page.waitForTimeout(1000);
+  await settle(page);
   await page.getByRole("button", { name: "Leave" }).click();
   await expect(page).toHaveURL(/\/test\?tab=speaking/);
 });

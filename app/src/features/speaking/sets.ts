@@ -3,10 +3,7 @@
 
 import { useEffect, useState } from "react";
 import type { SpeakingSet } from "../../lib/content-types";
-
-const files = import.meta.glob<SpeakingSet>("@speaking/*.json", {
-  import: "default",
-});
+import { files } from "./set-files";
 
 const fileOf = (level: number) =>
   Object.entries(files).find(([path]) =>

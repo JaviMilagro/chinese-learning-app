@@ -11,7 +11,7 @@ import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionTimer } from "../../ui/SectionTimer";
 import styles from "./speaking.module.css";
 import { StepsContext } from "./steps";
-import { once, TroublePanel } from "./Trouble";
+import { once, SlowSending, TroublePanel } from "./Trouble";
 import type { Heard, useRecording } from "./useRecording";
 
 const CHINESE = ["听后重复", "看图说话", "回答问题"];
@@ -155,6 +155,9 @@ export function SpeakingCard({
             </Button>
           )}
         </div>
+        {state.phase === "sending" && (
+          <SlowSending onCancel={recording.cancel} />
+        )}
         {children}
         {state.phase === "trouble" && (
           <TroublePanel state={state} retry={retry} onSend={recording.resend} />

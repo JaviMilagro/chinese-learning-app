@@ -1,35 +1,35 @@
 // Asks once before a practice under way is left, also at the phone's Back. The
-// app's router cannot hold a screen, so the practice stands on an entry of the
-// history of its own: Back leaves that one, and the screen is still here.
+// app's router cannot hold a screen, so the practice stands on an extra entry of
+// the history: the first Back leaves that one, and the screen is still here.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLeave } from "../../ui/useLeave";
 
-const onGuard = () =>
-  (window.history.state as { speaking?: boolean } | null)?.speaking === true;
+type State = { idx?: number; speaking?: true } | null;
+const state = () => window.history.state as State;
+const onGuard = () => state()?.speaking === true;
 
-const guard = () => {
-  window.history.pushState(
-    { ...(window.history.state as object), speaking: true },
-    "",
-  );
-};
-
-export function useAskBeforeLeaving(underway: boolean) {
+export function useAskBeforeLeaving(underway: boolean, hub: string) {
   const [asking, setAsking] = useState(false);
-  // The learner has answered that they leave.
-  const gone = useRef(false);
+  const out = useLeave(hub);
+  // For the listener, which is put on once: the router's render could take a
+  // new one off before the browser called it.
+  const latest = useRef({ asking, out });
+  useLayoutEffect(() => {
+    latest.current = { asking, out };
+  });
   // A step off the entry is on its way.
   const stepping = useRef(false);
 
   useEffect(() => {
     if (underway) {
-      stepping.current = false;
-      guard();
-      // As with any dialog, Back closes the question if it is open.
+      const here = window.location.pathname;
       const back = () => {
-        if (gone.current) return;
-        guard();
-        setAsking((open) => !open);
+        // Forward, onto the entry, or a Back the router has taken elsewhere.
+        if (onGuard() || window.location.pathname !== here) return;
+        // Back with the question open leaves.
+        if (latest.current.asking) latest.current.out();
+        else setAsking(true);
       };
       window.addEventListener("popstate", back);
       return () => {
@@ -52,19 +52,35 @@ export function useAskBeforeLeaving(underway: boolean) {
     };
   }, [underway]);
 
+  // Only while a tap or a key on a button is handled: Chromium's own Back skips
+  // an entry added without one, and every other entry of the app with it.
+  const enter = () => {
+    if (onGuard()) return;
+    if (!state()?.idx) {
+      // Opened at this address: the hub goes beneath, so that Back stays in
+      // the app.
+      const here = window.location.href;
+      window.history.replaceState(state(), "", hub);
+      window.history.pushState({ ...state(), idx: 1 }, "", here);
+    }
+    window.history.pushState({ ...state(), speaking: true }, "");
+  };
+
   return {
     asking,
+    enter,
     ask: () => {
       setAsking(true);
     },
-    stay: () => {
+    // `tapped`: the question's own button, not Escape.
+    stay: (tapped: boolean) => {
       setAsking(false);
+      if (tapped) enter();
     },
-    // Off the extra entry, then on.
-    leave: (then: () => void) => {
-      gone.current = true;
-      window.addEventListener("popstate", then, { once: true });
-      window.history.back();
+    leave: () => {
+      // Off the extra entry first; the listener then goes on.
+      if (onGuard()) window.history.back();
+      else out();
     },
   };
 }

@@ -2,13 +2,15 @@
 // /test/speaking. The app shows both only where the section is open
 // (docs/contracts/app.md, Open sections).
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { api } from "../../data/api";
 import { useProfile } from "../../data/functions";
+import { prefetchClips } from "../../lib/audio";
 import { COMING_LATER } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { Button } from "../../ui/Button";
+import { Notice } from "../../ui/focus";
 import { Loading } from "../../ui/Loading";
 import { Reload } from "../../ui/Reload";
 import { useLeave } from "../../ui/useLeave";
@@ -45,13 +47,16 @@ export function SpeakingTab({
 }
 
 // Until the feedback route exists.
-function NoFeedbackYet({ title }: { title: string }) {
+function NoFeedbackYet({ title, capped }: { title: string; capped: boolean }) {
   const leave = useLeave("/test?tab=speaking");
   return (
     <Frame title={title} onBack={leave}>
-      <p className={styles.quiet}>
-        You finished the practice. Feedback on your answers is not ready yet.
-      </p>
+      <Notice className={styles.notice}>
+        {capped
+          ? "Today's limit for recordings is used up. Practice opens again tomorrow."
+          : "You finished the practice."}{" "}
+        Feedback on your answers is not ready yet.
+      </Notice>
     </Frame>
   );
 }
@@ -60,6 +65,10 @@ function Practice({ level }: { level: number }) {
   const set = useSet(level);
   const leave = useLeave("/test?tab=speaking");
   const title = `${byId(level).label} Speaking`;
+  // So that the sentences play without a connection.
+  useEffect(() => {
+    if (set) void prefetchClips(set.repeat.map((one) => one.audio));
+  }, [set]);
   if (!hasSet(level) || !set)
     return (
       <Frame title={title} onBack={leave}>
@@ -76,7 +85,7 @@ function Practice({ level }: { level: number }) {
     <Session
       set={set}
       send={api.transcribe}
-      feedback={() => <NoFeedbackYet title={title} />}
+      feedback={({ capped }) => <NoFeedbackYet title={title} capped={capped} />}
     />
   );
 }

@@ -289,3 +289,87 @@ test("a file is sent as it is, with its own type", async () => {
   expect(sent[0]?.body).toBe(body);
   expect(sent[0]?.headers).toMatchObject({ "content-type": "audio/webm" });
 });
+
+const recording = new Blob(["sound"], { type: "audio/webm" });
+const heard = () => Response.json({ text: "好", uncertain: [] });
+const never = () => new Promise<Response>(() => {});
+
+// As `server`, for a file: what fetch was given, since a Request cannot be made
+// of this environment's Blob.
+async function hearing(answer: () => Response | Promise<Response>) {
+  await server(nothing);
+  const asked: { url: string; init: RequestInit }[] = [];
+  const rest = fetch;
+  vi.stubGlobal("fetch", (input: RequestInfo, init: RequestInit = {}) => {
+    if (typeof input !== "string" || !input.startsWith("https://api.test/"))
+      return rest(input, init);
+    asked.push({ url: input, init });
+    return Promise.resolve(answer());
+  });
+  return asked;
+}
+
+test("a recording goes as the file it is, under its own type", async () => {
+  const asked = await hearing(heard);
+  const { signal } = new AbortController();
+  await expect(api.transcribe(recording, signal)).resolves.toEqual({
+    text: "好",
+    uncertain: [],
+  });
+  const [request] = asked;
+  expect([request?.init.method, request?.url]).toEqual([
+    "POST",
+    "https://api.test/speaking/transcribe",
+  ]);
+  expect(request?.init.headers).toMatchObject({ "content-type": "audio/webm" });
+  expect(request?.init.body).toBe(recording);
+});
+
+test("a caller that gives up stops the request, or sends none", async () => {
+  const asked = await hearing(never);
+  const caller = new AbortController();
+  void api.transcribe(recording, caller.signal).catch(() => {});
+  await vi.waitFor(() => {
+    expect(asked).toHaveLength(1);
+  });
+  caller.abort();
+  expect(asked[0]?.init.signal?.aborted).toBe(true);
+  await expect(api.transcribe(recording, caller.signal)).rejects.toBeInstanceOf(
+    ApiError,
+  );
+  expect(asked).toHaveLength(1);
+});
+
+test("a recording is given up after 60 seconds, and not before", async () => {
+  const asked = await hearing(never);
+  vi.useFakeTimers();
+  void api.transcribe(recording, new AbortController().signal).catch(() => {});
+  await vi.advanceTimersByTimeAsync(59_999);
+  expect(asked[0]?.init.signal?.aborted).toBe(false);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(asked[0]?.init.signal?.aborted).toBe(true);
+  vi.useRealTimers();
+});
+
+test("an answered recording leaves no timer and no listener", async () => {
+  await hearing(heard);
+  const caller = new AbortController();
+  const removed = vi.spyOn(caller.signal, "removeEventListener");
+  vi.useFakeTimers();
+  await api.transcribe(recording, caller.signal);
+  expect(vi.getTimerCount()).toBe(0);
+  expect(removed).toHaveBeenCalledWith("abort", expect.any(Function));
+  vi.useRealTimers();
+});
+
+test.each([
+  null,
+  {},
+  { text: 1, uncertain: [] },
+  { text: "好", uncertain: "好" },
+])("an answer of words that are none, %j, is a failed send", async (body) => {
+  await hearing(() => Response.json(body));
+  await expect(
+    api.transcribe(recording, new AbortController().signal),
+  ).rejects.toMatchObject({ code: "provider_unavailable" });
+});

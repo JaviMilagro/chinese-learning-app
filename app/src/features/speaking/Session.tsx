@@ -27,6 +27,8 @@ export interface Attempt {
   level: number;
   setId: string;
   answers: Answer[];
+  // The day's limit ended the practice.
+  capped: boolean;
 }
 
 export function Session({
@@ -44,7 +46,7 @@ export function Session({
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [ended, setEnded] = useState<{ capped: boolean }>();
   const leave = useLeave(HUB);
-  const leaving = useAskBeforeLeaving(part > 0 && !ended);
+  const leaving = useAskBeforeLeaving(part > 0 && !ended, HUB);
   const { label, exam } = byId(set.level);
   const names = exam.speaking?.parts.map((one) => one.name) ?? [];
   const title = `${label} Speaking`;
@@ -60,14 +62,19 @@ export function Session({
   };
 
   if (ended && answers.length)
-    return feedback({ level: set.level, setId: set.setId, answers });
+    return feedback({
+      level: set.level,
+      setId: set.setId,
+      answers,
+      capped: ended.capped,
+    });
   if (!part || ended)
     return (
       <Frame title={title} onBack={leave}>
         {ended ? (
           <Notice className={styles.notice}>
             {ended.capped
-              ? "Today's limit for recordings is used up, and no answer was recorded."
+              ? "Today's limit for recordings is used up, and no answer was recorded. Practice opens again tomorrow."
               : "No answer was recorded, so there is nothing to give feedback on."}
           </Notice>
         ) : (
@@ -84,6 +91,7 @@ export function Session({
             </p>
             <Button
               onClick={once(() => {
+                leaving.enter();
                 setPart(1);
               })}
             >
@@ -132,10 +140,11 @@ export function Session({
           title="Leave this practice?"
           confirmLabel="Leave"
           danger
-          onCancel={leaving.stay}
-          onConfirm={() => {
-            leaving.leave(leave);
+          // The button hands over its click count; Escape hands over nothing.
+          onCancel={(clicks?: number) => {
+            leaving.stay(clicks !== undefined);
           }}
+          onConfirm={leaving.leave}
         >
           <p>Your answers will be lost.</p>
         </ConfirmDialog>
