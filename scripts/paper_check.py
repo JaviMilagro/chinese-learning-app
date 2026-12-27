@@ -21,13 +21,22 @@ MARK = re.compile(r"([男女问])：")
 # a shorter sentence (好的, 没关系) may come back without being the same question
 SENTENCE = 6
 END = re.compile(r"[。！？!?]|[男女]：")
+NUMERALS = set("一二三四五六七八九十百")
+# in running pinyin, a number above ten or 们 written apart from the rest of its word
+SPLIT = re.compile(
+    r"\b(?:(?:èr|sān|sì|wǔ|liù|qī|bā|jiǔ) shí|shí (?:yī|èr|sān|sì|wǔ|liù|qī|bā|jiǔ))\b| men\b",
+    re.IGNORECASE,
+)
+# a dialogue is a man and a woman, as in every official paper of HSK 1 to 3. The example paper
+# of the tests reuses recordings of one voice.
+ONE_VOICE = {f"hsk2-mini-99/L2/{n}" for n in (1, 2, 3)}
 # the types with nothing Chinese to hear or read, so nothing to give in pinyin afterwards
 NO_TRANSCRIPT = {"write_component", "write_photo_sentence"}
 
 
-def _speakers(script: str, voices: list[str], dialogue: bool) -> str | None:
-    """What is wrong with who speaks: a dialogue marks every line, and voices lists each
-    speaker's in the order of their first line."""
+def _speakers(name: str, script: str, voices: list[str], dialogue: bool) -> str | None:
+    """What is wrong with who speaks: a dialogue marks every line of a man and a woman, and
+    voices lists each speaker's in the order of their first line."""
     if re.search(r"[男女问]:", script):
         return "a speaker mark takes the full-width colon：, not :"
     marks = MARK.findall(script)
@@ -35,6 +44,8 @@ def _speakers(script: str, voices: list[str], dialogue: bool) -> str | None:
     if dialogue or turns:
         if len(turns) < 2 or not MARK.match(script):
             return "a dialogue marks every line with 男： or 女：, two lines or more"
+        if set(turns) != {"男", "女"} and name not in ONE_VOICE:
+            return "a dialogue is between a man and a woman: 男： and 女："
         allowed = [list(dict.fromkeys(VOICES[m] for m in marks))]
     elif script.startswith("问："):
         allowed = [["nostos"]]
@@ -56,7 +67,7 @@ def _recordings(doc: Any) -> Iterator[str]:
             if "问：" in audio["script"]:
                 asked.add(sid)
             dialogue = s["kind"] == "audio_dialogue"
-            if wrong := _speakers(audio["script"], audio["voices"], dialogue):
+            if wrong := _speakers(sid, audio["script"], audio["voices"], dialogue):
                 yield f"{sid}: {wrong}"
     for item in doc["items"]:
         if not (audio := item.get("audio")):
@@ -67,7 +78,7 @@ def _recordings(doc: Any) -> Iterator[str]:
                 yield f"{iid}: a spoken question starts with 问："
             if item["stimulusId"] in asked:
                 yield f"{iid}: the question is in the recording and on the item: it plays twice"
-        if wrong := _speakers(script, audio["voices"], item["type"] == "listen_pic_match"):
+        if wrong := _speakers(iid, script, audio["voices"], item["type"] == "listen_pic_match"):
             yield f"{iid}: {wrong}"
 
 
@@ -78,6 +89,49 @@ def _pictures(doc: Any) -> Iterator[tuple[str, list[Any]]]:
     for item in doc["items"]:
         yield item["itemId"], item["options"]
         yield item["itemId"], [item["prompt"]]
+
+
+def _token_lists(node: Any) -> Iterator[list[Any]]:
+    if isinstance(node, dict):
+        if node.get("tokensWithPinyin"):
+            yield node["tokensWithPinyin"]
+        for value in node.values():
+            yield from _token_lists(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _token_lists(value)
+
+
+def _running(doc: Any) -> Iterator[str]:
+    """The pinyin of options and transcripts."""
+    for item in doc["items"]:
+        yield from filter(None, (o.get("pinyin") for o in item["options"]))
+        yield item["review"]["transcriptPinyin"] or ""
+
+
+def _spacing(doc: Any) -> Iterator[str]:
+    """Pinyin is spaced as in the word cards: shí'èr and xuéshēngmen are one word each."""
+    for said in _running(doc):
+        if found := SPLIT.search(said):
+            yield f"{found[0].strip()!r} is written apart in {said!r}"
+    for tokens in _token_lists(doc):
+        words = [t["hanzi"] for t in tokens]
+        for before, word in zip(["", *words], words, strict=False):
+            if word == "们":
+                yield f"{before}们 is one token"
+            number = before + word
+            if before and set(number) <= NUMERALS and set(number) & {"十", "百"}:
+                yield f"{number} is one number: one token"
+
+
+def _spares(doc: Any) -> str | None:
+    """A learner must not know which letter to leave out before reading."""
+    places = [
+        "".join(e["letter"] for e in s["bank"] if e["isSpare"]) for s in doc["stimuli"] if s["bank"]
+    ]
+    if len(places) > 1 and len(set(places)) == 1:
+        return f"every bank leaves {', '.join(places[0])} unused: move the spare in some of them"
+    return None
 
 
 def paper(doc: Any, sections: list[Any]) -> list[str]:
@@ -109,6 +163,9 @@ def paper(doc: Any, sections: list[Any]) -> list[str]:
         if item["type"] not in NO_TRANSCRIPT and not review["transcriptPinyin"]:
             errors.append(f"{iid}: the results show the pinyin: review.transcriptPinyin")
     errors += _recordings(doc)
+    errors += sorted(set(_spacing(doc)))
+    if wrong := _spares(doc):
+        errors.append(wrong)
     for name, entries in _pictures(doc):
         alts = []
         for entry in entries:
@@ -161,10 +218,12 @@ def _sentences(doc: Any) -> Iterator[str]:
 
 
 def repeats(papers: dict[str, Any], quizzes: dict[str, Any]) -> list[str]:
-    """No sentence and no picture comes twice in a paper or in two, nor a quiz's sentence."""
+    """No sentence, picture or description of one comes twice in a paper or in two, nor a
+    quiz's sentence."""
     errors: list[str] = []
     seen = {said: name for name, doc in quizzes.items() for said in _sentences(doc)}
     shown: dict[str, str] = {}
+    described: dict[str, str] = {}
     for name, doc in papers.items():
         for said in _sentences(doc):
             if said not in seen:
@@ -173,7 +232,15 @@ def repeats(papers: dict[str, Any], quizzes: dict[str, Any]) -> list[str]:
                 errors.append(f"{name}: {said} comes twice in this paper")
             else:
                 errors.append(f"{name}: {said} is in {seen[said]} already")
-        for _, entries in _pictures(doc):
+        # the incomplete characters of Writing 1 are all described alike, on purpose
+        unnamed = {i["itemId"] for i in doc["items"] if i["type"] == "write_component"}
+        for holder, entries in _pictures(doc):
+            if holder in unnamed:
+                entries = [{"image": e.get("image")} for e in entries]
+            for alt in filter(None, (e.get("alt") for e in entries)):
+                if alt in described:
+                    errors.append(f"{name}: {alt!r} describes a picture of {described[alt]} too")
+                described.setdefault(alt, name)
             for image in filter(None, (e.get("image") for e in entries)):
                 if image not in shown:
                     shown[image] = name
@@ -212,7 +279,11 @@ def check(
     formats = json.loads((content / "exam-formats.json").read_text(encoding="utf-8"))["levels"]
     errors = []
     for name, doc in papers.items():
-        fmt = next(f for f in formats if f["level"] == doc["level"])
-        sections = fmt["sections" if doc["length"] == "full" else "miniSections"]
+        key = "sections" if doc["length"] == "full" else "miniSections"
+        sections = next((f[key] for f in formats if f["level"] == doc["level"]), None)
+        if sections is None:
+            what = f"{doc['length']} paper of level {doc['level']}"
+            errors.append(f"{name}: exam-formats.json has no {what}")
+            continue
         errors += [f"{name}: {e}" for e in paper(doc, sections)]
     return errors + repeats(papers, _read(content / "quiz", content, quiz))

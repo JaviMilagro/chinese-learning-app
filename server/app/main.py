@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import errors
 from app.auth import TokenVerifier, signed_in
 from app.routers import account, mock
+from app.services.claude import ClaudeClient
 from app.services.supabase import Supabase
 from app.settings import Settings
 
@@ -15,6 +16,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.supabase = Supabase(settings.supabase_url, settings.supabase_secret_key.get_secret_value())
     app.state.verifier = TokenVerifier(settings.supabase_url)
+    key = settings.anthropic_api_key.get_secret_value()
+    app.state.claude = ClaudeClient(key) if key else None
     errors.install(app)
     # Added last, so it is outermost: an error, a crash too, is readable by the app.
     app.add_middleware(

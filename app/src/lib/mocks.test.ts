@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { hasMock } from "./mocks";
+import { hasMock, paperIds } from "./mocks";
 
 // docs/contracts/content.md: a paper is named by its level and length.
 test.each(["full", "mini"])("a %s paper is a mock of its level", (length) => {
@@ -20,4 +20,12 @@ test("no paper, no mock", () => {
 // HSK 7–9 has no paper yet (docs/build-plan.md): the app's own files are asked.
 test("the app's own papers are asked unless others are given", () => {
   expect(hasMock(7)).toBe(false);
+});
+
+test("the papers of a level and a length, by their names", () => {
+  const papers = ["hsk1-full-1", "hsk1-mini-1", "hsk2-full-1", "hsk1-full-2"]
+    .map((name) => `/exams/${name}.json`)
+    .reverse();
+  expect(paperIds(1, "full", papers)).toEqual(["hsk1-full-2", "hsk1-full-1"]);
+  expect(paperIds(2, "mini", papers)).toEqual([]);
 });
