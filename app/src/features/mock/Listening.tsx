@@ -2,27 +2,18 @@
 // plays by itself, nothing pauses or repeats it, and there is no way back.
 
 import { useEffect } from "react";
-import { useCountdown } from "../../lib/countdown";
-import { byId } from "../../lib/levels";
 import { useExamPlayback } from "../../ui/useExamPlayback";
 import { Button } from "../../ui/Button";
 import { LOADING } from "../../ui/clipWords";
-import { CloseButton } from "../../ui/CloseButton";
 import { useScreenHeading } from "../../ui/focus";
 import { bankOf } from "./bank";
 import { Choices } from "./Choices";
+import { ExamHeader } from "./ExamHeader";
 import styles from "./mock.module.css";
 import type { Paper } from "./paper";
-import {
-  ANSWER_SEC,
-  answer,
-  catchUp,
-  heard,
-  type Session,
-  type Stage,
-} from "./session";
+import { ANSWER_SEC, answer, heard, type Session, type Stage } from "./session";
+import { useDue } from "./useDue";
 
-const PARTS = ["一", "二", "三", "四"];
 const ASKS: Partial<Record<string, string>> = {
   listen_pic_choice: "听句子，选图片",
   listen_pic_match: "听对话，选图片",
@@ -54,8 +45,6 @@ export function Listening({
     done: stage.heard,
   });
   const number = stage.step + 1;
-  const total = paper.form.items.length;
-  const part = PARTS[Number(item.part[1]) - 1] ?? "";
   const heading = useScreenHeading(`Listening, question ${String(number)}`);
 
   const { phase, done } = exam;
@@ -74,12 +63,7 @@ export function Listening({
   }, [start]);
 
   const { closes } = stage;
-  const left = useCountdown(closes ?? Number.MAX_SAFE_INTEGER);
-  useEffect(() => {
-    // Also with more left than a window has: the clock was set back.
-    if (closes !== null && (left === 0 || left > ANSWER_SEC))
-      change((now) => catchUp(paper, now, Date.now()));
-  }, [closes, left, paper, change]);
+  const left = useDue(paper, change, closes, ANSWER_SEC);
 
   const playing = `Playing ${String(exam.play)} of ${String(plays)}`;
   const status = {
@@ -101,30 +85,13 @@ export function Listening({
 
   return (
     <>
-      <header className={styles.top}>
-        <CloseButton
-          label="Leave the mock"
-          className={styles.exit}
-          onClick={onExit}
-        />
-        <div className={styles.where}>
-          <p>
-            <span>
-              {byId(paper.form.level).label} ·{" "}
-              <span lang="zh-CN">听力 第{part}部分</span>
-            </span>
-            <span lang="zh-CN">
-              第 {number} / {total} 题
-            </span>
-          </p>
-          <progress
-            aria-label="Questions"
-            className={styles.bar}
-            value={number}
-            max={total}
-          />
-        </div>
-      </header>
+      <ExamHeader
+        paper={paper}
+        item={item}
+        numbers={String(number)}
+        reached={number}
+        onExit={onExit}
+      />
       <section className={styles.card}>
         <h1 ref={heading} tabIndex={-1} lang="zh-CN" className={styles.ask}>
           第 {number} 题 · {ASKS[item.type]}

@@ -142,11 +142,22 @@ test("a section's answers are free until its time is up, then frozen", () => {
   session = answer(paper, session, CHAR, "重", NOW);
   expect(session.answers).toEqual({ [BANK]: "D" });
   expect(answer(paper, session, BANK, "E", NOW + 30 * MIN)).toBe(session);
+  // The clock hands it in, and says that it did.
   expect(catchUp(paper, session, NOW + 30 * MIN).stage).toEqual({
     at: "break",
     next: "writing",
     until: null,
+    timeUp: true,
   });
+  expect(endSection(paper, session, NOW).stage).not.toHaveProperty("timeUp");
+});
+
+test("a letter of a bank answers one question, and leaves the one that had it", () => {
+  const second = testForm.items[3]?.itemId ?? "";
+  let session = answer(paper, reading(), BANK, "A", NOW);
+  session = answer(paper, session, second, "B", NOW);
+  session = answer(paper, session, second, "A", NOW);
+  expect(session.answers).toEqual({ [second]: "A" });
 });
 
 test("pages turn within the section", () => {

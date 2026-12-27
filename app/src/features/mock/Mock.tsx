@@ -20,6 +20,7 @@ import styles from "./mock.module.css";
 import { nextForm, type Paper } from "./paper";
 import { loadPaper } from "./papers";
 import { Section } from "./Section";
+import { TimeUp } from "./TimeUp";
 import { begin, catchUp, restore, type Session } from "./session";
 
 const HUB = "/test?tab=mock";
@@ -110,6 +111,7 @@ export function Running({
             onBack={exit}
             title={stage.at === "work" ? "Writing" : "The mock is over"}
           />
+          {stage.at === "done" && stage.timeUp && <TimeUp />}
           <p className={styles.note}>
             {stage.at === "work"
               ? "This section is not in the app yet."

@@ -13,11 +13,27 @@ import { paperOf } from "./paper";
 import { begin, type Session } from "./session";
 import { item, testForm } from "./testPaper";
 
+const replies: MockStimulus = {
+  ...(testForm.stimuli[2] as MockStimulus),
+  stimulusId: "replies",
+  bank: [
+    {
+      letter: "A",
+      isSpare: false,
+      tokensWithPinyin: [{ hanzi: "好的", pinyin: "hǎo de" }],
+    },
+  ],
+};
 const bankStimulus: MockStimulus = {
   ...(testForm.stimuli[2] as MockStimulus),
   stimulusId: "words",
   bank: [
-    { letter: "A", word: "已经", isSpare: false },
+    {
+      letter: "A",
+      word: "已经",
+      isSpare: false,
+      tokensWithPinyin: [{ hanzi: "已经", pinyin: "yǐjīng" }],
+    },
     { letter: "B", image: "a.webp", isSpare: false },
     {
       letter: "C",
@@ -30,7 +46,10 @@ const passage: MockStimulus = {
   ...(testForm.stimuli[2] as MockStimulus),
   stimulusId: "text",
   kind: "reading_passage",
-  passage: { hanzi: "他很好。", tokensWithPinyin: null },
+  passage: {
+    hanzi: "他很好。",
+    tokensWithPinyin: [{ hanzi: "他很好。", pinyin: "tā hěn hǎo" }],
+  },
 };
 const gap = {
   hanzi: "我____来。",
@@ -40,21 +59,29 @@ const gap = {
   image: null,
   minChars: null,
 };
+const star = (number: number) =>
+  item("R3", number, "read_star_mcq", {
+    stimulusId: "text",
+    prompt: { ...gap, hanzi: `★他${String(number)}怎么样？` },
+    options: [{ key: "A", word: "好", pinyin: "hǎo", meaning: null }],
+  });
 const form: MockForm = {
   ...testForm,
   stimuli: [bankStimulus, passage],
   items: [
-    item("R2", 1, "read_word_bank", { stimulusId: "words", prompt: gap }),
-    item("R2", 2, "read_word_bank", { stimulusId: "words" }),
-    item("R3", 3, "read_star_mcq", {
-      stimulusId: "text",
-      prompt: { ...gap, hanzi: "★他怎么样？" },
-      options: [{ key: "A", word: "好", pinyin: "hǎo", meaning: null }],
+    item("R2", 1, "read_word_bank", {
+      stimulusId: "words",
+      prompt: gap,
+      showPinyin: "all",
     }),
+    item("R2", 2, "read_word_bank", { stimulusId: "words", prompt: gap }),
+    star(3),
+    star(4),
   ],
 };
 const paper = paperOf(form);
-const [FIRST, , LAST] = form.items.map((one) => one.itemId) as [
+const [FIRST, SECOND, , LAST] = form.items.map((one) => one.itemId) as [
+  string,
   string,
   string,
   string,
@@ -69,14 +96,14 @@ beforeEach(() => {
 const wait = async (ms: number) => {
   await act(() => vi.advanceTimersByTimeAsync(ms));
 };
-function open(stage: Session["stage"]) {
+function open(stage: Session["stage"], on = paper) {
   const held = { current: null as Session | null };
-  const initial = { ...begin(paper, "id", "paper"), stage };
+  const initial = { ...begin(on, "id", "paper"), stage };
   function Screen() {
     const [kept, setKept] = useState<unknown>(null);
     return (
       <Running
-        paper={paper}
+        paper={on}
         initial={initial}
         kept={kept}
         save={(session) => {
@@ -130,61 +157,150 @@ test.each([
   expect(held.current?.stage).toMatchObject({ at: "work", page: 0 });
 });
 
-test("a letter is picked, changed and taken back, and fills its gap", () => {
+const entry = (letter: string) =>
+  button(new RegExp(`^(Picture )?${letter}($|[ ,#])`));
+const pressed = (letter: string) => entry(letter).getAttribute("aria-pressed");
+
+test("one question to a page: its sentence, and its bank to tap", () => {
   const held = open(reading());
-  const pick = (letter: string) => {
-    fireEvent.click(
-      screen.getAllByRole("button", { name: letter })[0] as HTMLElement,
-    );
-  };
-  pick("B");
-  pick("A");
+  expect(title()).toBe("第 1 题 · 选词填空");
+  expect(screen.getByText("第 1 / 4 题")).not.toBeNull();
+  // A word with its pinyin and a picture, where the paper shows pinyin.
+  expect(entry("A").textContent).toContain("yǐjīng");
+  expect(entry("B").querySelector("img")).not.toBeNull();
+  fireEvent.click(entry("B"));
+  fireEvent.click(entry("A"));
   expect(held.current?.answers).toEqual({ [FIRST]: "A" });
-  expect(screen.getByText("已经", { selector: "span" })).not.toBeNull();
-  pick("A");
+  // The word stands in the gap with its pinyin over it.
+  const sentence = screen.getByText("yǐjīng", {
+    selector: "p rt",
+  });
+  expect(sentence).not.toBeNull();
+  // Nothing turns the page by itself.
+  expect(title()).toBe("第 1 题 · 选词填空");
+  fireEvent.click(entry("A"));
   expect(held.current?.answers).toEqual({});
+});
+
+test("a letter another question has says whose, and moves here", () => {
+  const held = open(reading());
+  fireEvent.click(entry("A"));
+  click("Next");
+  expect(entry("A").textContent).toContain("used in question 1");
+  // No pinyin where this question shows none.
+  expect(entry("A").textContent).not.toContain("yǐjīng");
+  fireEvent.click(entry("A"));
+  expect(held.current?.answers).toEqual({ [SECOND]: "A" });
+});
+
+test("the second tap of a double tap does not take an answer back", () => {
+  open(reading());
+  fireEvent.click(entry("A"), { detail: 1 });
+  fireEvent.click(entry("A"), { detail: 2 });
+  expect(pressed("A")).toBe("true");
+});
+
+test("replies are listed one under another, in a button each", () => {
+  const items = [
+    item("R2", 1, "read_reply_match", {
+      stimulusId: "replies",
+      showPinyin: "all",
+    }),
+  ];
+  open(reading(), paperOf({ ...form, stimuli: [replies], items }));
+  expect(entry("A").textContent).toContain("hǎo de");
+  expect(entry("A").querySelector("p")).toBeNull();
+});
+
+test("a text of two questions stands once, with both under it", () => {
+  const held = open(reading());
+  click("Question 3, part 3");
+  expect(title()).toBe("第 3–4 题 · 阅读，回答问题");
+  expect(screen.getAllByText("他很好。")).toHaveLength(1);
+  expect(screen.getByText("★他4怎么样？")).not.toBeNull();
+  expect(screen.queryByText("tā hěn hǎo")).toBeNull();
+  for (const one of screen.getAllByRole("button", { name: /好/ }))
+    fireEvent.click(one);
+  expect(Object.keys(held.current?.answers ?? {})).toHaveLength(2);
 });
 
 test("the pages are walked in any order, and their answers kept", () => {
   const held = open(reading());
   expect(button("Previous").hasAttribute("disabled")).toBe(true);
-  click("Next");
-  expect(title()).toBe("阅读，回答问题");
-  click(/好/);
+  click("Question 4, part 3");
+  // A new page takes the focus to its heading.
+  button("Previous").focus();
   click("Previous");
-  expect(title()).toBe("选词填空");
-  click("Question 3, part 3, answered");
-  expect(button(/好/).getAttribute("aria-pressed")).toBe("true");
-  expect(held.current?.answers).toEqual({ [LAST]: "A" });
+  expect(title()).toBe("第 2 题 · 选词填空");
+  expect(document.activeElement).toBe(
+    screen.getByRole("heading", { level: 1 }),
+  );
+  fireEvent.click(entry("A"));
+  click("Previous");
+  // The strip shows each letter picked, and a dash where there is none.
+  const strip = screen.getByRole("navigation", { name: "Question numbers" });
+  expect(strip.textContent).toBe("1—2A3—4—");
+  click("Question 2, part 2, answered");
+  expect(pressed("A")).toBe("true");
+  expect(held.current?.answers).toEqual({ [SECOND]: "A" });
   expect(screen.queryByText(/Correct|Wrong/)).toBeNull();
 });
 
-test("handing in asks, and says how many are blank", () => {
-  const held = open(reading());
-  click("Next");
+test("the second tap of a double tap does not turn a second page", () => {
+  open(reading());
+  fireEvent.click(button("Next"), { detail: 1 });
+  fireEvent.click(button("Next"), { detail: 2 });
+  expect(title()).toBe("第 2 题 · 选词填空");
+  fireEvent.click(button("Previous"), { detail: 2 });
+  expect(title()).toBe("第 2 题 · 选词填空");
+});
+
+const toEnd = () => {
+  click("Question 4, part 3");
   click("Hand in Reading");
-  expect(screen.getByText(/3 without an answer/)).not.toBeNull();
+};
+
+test("handing in asks, says how many are blank, and can be called off", async () => {
+  const held = open(reading());
+  toEnd();
+  expect(screen.getByText(/4 without an answer/)).not.toBeNull();
+  await wait(SETTLE_MS);
   click("Cancel");
+  expect(screen.queryByText(/without an answer/)).toBeNull();
   click("Hand in Reading");
   click("Hand in");
   expect(held.current?.stage).toEqual({ at: "done" });
+  expect(screen.queryByText(/Time’s up/)).toBeNull();
 });
 
 test("handed in with nothing blank, it only says there is no way back", () => {
   const held = open(reading());
-  for (const one of screen.getAllByRole("button", { name: "A" }))
-    fireEvent.click(one);
+  fireEvent.click(entry("A"));
   click("Next");
-  click(/好/);
+  fireEvent.click(entry("B"));
+  click("Next");
+  for (const one of screen.getAllByRole("button", { name: /好/ }))
+    fireEvent.click(one);
   click("Hand in Reading");
   expect(screen.getByText("You cannot come back to it.")).not.toBeNull();
-  expect(Object.keys(held.current?.answers ?? {})).toHaveLength(3);
+  expect(held.current?.answers[LAST]).toBe("A");
 });
 
-test("when the time is up the section is closed with what there is", async () => {
+test("the clock warns at 5:00 and at 1:00", async () => {
+  open(reading());
+  await wait(25 * MIN);
+  expect(screen.getByText("Under 5:00 left")).not.toBeNull();
+  await wait(4 * MIN);
+  expect(screen.getByText("Under 1:00 left")).not.toBeNull();
+});
+
+test("when the time is up the section is closed, and the next screen says so", async () => {
   const held = open(reading());
   await wait(30 * MIN);
-  expect(held.current?.stage).toEqual({ at: "done" });
+  expect(held.current?.stage).toEqual({ at: "done", timeUp: true });
+  expect(screen.getByRole("alert").textContent).toBe(
+    "Time’s up. Your answers were handed in.",
+  );
 });
 
 test("a clock set back leaves the section no more than its time", async () => {
@@ -199,4 +315,17 @@ test("Leave asks first from the break and from the section", async () => {
   click("Leave the mock");
   expect(screen.getByText("Leave this mock?")).not.toBeNull();
   await wait(SETTLE_MS);
+});
+
+test("a text shows its pinyin where the paper says", () => {
+  const items = [{ ...star(1), showPinyin: "all" as const }];
+  open(reading(), paperOf({ ...form, items }));
+  expect(screen.getByText("tā hěn hǎo")).not.toBeNull();
+});
+
+test("a clock set back leaves the pause no longer than it is", async () => {
+  open({ at: "break", next: "reading", until: Date.now() + 5 * MIN });
+  vi.setSystemTime(Date.now() - 60 * MIN);
+  await wait(1000);
+  expect(screen.getByRole("timer").textContent).toBe("5:00");
 });

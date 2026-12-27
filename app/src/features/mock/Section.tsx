@@ -1,32 +1,29 @@
 // A page of Reading (docs/test-me.md §6): its items can be answered and changed
 // in any order until the section's time is up. Nothing says right or wrong.
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { TestItem } from "../../lib/content-types";
-import { useCountdown } from "../../lib/countdown";
-import { byId } from "../../lib/levels";
 import { Button } from "../../ui/Button";
-import { CloseButton } from "../../ui/CloseButton";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { useScreenHeading } from "../../ui/focus";
 import { SectionTimer } from "../../ui/SectionTimer";
 import { Sentence } from "../../ui/Sentence";
 import { stimulusOf } from "./bank";
 import { Choices } from "./Choices";
+import { ExamHeader } from "./ExamHeader";
 import { Match } from "./Match";
 import styles from "./mock.module.css";
-import type { Paper } from "./paper";
+import { isMatching, type Paper } from "./paper";
 import {
   answer,
-  catchUp,
   endSection,
   type Session,
   type Stage,
   turnTo,
 } from "./session";
+import { useDue } from "./useDue";
 
 const WARNINGS = [300, 60];
-const PARTS = ["一", "二", "三", "四"];
 const ASKS: Partial<Record<TestItem["type"], string>> = {
   read_pic_match: "看句子，选图片",
   read_reply_match: "选回答",
@@ -34,42 +31,58 @@ const ASKS: Partial<Record<TestItem["type"], string>> = {
   read_star_mcq: "阅读，回答问题",
 };
 
-function Question({
-  item,
+// A text and the question or two on it.
+function Passage({
   paper,
-  chosen,
+  items,
+  answers,
   onPick,
 }: {
-  item: TestItem;
   paper: Paper;
-  chosen: string | undefined;
-  onPick: (key: string) => void;
+  items: TestItem[];
+  answers: Session["answers"];
+  onPick: (item: TestItem, key: string) => void;
 }) {
-  const passage = stimulusOf(paper, item)?.passage;
-  const { hanzi, tokensWithPinyin } = item.prompt;
-  const pinyin = item.showPinyin === "all";
+  const [first] = items;
+  if (!first) return null;
+  const passage = stimulusOf(paper, first)?.passage;
+  const pinyin = first.showPinyin === "all";
   return (
     <>
-      <section className={styles.card}>
-        <h2 className={styles.number}>第 {item.itemNumber} 题</h2>
-        {passage && (
+      {passage && (
+        <section aria-label="Text" className={styles.card}>
           <Sentence
             hanzi={passage.hanzi}
             tokens={passage.tokensWithPinyin}
             pinyin={pinyin}
           />
-        )}
-        {hanzi && (
-          <Sentence hanzi={hanzi} tokens={tokensWithPinyin} pinyin={pinyin} />
-        )}
-      </section>
-      <Choices
-        label={`Answers to question ${String(item.itemNumber)}`}
-        item={item}
-        options={item.options}
-        chosen={chosen}
-        onPick={onPick}
-      />
+        </section>
+      )}
+      {items.map((item) => (
+        <Fragment key={item.itemId}>
+          {item.prompt.hanzi && (
+            <section className={styles.card}>
+              {items.length > 1 && (
+                <h2 className={styles.number}>第 {item.itemNumber} 题</h2>
+              )}
+              <Sentence
+                hanzi={item.prompt.hanzi}
+                tokens={item.prompt.tokensWithPinyin}
+                pinyin={pinyin}
+              />
+            </section>
+          )}
+          <Choices
+            label={`Answers to question ${String(item.itemNumber)}`}
+            item={item}
+            options={item.options}
+            chosen={answers[item.itemId]}
+            onPick={(key) => {
+              onPick(item, key);
+            }}
+          />
+        </Fragment>
+      ))}
     </>
   );
 }
@@ -92,21 +105,25 @@ export function Section({
   const first = page?.[0];
   if (!section || !page || !first) throw new Error("No such page");
   const [handing, setHanding] = useState(false);
-  const heading = useScreenHeading(`Reading, page ${String(stage.page + 1)}`);
+  const numbers = [...new Set([first, page.at(-1) ?? first])]
+    .map((item) => item.itemNumber)
+    .join("–");
+  const heading = useScreenHeading(`Reading, question ${numbers}`);
+  const strip = useRef<HTMLElement>(null);
 
-  // A new page starts at its top, and is named.
+  // A new page starts at its top, is named, and is in sight in the strip.
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
+    const row = strip.current;
+    const here = row?.querySelector<HTMLElement>("[aria-current]");
+    if (row && here)
+      row.scrollLeft =
+        here.offsetLeft - (row.clientWidth - here.offsetWidth) / 2;
   }, [stage.page, heading]);
 
   const { deadline } = stage;
-  const left = useCountdown(deadline);
-  // Also with more left than the section has: the clock was set back.
-  const due = left === 0 || left > section.minutes * 60;
-  useEffect(() => {
-    if (due) change((now) => catchUp(paper, now, Date.now()));
-  }, [due, paper, change]);
+  useDue(paper, change, deadline, section.minutes * 60);
 
   const items = section.pages.flat();
   const blank = items.filter(
@@ -118,24 +135,20 @@ export function Section({
   const pick = (item: TestItem, value: string | null) => {
     change((now) => answer(paper, now, item.itemId, value, Date.now()));
   };
-  const part = PARTS[Number(first.part[1]) - 1] ?? "";
   const last = stage.page === section.pages.length - 1;
 
   return (
     <>
-      <header className={styles.top}>
-        <CloseButton
-          label="Leave the mock"
-          className={styles.exit}
-          onClick={onExit}
-        />
-        <p className={styles.where}>
-          <span>{byId(paper.form.level).label} ·</span>
-          <span lang="zh-CN">阅读 第{part}部分</span>
-        </p>
+      <ExamHeader
+        paper={paper}
+        item={first}
+        numbers={numbers}
+        reached={first.itemNumber}
+        onExit={onExit}
+      >
         <SectionTimer deadline={deadline} warnings={WARNINGS} />
-      </header>
-      <nav aria-label="Questions" className={styles.strip}>
+      </ExamHeader>
+      <nav ref={strip} aria-label="Question numbers" className={styles.strip}>
         {section.pages.map((of, index) =>
           of.map((item) => (
             <button
@@ -150,27 +163,28 @@ export function Section({
               }}
             >
               {item.itemNumber}
+              {/* The letter picked, so that colour is not the only sign. */}
+              <span aria-hidden="true">
+                {session.answers[item.itemId] ?? "—"}
+              </span>
             </button>
           )),
         )}
       </nav>
       <h1 ref={heading} tabIndex={-1} lang="zh-CN" className={styles.ask}>
-        {ASKS[first.type]}
+        第 {numbers} 题 · {ASKS[first.type]}
       </h1>
-      {first.type === "read_star_mcq" ? (
-        page.map((item) => (
-          <Question
-            key={item.itemId}
-            item={item}
-            paper={paper}
-            chosen={session.answers[item.itemId]}
-            onPick={(key) => {
-              pick(item, key);
-            }}
-          />
-        ))
-      ) : (
+      {isMatching(first) ? (
         <Match
+          paper={paper}
+          item={first}
+          answers={session.answers}
+          onPick={(letter) => {
+            pick(first, letter);
+          }}
+        />
+      ) : (
+        <Passage
           paper={paper}
           items={page}
           answers={session.answers}
@@ -181,8 +195,9 @@ export function Section({
         <Button
           variant="neutral"
           disabled={stage.page === 0}
-          onClick={() => {
-            turn(stage.page - 1);
+          onClick={(clicks) => {
+            // Not the second tap of a double tap.
+            if (clicks < 2) turn(stage.page - 1);
           }}
         >
           Previous

@@ -1,8 +1,8 @@
-// A matching part: the letters once, then each item with its own row of them.
+// A question of a matching part: its sentence, then the bank it shares with its
+// neighbours, whose entries are what one taps.
 
 import type { TestItem } from "../../lib/content-types";
 import { imageUrl } from "../../lib/media";
-import { Chips } from "../../ui/Chips";
 import { Sentence } from "../../ui/Sentence";
 import { bankOf } from "./bank";
 import styles from "./mock.module.css";
@@ -10,75 +10,99 @@ import type { Paper } from "./paper";
 
 export function Match({
   paper,
-  items,
+  item,
   answers,
   onPick,
 }: {
   paper: Paper;
-  items: TestItem[];
+  item: TestItem;
   answers: Readonly<Record<string, string>>;
-  onPick: (item: TestItem, letter: string | null) => void;
+  onPick: (letter: string | null) => void;
 }) {
-  const [first] = items;
-  if (!first) return null;
-  const bank = bankOf(paper, first);
-  const pinyin = first.showPinyin === "all";
-  const letters = bank.map(({ letter }) => [letter, letter] as const);
+  const bank = bankOf(paper, item);
+  const pinyin = item.showPinyin === "all";
+  const chosen = answers[item.itemId];
+  const picked = bank.find(({ letter }) => letter === chosen);
+  // The number of the other question that has each letter.
+  const used = new Map(
+    paper.form.items
+      .filter(
+        (one) =>
+          one.stimulusId === item.stimulusId && one.itemId !== item.itemId,
+      )
+      .map((one) => [answers[one.itemId], one.itemNumber]),
+  );
+  const { hanzi, tokensWithPinyin } = item.prompt;
   return (
     <>
-      <ul aria-label="Choices" className={styles.bank}>
-        {bank.map(({ letter, image, word, tokensWithPinyin }) => (
-          <li key={letter} className={styles.card}>
-            <div className={styles.entry}>
-              <span className={styles.letter}>{letter}</span>
+      {hanzi && (
+        <section className={styles.card}>
+          <Sentence
+            hanzi={hanzi}
+            tokens={tokensWithPinyin}
+            pinyin={pinyin}
+            {...(picked?.word
+              ? {
+                  filled: {
+                    word: picked.word,
+                    pinyin:
+                      picked.tokensWithPinyin
+                        ?.map((token) => token.pinyin)
+                        .join(" ") ?? null,
+                  },
+                }
+              : {})}
+          />
+        </section>
+      )}
+      <div
+        role="group"
+        aria-label={`Answers to question ${String(item.itemNumber)}`}
+        // Replies are sentences, and take the width.
+        className={
+          item.type === "read_reply_match" ? styles.replies : styles.bank
+        }
+      >
+        {bank.map(({ letter, image, word, tokensWithPinyin: tokens }) => {
+          const by = used.get(letter);
+          const says =
+            by === undefined ? "" : `, used in question ${String(by)}`;
+          return (
+            <button
+              key={letter}
+              type="button"
+              className={styles.entry}
+              aria-label={image ? `Picture ${letter}${says}` : undefined}
+              aria-pressed={letter === chosen}
+              onClick={(event) => {
+                // Not the second tap of a double tap. The one already picked
+                // takes the answer back.
+                if (event.detail < 2) onPick(letter === chosen ? null : letter);
+              }}
+            >
+              <span className={styles.letter}>{letter}</span>{" "}
+              {by !== undefined && (
+                <span className={styles.used}>
+                  <span aria-hidden="true">#{by}</span>
+                  <span className={styles.unseen}>{says}</span>
+                </span>
+              )}
               {image ? (
                 <img src={imageUrl(image)} alt="" />
               ) : (
                 <Sentence
+                  inline
                   hanzi={
-                    word ??
-                    tokensWithPinyin?.map((token) => token.hanzi).join("") ??
-                    ""
+                    word ?? tokens?.map((token) => token.hanzi).join("") ?? ""
                   }
-                  tokens={tokensWithPinyin ?? null}
+                  tokens={tokens ?? null}
                   pinyin={pinyin}
                 />
               )}
-            </div>
-          </li>
-        ))}
-      </ul>
-      {items.map((item) => {
-        const chosen = answers[item.itemId];
-        const { hanzi, tokensWithPinyin } = item.prompt;
-        const entry = bank.find(({ letter }) => letter === chosen);
-        return (
-          <section key={item.itemId} className={styles.card}>
-            <h2 className={styles.number}>第 {item.itemNumber} 题</h2>
-            {hanzi && (
-              <Sentence
-                hanzi={hanzi}
-                tokens={tokensWithPinyin}
-                pinyin={pinyin}
-                {...(entry?.word
-                  ? { filled: { word: entry.word, pinyin: null } }
-                  : {})}
-              />
-            )}
-            <div className={styles.letters}>
-              <Chips
-                label={`Answer to question ${String(item.itemNumber)}`}
-                options={letters}
-                value={chosen ?? null}
-                // The one already picked takes the answer back.
-                onPick={(letter) => {
-                  onPick(item, letter === chosen ? null : letter);
-                }}
-              />
-            </div>
-          </section>
-        );
-      })}
+            </button>
+          );
+        })}
+      </div>
     </>
   );
 }

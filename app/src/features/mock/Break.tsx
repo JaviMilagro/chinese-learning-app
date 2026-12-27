@@ -1,14 +1,14 @@
 // Between two sections (docs/test-me.md §6): the pause in which a full mock on
 // paper copies its answers, or else a wait for the learner.
 
-import { useEffect } from "react";
-import { useCountdown } from "../../lib/countdown";
 import { Button } from "../../ui/Button";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionTimer } from "../../ui/SectionTimer";
 import styles from "./mock.module.css";
 import type { Paper } from "./paper";
-import { catchUp, type Session, startSection, type Stage } from "./session";
+import { type Session, startSection, type Stage } from "./session";
+import { TimeUp } from "./TimeUp";
+import { useDue } from "./useDue";
 
 const NAMES = { reading: "Reading", writing: "Writing" };
 
@@ -24,12 +24,7 @@ export function Break({
   onExit: () => void;
 }) {
   const { until, next } = stage;
-  const left = useCountdown(until ?? Number.MAX_SAFE_INTEGER);
-  // Also with more left than the pause has: the clock was set back.
-  const due = until !== null && (left === 0 || left > paper.transferMin * 60);
-  useEffect(() => {
-    if (due) change((now) => catchUp(paper, now, Date.now()));
-  }, [due, paper, change]);
+  useDue(paper, change, until, paper.transferMin * 60);
   return (
     <>
       <ScreenHeader
@@ -37,6 +32,7 @@ export function Break({
         onBack={onExit}
         title={`${NAMES[next]} is next`}
       />
+      {stage.timeUp && <TimeUp />}
       <div className={styles.note}>
         {until !== null && (
           <p>

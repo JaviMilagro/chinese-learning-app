@@ -1,6 +1,10 @@
 /* Room above each line for the pinyin. */
 .sentence {
+  display: block;
   margin: 0;
+  /* Room for the space after a word that ends a line, so that it does not count
+     as sticking out. */
+  padding-inline-end: 0.2em;
   font-family: var(--font-chinese);
   font-size: 22px;
   font-weight: 500;

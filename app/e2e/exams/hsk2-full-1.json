@@ -86,6 +86,211 @@
               "pinyin": "piányi"
             }
           ]
+        },
+        {
+          "letter": "D",
+          "isSpare": false,
+          "word": "可以",
+          "tokensWithPinyin": [
+            {
+              "hanzi": "可以",
+              "pinyin": "kěyǐ"
+            }
+          ]
+        },
+        {
+          "letter": "E",
+          "isSpare": false,
+          "word": "高兴",
+          "tokensWithPinyin": [
+            {
+              "hanzi": "高兴",
+              "pinyin": "gāoxìng"
+            }
+          ]
+        },
+        {
+          "letter": "F",
+          "isSpare": true,
+          "word": "手机",
+          "tokensWithPinyin": [
+            {
+              "hanzi": "手机",
+              "pinyin": "shǒujī"
+            }
+          ]
+        }
+      ],
+      "mediaAssets": []
+    },
+    {
+      "stimulusId": "hsk2-full-1/R3/s1",
+      "level": 2,
+      "section": "reading",
+      "part": "R3",
+      "kind": "bank_replies",
+      "audio": null,
+      "passage": null,
+      "bank": [
+        {
+          "letter": "A",
+          "isSpare": false,
+          "tokensWithPinyin": [
+            {
+              "hanzi": "不客气",
+              "pinyin": "bú kèqi"
+            },
+            {
+              "hanzi": "。",
+              "pinyin": null
+            }
+          ]
+        },
+        {
+          "letter": "B",
+          "isSpare": false,
+          "tokensWithPinyin": [
+            {
+              "hanzi": "好",
+              "pinyin": "hǎo"
+            },
+            {
+              "hanzi": "的",
+              "pinyin": "de"
+            },
+            {
+              "hanzi": "，",
+              "pinyin": null
+            },
+            {
+              "hanzi": "我们",
+              "pinyin": "wǒmen"
+            },
+            {
+              "hanzi": "一起",
+              "pinyin": "yìqǐ"
+            },
+            {
+              "hanzi": "去",
+              "pinyin": "qù"
+            },
+            {
+              "hanzi": "吧",
+              "pinyin": "ba"
+            },
+            {
+              "hanzi": "。",
+              "pinyin": null
+            }
+          ]
+        },
+        {
+          "letter": "C",
+          "isSpare": false,
+          "tokensWithPinyin": [
+            {
+              "hanzi": "他",
+              "pinyin": "tā"
+            },
+            {
+              "hanzi": "在",
+              "pinyin": "zài"
+            },
+            {
+              "hanzi": "医院",
+              "pinyin": "yīyuàn"
+            },
+            {
+              "hanzi": "工作",
+              "pinyin": "gōngzuò"
+            },
+            {
+              "hanzi": "。",
+              "pinyin": null
+            }
+          ]
+        },
+        {
+          "letter": "D",
+          "isSpare": false,
+          "tokensWithPinyin": [
+            {
+              "hanzi": "我",
+              "pinyin": "wǒ"
+            },
+            {
+              "hanzi": "坐",
+              "pinyin": "zuò"
+            },
+            {
+              "hanzi": "公共汽车",
+              "pinyin": "gōnggòng qìchē"
+            },
+            {
+              "hanzi": "来",
+              "pinyin": "lái"
+            },
+            {
+              "hanzi": "的",
+              "pinyin": "de"
+            },
+            {
+              "hanzi": "。",
+              "pinyin": null
+            }
+          ]
+        },
+        {
+          "letter": "E",
+          "isSpare": false,
+          "tokensWithPinyin": [
+            {
+              "hanzi": "今天",
+              "pinyin": "jīntiān"
+            },
+            {
+              "hanzi": "很",
+              "pinyin": "hěn"
+            },
+            {
+              "hanzi": "冷",
+              "pinyin": "lěng"
+            },
+            {
+              "hanzi": "。",
+              "pinyin": null
+            }
+          ]
+        },
+        {
+          "letter": "F",
+          "isSpare": true,
+          "tokensWithPinyin": [
+            {
+              "hanzi": "我",
+              "pinyin": "wǒ"
+            },
+            {
+              "hanzi": "不",
+              "pinyin": "bù"
+            },
+            {
+              "hanzi": "喜欢",
+              "pinyin": "xǐhuan"
+            },
+            {
+              "hanzi": "喝",
+              "pinyin": "hē"
+            },
+            {
+              "hanzi": "咖啡",
+              "pinyin": "kāfēi"
+            },
+            {
+              "hanzi": "。",
+              "pinyin": null
+            }
+          ]
         }
       ],
       "mediaAssets": []
@@ -383,9 +588,69 @@
       }
     },
     {
-      "itemId": "hsk2-full-1/R4/3",
-      "stimulusId": "hsk2-full-1/R4/s1",
+      "itemId": "hsk2-full-1/R3/3",
+      "stimulusId": "hsk2-full-1/R3/s1",
       "itemNumber": 3,
+      "level": 2,
+      "mode": "mock",
+      "section": "reading",
+      "part": "R3",
+      "type": "read_reply_match",
+      "grammarId": null,
+      "showPinyin": "all",
+      "prompt": {
+        "hanzi": "你是怎么来的？",
+        "tokensWithPinyin": [
+          {
+            "hanzi": "你",
+            "pinyin": "nǐ"
+          },
+          {
+            "hanzi": "是",
+            "pinyin": "shì"
+          },
+          {
+            "hanzi": "怎么",
+            "pinyin": "zěnme"
+          },
+          {
+            "hanzi": "来",
+            "pinyin": "lái"
+          },
+          {
+            "hanzi": "的",
+            "pinyin": "de"
+          },
+          {
+            "hanzi": "？",
+            "pinyin": null
+          }
+        ],
+        "gapPinyin": null,
+        "givenWord": null,
+        "image": null,
+        "minChars": null
+      },
+      "options": [],
+      "answer": {
+        "correctKey": "D",
+        "correctOrder": null,
+        "targetChar": null,
+        "strokeDataRef": null
+      },
+      "review": {
+        "destination": "retest",
+        "vocabWordId": null,
+        "targetChar": null,
+        "grammarId": null,
+        "transcriptPinyin": null,
+        "oneLineExplanation": null
+      }
+    },
+    {
+      "itemId": "hsk2-full-1/R4/4",
+      "stimulusId": "hsk2-full-1/R4/s1",
+      "itemNumber": 4,
       "level": 2,
       "mode": "mock",
       "section": "reading",
