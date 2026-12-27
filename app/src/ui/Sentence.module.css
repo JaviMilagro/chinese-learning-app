@@ -1,5 +1,6 @@
 /* Room above each line for the pinyin. */
 .sentence {
+  display: block;
   margin: 0;
   font-family: var(--font-chinese);
   font-size: 22px;
@@ -8,6 +9,12 @@
 }
 
 /* A text and then its question. */
+/* In a button: room for the space after a word that ends a line, so that it
+   does not count as sticking out. */
+span.sentence {
+  padding-inline-end: 0.2em;
+}
+
 .sentence + .sentence {
   padding-top: 8px;
   border-top: 1px solid var(--line);
