@@ -159,9 +159,9 @@ Speech rates track the GF0025-2021 listening/speaking benchmarks (`docs/hsk-curr
 
 **Conversation starters in the app** (free talk only): they show at once on the learner's first turn, and later once the learner has been silent for 10 s; the learner's voice is what the service scores above 0.5 (`vad_score`). A tapped one is sent to the agent as `starter_picked: <the question in Chinese>`, which her prompt answers by asking exactly that; her line arrives in the transcript like any other. The message is never a turn of the learner's.
 
-**Pinyin in the app:** a line that got none is asked again when the talk goes on. The list follows a new turn; pinyin arriving, the toggle and the help drawer move it only for a learner who is at its end.
+**Pinyin in the app:** a line that got none is asked again when the talk goes on, three tries in all and three such lines at a time, and never after `conflict` or `not_found`; the newest lines are asked first. The list follows a new turn; a tip, a correction, pinyin arriving, the toggle and the help drawer move it only for a learner who is at its end.
 
-**"I'm stuck"** is offered while the English help is **When stuck** or **Guided**, and not with **None**, which is Mandarin only. It asks the agent with the message `user_requested_help`; the answer (her last line in English and two replies) stays until the learner's next turn. The lines it was asked for go with the finish as `signals.usedHelp`.
+**"I'm stuck"** is offered while the English help is **When stuck** or **Guided**, and not with **None**, which is Mandarin only. It asks the agent with the message `user_requested_help`; the answer (her last line in English and two replies) stays until the learner's next turn. It shows a reply with Chinese of at most 40 characters, with pinyin over 200 characters left out and its English cut at 200; her line's English is cut at 300; a long drawer scrolls inside. One ask is out at a time; after 15 s with no answer, or where it could not be sent, the screen says so. The answer carries nothing to tell which ask it is for. The lines it was asked for go with the finish as `signals.usedHelp`.
 
 ### 5.2 Optional Syllabus Topic Library (S1)
 

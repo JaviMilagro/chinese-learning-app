@@ -319,3 +319,22 @@ test("a title that changes renames the page and leaves the focus", () => {
   expect(document.title).toBe("HSK 2 words · Learn Chinese");
   expect(document.activeElement).toBe(button("Level"));
 });
+
+test("a button for a panel says whether it shows, and which it is", () => {
+  render(
+    <Button expanded controls="panel">
+      Hide
+    </Button>,
+  );
+  const button = screen.getByRole("button", { name: "Hide" });
+  expect(button).toHaveAttribute("aria-expanded", "true");
+  expect(button).toHaveAttribute("aria-controls", "panel");
+});
+
+test("a held key is one press of a button", () => {
+  render(<Button>Ask</Button>);
+  const button = screen.getByRole("button", { name: "Ask" });
+  // Answered with false where the browser is told to make no click of it.
+  expect(fireEvent.keyDown(button, { key: "Enter" })).toBe(true);
+  expect(fireEvent.keyDown(button, { key: "Enter", repeat: true })).toBe(false);
+});

@@ -123,7 +123,8 @@ function Talk({
     begun: taken || turns.some(({ speaker }) => speaker === "user"),
     heard,
   });
-  const offering = offered && starters.length > 0;
+  // Out of the way while the help drawer is open: both want the same room.
+  const offering = offered && starters.length > 0 && !help.open;
   // Whether the learner stands at the end of the list, and not further back.
   const atEnd = useRef(true);
   // Where it stood when last looked at.
@@ -134,11 +135,15 @@ function Talk({
     atEnd.current = true;
     top.current = list.current.scrollTop;
   }, []);
-  useEffect(follow, [turns, follow]);
-  // Pinyin and the help drawer change what fits: no jump for one reading back.
+  // A new turn is followed wherever the learner is. A tip, a correction,
+  // pinyin and the help drawer also change what fits: no jump for one reading
+  // back.
+  const newest = useRef(0);
   useEffect(() => {
-    if (atEnd.current) follow();
-  }, [shown, pinyin.answers, help, offering, follow]);
+    const last = turns.at(-1)?.id ?? 0;
+    if (last > newest.current || atEnd.current) follow();
+    newest.current = Math.max(newest.current, last);
+  }, [turns, shown, pinyin.answers, help, offering, follow]);
   // Muted is said over who speaks: it is what the learner can change.
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
   const who = muted ? "Muted" : listening;
@@ -248,8 +253,11 @@ function Talk({
       {offering && (
         <Starters starters={starters} withPinyin={shown} onPick={pickStarter} />
       )}
-      {offersHelp && phase === "live" && help.open && (
-        <Help id={helpId} found={help.found} />
+      {offersHelp && help.open && <Help id={helpId} found={help.found} />}
+      {help.unanswered && (
+        <p role="alert" className={styles.privacy}>
+          小雅 did not answer. Tap “I'm stuck” to try again.
+        </p>
       )}
       <div className={styles.controls}>
         {phase === "live" || phase === "connecting" ? (
@@ -262,19 +270,17 @@ function Talk({
               {muted ? "Unmute" : "Mute"}
             </Button>
             {offersHelp && (
-              // Its own, for aria-expanded, which ui/Button does not take.
-              <button
-                type="button"
-                className={styles.stuck}
+              <Button
+                variant="neutral"
                 disabled={phase !== "live"}
-                aria-expanded={help.open}
-                aria-controls={help.open ? helpId : undefined}
-                onClick={({ detail }) => {
-                  if (detail <= 1) toggleHelp();
+                expanded={help.open}
+                controls={help.open ? helpId : undefined}
+                onClick={(clicks) => {
+                  if (clicks <= 1) toggleHelp();
                 }}
               >
                 {help.open ? "Hide help" : "I'm stuck"}
-              </button>
+              </Button>
             )}
             <Button
               onClick={(clicks) => {

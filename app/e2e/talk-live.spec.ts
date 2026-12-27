@@ -61,13 +61,15 @@ const sdk = (turns: number, tip?: Tip) => `export const Conversation = {
     return {
       getId: () => "conv_1",
       setMicMuted() {},
+      isOpen() { return true; },
       sendUserMessage(text) {
         if (text.startsWith("starter_picked: "))
           options.onMessage({ role: "agent", message: text.slice("starter_picked: ".length) });
+        const more = window.longHelp ? "Say it in this order. ".repeat(12) : "";
         if (text === "user_requested_help") options.clientTools.emit_help_suggestions({
-          lastLineEn: "The weather is nice today. What are you going to do?",
-          zh1: "我想去公园走走。", pinyin1: "Wǒ xiǎng qù gōngyuán zǒuzou.", english1: "I want to take a walk in the park.",
-          zh2: "我在家看书。", pinyin2: "Wǒ zài jiā kàn shū.", english2: "I am reading at home.",
+          lastLineEn: "The weather is nice today. What are you going to do?" + more,
+          zh1: "我想去公园走走。", pinyin1: "Wǒ xiǎng qù gōngyuán zǒuzou.", english1: "I want to take a walk in the park." + more,
+          zh2: "我在家看书。", pinyin2: "Wǒ zài jiā kàn shū.", english2: more ? more.slice(0, 180) + "Last words." : "I am reading at home.",
         });
       },
       async endSession() {},
@@ -422,6 +424,31 @@ for (const large of [false, true])
     await expect(button(page, "End")).toBeVisible();
   });
 
+// As much as the drawer may hold.
+for (const [width, height] of [
+  [390, 844],
+  [320, 568],
+] as const)
+  test(`a long help drawer leaves End on the screen at ${String(width)}x${String(height)}`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await standIns(context, 8);
+    await context.addInitScript(() => {
+      (window as unknown as { longHelp: boolean }).longHelp = true;
+    });
+    await start(page);
+    await button(page, "I'm stuck").click();
+    const help = page.getByRole("region", { name: "English help" });
+    await expect(help).toContainText("You could say:");
+    for (const name of ["Hide help", "End"])
+      await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+    // It scrolls inside, down to its last line.
+    await help.getByText("Last words.").last().scrollIntoViewIfNeeded();
+    await expect(help.getByText("Last words.").last()).toBeInViewport();
+  });
+
 for (const large of [false, true])
   test(`a starter fits and is asked (double text: ${String(large)})`, async ({
     page,
@@ -436,6 +463,7 @@ for (const large of [false, true])
     await expect(starter).toContainText("Tell me about a good friend.");
     if (large) await doubleText(page);
     await fits(page);
+    if (!large) await expect(button(page, "End")).toBeInViewport({ ratio: 1 });
     await starter.scrollIntoViewIfNeeded();
     await expect(starter).toBeInViewport({ ratio: 1 });
     await starter.click();

@@ -21,6 +21,8 @@ const clean = (text: string) =>
     .slice(0, 500)
     .join("");
 const MOST_TURNS = 200;
+// How long 小雅 has to answer a learner who is stuck.
+const HELP_WAIT_MS = 15_000;
 
 // A turn as the screen shows it: the learner's may have a correction.
 export interface Said extends Turn {
@@ -43,9 +45,12 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const [speaking, setSpeaking] = useState(false);
   const [muted, setMuted] = useState(false);
   // The help drawer: whether it is open, and what 小雅 has given for it.
-  const [help, setHelp] = useState<{ open: boolean; found?: Help }>({
-    open: false,
-  });
+  const [help, setHelp] = useState<{
+    open: boolean;
+    found?: Help | undefined;
+    // An ask that got no answer, or could not be sent.
+    unanswered?: boolean;
+  }>({ open: false });
   const ask = useRef<() => void>(() => undefined);
   const pick = useRef<(question: string) => void>(() => undefined);
   const [heard, setHeard] = useState(0);
@@ -65,8 +70,17 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     let ids = 0;
     // Whether help is asked for what 小雅 last said, and the lines it was
     // asked for, which the feedback practises.
-    let stuck = false;
+    // The clock of the ask that is out: one at a time.
+    let stuck: number | undefined;
     const usedHelp: string[] = [];
+    const settleHelp = () => {
+      window.clearTimeout(stuck);
+      stuck = undefined;
+    };
+    const noAnswer = () => {
+      settleHelp();
+      setHelp({ open: false, unanswered: true });
+    };
     // Read through a function: it changes while something is awaited.
     let left = false;
     const gone = () => left;
@@ -150,6 +164,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     const finish = async () => {
       if (finished) return;
       finished = true;
+      settleHelp();
       window.clearTimeout(limit);
       const call = await dialled?.catch(() => undefined);
       await call?.hangUp();
@@ -207,14 +222,15 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       }
       dialled = startCall(connection, {
         turn: ({ speaker, zh }) => {
-          if (said.length >= MOST_TURNS || !zh.trim()) return;
-          said.push({ id: ++ids, speaker, zh: clean(zh) });
-          show();
+          if (!zh.trim()) return;
           // The learner has replied: what was offered is behind them.
           if (speaker === "user") {
-            stuck = false;
+            settleHelp();
             setHelp({ open: false });
           }
+          if (said.length >= MOST_TURNS) return;
+          said.push({ id: ++ids, speaker, zh: clean(zh) });
+          show();
         },
         cut: (whole, heard) => {
           const at = said.findLastIndex(
@@ -232,7 +248,9 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
         },
         help: (found) => {
           // One that arrives after the reply is for nothing on the screen.
-          if (stuck) setHelp((now) => ({ ...now, found }));
+          if (stuck === undefined) return;
+          settleHelp();
+          setHelp(({ open }) => ({ open, found }));
         },
         // For what the learner said last.
         tip: (tip) => {
@@ -251,13 +269,18 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       pick.current = (question) => {
         setTaken(true);
         // She goes on to another line: what was offered is behind.
-        stuck = false;
+        settleHelp();
         setHelp({ open: false });
         call.askStarter(question);
       };
       ask.current = () => {
-        stuck = true;
-        call.askHelp();
+        if (stuck !== undefined) return;
+        // Set before the send: the answer may come from inside it.
+        stuck = window.setTimeout(noAnswer, HELP_WAIT_MS);
+        if (!call.askHelp()) {
+          noAnswer();
+          return;
+        }
         const line = said.findLast(({ speaker }) => speaker === "agent");
         // As the server takes it: fifty lines of a hundred characters.
         const cut = Array.from(line?.zh ?? "")
@@ -287,6 +310,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     });
     return () => {
       left = true;
+      settleHelp();
       letGo();
       // With a finish on its way, its answer lets the talk go.
       if (finished && !sending) release();
@@ -312,10 +336,9 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       pick.current(question);
     },
     toggleHelp: () => {
+      setHelp(({ found }) => ({ open: !help.open, found }));
       // Asked again only while nothing has come.
       if (!help.open && !help.found) ask.current();
-      // By what stands now: the answer may have come already.
-      setHelp((now) => ({ ...now, open: !help.open }));
     },
     toggleMute: () => {
       mute.current(!muted);
