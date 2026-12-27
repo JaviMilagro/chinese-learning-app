@@ -40,14 +40,15 @@ def test_the_unit_file_is_written_with_lf(tmp_path: Path, monkeypatch: pytest.Mo
 @pytest.mark.parametrize(
     ("missing", "passes"),
     [
-        (sorted(B.NOT_RECORDED), True),
-        (sorted(B.NOT_RECORDED) + ["好"], False),
-        (sorted(B.NOT_RECORDED)[1:], False),
+        (["甲", "乙"], True),
+        (["甲", "乙", "好"], False),
+        (["乙"], False),
     ],
 )
 def test_exactly_the_named_words_lack_a_recording(
     missing: list[str], passes: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr(B, "NOT_RECORDED", frozenset({"甲", "乙"}))
     monkeypatch.setattr(B, "validate", lambda: None)
     monkeypatch.setattr(B, "build", lambda text: ({1: [], 2: [], 3: []}, {}))
     monkeypatch.setattr(B, "apply", lambda text, catalog, refs: (text, missing))
