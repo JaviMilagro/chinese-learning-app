@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     # The addresses the app is served from, separated by commas: only those may read an answer (CORS). None when empty.
     app_origins: str = ""
 
+    # The AI model's key (Anthropic). Without it the server answers provider_unavailable to what needs the model.
+    anthropic_api_key: SecretStr = SecretStr("")
+
     # Per learner and day (docs/contracts/api.md, Caps). Named cap_<the feature in ai_usage>.
     cap_talk_seconds: Cap = 600
     cap_writing_check: Cap = 20

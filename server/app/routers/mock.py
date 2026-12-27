@@ -5,7 +5,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter
-from pydantic import AfterValidator, BaseModel, Field
+from pydantic import BaseModel, Field
 
 from app.auth import UserId
 from app.errors import ApiError, Code, ProviderError
@@ -13,23 +13,17 @@ from app.services.levels import require_level
 from app.services.mock_forms import ContentDir, pass_score, read_form
 from app.services.mock_scoring import SENTENCE_MAX, Scored, score, section_scores, sentences_of
 from app.services.supabase import Database, Supabase
+from app.text import Text
 
 router = APIRouter()
 
 
-def storable(text: str) -> str:
-    # The database refuses a NUL, and a lone surrogate cannot be written as UTF-8.
-    if "\x00" in text or any("\ud800" <= char <= "\udfff" for char in text):
-        raise ValueError("not text")
-    return text
-
-
-Text = Annotated[str, Field(max_length=SENTENCE_MAX), AfterValidator(storable)]
+Sentence = Annotated[Text, Field(max_length=SENTENCE_MAX)]
 
 
 class MockAnswer(BaseModel):
-    itemId: Annotated[str, Field(max_length=100)]
-    answer: Text | None
+    itemId: Annotated[Text, Field(max_length=100)]
+    answer: Sentence | None
 
 
 class MockRequest(BaseModel):
