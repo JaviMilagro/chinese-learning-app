@@ -210,10 +210,35 @@ test("four pictures of Reading stand two by two, at 320px", async ({
   expect(third?.x).toBe(first?.x);
   expect(third?.y).toBeGreaterThan(first?.y ?? Infinity);
   expect(fourth?.y).toBe(third?.y);
+  // Larger than three rows would leave them, which this bank does not have.
+  const picture = await four.first().locator("img").boundingBox();
+  expect(picture?.width).toBeGreaterThanOrEqual(100);
   await snapper(page, info)("four-read");
   // All four are seen without scrolling.
   for (const one of await four.all())
     await expect(one).toBeInViewport({ ratio: 1 });
+});
+
+// A bank of six would not fit two by two there, and keeps three to a row.
+test("six pictures of Reading stand three to a row, at 320px", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await signedIn(context);
+  await toReading(page);
+  const six = page
+    .getByRole("group", { name: /^Answers to question/ })
+    .locator("button");
+  await expect(six).toHaveCount(6);
+  const [first, , third, fourth] = await Promise.all(
+    (await six.all()).map((one) => one.boundingBox()),
+  );
+  expect(third?.y).toBe(first?.y);
+  expect(fourth?.x).toBe(first?.x);
+  // Each picture takes its card's width.
+  const picture = await six.first().locator("img").boundingBox();
+  expect(picture?.width).toBeGreaterThan((first?.width ?? Infinity) * 0.85);
 });
 
 // The same under a sentence, on the smallest phone.
@@ -367,6 +392,17 @@ for (const width of [390, 320]) {
     await expect(
       page.getByRole("img", { name: /^Draw the missing character/ }),
     ).toBeInViewport({ ratio: 1 });
+    // On a low screen it is said that the buttons are further down, and no
+    // longer once there is nothing below.
+    const more = page.getByText("More ↓");
+    if (width === 320) {
+      await expect(more).toBeInViewport({ ratio: 1 });
+      await button(page, "Next").scrollIntoViewIfNeeded();
+      await page.mouse.wheel(0, 2000);
+      await expect(more).toBeHidden();
+      await page.mouse.wheel(0, -2000);
+      await expect(more).toBeInViewport();
+    } else await expect(more).toBeHidden();
     await write(page, "学");
     await expect(button(page, /^Question 6, .*answered$/)).toBeVisible();
     await snap("character");
@@ -389,6 +425,14 @@ for (const width of [390, 320]) {
     await page
       .getByRole("textbox", { name: /using 比赛$/ })
       .fill("我喜欢看足球比赛。");
+    // The picture is large, and on the smallest phone the box for the sentence
+    // is still on the screen under it.
+    if (width === 320) await page.setViewportSize({ width, height: 568 });
+    const picture = page.locator("section img");
+    await expect
+      .poll(async () => (await picture.boundingBox())?.width)
+      .toBeGreaterThanOrEqual(width === 320 ? 200 : 260);
+    await expect(page.getByRole("textbox")).toBeInViewport({ ratio: 1 });
     await snap("sentence");
     await handIn(page, "Writing");
     // The result takes the mock's place.

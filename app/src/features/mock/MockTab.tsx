@@ -22,6 +22,8 @@ import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import styles from "./mock.module.css";
 import { MOCK_NAMES } from "./paper";
 import { loadPaper } from "./papers";
+import { useOnline } from "../../ui/useOnline";
+import { useMarking } from "./results/marking";
 import { restore } from "./session";
 
 // The mock under way on this device, as the mock's own screen would take it up.
@@ -53,6 +55,8 @@ function useUnderWay() {
 function Last({ level }: { level: number }) {
   const waiting = useWaitingMock(level);
   const last = useLatestResult("mock", level);
+  const at = useMarking(last?.total === null ? last.id : undefined)?.at;
+  const marking = useOnline() && (at === "asked" || at === "marking");
   const { exam } = byId(level);
   // One still to be sent is newer than every result read.
   if (waiting)
@@ -78,9 +82,11 @@ function Last({ level }: { level: number }) {
       }
       title={`Last ${mockName(level, last.length === "mini" ? "mini" : "full")}`}
       text={
-        total === null
-          ? "Writing is not marked yet"
-          : `${scoreOutOf(exam, total)} · Estimated`
+        total !== null
+          ? `${scoreOutOf(exam, total)} · Estimated`
+          : marking
+            ? "Writing is being marked…"
+            : "Writing is not marked yet"
       }
     />
   );

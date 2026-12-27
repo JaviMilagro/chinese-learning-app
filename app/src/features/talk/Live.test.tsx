@@ -21,11 +21,11 @@ import { englishHelp } from "./englishHelp";
 import { finishKept, holdTalk } from "./finish";
 import { talkRoutes } from "./routes";
 import { forgetTap, tapTalk } from "./tap";
-import { topicsOf } from "./topics";
+import { openerOf, topicsOf } from "./topics";
 
 vi.mock("../../data/api", async (original) => ({
   ...(await original<object>()),
-  api: { startTalk: vi.fn(), finishTalk: vi.fn() },
+  api: { startTalk: vi.fn(), finishTalk: vi.fn(), pinyinOf: vi.fn() },
 }));
 vi.mock("./agent", () => ({ startCall: vi.fn(), loadSdk: vi.fn() }));
 
@@ -69,6 +69,10 @@ beforeEach(() => {
   microphone({ getUserMedia });
   track.stop.mockClear();
   vi.mocked(api.startTalk).mockReset().mockResolvedValue(started);
+  // No answer, so that a turn is its characters alone unless a test says.
+  vi.mocked(api.pinyinOf)
+    .mockReset()
+    .mockRejectedValue(new ApiError("provider_unavailable"));
   vi.mocked(api.finishTalk)
     .mockReset()
     .mockImplementation(() => {
@@ -855,6 +859,104 @@ test("a tip stands closed under what the learner said, and is not sent", async (
     { speaker: "user", zh: "两个米饭", asrLowConfidence: false },
     { speaker: "agent", zh: "好的，两碗米饭。", asrLowConfidence: false },
   ]);
+});
+
+const answered = () =>
+  vi
+    .mocked(api.pinyinOf)
+    .mockImplementation((_, text) => Promise.resolve({ pinyin: `读 ${text}` }));
+const readings = () =>
+  Array.from(
+    document.querySelectorAll('li [lang="zh-Latn"]'),
+    (line) => line.textContent,
+  );
+const toggle = () => screen.getByRole("button", { name: "Pinyin" });
+
+test("each turn has its pinyin under it, asked once, and Latin alone is not asked", async () => {
+  answered();
+  await open();
+  await says("Listening to you");
+  expect(toggle()).toHaveAttribute("aria-pressed", "true");
+  turn("agent", "你忙吗？");
+  turn("user", "OK");
+  turn("user", "你忙吗？");
+  await vi.waitFor(() => {
+    expect(readings()).toEqual(["读 你忙吗？", "读 你忙吗？"]);
+  });
+  expect(vi.mocked(api.pinyinOf).mock.calls).toEqual([
+    [startSent()?.id, "你忙吗？"],
+  ]);
+});
+
+test("without an answer the characters stand alone and the talk goes on", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "你忙吗？");
+  await settled();
+  turn("user", "我很忙");
+  await settled();
+  expect(lines()).toEqual(["小雅: 你忙吗？", "You: 我很忙"]);
+  // Not asked again for the same words.
+  expect(api.pinyinOf).toHaveBeenCalledTimes(2);
+});
+
+test.each([
+  ["the opener", "/talk/live", async () => openerOf(2)],
+  [
+    "a topic's first line",
+    "/talk/live?topic=l2_route",
+    async () =>
+      (await topicsOf(2)).find(({ id }) => id === "l2_route")?.firstMessage,
+  ],
+])("%s has the content's pinyin, unasked", async (_, address, lineOf) => {
+  const line = await lineOf();
+  answered();
+  await open(address);
+  await says("Listening to you");
+  turn("agent", line?.hanzi ?? "");
+  await settled();
+  expect(readings()).toEqual([line?.pinyin]);
+  expect(api.pinyinOf).not.toHaveBeenCalled();
+});
+
+test("turned off it shows none, asks for none, and stays off", async () => {
+  answered();
+  await open();
+  await says("Listening to you");
+  fireEvent.click(toggle());
+  expect(toggle()).toHaveAttribute("aria-pressed", "false");
+  turn("agent", "你忙吗？");
+  await settled();
+  expect(readings()).toEqual([]);
+  expect(api.pinyinOf).not.toHaveBeenCalled();
+  cleanup();
+  tapTalk();
+  show();
+  await says("Listening to you");
+  expect(toggle()).toHaveAttribute("aria-pressed", "false");
+  fireEvent.click(toggle());
+  turn("agent", "你忙吗？");
+  await vi.waitFor(() => {
+    expect(readings()).toEqual(["读 你忙吗？"]);
+  });
+});
+
+test("turned off, the pinyin already shown goes", async () => {
+  answered();
+  await open();
+  await says("Listening to you");
+  turn("agent", "你忙吗？");
+  await vi.waitFor(() => {
+    expect(readings()).toEqual(["读 你忙吗？"]);
+  });
+  fireEvent.click(toggle());
+  expect(readings()).toEqual([]);
+});
+
+test("above HSK 4 it starts off", async () => {
+  await open("/talk/live", { hsk_level: 5, highest_unlocked_level: 5 });
+  await says("Listening to you");
+  expect(toggle()).toHaveAttribute("aria-pressed", "false");
 });
 
 test("the microphone is held from before the start until the call is up", async () => {

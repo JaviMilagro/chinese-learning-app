@@ -57,7 +57,7 @@ function show(props: Partial<Parameters<typeof Report>[0]> = {}) {
     <MemoryRouter>
       <Report
         result={result()}
-        marking="running"
+        marking="marking"
         online
         onRetry={retry}
         onReview={review}
@@ -148,7 +148,7 @@ function page(state: TestResult | "waiting") {
     <MemoryRouter>
       <Report
         result={state}
-        marking="running"
+        marking="marking"
         online
         onRetry={vi.fn()}
         onReview={vi.fn()}
@@ -208,7 +208,8 @@ test("the parts are named, and Writing is one score", () => {
 });
 
 test.each([
-  ["running", true, "Writing is being marked…", false],
+  ["asked", true, "Writing is being marked…", false],
+  ["marking", true, "Writing is being marked…", false],
   ["failed", true, "Writing could not be marked yet.", true],
   ["capped", true, "Today's markings are used up.", false],
   ["overdue", true, "Today's markings are used up.", true],

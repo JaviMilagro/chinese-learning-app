@@ -89,6 +89,14 @@ async function standIns(
   );
   const finishes: unknown[] = [];
   await context.route("https://api.test/talk/sessions**", (route) => {
+    if (route.request().url().endsWith("/pinyin"))
+      return route.fulfill({
+        headers,
+        json: {
+          pinyin:
+            "Wǒ jīntiān hěn máng, shàngwǔ qù xuéxiào shàngkè, xiàwǔ gēn péngyou yìqǐ qù shāngdiàn mǎi dōngxi.",
+        },
+      });
     if (route.request().url().endsWith("/finish")) {
       finishes.push(route.request().postDataJSON());
       return finished(route);
@@ -158,6 +166,9 @@ for (const width of [320, 390])
       await page.getByRole("dialog").getByRole("link").first().click();
       await expect(button(page, "End")).toBeVisible();
       await expect(page.getByRole("listitem")).toHaveCount(2);
+      // Under 小雅's line and the learner's.
+      await expect(page.locator('li [lang="zh-Latn"]')).toHaveCount(2);
+      await expect(button(page, "Pinyin")).toBeInViewport({ ratio: 1 });
       if (large) await doubleText(page);
       await fits(page);
       await button(page, "End").scrollIntoViewIfNeeded();

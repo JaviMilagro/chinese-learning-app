@@ -91,7 +91,22 @@ const [PART, CHAR, NEXT, SENTENCE] = form.items.map((one) => one.itemId) as [
   string,
 ];
 
+// jsdom lays nothing out: what grows is told by hand.
+let grown = () => {};
+const page = (name: "scrollHeight" | "clientHeight", height: number) =>
+  vi.spyOn(document.documentElement, name, "get").mockReturnValue(height);
+
 beforeEach(() => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: () => void) {
+        grown = callback;
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
   box.state = "ready";
   standInForDialog();
 });
@@ -146,6 +161,25 @@ test.each([
     expect(held.current?.answers).toEqual({});
   },
 );
+
+test("More is said under the box only while the screen goes on below", () => {
+  page("clientHeight", 568);
+  const height = page("scrollHeight", 568);
+  open(1);
+  expect(screen.queryByText("More ↓")).toBeNull();
+  height.mockReturnValue(700);
+  act(() => {
+    grown();
+  });
+  // For the eye only: a screen reader goes on by itself.
+  expect(screen.getByText("More ↓").getAttribute("aria-hidden")).toBe("true");
+  vi.stubGlobal("scrollY", 132);
+  fireEvent.scroll(window);
+  expect(screen.queryByText("More ↓")).toBeNull();
+  vi.stubGlobal("scrollY", 0);
+  fireEvent(window, new Event("resize"));
+  expect(screen.getByText("More ↓")).not.toBeNull();
+});
 
 test("where the box cannot load, the character is picked instead", () => {
   box.state = "failed";

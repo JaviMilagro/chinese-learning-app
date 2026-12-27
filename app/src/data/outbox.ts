@@ -28,6 +28,8 @@ export interface Saved {
   exam?: string;
   // The English help picked for Talk To Me. The same: this device's alone.
   talkHelp?: string;
+  // Whether that call shows pinyin, "on" or "off". The same.
+  talkPinyin?: string;
 }
 
 // A talk whose finish the server has not answered yet. Nothing that was said.
@@ -504,7 +506,10 @@ export async function openOutbox(userId: string, send: Send) {
   void pump();
 
   // What this device alone keeps of the learner's. Null takes it away.
-  async function own(key: "exam" | "talkHelp", value: string | null) {
+  async function own(
+    key: "exam" | "talkHelp" | "talkPinyin",
+    value: string | null,
+  ) {
     const transaction = database.transaction("profile", "readwrite", {
       durability: "strict",
     });
@@ -570,6 +575,7 @@ export async function openOutbox(userId: string, send: Send) {
         submissions,
         exam,
         talkHelp,
+        talkPinyin,
       ] = await Promise.all([
         result(
           transaction.objectStore("queue").getAll() as IDBRequest<Queued[]>,
@@ -584,6 +590,7 @@ export async function openOutbox(userId: string, send: Send) {
         kept<object[]>("submissions"),
         kept<string>("exam"),
         kept<string>("talkHelp"),
+        kept<string>("talkPinyin"),
       ]);
       return {
         unsent,
@@ -595,6 +602,7 @@ export async function openOutbox(userId: string, send: Send) {
         submissions,
         exam,
         talkHelp,
+        talkPinyin,
       };
     },
     // Replaces the saved rows with a fresh read. It holds the sending lock, so
@@ -663,6 +671,7 @@ export async function openOutbox(userId: string, send: Send) {
     // Null takes it away.
     setExam: (exam: string | null) => own("exam", exam),
     setTalkHelp: (help: string) => own("talkHelp", help),
+    setTalkPinyin: (shown: "on" | "off") => own("talkPinyin", shown),
     openTalks,
     setTalk,
     refused: () => all<Refused>("refused"),

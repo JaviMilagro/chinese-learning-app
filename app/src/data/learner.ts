@@ -10,6 +10,7 @@ type Snapshot = Parameters<typeof viewOf>[0] & {
   unsent: Parameters<typeof viewOf>[1];
   exam?: string;
   talkHelp?: string;
+  talkPinyin?: string;
 };
 
 let client: Client | null = null;
@@ -85,6 +86,7 @@ async function start(client: Client, id: string) {
         refused,
         exam: saved.exam ?? null,
         talkHelp: saved.talkHelp ?? null,
+        talkPinyin: saved.talkPinyin ?? null,
       });
   };
   // After a write that is stored.
@@ -174,6 +176,10 @@ async function start(client: Client, id: string) {
     },
     async setTalkHelp(help: string) {
       await outbox.setTalkHelp(help);
+      await shown();
+    },
+    async setTalkPinyin(pinyin: "on" | "off") {
+      await outbox.setTalkPinyin(pinyin);
       await shown();
     },
     openTalks: outbox.openTalks,

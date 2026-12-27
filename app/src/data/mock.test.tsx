@@ -6,6 +6,7 @@ import { countUnsaved, learnerToken, signOut } from "./account";
 import { ApiError } from "./api";
 import { signIn } from "./fake-supabase";
 import {
+  lookAtMarking,
   markMock,
   saveQuizResult,
   setLevel,
@@ -303,6 +304,23 @@ test("every page of sentences is read, and is there offline", async () => {
   });
 });
 
+test("while a result is being marked, asking and looking read nothing again", async () => {
+  const request = mock("hsk2-mini-1");
+  await open(request.id);
+  await stored(request);
+  shell.server.state.marking = true;
+  const sent = vi.spyOn(globalThis, "fetch");
+  await act(async () => {
+    await expect(markMock(request.id)).resolves.toBe("marking");
+    await expect(lookAtMarking(request.id)).resolves.toBe("marking");
+  });
+  // The two calls, and none to the project.
+  expect(sent.mock.calls.map(([url]) => url)).toEqual([
+    `https://api.test/mock/results/${request.id}/mark`,
+    `https://api.test/mock/results/${request.id}/mark`,
+  ]);
+});
+
 test("marking stores the row and its marks before it resolves", async () => {
   const request = mock("hsk2-mini-1");
   const shown = await open(request.id);
@@ -382,7 +400,7 @@ test("signing out while the marks are read is no failure", async () => {
     if (sent.url.includes("writing_submissions")) await act(() => signOut());
     return real(sent);
   });
-  await expect(markMock(request.id)).resolves.toBeUndefined();
+  await expect(markMock(request.id)).resolves.toBe("final");
 });
 
 test("marks that arrive for a learner who has left are not kept", async () => {
