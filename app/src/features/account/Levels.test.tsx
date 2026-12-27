@@ -380,11 +380,10 @@ test("the preview's Back leads to the profile", async () => {
   await screen.findByRole("link", { name: "Change level" });
 });
 
-test("above the top level there is nothing to preview", async () => {
+// HSK 4 is still the next level that cannot be studied.
+test("unlocked beyond the lessons, the preview is still HSK 4", async () => {
   await open("/profile/preview", 3, 7);
-  expect(
-    await screen.findByText(/nothing above to preview/),
-  ).toBeInTheDocument();
+  await screen.findByRole("heading", { name: "Preview HSK 4" });
 });
 
 test("the profile leads to the preview and to the levels", async () => {
@@ -398,10 +397,13 @@ test("the profile leads to the preview and to the levels", async () => {
   await screen.findByRole("link", { name: "Change level" });
 });
 
-test("at the top level the profile offers no preview", async () => {
-  await open("/profile", 3, 7);
-  await screen.findByRole("link", { name: "Change level" });
-  expect(screen.queryByRole("link", { name: /Preview/ })).toBeNull();
+test("a kept pass is said on HSK 4, which still shows its words", async () => {
+  await picker(3, 4);
+  expect(row("HSK 4")).toHaveTextContent("Coming later · your pass is kept");
+  fireEvent.click(row("HSK 4"));
+  expect(
+    screen.getByRole("link", { name: "Preview HSK 4" }),
+  ).toBeInTheDocument();
 });
 
 test("the header leaves the level to its row, and only the others open something", async () => {
