@@ -5,12 +5,11 @@
 import { useState, type ReactNode } from "react";
 import type { SpeakingSet } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
-import { sectionVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { Notice } from "../../ui/focus";
-import { ScreenHeader } from "../../ui/ScreenHeader";
 import { useLeave } from "../../ui/useLeave";
+import { Frame } from "./Frame";
 import { Part1 } from "./Part1";
 import { Part2 } from "./Part2";
 import { Part3 } from "./Part3";
@@ -28,6 +27,8 @@ export interface Attempt {
   level: number;
   setId: string;
   answers: Answer[];
+  // The day's limit ended the practice.
+  capped: boolean;
 }
 
 export function Session({
@@ -61,47 +62,44 @@ export function Session({
   };
 
   if (ended && answers.length)
-    return feedback({ level: set.level, setId: set.setId, answers });
+    return feedback({
+      level: set.level,
+      setId: set.setId,
+      answers,
+      capped: ended.capped,
+    });
   if (!part || ended)
     return (
-      <main className={styles.page} style={sectionVariables("writing")}>
-        <ScreenHeader
-          title={title}
-          backLabel="Back to Test Me"
-          onBack={leave}
-        />
-        <section className={styles.card}>
-          {ended ? (
-            <Notice className={styles.notice}>
-              {ended.capped
-                ? "Today's limit for recordings is used up, and no answer was recorded."
-                : "No answer was recorded, so there is nothing to give feedback on."}
-            </Notice>
-          ) : (
-            <>
-              <p className={styles.quiet}>
-                Three parts:{" "}
-                {names.join(", ").toLowerCase().replace("&", "and")}.
-              </p>
-              <p className={styles.quiet}>You speak into the microphone.</p>
-              <p className={styles.quiet}>
-                About {exam.speaking?.minutes} minutes.
-              </p>
-              <p className={styles.quiet}>
-                Reloading the page loses this practice.
-              </p>
-              <Button
-                onClick={once(() => {
-                  leaving.enter();
-                  setPart(1);
-                })}
-              >
-                Start
-              </Button>
-            </>
-          )}
-        </section>
-      </main>
+      <Frame title={title} onBack={leave}>
+        {ended ? (
+          <Notice className={styles.notice}>
+            {ended.capped
+              ? "Today's limit for recordings is used up, and no answer was recorded. Practice opens again tomorrow."
+              : "No answer was recorded, so there is nothing to give feedback on."}
+          </Notice>
+        ) : (
+          <>
+            <p className={styles.quiet}>
+              Three parts: {names.join(", ").toLowerCase().replace("&", "and")}.
+            </p>
+            <p className={styles.quiet}>You speak into the microphone.</p>
+            <p className={styles.quiet}>
+              About {exam.speaking?.minutes} minutes.
+            </p>
+            <p className={styles.quiet}>
+              Reloading the page loses this practice.
+            </p>
+            <Button
+              onClick={once(() => {
+                leaving.enter();
+                setPart(1);
+              })}
+            >
+              Start
+            </Button>
+          </>
+        )}
+      </Frame>
     );
 
   const rest = { level: set.level, send, onDone: done, onBack: leaving.ask };
