@@ -22,6 +22,12 @@
   color: var(--secondary-text);
 }
 
+.privacy {
+  margin: 0;
+  font-size: 12px;
+  color: var(--secondary-text);
+}
+
 .turns {
   display: flex;
   flex: 1 1 0;
