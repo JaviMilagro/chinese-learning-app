@@ -8,7 +8,7 @@ import type { Routes } from "../../lib/api-types";
 import { refusal, type MicTrouble } from "../../lib/microphone";
 import { loadSdk, startCall, type Turn } from "./agent";
 import type { Finished } from "./Feedback";
-import { finishKept, finishTalk, holdTalk, Refused } from "./finish";
+import { finishKept, finishTalk, holdTalk } from "./finish";
 
 type Finish = Routes["POST /talk/sessions/{id}/finish"]["body"];
 
@@ -101,7 +101,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     // the talk free finishes it with none of its words.
     const settled = (error?: unknown) => {
       sending = false;
-      if (!error || error instanceof Refused || !resends || gone()) release();
+      if (!error || !resends || gone()) release();
     };
     // The finish's answer. After a failure, asking sends it again.
     let sent: Promise<Finished> | undefined;
@@ -129,7 +129,6 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     const finish = async () => {
       if (finished) return;
       finished = true;
-      sending = true;
       window.clearTimeout(limit);
       const call = await dialled?.catch(() => undefined);
       await call?.hangUp();
@@ -140,9 +139,9 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       });
       await send().catch(() => undefined);
     };
-    const toFeedback = () => {
+    const toFeedback = (as: "ended" | "lost" = "ended") => {
       resends = true;
-      setPhase("ended");
+      setPhase(as);
       void finish();
     };
     hangUp.current = toFeedback;
@@ -197,13 +196,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
         },
         speaking: setSpeaking,
         ended: (fault) => {
-          if (finished) return;
-          if (!fault) {
-            toFeedback();
-            return;
-          }
-          setPhase("lost");
-          void finish();
+          // Lost or over, the talk ends in its feedback.
+          if (!finished) toFeedback(fault ? "lost" : "ended");
         },
       });
       const call = await dialled;
