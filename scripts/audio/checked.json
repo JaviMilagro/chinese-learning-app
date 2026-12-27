@@ -1397,7 +1397,7 @@
 "r11/vw_06_06.mp4": {"sha256": "94085e745f321d928490d3d6990171902bf407dc9f4e040d13ca9af055e1ff6a", "texts": ["洗"], "whisper": "洗。", "sensevoice": "喜", "ok": true},
 "r11/vw_06_07.mp4": {"sha256": "6b0417c7848aa6afcca42daa7ada66f076b974ead12e6e95104eaed1b71f5c24", "texts": ["打开"], "whisper": "打开。", "sensevoice": "打开", "ok": true},
 "r11/vw_06_08.mp4": {"sha256": "7ec8c0a7eb892c5ca08f7e6822dc198cca62bda24dbf42a77267f993bf5df4f6", "texts": ["意思"], "whisper": "意思。", "sensevoice": "意思", "ok": true},
-"r11/vw_06_09.mp4": {"sha256": "92d66ca6de4d8ce03427f76adf2c214d234c6280ab9c9207163f4bb27ff385fd", "texts": ["题"], "whisper": "T", "sensevoice": "提", "ok": true, "note": "Recorded again on 2026-12-27 (Yun, eleven_v4). Only SenseVoice hears 提; Whisper writes T. Tone checked once by hand by pitch; the tool does not repeat it."},
+"r11/vw_06_09.mp4": {"sha256": "7ea6ffb416b149d0065d0ffdc8301d7297e1e91909bdab1eae09b8f5a822c2f0", "texts": ["题"], "whisper": "T", "sensevoice": "提", "ok": true, "note": "Recorded again on 2026-12-27 (Yun, eleven_v4). Only SenseVoice hears 提; Whisper writes T. Tone checked once by hand by pitch; the tool does not repeat it."},
 "r11/vw_06_10.mp4": {"sha256": "181b0a2b18dc4255a3030b30d3b394a47ca4d5cc94b9c327429f014fa3789b68", "texts": ["妻子"], "whisper": "妻子。", "sensevoice": "妻子", "ok": true},
 "r11/vw_06_11.mp4": {"sha256": "4d20bb32a30c2510e4a645116faca8dc697b352d84646d48b41bb934689c908c", "texts": ["鸟"], "whisper": "鸟", "sensevoice": "鸟", "ok": true},
 "r11/vw_06_12.mp4": {"sha256": "f68df5dbd6d26df3541ed8bec18b45ed31387199e3aecaff873cc1811cb744eb", "texts": ["上面"], "whisper": "上面。", "sensevoice": "上面", "ok": true},
