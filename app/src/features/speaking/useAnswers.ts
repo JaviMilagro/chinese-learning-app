@@ -13,7 +13,7 @@ export function useAnswers<Item extends { id: string }>(
   // Drops what belongs to the item left behind.
   reset: () => void,
   // The answers given, one for each item that was not skipped.
-  onDone: (answers: Answer[]) => void,
+  onDone: (answers: Answer[], capped?: boolean) => void,
 ) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -33,10 +33,10 @@ export function useAnswers<Item extends { id: string }>(
     return true;
   };
 
-  // Ends the part where it is.
+  // Ends the part where it is, at the day's limit.
   const finish = () => {
     reset();
-    onDone(answers);
+    onDone(answers, true);
   };
 
   return { item, index, count: items.length, next, finish };

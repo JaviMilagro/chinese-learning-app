@@ -22,6 +22,10 @@ export const paperIds = (
   return papers.map(paperId).filter((id) => id.startsWith(start));
 };
 
+// Which of the two lengths a paper is, by its name.
+export const paperLength = (id: string) =>
+  id.includes("-mini-") ? "mini" : "full";
+
 export const hasMock = (level: number, papers: readonly string[] = PAPERS) =>
   paperIds(level, undefined, papers).length > 0;
 

@@ -11,6 +11,12 @@ import { begin, type Session } from "./session";
 import { item, testForm } from "./testPaper";
 import { showMock } from "./testScreen";
 
+// Handing in has its own tests (HandIn.test.tsx): here it never ends.
+vi.mock("../../data/functions", async (original) => ({
+  ...(await original<object>()),
+  submitMock: () => new Promise(() => {}),
+}));
+
 const replies: MockStimulus = {
   ...(testForm.stimuli[2] as MockStimulus),
   stimulusId: "replies",

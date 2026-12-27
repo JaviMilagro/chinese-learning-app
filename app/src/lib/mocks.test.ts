@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { MockForm } from "./content-types";
-import { hasMock, loadForm, paperIds } from "./mocks";
+import { hasMock, loadForm, paperIds, paperLength } from "./mocks";
 
 // docs/contracts/content.md: a paper is named by its level and length.
 test.each(["full", "mini"])("a %s paper is a mock of its level", (length) => {
@@ -42,4 +42,8 @@ test("a paper is read by its name, and one the app lacks is undefined", async ()
   expect(await loadForm("hsk3-full-2", files)).toBeUndefined();
   // The build's own files: none in the tests.
   expect(await loadForm("hsk3-full-1")).toBeUndefined();
+});
+
+test.each(["full", "mini"])("a paper's name says it is %s", (length) => {
+  expect(paperLength(`hsk2-${length}-3`)).toBe(length);
 });
