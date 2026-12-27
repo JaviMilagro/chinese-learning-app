@@ -14,7 +14,7 @@ import type { Session } from "./session";
 // What the data layer holds, which a test changes under the screen.
 const held = vi.hoisted(() => {
   const listeners = new Set<() => void>();
-  const state = { level: 3, kept: null as unknown };
+  const state = { level: 3, kept: null as unknown, sat: [] as string[] };
   return {
     state,
     listeners,
@@ -38,25 +38,29 @@ vi.mock("../../data/functions", () => {
   return {
     useProfile: () => ({ hskLevel: use(() => held.state.level) }),
     useExamSession: () => [use(() => held.state.kept), save],
+    useSatForms: () => use(() => held.state.sat),
   };
 });
 
+const loaded = vi.hoisted(() => vi.fn());
 vi.mock("../../lib/mocks", () => ({
   paperIds: (level: number, length: string) =>
-    level === 3 && length === "full" ? ["hsk3-full-1"] : [],
+    level === 3 && length === "full" ? ["hsk3-full-1", "hsk3-full-2"] : [],
 }));
 vi.mock("./papers", async () => {
   const { paperOf } = await import("./paper");
   const { testForm } = await import("./testPaper");
   return {
-    loadPaper: () => Promise.resolve(paperOf(testForm)),
+    loadPaper: loaded.mockImplementation(() =>
+      Promise.resolve(paperOf(testForm)),
+    ),
   };
 });
 
 let media: ReturnType<typeof fakeMedia>;
 beforeEach(() => {
   held.listeners.clear();
-  held.set({ level: 3, kept: null });
+  held.set({ level: 3, kept: null, sat: [] });
   media = fakeMedia();
   standInForDialog();
 });
@@ -159,4 +163,11 @@ test("leaving asks first, takes no stray press, and empties the device", async (
   expect(held.state.kept).toBeNull();
   expect(screen.queryByText("Open in another tab")).toBeNull();
   expect(location.pathname + location.search).toBe("/test?tab=mock");
+});
+
+test("the paper sat less often is the next one", async () => {
+  held.set({ sat: ["hsk3-full-1"] });
+  await open();
+  expect(heading()).toBe("Full mock");
+  expect(loaded).toHaveBeenLastCalledWith("hsk3-full-2");
 });
