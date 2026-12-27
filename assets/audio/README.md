@@ -376,20 +376,31 @@ Every word card and example sentence of the full Vocabulary catalogue (`docs/voc
 
 The listening section of the HSK 1 mock papers: 56 recordings from the three scripts and the four part instructions, 610 characters, in `exams/`. A file is named after its clip with `/` written as `_`. ElevenLabs `eleven_v4`, default voice settings: **Yun** reads 女, **Zen** 男, **Nostos** 问 and the instructions. A two-voice recording is one clip, each line levelled on its own, with 0.7 s of silence between the lines. None of them is on the design canvas, so there is no canvas column.
 
-**Credits.** The plan's used characters went from 16,721 (01:11 UTC) to 17,297 (01:24 UTC) for the first 58 clips, and from 17,309 (01:46 UTC) to 17,447 (01:57 UTC) for the second round: 714 in all, every take included. That makes 875 of the 60,000 allowed for all recordings.
+**Credits.** The plan's used characters went from 16,721 (01:11 UTC) to 17,297 (01:24 UTC) for the first 58 clips, and from 17,309 (01:46 UTC) to 17,447 (01:57 UTC) for the second round: 714 in all, every take included. A third round, after the reviews, went from 18,651 to 18,785 (about 02:55 to 03:05 UTC): 134. That makes 848 for these papers, every take included. The HSK 2 papers, recorded between the second and third rounds, are counted with their own clips.
 
-**How they were made.** `python3 scripts/audio_record.py plan LIST TAKES` lists the lines that still need a take, and `build LIST TAKES` has the two models of the check hear every take, joins the first best one of each line and prints the table rows. The same two commands serve a longer list. Where a tone was doubtful, the take was chosen by its pitch (`TAKES/picks.json`).
+**How they were made.** `python3 scripts/audio_record.py plan LIST TAKES` lists the lines that still need a take, and `build LIST TAKES` has the two models of the check hear every take, joins the first best one of each line and prints the table rows. The same two commands serve a longer list. Where a tone was doubtful, the take was chosen by its pitch (`TAKES/picks.json`). A take's key holds a hash of the line's voice and text, so a line that changes has no take and is asked for again.
 
 **Second round, for tones.** Six clips were recorded again and their pitch compared with accepted recordings of the same words:
 
 - 三本书 (`hsk1-full-2_L1_s2`): 书 fell in every take and could sound like shù. It is now cut from *三本书，我都看了。*, where 书 stays high and level.
 - 一杯牛奶 (`hsk1-full-2_L1_s5`): cut from *一杯牛奶，一个面包。*, where 牛 rises.
-- 你认识王老师吗？ (`hsk1-full-2_L2_s5`): cut from *王老师，王老师！你认识王老师吗？*.
+- 你认识王老师吗？ (`hsk1-full-2_L2_s5`): cut from *王老师，王老师！你认识王老师吗？*. Replaced in the third round.
 - `hsk1-full-1_L2_s2`, `hsk1-full-2_L2_s2`, `hsk1-full-2_L2_s4`: **now read by Yun**, not Zen, whose second tones were flat there.
 
-**Listen to these first.** Both models hear every take kept as its text (男： and 女： are not said). Tones were looked at in the pitch only; no person has listened. These are still doubtful:
+**Third round, after the reviews.** `hsk1-full-2_L2_s5` is a slower take of the sentence alone. `hsk1-full-1_L2_s5`, `hsk1-full-2_L3_4` and `hsk1-full-2_L4_1` have another take, chosen by pitch.
 
-- 师 is said low in 老师: in `hsk1-full-2_L2_s5` (higher than before, still under the accepted recordings; ten takes), and at the end of `hsk1-full-1_L4_s1` and `hsk1-full-1_L4_1`.
+**Listen to these first.** Both models hear every take kept as its text (男： and 女： are not said). Tones were looked at in the pitch only; no person has listened. The second is where the word starts.
+
+| Clip | At | What may be wrong |
+|---|---|---|
+| `hsk1-full-1_L2_s5` | 0.8 s | 哪儿 falls from the high 在 and could be taken for 那儿; eight takes all do. |
+| `hsk1-full-2_L3_4` | 2.4 s | 面 in 面包 mostly rises and could sound like mián; this take falls a little. |
+| `hsk1-full-2_L4_4` | 1.6 s | 谁 is creaky and has no clear rise; five takes, unchanged. |
+| `hsk1-full-2_L4_1` | 1.1 s | 几 is creaky and 哥哥 is low. |
+| `hsk1-full-2_L2_s5` | 1.0 s | 师 is said low in 老师. |
+| `hsk1-full-1_L4_s1`, `hsk1-full-1_L4_1` | 1.7 s, 2.4 s | 师 is said low in 老师. |
+| `hsk1-full-2_L2_s2` | whole clip | Faster than the other clips of Yun (about 6 syllables a second); ten more takes, from longer sentences too, were no slower. |
+| `hsk1-full-2_L3_3` | 3.0 s | 好的 ends rising, like a question; every take does. |
 
 | File | Voice | Text | Played by |
 |---|---|---|---|
