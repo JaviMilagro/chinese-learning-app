@@ -6,25 +6,61 @@ from app.services.chinese import has_id, listed, paired, toned, without_ids
 
 
 @pytest.mark.parametrize(
-    ("chinese", "pinyin", "ok"),
+    ("pinyin", "ok"),
     [
-        ("比赛", "bǐsài", True),
-        ("的", "de", True),
-        ("比赛", "bisai", False),
-        ("比赛", "bǐ sai4", False),
-        ("足球", "", False),
-        ("个", "ge", True),
-        ("一个", "yī ge", True),
-        ("孩子", "háizi", True),
-        ("这儿", "zhèr", True),
-        ("看起来", "kàn qilai", True),
-        ("足球比赛", "zúqiu bisai", False),
-        ("比赛", "bisai, ó", False),
-        ("比赛", "bǐsài, match", False),
+        # A tone mark anywhere is enough.
+        ("bǐsài", True),
+        ("bǐ sai", True),
+        ("kànkan", True),  # 看看
+        ("kàn le kan", True),  # 看了看
+        ("ǹg", True),
+        # Only the letters are judged.
+        ("-le", True),
+        ("-guo", True),
+        ("-r", True),
+        ("…de", True),
+        ("de.", True),
+        ("ma?", True),
+        ('"le"', True),
+        ("le!", True),
+        ("LE", True),
+        # Several light syllables, written apart or together.
+        ("qilai", True),
+        ("guo le", True),
+        ("le ma", True),
+        ("der", True),
+        # No mark, and not all light.
+        ("bisai", False),
+        ("bi sai", False),
+        ("hao", False),
+        ("shi", False),
+        ("shu", False),
+        ("mao", False),
+        ("fan", False),
+        ("meng", False),  # one syllable, not "me" and "ng"
+        ("le hao", False),
+        ("lex", False),
+        # Tone numbers, or nothing.
+        ("bǐ sai4", False),
+        ("hǎo3", False),
+        ("de5", False),
+        ("", False),
+        ("…", False),
     ],
 )
-def test_pinyin_has_tone_marks(chinese: str, pinyin: str, ok: bool) -> None:
-    assert toned(chinese, pinyin) is ok
+def test_pinyin_has_a_tone_mark_or_only_light_syllables(pinyin: str, ok: bool) -> None:
+    assert toned(pinyin) is ok
+
+
+@pytest.mark.parametrize(
+    "syllable",
+    [
+        *("de", "le", "zhe", "guo", "ma", "ne", "ba", "a", "ya", "wa", "yo", "lou", "en", "ng"),
+        *("men", "me", "ge", "zi", "tou", "r", "er", "lai", "qu", "qi", "shang", "xia", "li"),
+    ],
+)
+def test_each_light_syllable_stands_without_a_mark(syllable: str) -> None:
+    assert toned(syllable)
 
 
 @pytest.mark.parametrize(
