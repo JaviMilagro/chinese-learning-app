@@ -55,6 +55,11 @@ const says = (text: string) => screen.queryByText(text) !== null;
 // names it.
 const step = () => screen.queryByText(/^Part \d of 3$/)?.textContent ?? null;
 const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
+// Which of the bar's three steps are filled.
+const bar = () =>
+  Array.from(document.querySelectorAll("span[aria-hidden]"), (one) =>
+    one.hasAttribute("data-reached"),
+  );
 const back = async () => {
   await act(async () => {
     window.history.back();
@@ -109,12 +114,15 @@ test("the three parts follow, and their answers go to the feedback", async () =>
   await press("Start");
   expect(step()).toBe("Part 1 of 3");
   expect(heading()).toBe("Listen & repeat");
+  expect(bar()).toEqual([true, false, false]);
   await sentence();
   expect(step()).toBe("Part 2 of 3");
   expect(heading()).toBe("Describe a picture");
+  expect(bar()).toEqual([true, true, false]);
   await picture();
   expect(step()).toBe("Part 3 of 3");
   expect(heading()).toBe("Answer questions");
+  expect(bar()).toEqual([true, true, true]);
   await question();
   expect(says("Feedback on 3")).toBe(true);
   expect(feedback.mock.lastCall?.[0]).toMatchObject({

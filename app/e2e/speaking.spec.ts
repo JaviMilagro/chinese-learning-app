@@ -253,3 +253,27 @@ test("with doubled text the part's name breaks no word, over its bar", async ({
     expect(steps[1]?.colour).toBe(steps[2]?.colour);
   }
 });
+
+test("in forced colours the steps are still seen, the reached one filled", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/e2e/speaking/index.html");
+  await page.getByRole("button", { name: "Start" }).click();
+  const steps = await page
+    .getByText("Part 1 of 3")
+    .locator("..")
+    .locator("[aria-hidden]")
+    .evaluateAll((all) =>
+      all.map((step) => {
+        const style = getComputedStyle(step);
+        return {
+          edge: `${style.borderTopWidth} ${style.borderTopStyle}`,
+          fill: style.backgroundColor,
+        };
+      }),
+    );
+  expect(steps.map(({ edge }) => edge)).toEqual(Array(3).fill("1px solid"));
+  expect(steps[0]?.fill).not.toBe(steps[1]?.fill);
+  expect(steps[1]?.fill).toBe(steps[2]?.fill);
+});

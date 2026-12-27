@@ -132,6 +132,19 @@ p.status[data-recording] {
   background: var(--action);
 }
 
+/* Forced colours drop backgrounds: the steps keep an edge and a fill. */
+@media (forced-colors: active) {
+  .steps > [aria-hidden] {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .steps > [data-reached] {
+    background: Highlight;
+  }
+}
+
 /* How one part went. */
 .check {
   margin: 0 0 10px;
