@@ -35,8 +35,8 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 | `POST /writing/check` | Writing | `{ taskId, text }` → `{ usesWord, verdict, summary, pattern, grammarIds, modelSentence }`. Nothing is stored |
 | `POST /mock/results` | Mock exam | see below. Makes no model call |
 | `POST /mock/results/{id}/mark` | Mock exam | marks what is still missing → the `test_results` row |
-| `POST /talk/sessions` | Talk To Me | `{ level, topicId, englishHelp }` → `{ sessionId, connection, maxSeconds }` |
-| `POST /talk/sessions/{id}/finish` | Talk To Me | `{ conversationId, turns, signals }` → `ConversationFeedback` |
+| `POST /talk/sessions` | Talk To Me | `{ id, level, topicId, englishHelp }` → `{ sessionId, connection, maxSeconds }` |
+| `POST /talk/sessions/{id}/finish` | Talk To Me | `{ conversationId, turns }` → `{ feedback, reason }` |
 | `POST /tts` | Talk To Me | `{ text }` (at most 60 characters) → audio, cacheable on the device for 7 days. Feedback phrases only |
 | `POST /speaking/transcribe` | HSK Speaking | audio → `{ text, uncertain[] }`. ElevenLabs Scribe v3; `uncertain` lists the words with a low `logprob`. Audio is dropped after the reply |
 | `POST /speaking/feedback` | HSK Speaking | `{ level, setId, answers }` → `ConversationFeedback` + `partChecks`. Nothing is stored |
@@ -57,9 +57,9 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 
 ### Talk To Me
 
-1. Starting reserves `min(session limit, seconds left today)` and returns it as `maxSeconds`. The agent is configured to end the call at that point.
-2. On finish the server looks up the conversation at ElevenLabs, checks that its `session_id` variable matches, uses that duration and returns the unused seconds.
-3. With fewer than 2 learner turns there is no model call: `{ "feedback": null, "reason": "too_short" }`.
+1. The device makes the `id`, which is the `sessionId`. Starting reserves `min(session limit, seconds left today)`, once for each id, and returns it as `maxSeconds`; with less than 30 seconds left today it is `cap_reached`. The agent is configured to end the call at that point. `connection` is `{ conversationToken, dynamicVariables, firstMessage, speed }`. The token comes from ElevenLabs with the id of its conversation: the server keeps every id it gave out for the session, never a token. The same start sent again gets a new token for the same seconds, unless the session is finished, one of its conversations has begun or it has had five: then it is `conflict`, as is the same id with another level or topic.
+2. On finish the server looks up every conversation of the session at ElevenLabs, adds up their durations, returns the unused seconds and keeps the transcript; then it deletes those conversations at ElevenLabs. A `conversationId` in the body that is not one of the session's is `conflict`; it is null when the app got no conversation. While a conversation is not over, or the learner spoke and none is listed yet, the answer is `provider_unavailable` and nothing is settled. A call that was never made returns all its seconds. A talk never finished keeps its reserved seconds: the app sends the finish again when next opened. `turns` are `{ speaker, zh, asrLowConfidence? }`, at most 200.
+3. The answer is `{ feedback, reason }`. With fewer than 2 learner turns there is no model call: `{ "feedback": null, "reason": "too_short" }`.
 4. The ElevenLabs agent must have audio saving off and the shortest conversation retention the plan allows. The Talk To Me agent verifies this against the current ElevenLabs settings and a real test call before release.
 
 ## Caps

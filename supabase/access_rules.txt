@@ -48,6 +48,9 @@ constraint on review_items "review_items_saved_at_level_check" | CHECK (((saved_
 constraint on review_items "review_items_snapshot_check" | CHECK ((octet_length((snapshot)::text) <= 8000))
 constraint on review_items "review_items_source_check" | CHECK ((source = ANY (ARRAY['level'::text, 'saved_from_talk'::text, 'saved_from_test'::text])))
 constraint on review_items "review_items_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+constraint on talk_sessions "talk_sessions_call_complete_check" | CHECK ((num_nulls(reserved_seconds, booked_day, conversation_ids) = ANY (ARRAY[0, 3])))
+constraint on talk_sessions "talk_sessions_call_ids_check" | CHECK ((jsonb_typeof(conversation_ids) = 'array'::text))
+constraint on talk_sessions "talk_sessions_call_reserved_check" | CHECK ((reserved_seconds >= 0))
 constraint on talk_sessions "talk_sessions_duration_seconds_check" | CHECK ((duration_seconds >= 0))
 constraint on talk_sessions "talk_sessions_level_check" | CHECK (((level >= 1) AND (level <= 7)))
 constraint on talk_sessions "talk_sessions_pkey" | PRIMARY KEY (id)
@@ -76,6 +79,7 @@ constraint on writing_submissions "writing_submissions_pkey" | PRIMARY KEY (test
 constraint on writing_submissions "writing_submissions_test_result_id_fkey" | FOREIGN KEY (test_result_id) REFERENCES public.test_results(id) ON DELETE CASCADE
 constraint on writing_submissions "writing_submissions_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
 function access_report() | definer, search_path="", body d30f3ded9c777c3d4c76297fb78054b5
+function add_talk_conversation(p_session uuid, p_conversation text) | invoker, search_path="", body f6b17f799dea4e433cc79b1ac9a59d5e
 function complete_onboarding(p_level smallint) | definer, search_path="", body 643c0d1e6e3631ad8ea9f99e60a7593d
 function content_max_level() | invoker, search_path="", body 85c236dc79192fa338473cd75efc0e62
 function purge_expired_talks() | definer, search_path="", body 0382263df227241be344ee9f70aa1b07

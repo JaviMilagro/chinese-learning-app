@@ -429,6 +429,26 @@ denied(
     (A,),
     "permission denied",
 )
+# docs/contracts/api.md, Talk To Me: every call of a talk is noted while it is not finished, five at most
+talk = one(
+    "insert into talk_sessions(user_id,level,reserved_seconds,booked_day,conversation_ids)"
+    " values(%s,1,300,current_date,'[\"c1\"]') returning id",
+    (A,),
+)
+add = "select add_talk_conversation(%s,%s)"
+check("calls added to a talk", [one(add, (talk, f"c{n}")) for n in range(2, 7)], [True, True, True, True, False])
+ids = one("select conversation_ids from talk_sessions where id=%s", (talk,))
+check("their ids, in order", ids, ["c1", "c2", "c3", "c4", "c5"])
+s("update talk_sessions set duration_seconds=0, conversation_ids='[]' where id=%s", (talk,))
+check("none is added to a finished talk", one(add, (talk, "c9")), False)
+denied("client adds a call", "authenticated", A, add, (talk, "x"), "permission denied")
+for bad, why in (
+    ("reserved_seconds=-1", "talk_sessions_call_reserved_check"),
+    ("conversation_ids='{}'", "talk_sessions_call_ids_check"),
+    ("booked_day=null", "talk_sessions_call_complete_check"),
+):
+    denied(f"a talk with {bad}", "service_role", None, f"update talk_sessions set {bad} where id=%s", (talk,), why)
+s("delete from talk_sessions where id=%s", (talk,))
 # docs/contracts/api.md, rule 4 and Caps: reserve and give back
 today = one("select (now() at time zone 'utc')::date")
 reserve = "select reserve_ai(%s,'writing_check',%s,3)"

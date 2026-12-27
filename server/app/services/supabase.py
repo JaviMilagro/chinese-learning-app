@@ -32,6 +32,21 @@ class Supabase:
         rows: list[dict[str, Any]] = response.json()
         return rows
 
+    def insert(self, table: str, **row: object) -> bool:
+        """Adds one row. False when one with its key is there already."""
+        response = self.client.post(table, json=row)
+        if response.status_code == 409 and (_json_object(response) or {}).get("code") == "23505":
+            return False
+        response.raise_for_status()
+        return True
+
+    def update(self, table: str, values: dict[str, object], **params: str) -> list[dict[str, Any]]:
+        """Changes the rows the filters name, in one statement, and answers them."""
+        response = self.client.patch(table, json=values, params=params, headers={"Prefer": "return=representation"})
+        response.raise_for_status()
+        rows: list[dict[str, Any]] = response.json()
+        return rows
+
     def delete_user(self, user: UUID) -> None:
         """Deletes the auth user for good, and the database every row of theirs with it (on delete cascade).
 

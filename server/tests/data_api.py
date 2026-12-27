@@ -7,6 +7,7 @@ from typing import Any
 import httpx2
 import psycopg
 from psycopg import sql
+from psycopg.types.json import Jsonb
 
 # The functions that answer with rows.
 SETS = ("access_report", "purge_job")
@@ -16,7 +17,8 @@ def answer(address: str, request: httpx2.Request, role: str, claims: dict[str, A
     name = request.url.path.removeprefix("/rest/v1/")
     body: dict[str, Any] = json.loads(request.content) if request.content else {}
     query: sql.Composable
-    values = list(body.values())
+    # A list or an object is for a jsonb column, or a jsonb argument.
+    values = [Jsonb(value) if isinstance(value, dict | list) else value for value in body.values()]
     if name.startswith("rpc/"):
         function = name.removeprefix("rpc/")
         arguments = sql.SQL(",").join(sql.SQL("{} => %s").format(sql.Identifier(key)) for key in body)
@@ -35,6 +37,19 @@ def answer(address: str, request: httpx2.Request, role: str, claims: dict[str, A
             sql.SQL(" and ").join(wanted) if wanted else sql.SQL("true"),
             limit,
         )
+    elif request.method == "PATCH":
+        sets = sql.SQL(",").join(sql.SQL("{} = %s").format(sql.Identifier(key)) for key in body)
+        wanted, filters = [], []
+        for column, value in request.url.params.items():
+            if value == "is.null":
+                wanted.append(sql.SQL("{} is null").format(sql.Identifier(column)))
+            else:
+                wanted.append(sql.SQL("{}::text = %s").format(sql.Identifier(column)))
+                filters.append(value.removeprefix("eq."))
+        query = sql.SQL("update {} as r set {} where {} returning to_jsonb(r)").format(
+            sql.Identifier("public", name), sets, sql.SQL(" and ").join(wanted)
+        )
+        values += filters
     else:
         query = sql.SQL("insert into {} ({}) values ({})").format(
             sql.Identifier("public", name),
@@ -47,6 +62,8 @@ def answer(address: str, request: httpx2.Request, role: str, claims: dict[str, A
             db.execute("select set_config('request.jwt.claims', %s, true)", (json.dumps(claims),))
             cursor = db.execute(query, values)
             rows = [row[0] for row in cursor.fetchall()] if cursor.description else None
+    except psycopg.errors.UniqueViolation as error:
+        return httpx2.Response(409, json={"code": error.sqlstate})
     except psycopg.Error as error:
         return httpx2.Response(403 if error.sqlstate == "42501" else 400, json={"code": error.sqlstate})
     if rows is None:
