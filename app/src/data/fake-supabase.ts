@@ -131,6 +131,8 @@ export function fakeSupabase() {
     apiError: null as { status: number; code: string } | null,
     // The server holds its answer to a sign-out, or to a link, until this ends.
     logoutHeld: null as Promise<void> | null,
+    // Why the server does not give the user of a token.
+    noUser: null as { status: number; code: string } | null,
     linkHeld: null as Promise<void> | null,
   };
 
@@ -592,7 +594,15 @@ export function fakeSupabase() {
       scopes.push(url.searchParams.get("scope"));
       return new Response(null, { status: 204 });
     }
-    if (url.pathname === "/auth/v1/user") return Response.json(userOf(userId));
+    if (url.pathname === "/auth/v1/user") {
+      const refusal = state.noUser;
+      return refusal
+        ? Response.json(
+            { code: refusal.status, error_code: refusal.code, msg: "no" },
+            { status: refusal.status },
+          )
+        : Response.json(userOf(userId));
+    }
     const text = await request.text();
     const body = JSON.parse(text || "null") as Record<string, unknown>;
     calls.push({

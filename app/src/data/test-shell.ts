@@ -10,7 +10,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, vi } from "vitest";
-import { fakeSupabase } from "./fake-supabase";
+import { fakeSupabase, signIn } from "./fake-supabase";
 import { useMockResult } from "./functions";
 import { followSession } from "./learner";
 import { createSupabase } from "./supabase";
@@ -71,6 +71,13 @@ export function setUpShell(name: string) {
     vi.unstubAllEnvs();
   });
   return shell;
+}
+
+// Signs in as a learner who is past onboarding, with the app's own server told of.
+export async function signInOnboarded(shell: ReturnType<typeof setUpShell>) {
+  vi.stubEnv("VITE_API_URL", "https://api.test");
+  shell.server.profiles.set(shell.me, onboarded());
+  await act(() => signIn(shell.client, shell.me));
 }
 
 // Presses the screen's Reload, and gives what stands for the page's reload.

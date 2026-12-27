@@ -167,6 +167,8 @@ test("with no connection the switch shows at once and is sent later", async () =
 test("a switch that cannot be kept says so", async () => {
   await picker(2);
   const { outbox } = await currentLearner();
+  // Neither the device takes it nor the server.
+  shell.server.state.down = true;
   vi.spyOn(outbox, "add").mockRejectedValueOnce(new Error("broken"));
   press("HSK 1");
   click("Switch to HSK 1");
@@ -418,6 +420,7 @@ test("the header leaves the level to its row, and only the others open something
 test("what was said about a switch goes with the next press", async () => {
   await picker(2);
   const { outbox } = await currentLearner();
+  shell.server.state.down = true;
   const add = vi
     .spyOn(outbox, "add")
     .mockRejectedValueOnce(new Error("broken"));

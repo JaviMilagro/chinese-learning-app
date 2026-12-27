@@ -50,6 +50,9 @@ export interface Stored {
   submissions?: object[];
 }
 
+// A change the device cannot keep and that could not be sent either.
+class Unsaved extends Error {}
+
 export interface Queued extends Write {
   id: number;
 }
@@ -307,6 +310,8 @@ export async function openOutbox(userId: string, send: Send) {
         .objectStore("refused")
         .put({ ...write, reason: answer.reason });
     await committed(transaction);
+    // What is laid over the device's rows must not be older than they are.
+    if (unkept && answer.outcome === "sent") remember(answer);
   };
 
   // Runs `work` with a signal that aborts when the outbox closes or the answer
@@ -327,13 +332,33 @@ export async function openOutbox(userId: string, send: Send) {
     }
   };
 
-  const attempt = async ({ fn, args }: Queued): Promise<Answer> => {
+  const attempt = async ({ fn, args }: Write): Promise<Answer> => {
     try {
       return await bounded((signal) => send({ fn, args }, { userId, signal }));
     } catch {
       // It gave up, or threw with nothing to say.
       return { outcome: "retry", unanswered: true };
     }
+  };
+
+  // What the server holds that this device could not keep, such as when its
+  // storage is full. It is laid over what the device has until a read is kept.
+  let unkept: Stored | undefined;
+  const remember = ({
+    profile,
+    rows = [],
+    retests,
+    results,
+    submissions,
+  }: Stored) => {
+    unkept = {
+      ...unkept,
+      ...(profile !== undefined && { profile }),
+      ...(retests && { retests }),
+      ...(results && { results }),
+      ...(submissions && { submissions }),
+      rows: [...(unkept?.rows ?? []), ...rows],
+    };
   };
 
   // At most one retry is waiting, so more writes do not push it further away.
@@ -531,6 +556,18 @@ export async function openOutbox(userId: string, send: Send) {
       changed();
       void pump();
     },
+    // For a write the device cannot keep: straight to the server, unless one it
+    // has to follow is still waiting. Rejects with `Unsaved` if it did not get
+    // there.
+    sendNow: (write: Write) =>
+      navigator.locks.request(name, async () => {
+        const free = inTurn();
+        for (const earlier of await all<Queued>("queue")) free(earlier);
+        const answer = free(write) ? await attempt(write) : undefined;
+        if (answer?.outcome !== "sent") throw new Unsaved();
+        remember(answer);
+        changed();
+      }),
     unsent: () => all<Queued>("queue"),
     // The saved rows and the writes not yet in them, read at the same moment.
     async snapshot(): Promise<Saved & { unsent: Queued[] }> {
@@ -568,9 +605,9 @@ export async function openOutbox(userId: string, send: Send) {
         kept<string>("talkHelp"),
         kept<string>("talkPinyin"),
       ]);
+      const { rows: newer = [], ...lists } = unkept ?? {};
       return {
         unsent,
-        rows,
         profile,
         first,
         retests,
@@ -579,6 +616,9 @@ export async function openOutbox(userId: string, send: Send) {
         exam,
         talkHelp,
         talkPinyin,
+        ...lists,
+        // Of two rows of one item, the later one counts (rows.ts, viewOf).
+        rows: [...rows, ...newer],
       };
     },
     // Replaces the saved rows with a fresh read. It holds the sending lock, so
@@ -593,13 +633,20 @@ export async function openOutbox(userId: string, send: Send) {
         if (closed()) return;
         const since = await stamp();
         const fresh = await bounded(read);
-        const transaction = database.transaction(
-          ["rows", "profile"],
-          "readwrite",
-        );
-        transaction.objectStore("rows").clear();
-        await put(transaction, fresh, since);
-        await committed(transaction);
+        try {
+          const transaction = database.transaction(
+            ["rows", "profile"],
+            "readwrite",
+          );
+          transaction.objectStore("rows").clear();
+          await put(transaction, fresh, since);
+          await committed(transaction);
+          unkept = undefined;
+        } catch (error) {
+          if (closed()) throw error;
+          unkept = undefined;
+          remember(fresh);
+        }
         changed();
       });
     },
@@ -607,12 +654,18 @@ export async function openOutbox(userId: string, send: Send) {
     // lock would wait for whatever is being sent. Before the first read it is
     // kept apart, so that the rows do not pass for read.
     async keep(profile: object): Promise<void> {
-      const transaction = database.transaction("profile", "readwrite");
-      const store = transaction.objectStore("profile");
-      store.put(((await stampIn(transaction)) ?? 0) + 1, "stamp");
-      const read = (await result(store.get("me"))) !== undefined;
-      store.put(profile, read ? "me" : "first");
-      await committed(transaction);
+      try {
+        const transaction = database.transaction("profile", "readwrite");
+        const store = transaction.objectStore("profile");
+        store.put(((await stampIn(transaction)) ?? 0) + 1, "stamp");
+        const read = (await result(store.get("me"))) !== undefined;
+        store.put(profile, read ? "me" : "first");
+        await committed(transaction);
+      } catch (error) {
+        // The server has it, so it is no change that could be lost.
+        if (closed()) throw error;
+        remember({ profile });
+      }
       changed();
     },
     // A mock as the server has just answered it, with its sentences if they

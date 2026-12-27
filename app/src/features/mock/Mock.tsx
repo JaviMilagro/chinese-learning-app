@@ -132,7 +132,10 @@ export function Running({
             setLeaving(false);
           }}
           onConfirm={() => {
-            void drop().then(leave);
+            // A copy that will not go must not hold the learner here.
+            void drop()
+              .catch(() => undefined)
+              .then(leave);
           }}
         >
           <p>Your progress won’t be scored.</p>

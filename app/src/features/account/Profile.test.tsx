@@ -282,9 +282,12 @@ test("moved down, it says it switches, and does so once", async () => {
 test("a switch that cannot be kept says so, and can be tried again", async () => {
   await open({ hsk_level: 1, highest_unlocked_level: 2 });
   const { outbox } = await currentLearner();
+  // Neither the device takes it nor the server.
+  shell.server.state.down = true;
   vi.spyOn(outbox, "add").mockRejectedValueOnce(new Error("full"));
   click("Take HSK 2 mock");
   await screen.findByText("That did not work. Please try again.");
+  shell.server.state.down = false;
   click("Take HSK 2 mock");
   await screen.findByRole("heading", { name: "Test Me" });
 });

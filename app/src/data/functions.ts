@@ -103,8 +103,8 @@ const lastOfEach = <T>(items: T[], keyOf: (item: T) => string) => [
 ];
 
 async function queue(write: Write & { fn: QueuedFn }): Promise<void> {
-  const { outbox } = await currentLearner();
-  await outbox.add({ ...write, at: new Date().toISOString() });
+  const learner = await currentLearner();
+  await learner.add({ ...write, at: new Date().toISOString() });
 }
 
 const useView = () => useSyncExternalStore(subscribeView, currentView);

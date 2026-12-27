@@ -22,7 +22,12 @@ import {
 } from "./functions";
 import { currentLearner } from "./learner";
 import { FIRST_RETRY_MS } from "./outbox";
-import { onboarded, setUpShell, shownStored } from "./test-shell";
+import {
+  onboarded,
+  setUpShell,
+  shownStored,
+  signInOnboarded,
+} from "./test-shell";
 
 const shell = setUpShell("mock");
 
@@ -40,9 +45,7 @@ const mock = (formId: string, level = 2): MockRequest => ({
 });
 
 async function open(id: string) {
-  vi.stubEnv("VITE_API_URL", "https://api.test");
-  shell.server.profiles.set(shell.me, onboarded());
-  await act(() => signIn(shell.client, shell.me));
+  await signInOnboarded(shell);
   const shown = renderHook(() => ({
     row: useMockResult(id),
     sat: useSatForms(2),
