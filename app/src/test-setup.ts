@@ -34,3 +34,7 @@ if (typeof HTMLMediaElement !== "undefined")
     configurable: true,
     get: () => null,
   });
+
+// jsdom has no canvas: it answers null, as here, but reports that each time.
+if (typeof HTMLCanvasElement !== "undefined")
+  HTMLCanvasElement.prototype.getContext = () => null;

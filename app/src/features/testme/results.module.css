@@ -100,10 +100,6 @@ ul.skills {
   composes: list from "../../ui/shared.module.css";
 }
 
-div.bySkill {
-  gap: 8px;
-}
-
 .skills li {
   display: flex;
   flex-wrap: wrap;
