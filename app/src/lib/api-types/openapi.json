@@ -432,18 +432,18 @@
         "summary": "Post Result"
       }
     },
-    "/mock/results/{result_id}/mark": {
+    "/mock/results/{id}/mark": {
       "post": {
         "description": "The row once nothing is left to mark. It makes no model call yet, so a row that waits stays waiting.",
-        "operationId": "mark_result_mock_results__result_id__mark_post",
+        "operationId": "mark_result_mock_results__id__mark_post",
         "parameters": [
           {
             "in": "path",
-            "name": "result_id",
+            "name": "id",
             "required": true,
             "schema": {
               "format": "uuid",
-              "title": "Result Id",
+              "title": "Id",
               "type": "string"
             }
           }

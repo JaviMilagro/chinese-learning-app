@@ -84,10 +84,10 @@ def post_result(body: MockRequest, user: UserId, db: Database, content: ContentD
     return MockResult.model_validate(row)
 
 
-@router.post("/mock/results/{result_id}/mark")
-def mark_result(result_id: UUID, user: UserId, db: Database) -> MockResult:
+@router.post("/mock/results/{id}/mark")
+def mark_result(id: UUID, user: UserId, db: Database) -> MockResult:
     """The row once nothing is left to mark. It makes no model call yet, so a row that waits stays waiting."""
-    rows = db.select("test_results", id=f"eq.{result_id}", user_id=f"eq.{user}", mode="eq.mock")
+    rows = db.select("test_results", id=f"eq.{id}", user_id=f"eq.{user}", mode="eq.mock")
     if not rows:
         raise ApiError(Code.NOT_FOUND)
     if rows[0]["status"] == "marking":
