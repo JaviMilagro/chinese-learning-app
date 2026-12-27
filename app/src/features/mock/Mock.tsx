@@ -164,7 +164,8 @@ function Loader({
   const [old] = useState(() => (handedIn ? stored?.resultId : undefined));
   const [first] = useState(old ? null : kept);
   useEffect(() => {
-    if (old) void save(null);
+    // One that will not go is passed over all the same.
+    if (old) save(null).catch(() => {});
   }, [old, save]);
   const keptId = (first as Partial<Session> | null)?.formId;
   // The paper sat least often. As it was when the screen opened: handing this
