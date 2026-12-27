@@ -111,10 +111,16 @@ def _answered(part: Part, answer: SpokenAnswer) -> dict[str, Any]:
 
 def _marked(turn: dict[str, Any]) -> dict[str, Any]:
     """An answer keeps the unsure words that stand in its own text, as it is sent: any other could give away a part of
-    the name that was hidden there."""
+    the name that was hidden there. Each goes once, and together they are no longer than the text, or repeats could
+    make one call very dear."""
     if turn["speaker"] != "user":
         return turn
-    unsure = [word for word in turn["unsure"] if coaching.stands(word, turn["zh"])]
+    unsure: list[str] = []
+    room = len(turn["zh"])
+    for word in dict.fromkeys(turn["unsure"]):
+        if len(word) <= room and coaching.stands(word, turn["zh"]):
+            unsure.append(word)
+            room -= len(word)
     return {**turn, "asrLowConfidence": bool(unsure), "unsure": unsure}
 
 
@@ -155,11 +161,10 @@ def of_practice(
             turns.append(_asked(part, item))
             if answer := said.get(item["id"]):
                 turns.append(_answered(part, answer))
-    # The name is hidden in the set's sentences too: an answer is compared with them.
-    hidden, restored = coaching.disguise(
-        display_name(db, user), [turn["zh"] if "zh" in turn else turn["picture"] for turn in turns]
-    )
-    turns = [_marked(turn) for turn in hidden(turns)]
+    # The name is hidden in the set's Chinese too: an answer is compared with it. A picture's description is our own
+    # English, where a name such as Autumn is only a word.
+    hidden, restored = coaching.disguise(display_name(db, user), [turn["zh"] for turn in turns if "zh" in turn])
+    turns = [turn if "picture" in turn else _marked(hidden(turn)) for turn in turns]
     with reserved(db, settings, user, Feature.SPEAKING_FEEDBACK, 1):
         draft = coaching.drafted(claude, SYSTEM, level, {"turns": turns}, Draft)
     # Nothing here tells of English help or of pauses, and a word was misheard only if one was sent as unsure.
