@@ -13,9 +13,10 @@ import { Choices } from "./Choices";
 import { ExamHeader } from "./ExamHeader";
 import { Match } from "./Match";
 import styles from "./mock.module.css";
-import { isMatching, type Paper } from "./paper";
+import { isMatching, type Paper, SECTION_NAMES } from "./paper";
 import {
   answer,
+  answered,
   endSection,
   type Session,
   type Stage,
@@ -34,7 +35,6 @@ const ASKS: Partial<Record<TestItem["type"], string>> = {
   write_char_pinyin: "看拼音，写汉字",
   write_photo_sentence: "看图，用词造句",
 };
-const NAMES = { reading: "Reading", writing: "Writing" };
 // What is written by hand or typed is not shown in the strip, which would tell
 // a wrongly drawn character from a right one.
 const WRITTEN = new Set<TestItem["type"]>([
@@ -119,7 +119,9 @@ export function Section({
   const numbers = [...new Set([first, page.at(-1) ?? first])]
     .map((item) => item.itemNumber)
     .join("–");
-  const heading = useScreenHeading(`${NAMES[section.id]}, question ${numbers}`);
+  const heading = useScreenHeading(
+    `${SECTION_NAMES[section.id]}, question ${numbers}`,
+  );
   const strip = useRef<HTMLElement>(null);
 
   // A new page starts at its top, is named, and is in sight in the strip.
@@ -138,7 +140,7 @@ export function Section({
 
   const items = section.pages.flat();
   const blank = items.filter(
-    (item) => session.answers[item.itemId] === undefined,
+    (item) => !answered(session.answers[item.itemId]),
   ).length;
   const turn = (to: number) => {
     change((now) => turnTo(paper, now, to));
@@ -167,8 +169,8 @@ export function Section({
               type="button"
               className={styles.jump}
               aria-current={index === stage.page ? "page" : undefined}
-              aria-label={`Question ${String(item.itemNumber)}, part ${item.part.slice(1)}${session.answers[item.itemId] === undefined ? "" : ", answered"}`}
-              data-answered={session.answers[item.itemId] !== undefined}
+              aria-label={`Question ${String(item.itemNumber)}, part ${item.part.slice(1)}${answered(session.answers[item.itemId]) ? ", answered" : ""}`}
+              data-answered={answered(session.answers[item.itemId])}
               onClick={() => {
                 turn(index);
               }}
@@ -176,7 +178,7 @@ export function Section({
               {item.itemNumber}
               {/* The letter picked, so that colour is not the only sign. */}
               <span aria-hidden="true">
-                {session.answers[item.itemId] === undefined
+                {!answered(session.answers[item.itemId])
                   ? "—"
                   : WRITTEN.has(item.type)
                     ? "✓"
@@ -201,6 +203,8 @@ export function Section({
         />
       ) : first.type === "write_photo_sentence" ? (
         <Compose
+          // What is typed is this item's alone.
+          key={first.itemId}
           item={first}
           text={session.answers[first.itemId] ?? ""}
           onWrite={(value) => {
@@ -209,6 +213,8 @@ export function Section({
         />
       ) : isMatching(first) ? (
         <Match
+          // What was said of one question is not said of the next.
+          key={first.itemId}
           paper={paper}
           item={first}
           answers={session.answers}
@@ -242,12 +248,12 @@ export function Section({
             else turn(stage.page + 1);
           }}
         >
-          {last ? `Hand in ${NAMES[section.id]}` : "Next"}
+          {last ? `Hand in ${SECTION_NAMES[section.id]}` : "Next"}
         </Button>
       </div>
       {handing && (
         <ConfirmDialog
-          title={`Hand in ${NAMES[section.id]}?`}
+          title={`Hand in ${SECTION_NAMES[section.id]}?`}
           confirmLabel="Hand in"
           onCancel={() => {
             setHanding(false);

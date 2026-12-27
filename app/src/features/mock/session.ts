@@ -59,6 +59,11 @@ function open(paper: Paper, { stage }: Session, now: number): string[] {
   return section?.pages.flat().map((item) => item.itemId) ?? [];
 }
 
+// Nothing but spaces is no answer. "" is kept only of a drawn character, which
+// is one, wrongly drawn.
+export const answered = (value: string | undefined): value is string =>
+  value !== undefined && (value === "" || value.trim() !== "");
+
 // `value` null takes the answer back, and so does "", which only a handwritten
 // character keeps. An item that is not open is left alone.
 export function answer(
@@ -72,10 +77,10 @@ export function answer(
   const item = paper.form.items.find((one) => one.itemId === itemId);
   const drawn = item?.type === "write_char_pinyin";
   const kept = value !== null && (value !== "" || drawn);
-  // In a matching part of Reading a letter answers one question: it leaves the
-  // one that had it.
+  // In a matching part of Reading, and in Writing's component question, a
+  // letter answers one question: it leaves the one that had it.
   const taken =
-    kept && session.stage.at === "work" && item && isMatching(item)
+    kept && item && isMatching(item)
       ? paper.form.items
           .filter(
             (one) =>
@@ -230,7 +235,7 @@ export const request = (paper: Paper, session: Session) => ({
   formId: session.formId,
   answers: paper.form.items.map(({ itemId }) => ({
     itemId,
-    answer: session.answers[itemId] ?? null,
+    answer: answered(session.answers[itemId]) ? session.answers[itemId] : null,
   })),
 });
 

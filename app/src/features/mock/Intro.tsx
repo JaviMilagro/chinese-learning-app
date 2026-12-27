@@ -7,9 +7,10 @@ import { downloadMedia, MediaError } from "../../lib/media";
 import { Button } from "../../ui/Button";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import styles from "./mock.module.css";
-import { mediaOf, type Paper } from "./paper";
+import { mediaOf, type Paper, SECTION_NAMES } from "./paper";
 
-const NAMES = { reading: "Reading", writing: "Writing" };
+// Each recording of a mock is played this often (data/content/exam-formats.json).
+const TIMES = ["", "once", "twice"];
 
 type Download =
   | { at: "fetching"; done: number; total: number }
@@ -53,41 +54,36 @@ function useDownload(paper: Paper) {
   ] as const;
 }
 
-// What the learner is told before they sit this paper.
-function rules(paper: Paper): [string, string][] {
-  const { level, items } = paper.form;
-  const { listenPlays, pinyin } = byId(level).exam;
-  const later = paper.sections.map((one) => NAMES[one.id]).join(" and ");
-  const timed = paper.sections
-    .map((one) => `${NAMES[one.id]} ${String(one.minutes)} min`)
-    .join(", ");
-  const shown = {
-    all: "Pinyin is shown above printed Chinese.",
-    gap_only: "Pinyin is shown only over a gap.",
-    none: "No pinyin is shown.",
-  };
-  const listening = items.filter((one) => one.section === "listening").length;
-  return [
-    [
-      "The recordings play by themselves",
-      `${String(listening)} questions, each played ${
-        listenPlays === 1 ? "once" : `${String(listenPlays)} times`
-      }. No pause, no replay, no going back.`,
-    ],
-    [
-      `${later}: any order`,
-      `Move freely in a section until its time is up: ${timed}. Then it is handed in.`,
-    ],
+// The exam in its own order, a row for each thing that happens.
+function outline(paper: Paper) {
+  const { level, length, items } = paper.form;
+  const { exam } = byId(level);
+  const timed = (length === "full" ? exam.sections : exam.miniSections) ?? [];
+  const listening = timed.find((one) => one.id === "L")?.minutes ?? 0;
+  const total = paper.sections.reduce(
+    (sum, one) => sum + one.minutes,
+    listening + paper.transferMin,
+  );
+  const [first, ...rest] = paper.sections.map(
+    (one) => `${SECTION_NAMES[one.id]}, ${String(one.minutes)} min`,
+  );
+  const rows = [
+    `Listening, about ${String(listening)} min: ${String(paper.steps.length)} questions. Each recording plays ${TIMES[exam.listenPlays] ?? ""}, by itself. No going back.`,
     ...(paper.transferMin > 0
-      ? ([
-          [
-            "A pause after Listening",
-            `${String(paper.transferMin)} min to copy your answers. You may skip it.`,
-          ],
-        ] as [string, string][])
+      ? [`Pause, ${String(paper.transferMin)} min: you may skip it.`]
       : []),
-    ["Chinese only", `${shown[pinyin]} English comes with the result.`],
+    ...(first ? [`${first}: any order, until the time is up.`] : []),
+    ...rest.map((one) => `${one}: the same.`),
+    {
+      all: "Pinyin is shown over Chinese.",
+      gap_only: "Pinyin is shown only over a gap.",
+      none: "No pinyin.",
+    }[exam.pinyin],
   ];
+  return {
+    head: `${String(items.length)} questions, about ${String(total)} min`,
+    rows,
+  };
 }
 
 export function Intro({
@@ -100,8 +96,21 @@ export function Intro({
   onBack: () => void;
 }) {
   const [download, again] = useDownload(paper);
-  const { level, length, items } = paper.form;
-  const ready = download.at === "ready" || download.at === "cannot-keep";
+  const { level, length } = paper.form;
+  const { head, rows } = outline(paper);
+  // What is read out: the start and the end of the download, not its count.
+  const said = {
+    fetching: "Downloading the mock…",
+    ready: "Ready. Turn your sound on.",
+    "cannot-keep":
+      "The recordings are not saved on this device yet. Stay connected while you sit the mock. Turn your sound on.",
+    "not-fetched":
+      "The mock could not be downloaded. Try again, or come back later.",
+  }[download.at];
+  const begin = (clicks: number) => {
+    // Not the second tap of what led here.
+    if (clicks < 2) onBegin();
+  };
   return (
     <>
       <ScreenHeader
@@ -112,38 +121,36 @@ export function Intro({
         title={length === "full" ? "Full mock" : "Mini mock"}
       />
       <section className={styles.card}>
-        <h2 className={styles.number}>{items.length} questions</h2>
+        <h2 className={styles.number}>{head}</h2>
         <ul className={styles.rules}>
-          {rules(paper).map(([title, text]) => (
-            <li key={title}>
-              <strong>{title}</strong>
-              <span>{text}</span>
-            </li>
+          {rows.map((row) => (
+            <li key={row}>{row}</li>
           ))}
         </ul>
       </section>
       <p role="status" className={styles.status}>
-        {download.at === "fetching" &&
-          (download.total > 0
-            ? `Downloading the mock: ${String(download.done)} of ${String(download.total)}`
-            : "Downloading the mock…")}
-        {download.at === "ready" && "Turn your sound on."}
-        {download.at === "cannot-keep" &&
-          "This device cannot keep the recordings. Stay connected while you sit the mock."}
-        {download.at === "not-fetched" &&
-          "The mock could not be downloaded. Check your connection."}
+        {said}
       </p>
-      {download.at === "not-fetched" ? (
-        <Button onClick={again}>Try again</Button>
-      ) : (
+      {download.at === "fetching" && download.total > 0 && (
+        <p className={styles.status}>
+          {download.done} of {download.total}
+        </p>
+      )}
+      {download.at === "fetching" || download.at === "ready" ? (
         <Button
-          unavailable={!ready}
+          unavailable={download.at !== "ready"}
           onClick={(clicks) => {
-            // Not the second tap of what led here.
-            if (ready && clicks < 2) onBegin();
+            if (download.at === "ready") begin(clicks);
           }}
         >
           Begin Listening
+        </Button>
+      ) : (
+        <Button onClick={again}>Try again</Button>
+      )}
+      {download.at === "cannot-keep" && (
+        <Button variant="neutral" onClick={begin}>
+          Begin without saving
         </Button>
       )}
     </>

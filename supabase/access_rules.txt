@@ -15,7 +15,7 @@ authenticated may run content_max_level()
 authenticated may run put_reviews(p_items jsonb)
 authenticated may run save_items(p_kind text, p_source text, p_items jsonb)
 authenticated may run set_level(p_level smallint)
-constraint on ai_usage "ai_usage_feature_check" | CHECK ((feature = ANY (ARRAY['talk_seconds'::text, 'writing_check'::text, 'mock_marking'::text, 'speaking_feedback'::text, 'tts_characters'::text])))
+constraint on ai_usage "ai_usage_feature_check" | CHECK ((feature = ANY (ARRAY['talk_seconds'::text, 'talk_starts'::text, 'writing_check'::text, 'mock_marking'::text, 'speaking_feedback'::text, 'tts_characters'::text])))
 constraint on ai_usage "ai_usage_pkey" | PRIMARY KEY (user_id, feature, used_on)
 constraint on ai_usage "ai_usage_units_check" | CHECK ((units >= 0))
 constraint on ai_usage "ai_usage_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
@@ -48,6 +48,10 @@ constraint on review_items "review_items_saved_at_level_check" | CHECK (((saved_
 constraint on review_items "review_items_snapshot_check" | CHECK ((octet_length((snapshot)::text) <= 8000))
 constraint on review_items "review_items_source_check" | CHECK ((source = ANY (ARRAY['level'::text, 'saved_from_talk'::text, 'saved_from_test'::text])))
 constraint on review_items "review_items_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+constraint on talk_sessions "talk_sessions_call_complete_check" | CHECK ((num_nulls(reserved_seconds, booked_day, conversation_ids) = ANY (ARRAY[0, 3])))
+constraint on talk_sessions "talk_sessions_call_ids_check" | CHECK ((jsonb_typeof(conversation_ids) = 'array'::text))
+constraint on talk_sessions "talk_sessions_call_reserved_check" | CHECK ((reserved_seconds >= 0))
+constraint on talk_sessions "talk_sessions_call_seconds_check" | CHECK ((jsonb_typeof(call_seconds) = 'object'::text))
 constraint on talk_sessions "talk_sessions_duration_seconds_check" | CHECK ((duration_seconds >= 0))
 constraint on talk_sessions "talk_sessions_level_check" | CHECK (((level >= 1) AND (level <= 7)))
 constraint on talk_sessions "talk_sessions_pkey" | PRIMARY KEY (id)
@@ -76,8 +80,11 @@ constraint on writing_submissions "writing_submissions_pkey" | PRIMARY KEY (test
 constraint on writing_submissions "writing_submissions_test_result_id_fkey" | FOREIGN KEY (test_result_id) REFERENCES public.test_results(id) ON DELETE CASCADE
 constraint on writing_submissions "writing_submissions_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
 function access_report() | definer, search_path="", body d30f3ded9c777c3d4c76297fb78054b5
+function add_talk_conversation(p_session uuid, p_conversation text, p_seconds integer, p_day date) | invoker, search_path="", body e73b59abc43379f2dc681ee6d6c46897
+function book_talk_overrun(p_user uuid, p_units integer, p_day date) | invoker, search_path="", body 04cf880fd70a8daeb05f6e083595829a
 function complete_onboarding(p_level smallint) | definer, search_path="", body 643c0d1e6e3631ad8ea9f99e60a7593d
 function content_max_level() | invoker, search_path="", body 85c236dc79192fa338473cd75efc0e62
+function note_talk_call(p_session uuid, p_conversation text, p_seconds integer, p_deleted boolean) | invoker, search_path="", body 7c2bf8db1e77bdcf64f2bf2a34ebca72
 function purge_expired_talks() | definer, search_path="", body 0382263df227241be344ee9f70aa1b07
 function purge_job() | definer, search_path="", body 5bfc6870ebfa4738112bfbc18734647e
 function put_reviews(p_items jsonb) | definer, search_path="", body 1d665fb43ae701ba1b8784eca9890769

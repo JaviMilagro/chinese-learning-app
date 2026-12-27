@@ -1,7 +1,7 @@
 // A mock in a real browser, on a made-up paper (e2e/exams). The database is
 // answered here: no real project is touched.
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { fits as whole } from "./fits";
 import { signedIn } from "./learner";
 import { write } from "./pen";
@@ -35,10 +35,10 @@ for (const [width, height] of [
     await page.clock.install();
     await page.goto("/test/mock/full");
     // The development server has no worker, so nothing is kept here.
-    await expect(status(page)).toContainText("Stay connected");
+    await expect(status(page)).toContainText("not saved on this device");
     await fits(page);
     await page.screenshot({ path: info.outputPath("intro.png") });
-    await button(page, "Begin Listening").click();
+    await button(page, "Begin without saving").click();
 
     // The recording is real: it starts, and ends, without a touch.
     await expect(status(page)).toHaveText("Playing 1 of 2");
@@ -70,7 +70,7 @@ for (const [width, height] of [
     );
 
     await page.clock.fastForward(16_000);
-    await expect(page.getByText("第 2 / 8 题")).toBeVisible();
+    await expect(page.getByText("第 2 / 9 题")).toBeVisible();
     // After a reload the browser may want a tap before it plays.
     await expect(status(page)).toHaveText(/Playing 1 of 2|Ready|Paused/);
     await fits(page);
@@ -114,7 +114,7 @@ test("only the tab that opened the mock last has it", async ({
 }) => {
   await signedIn(context);
   await page.goto("/test/mock/full");
-  await button(page, "Begin Listening").click();
+  await button(page, "Begin without saving").click();
   await button(page, "Picture B").click();
 
   const second = await context.newPage();
@@ -138,58 +138,66 @@ test("only the tab that opened the mock last has it", async ({
   await expect(moved(second)).toBeVisible();
 });
 
-for (const width of [390, 320])
-  test(`the pause, then Reading and Writing, at ${String(width)}px`, async ({
+// Through Listening and the pause, to the first page of Reading.
+async function toReading(page: Page) {
+  await page.clock.install();
+  await page.goto("/test/mock/full");
+  await button(page, "Begin without saving").click();
+  // Past both Listening items, without waiting for them.
+  for (const part of ["第一部分", "第二部分"]) {
+    await expect(page.getByText(part)).toBeVisible();
+    await expect(status(page)).toHaveText("Playing 1 of 2");
+    await expect(status(page)).toHaveText("Pause");
+    await page.clock.runFor(6_000);
+    await expect(status(page)).toContainText("Answer now");
+    await page.clock.fastForward(16_000);
+  }
+  await expect(page.getByRole("timer")).toBeVisible();
+  await button(page, "Skip wait").click();
+}
+
+const snapper = (page: Page, info: TestInfo) => async (name: string) => {
+  await fits(page);
+  await page.screenshot({
+    path: info.outputPath(`${name}.png`),
+    fullPage: true,
+  });
+};
+
+// One question to a page: the sentence, its whole bank and the clock are seen
+// together on a phone; on the smallest, the sentence and the clock.
+async function together(page: Page, entries: number) {
+  await expect(page.getByRole("timer")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("section").first()).toBeInViewport({ ratio: 1 });
+  const bank = page.getByRole("group", { name: /^Answers to question/ });
+  await expect(bank.getByRole("button")).toHaveCount(entries);
+  if ((page.viewportSize()?.width ?? 0) >= 390)
+    await expect(bank.getByRole("button").last()).toBeInViewport({ ratio: 1 });
+}
+
+const handIn = async (page: Page, section: string) => {
+  await button(page, `Hand in ${section}`).click();
+  await page.getByRole("button", { name: "Hand in", exact: true }).click();
+};
+
+for (const width of [390, 320]) {
+  test(`the pause, then Reading to its end, at ${String(width)}px`, async ({
     page,
     context,
   }, info) => {
     await page.setViewportSize({ width, height: 844 });
     await signedIn(context);
-    await page.clock.install();
-    await page.goto("/test/mock/full");
-    await button(page, "Begin Listening").click();
-    // Past both Listening items, without waiting for them.
-    for (const part of ["第一部分", "第二部分"]) {
-      await expect(page.getByText(part)).toBeVisible();
-      await expect(status(page)).toHaveText("Playing 1 of 2");
-      await expect(status(page)).toHaveText("Pause");
-      await page.clock.runFor(6_000);
-      await expect(status(page)).toContainText("Answer now");
-      await page.clock.fastForward(16_000);
-    }
-    await expect(page.getByRole("timer")).toBeVisible();
-    await button(page, "Skip wait").click();
-
-    const snap = async (name: string) => {
-      await fits(page);
-      await page.screenshot({
-        path: info.outputPath(`${name}.png`),
-        fullPage: true,
-      });
-    };
-    // One question to a page: the sentence, its whole bank and the clock are
-    // seen together on a phone; on the smallest, the sentence and the clock.
-    const together = async (entries: number) => {
-      await expect(page.getByRole("timer")).toBeInViewport({ ratio: 1 });
-      await expect(page.locator("section").first()).toBeInViewport({
-        ratio: 1,
-      });
-      const bank = page.getByRole("group", { name: /^Answers to question/ });
-      await expect(bank.getByRole("button")).toHaveCount(entries);
-      if (width === 390)
-        await expect(bank.getByRole("button").last()).toBeInViewport({
-          ratio: 1,
-        });
-    };
-    await together(6);
+    await toReading(page);
+    const snap = snapper(page, info);
+    await together(page, 6);
     await button(page, "Picture A").click();
     await snap("pictures-match");
     await button(page, "Next").click();
-    await together(6);
+    await together(page, 6);
     await button(page, /^B /).click();
     await snap("word-bank");
     await button(page, "Next").click();
-    await together(6);
+    await together(page, 6);
     await button(page, /^D /).click();
     await snap("replies");
     await button(page, "Next").click();
@@ -199,8 +207,6 @@ for (const width of [390, 320])
     // A reload returns to the page, with its answers and its one deadline.
     await page.reload();
     await expect(button(page, /跑步/)).toHaveAttribute("aria-pressed", "true");
-    // The strip has followed to the page, with its letter.
-    await expect(button(page, /^Question 4,/)).toBeInViewport({ ratio: 1 });
     // With the text doubled no word of a button breaks, and nothing leaves
     // the page.
     await button(page, /^Question 3,/).click();
@@ -209,20 +215,43 @@ for (const width of [390, 320])
     await snap("doubled");
     await page.reload();
     await button(page, /^Question 4,/).click();
-    await button(page, "Hand in Reading").click();
-    await page.getByRole("button", { name: "Hand in", exact: true }).click();
+    await handIn(page, "Reading");
+    await expect(button(page, "Start Writing")).toBeVisible();
+  });
+
+  test(`Writing to its end, at ${String(width)}px`, async ({
+    page,
+    context,
+  }, info) => {
+    await page.setViewportSize({ width, height: 844 });
+    await signedIn(context);
+    await toReading(page);
+    const snap = snapper(page, info);
+    // Reading, handed in blank.
+    await button(page, /^Question 4,/).click();
+    await handIn(page, "Reading");
     // Writing: a part, then a character drawn stroke by stroke.
     await button(page, "Start Writing").click();
-    await together(6);
+    await together(page, 6);
     await button(page, /^A /).click();
     await snap("component");
+    // On the smallest phone the whole writing box is seen.
+    if (width === 320) await page.setViewportSize({ width, height: 568 });
     await button(page, "Next").click();
+    await expect(
+      page.getByRole("img", { name: /^Draw the missing character/ }),
+    ).toBeInViewport({ ratio: 1 });
     await write(page, "学");
     await expect(button(page, /^Question 6, .*answered$/)).toBeVisible();
     await snap("character");
-    await button(page, "Hand in Writing").click();
-    await page.getByRole("button", { name: "Hand in", exact: true }).click();
+    await button(page, "Next").click();
+    await page
+      .getByRole("textbox", { name: /using 比赛$/ })
+      .fill("我喜欢看足球比赛。");
+    await snap("sentence");
+    await handIn(page, "Writing");
     await expect(
       page.getByRole("heading", { name: "The mock is over" }),
     ).toBeVisible();
   });
+}

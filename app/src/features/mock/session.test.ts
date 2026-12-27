@@ -13,7 +13,7 @@ import {
   turnTo,
   type Session,
 } from "./session";
-import { testForm } from "./testPaper";
+import { audio, item, testForm } from "./testPaper";
 
 const paper = paperOf(testForm);
 const NOW = 1_000_000;
@@ -158,6 +158,20 @@ test("a letter of a bank answers one question, and leaves the one that had it", 
   session = answer(paper, session, second, "B", NOW);
   session = answer(paper, session, second, "A", NOW);
   expect(session.answers).toEqual({ [second]: "A" });
+});
+
+test("in Listening a letter may stay on two items", () => {
+  const items = [1, 2].map((number) =>
+    item("L1", number, "listen_pic_match", {
+      stimulusId: "hsk3-full-1/L1/s1",
+      audio: audio("one.mp4"),
+    }),
+  );
+  const two = paperOf({ ...testForm, items });
+  const [first = "", second = ""] = items.map((one) => one.itemId);
+  let session = answer(two, begin(two, "id", "paper"), first, "A", NOW);
+  session = answer(two, skip(session, two), second, "A", NOW);
+  expect(session.answers).toEqual({ [first]: "A", [second]: "A" });
 });
 
 test("pages turn within the section", () => {

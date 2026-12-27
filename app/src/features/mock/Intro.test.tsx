@@ -3,11 +3,12 @@
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
+import type { MockForm } from "../../lib/content-types";
 import { MediaError } from "../../lib/media";
 import { button } from "../../lib/test-media";
 import { Intro } from "./Intro";
 import { mediaOf, paperOf } from "./paper";
-import { testForm } from "./testPaper";
+import { audio, item, testForm } from "./testPaper";
 
 const download = vi.hoisted(() => vi.fn());
 vi.mock("../../lib/media", async (original) => ({
@@ -15,23 +16,97 @@ vi.mock("../../lib/media", async (original) => ({
   downloadMedia: download,
 }));
 
-const paper = paperOf(testForm);
+// A paper of two Listening items and one of each later section, so that no
+// count can be taken for another.
+function paperAt(level: MockForm["level"], length: "full" | "mini") {
+  const heard = [1, 2].map((number) =>
+    item("L1", number, "listen_pic_choice", { audio: audio("one.mp4") }),
+  );
+  const later = [item("R1", 3, "read_star_mcq")];
+  if (level > 1) later.push(item("W1", 4, "write_char_pinyin"));
+  return paperOf({
+    ...testForm,
+    level,
+    length,
+    stimuli: [],
+    items: [...heard, ...later],
+  });
+}
+const paper = paperAt(3, "full");
 const begun = vi.fn();
 beforeEach(() => {
   download.mockReset();
   begun.mockReset();
 });
 
-async function open() {
-  render(<Intro paper={paper} onBegin={begun} onBack={() => {}} />);
+async function open(on = paper) {
+  render(<Intro paper={on} onBegin={begun} onBack={() => {}} />);
   await act(async () => {});
 }
 const said = () => screen.getByRole("status").textContent;
-const begin = (clicks = 1) => {
-  fireEvent.click(button("Begin Listening"), { detail: clicks });
+const click = async (name: string, clicks = 1) => {
+  await act(async () => {
+    fireEvent.click(button(name), { detail: clicks });
+    await Promise.resolve();
+  });
 };
 
-test("it says what is coming, and waits for every file of the paper", async () => {
+const PLAYS =
+  "questions. Each recording plays twice, by itself. No going back.";
+const heard = (minutes: number) =>
+  `Listening, about ${String(minutes)} min: 2 ${PLAYS}`;
+const pause = (minutes: number) =>
+  `Pause, ${String(minutes)} min: you may skip it.`;
+const read = (minutes: number) =>
+  `Reading, ${String(minutes)} min: any order, until the time is up.`;
+const write = (minutes: number) => `Writing, ${String(minutes)} min: the same.`;
+const all = "Pinyin is shown over Chinese.";
+const gap = "Pinyin is shown only over a gap.";
+
+test.each([
+  [
+    1,
+    "full",
+    "3 questions, about 35 min",
+    [heard(12), pause(3), read(20), all],
+  ],
+  [1, "mini", "3 questions, about 10 min", [heard(4), read(6), all]],
+  [
+    2,
+    "full",
+    "4 questions, about 55 min",
+    [heard(17), pause(3), read(25), write(10), all],
+  ],
+  [2, "mini", "4 questions, about 15 min", [heard(5), read(7), write(3), all]],
+  [
+    3,
+    "full",
+    "4 questions, about 78 min",
+    [heard(23), pause(5), read(30), write(20), gap],
+  ],
+  [3, "mini", "4 questions, about 20 min", [heard(6), read(8), write(6), gap]],
+] as const)(
+  "HSK %i %s is told as it goes",
+  async (level, length, head, rows) => {
+    download.mockResolvedValue(undefined);
+    await open(paperAt(level, length));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      length === "full" ? "Full mock" : "Mini mock",
+    );
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(head);
+    expect(
+      screen.getAllByRole("listitem").map((one) => one.textContent),
+    ).toEqual(rows);
+  },
+);
+
+test("a recording played once is said to be", async () => {
+  download.mockResolvedValue(undefined);
+  await open(paperAt(4, "full"));
+  expect(screen.getByRole("list").textContent).toContain("plays once,");
+});
+
+test("it waits for every file, and reads out the start and the end", async () => {
   let finish = () => {};
   download.mockImplementation(
     (_, onProgress: (done: number, total: number) => void) => {
@@ -42,24 +117,21 @@ test("it says what is coming, and waits for every file of the paper", async () =
     },
   );
   await open();
-  expect(download.mock.calls[0]?.[0]).toEqual(mediaOf(testForm));
-  expect(screen.getByRole("list").textContent).toContain(
-    "2 questions, each played 2 times",
-  );
-  expect(screen.getByRole("list").textContent).toContain(
-    "Reading 30 min, Writing 20 min",
-  );
-  expect(said()).toBe("Downloading the mock: 1 of 4");
-  begin();
+  expect(download.mock.calls[0]?.[0]).toEqual(mediaOf(paper.form));
+  expect(said()).toBe("Downloading the mock…");
+  expect(screen.getByText("1 of 4")).not.toBeNull();
+  expect(button("Begin Listening").getAttribute("aria-disabled")).toBe("true");
+  await click("Begin Listening");
   expect(begun).not.toHaveBeenCalled();
   await act(async () => {
     finish();
     await Promise.resolve();
   });
+  expect(said()).toBe("Ready. Turn your sound on.");
   // Not the second tap of what led here.
-  begin(2);
+  await click("Begin Listening", 2);
   expect(begun).not.toHaveBeenCalled();
-  begin();
+  await click("Begin Listening");
   expect(begun).toHaveBeenCalledTimes(1);
 });
 
@@ -67,18 +139,29 @@ test("a file that did not come is asked for again", async () => {
   download.mockRejectedValueOnce(new MediaError("not-fetched", "gone"));
   download.mockResolvedValue(undefined);
   await open();
-  expect(said()).toContain("could not be downloaded");
-  await act(async () => {
-    fireEvent.click(button("Try again"));
-    await Promise.resolve();
-  });
-  expect(said()).toBe("Turn your sound on.");
+  expect(said()).toBe(
+    "The mock could not be downloaded. Try again, or come back later.",
+  );
+  expect(screen.queryByRole("button", { name: /Begin/ })).toBeNull();
+  await click("Try again");
+  expect(said()).toBe("Ready. Turn your sound on.");
 });
 
-test("a device that stores nothing may start, and is told to stay online", async () => {
+test("where nothing is saved yet, the whole download can be tried again", async () => {
+  download.mockRejectedValueOnce(new MediaError("cannot-keep", "no worker"));
+  download.mockResolvedValue(undefined);
+  await open();
+  expect(said()).toContain("not saved on this device yet. Stay connected");
+  await click("Try again");
+  expect(download).toHaveBeenCalledTimes(2);
+  expect(said()).toBe("Ready. Turn your sound on.");
+});
+
+test("where nothing is saved, the learner may begin without", async () => {
   download.mockRejectedValue(new MediaError("cannot-keep", "no worker"));
   await open();
-  expect(said()).toContain("Stay connected");
-  begin();
+  await click("Begin without saving", 2);
+  expect(begun).not.toHaveBeenCalled();
+  await click("Begin without saving");
   expect(begun).toHaveBeenCalledTimes(1);
 });

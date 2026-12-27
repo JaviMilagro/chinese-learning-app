@@ -311,6 +311,189 @@
         ],
         "title": "SectionScore",
         "type": "object"
+      },
+      "TalkConnection": {
+        "properties": {
+          "conversationToken": {
+            "title": "Conversationtoken",
+            "type": "string"
+          },
+          "dynamicVariables": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Dynamicvariables",
+            "type": "object"
+          },
+          "firstMessage": {
+            "title": "Firstmessage",
+            "type": "string"
+          },
+          "speed": {
+            "title": "Speed",
+            "type": "number"
+          }
+        },
+        "required": [
+          "conversationToken",
+          "dynamicVariables",
+          "firstMessage",
+          "speed"
+        ],
+        "title": "TalkConnection",
+        "type": "object"
+      },
+      "TalkFinish": {
+        "properties": {
+          "conversationId": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversationid"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/Turn"
+            },
+            "maxItems": 200,
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "turns"
+        ],
+        "title": "TalkFinish",
+        "type": "object"
+      },
+      "TalkFinished": {
+        "properties": {
+          "feedback": {
+            "title": "Feedback",
+            "type": "null"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "const": "too_short",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "TalkFinished",
+        "type": "object"
+      },
+      "TalkStart": {
+        "properties": {
+          "englishHelp": {
+            "enum": [
+              "none",
+              "stuck",
+              "guided"
+            ],
+            "title": "Englishhelp",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topicid"
+          }
+        },
+        "required": [
+          "id",
+          "level",
+          "englishHelp"
+        ],
+        "title": "TalkStart",
+        "type": "object"
+      },
+      "TalkStarted": {
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/TalkConnection"
+          },
+          "maxSeconds": {
+            "title": "Maxseconds",
+            "type": "integer"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "title": "Sessionid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "connection",
+          "maxSeconds"
+        ],
+        "title": "TalkStarted",
+        "type": "object"
+      },
+      "Turn": {
+        "properties": {
+          "asrLowConfidence": {
+            "default": false,
+            "title": "Asrlowconfidence",
+            "type": "boolean"
+          },
+          "speaker": {
+            "enum": [
+              "agent",
+              "user"
+            ],
+            "title": "Speaker",
+            "type": "string"
+          },
+          "zh": {
+            "maxLength": 500,
+            "title": "Zh",
+            "type": "string"
+          }
+        },
+        "required": [
+          "speaker",
+          "zh"
+        ],
+        "title": "Turn",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -435,7 +618,7 @@
     },
     "/mock/results/{id}/mark": {
       "post": {
-        "description": "The row once nothing is left to mark. It makes no model call yet, so a row that waits stays waiting.",
+        "description": "The row once nothing is left to mark.",
         "operationId": "mark_result_mock_results__id__mark_post",
         "parameters": [
           {
@@ -477,6 +660,104 @@
           }
         ],
         "summary": "Mark Result"
+      }
+    },
+    "/talk/sessions": {
+      "post": {
+        "operationId": "start_talk_talk_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TalkStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TalkStarted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "An error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Talk"
+      }
+    },
+    "/talk/sessions/{id}/finish": {
+      "post": {
+        "operationId": "finish_talk_talk_sessions__id__finish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TalkFinish"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TalkFinished"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "An error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Finish Talk"
       }
     }
   }

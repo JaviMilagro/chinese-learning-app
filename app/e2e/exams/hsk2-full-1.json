@@ -871,6 +871,42 @@
         "transcriptPinyin": null,
         "oneLineExplanation": null
       }
+    },
+    {
+      "itemId": "hsk2-full-1/W3/7",
+      "stimulusId": null,
+      "itemNumber": 7,
+      "level": 2,
+      "mode": "mock",
+      "section": "writing",
+      "part": "W3",
+      "type": "write_photo_sentence",
+      "grammarId": null,
+      "showPinyin": "all",
+      "prompt": {
+        "hanzi": null,
+        "tokensWithPinyin": null,
+        "gapPinyin": null,
+        "givenWord": "比赛",
+        "image": "writing/task-05.webp",
+        "alt": "Two children play football.",
+        "minChars": null
+      },
+      "options": [],
+      "answer": {
+        "correctKey": null,
+        "correctOrder": null,
+        "targetChar": null,
+        "strokeDataRef": null
+      },
+      "review": {
+        "destination": "writing",
+        "vocabWordId": null,
+        "targetChar": null,
+        "grammarId": null,
+        "transcriptPinyin": null,
+        "oneLineExplanation": null
+      }
     }
   ]
 }
