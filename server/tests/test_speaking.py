@@ -110,7 +110,9 @@ def test_the_transcript_is_asked_to_be_deleted(api: TestClient, scribe: Scribe) 
     assert scribe.deleted == [f"https://api.elevenlabs.io/v1/speech-to-text/transcripts/{KEPT}"]
 
 
-@pytest.mark.parametrize("deletion", [401, 422, 500, httpx2.ConnectError, httpx2.ReadTimeout])
+@pytest.mark.parametrize(
+    "deletion", [401, 404, 422, 500, httpx2.ConnectError, httpx2.ReadTimeout, httpx2.DecodingError]
+)
 def test_a_deletion_that_fails_costs_the_learner_nothing(
     api: TestClient,
     scribe: Scribe,
@@ -121,7 +123,9 @@ def test_a_deletion_that_fails_costs_the_learner_nothing(
     with caplog.at_level(logging.DEBUG):
         response = send(api)
     assert response.status_code == 200 and response.json()["text"] == SAID
-    assert "was not deleted" in caplog.text
+    # With the status or the kind of failure, to tell them apart.
+    told = str(deletion) if isinstance(deletion, int) else deletion.__name__
+    assert f"was not deleted: {told}" in caplog.text
     assert KEPT not in caplog.text and SAID not in caplog.text and "secret detail" not in caplog.text
 
 
@@ -282,3 +286,54 @@ def test_a_stranger_is_refused(app: FastAPI, api: TestClient, scribe: Scribe) ->
     app.dependency_overrides.clear()
     assert send(api).status_code == 401
     assert not scribe.sent
+
+
+def test_the_figure_zero_in_characters_is_a_character(api: TestClient, scribe: Scribe) -> None:
+    said = "二〇二六"
+    scribe.answer = httpx2.Response(200, json={"text": said, "words": [word(c, -2) for c in said]})
+    assert send(api).json()["uncertain"] == [said]
+
+
+def test_an_answer_that_cannot_be_read_is_still_asked_to_be_deleted(
+    api: TestClient, scribe: Scribe, caplog: pytest.LogCaptureFixture
+) -> None:
+    scribe.answer = httpx2.Response(200, json={"words": "secret detail", "transcription_id": KEPT})
+    with caplog.at_level(logging.DEBUG):
+        assert send(api).status_code == 503
+    assert scribe.deleted == [f"https://api.elevenlabs.io/v1/speech-to-text/transcripts/{KEPT}"]
+    assert "could not be read" in caplog.text
+    assert KEPT not in caplog.text and "secret detail" not in caplog.text
+
+
+@pytest.mark.parametrize("status", [401, 402, 429])
+def test_a_refusal_is_logged_with_its_status_alone(
+    api: TestClient, scribe: Scribe, caplog: pytest.LogCaptureFixture, status: int
+) -> None:
+    scribe.answer = httpx2.Response(status, json={"detail": "secret detail"})
+    with caplog.at_level(logging.DEBUG):
+        assert send(api).status_code == 503
+    assert f"ElevenLabs refused a transcription {status}" in caplog.text
+    assert "secret detail" not in caplog.text
+
+
+def test_the_deletion_is_asked_after_the_reply(app: FastAPI, api: TestClient, scribe: Scribe) -> None:
+    happened: list[str] = []
+    handle = scribe.handle
+
+    def noted(request: httpx2.Request) -> httpx2.Response:
+        if request.method == "DELETE":
+            happened.append("deleted")
+        return handle(request)
+
+    app.state.scribe = ElevenLabs("el-key", "", httpx2.MockTransport(noted))
+
+    async def watched(scope: Any, receive: Any, send: Any) -> None:
+        async def replying(message: Any) -> None:
+            if message["type"] == "http.response.body" and not message.get("more_body"):
+                happened.append("replied")
+            await send(message)
+
+        await app(scope, receive, replying)
+
+    assert send(TestClient(watched)).status_code == 200
+    assert happened == ["replied", "deleted"]

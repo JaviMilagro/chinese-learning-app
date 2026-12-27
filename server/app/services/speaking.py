@@ -19,7 +19,8 @@ def uncertain(words: Iterable[HeardWord]) -> list[str]:
     together = False
     for word in words:
         text = "".join(c for c in word.text if c.isalnum())
-        unsure = word.type == "word" and word.logprob < UNSURE and any(c.isalpha() for c in text)
+        # 〇 is a character, though Unicode counts it as a figure.
+        unsure = word.type == "word" and word.logprob < UNSURE and any(c.isalpha() or c == "〇" for c in text)
         if unsure and together:
             found[-1] += text
         elif unsure:
