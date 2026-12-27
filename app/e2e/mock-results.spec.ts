@@ -120,6 +120,20 @@ test("what was missed is listed from the paper, and Done leads back", async ({
       { itemId: "hsk2-full-1/L2/1", answer: null },
     ],
   });
+  // The retest list keeps what it is sent, as the project does.
+  const retests: object[] = [];
+  await page.route("https://supabase.test/**/retest_items**", async (route) => {
+    const request = route.request();
+    if (request.method() !== "POST") {
+      await route.fulfill({ json: retests });
+      return;
+    }
+    const rows = [request.postDataJSON() as object | object[]]
+      .flat()
+      .map((row) => ({ added_at: new Date().toISOString(), ...row }));
+    retests.push(...rows);
+    await route.fulfill({ status: 201, json: rows });
+  });
   await page.goto(ADDRESS);
   await page.getByRole("button", { name: "Items missed · 2" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -133,6 +147,15 @@ test("what was missed is listed from the paper, and Done leads back", async ({
   const blank = page.getByRole("button", { name: /Question 2 .* Left blank/ });
   await blank.click();
   await expect(blank).toHaveAttribute("aria-expanded", "true");
+  const add = page.getByRole("button", { name: "Add to Retest: question 2" });
+  await add.click();
+  await expect(
+    page.getByRole("button", { name: "Added to Retest: question 2" }),
+  ).toBeVisible();
+  // Sent, and still there once the list has been read back.
+  await expect
+    .poll(() => retests)
+    .toMatchObject([{ item_id: "hsk2-full-1/L2/1", level: 2 }]);
   await page.screenshot({
     path: "test-results/mock-missed.png",
     fullPage: true,

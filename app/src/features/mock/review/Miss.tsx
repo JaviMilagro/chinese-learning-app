@@ -146,15 +146,17 @@ export function Miss({
           <p>Your answer: {given ? <Said shown={given} /> : "not right"}</p>
         )}
         {explanation && <p>{explanation}</p>}
-        {/* The retest list does not take a mock's misses yet. */}
-        {destination !== "retest" && (
-          <RouteButton
-            dest={destination}
-            sent={sent}
-            what={headwordOf(item).word}
-            onSend={onSend}
-          />
-        )}
+        <RouteButton
+          dest={destination}
+          sent={sent}
+          // A question of the retest list is not one word: its number names it.
+          what={
+            destination === "retest"
+              ? `question ${String(item.itemNumber)}`
+              : headwordOf(item).word
+          }
+          onSend={onSend}
+        />
       </Disclosure>
     </li>
   );

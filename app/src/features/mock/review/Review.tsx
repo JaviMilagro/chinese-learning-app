@@ -31,7 +31,8 @@ function Items({
       ? [{ item, answer, stimulus: stimulusOf(paper, item) }]
       : [];
   });
-  // The retest list does not take a mock's misses yet.
+  // Words and characters: a question of the retest list is added by its own
+  // button.
   const cards = found
     .map(({ item }) => item)
     .filter((item) => item.review.destination !== "retest");
