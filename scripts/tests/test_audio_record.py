@@ -1,5 +1,5 @@
-"""audio_record.py without the models. Only the encoder test needs numpy and av, which CI has
-not."""
+"""audio_record.py without the models. The two real-sound tests run only where numpy (and, for the
+encoder, av) is installed: CI has neither and skips them."""
 
 import json
 from pathlib import Path
@@ -213,5 +213,8 @@ def test_the_lead_and_the_pause_of_real_sound() -> None:
     abrupt = R.trimmed(tone.copy())
     assert C.bursts(spaced, R.RATE)[0][0] == pytest.approx(R.BEFORE, abs=0.015)
     assert C.bursts(abrupt, R.RATE)[0][0] == pytest.approx(R.LEAD, abs=0.015)
+    # levelled: the tone goes in at -13.5 dB and comes out at -20
+    middle = spaced[int((R.BEFORE + 0.1) * R.RATE) : int((R.BEFORE + 0.4) * R.RATE)]
+    assert 10 * np.log10(np.mean(middle**2)) == pytest.approx(-20, abs=0.5)
     first, second = C.bursts(R.joined([spaced, abrupt]), R.RATE)
     assert second[0] - first[1] == pytest.approx(R.PAUSE, abs=0.015)

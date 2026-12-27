@@ -374,7 +374,7 @@ Every word card and example sentence of the full Vocabulary catalogue (`docs/voc
 
 ## HSK 1 mock exam papers (2026-12-27)
 
-The listening section of the HSK 1 mock papers: 56 recordings from the three scripts and the four part instructions, 610 characters, in `exams/`. A file is named after its clip with `/` written as `_`. ElevenLabs `eleven_v4`, default voice settings: **Yun** reads 女, **Zen** 男, **Nostos** 问 and the instructions. A two-voice recording is one clip, each line levelled on its own, with 0.7 s of silence between the lines. None of them is on the design canvas, so there is no canvas column.
+The listening section of the HSK 1 mock papers: 56 recordings from the three scripts and the four part instructions, in `exams/`. A file is named after its clip with `/` written as `_`. ElevenLabs `eleven_v4`, default voice settings: **Yun** reads 女, **Zen** 男, **Nostos** 问 and the instructions. A two-voice recording is one clip, each line levelled on its own, with 0.7 s of silence between the lines. None of them is on the design canvas, so there is no canvas column.
 
 **Credits.** The plan's used characters went from 16,721 (01:11 UTC) to 17,297 (01:24 UTC) for the first 58 clips, and from 17,309 (01:46 UTC) to 17,447 (01:57 UTC) for the second round: 714 in all, every take included. A third round, after the reviews, went from 18,651 to 18,785 (about 02:55 to 03:05 UTC): 134. That makes 848 for these papers, every take included. The HSK 2 papers, recorded between the second and third rounds, are counted with their own clips.
 
@@ -467,19 +467,21 @@ The listening section of the HSK 1 mock papers: 56 recordings from the three scr
 
 ## HSK 2 mock exam papers (2026-12-27)
 
-The listening section of the HSK 2 mock papers: 79 recordings, 1,213 characters, in `exams/`, named, voiced and made as the HSK 1 ones above (`scripts/audio_record.py`). The four part instructions are shared with HSK 1. No clip has another voice than planned. The texts are settled: seven clips were recorded again after the reviews, and the other 72 match the papers in text and voice.
+The listening section of the HSK 2 mock papers: 79 recordings, in `exams/`, named, voiced and made as the HSK 1 ones above (`scripts/audio_record.py`). The four part instructions are shared with HSK 1. No clip has another voice than planned. The texts are settled: seven clips were recorded again after the reviews, and the other 72 match the papers in text and voice.
 
-**Credits.** The plan's used characters went from 17,447 (02:27 UTC) to 18,651 (02:49 UTC): 1,204 for these 79, every take included. The seven new texts went from 18,785 (about 04:12 UTC) to 18,855 (04:16 UTC): 70. With the third round of HSK 1 above, that makes 2,283 of the 60,000 allowed for all recordings.
+**Credits.** The plan's used characters went from 17,447 (02:27 UTC) to 18,651 (02:49 UTC): 1,204 for these 79, every take included. The seven new texts went from 18,785 (about 04:12 UTC) to 18,855 (04:16 UTC): 70. Two lines were recorded again after the reviews of these clips: from 18,855 to 18,888 (about 04:45 UTC), 33. All recordings so far make 2,316 of the 60,000 allowed: the 161 of the missing words (pull request 125), 848 for the HSK 1 papers, and 1,204, 70 and 33 for these.
 
-**Listen to these first.** Both models hear every clip as its text, homophones aside (500 for 五百, 他 for 她), except the first two below. In a few two-voice clips one model writes only one of the speakers when it hears the whole clip; each line was checked on its own. Tones were looked at in the pitch only; no person has listened. The second is where the word starts.
+**Listen to these first.** Both models hear every whole clip as its text, homophones aside (500 for 五百, 他 for 她), except `hsk2-full-1_L3_s2` and the two-voice clips of the next sentence. In a few two-voice clips one model writes only one of the speakers when it hears the whole clip; each line was checked on its own. Tones were looked at in the pitch only; no person has listened. The second is where the word starts.
 
 | Clip | At | What may be wrong |
 |---|---|---|
-| `hsk2-full-1_L3_s2` | 1.6 s | 不了: one model writes 不聊 on the whole clip, so 了 may be said liǎo rather than le. On its own take both models write 不了. |
-| `hsk2-full-2_L3_s8` | 2.3 s | 不近: one model writes 不禁. |
+| `hsk2-full-2_L3_s1` | 1.4 s | 几, the word the question asks about, is weak and creaky; five takes, this one the plainest. |
+| `hsk2-full-2_L3_1` | 2.3 s | 几 is weak in the question too; five takes. |
+| `hsk2-full-1_L3_s2` | 1.8 s | 不了: one model writes 不聊 on the whole clip, so 了 may be said liǎo rather than le. On its own take both models write 不了. |
+| `hsk2-full-2_L3_s8` | 2.3 s | 不近: one model writes 不禁 on the line's own take; on the whole clip both write 不近. |
 | `hsk2-full-1_L2_9` | 3.1 s | 回来 is low and flat, so the second tone of 回 is faint. |
 | `hsk2-full-1_L3_s1` | 0.6 s | 回来, the same. |
-| `hsk2-mini-1_L2_2` | 2.4 s | 好吧 is very low and creaky; both models write it. |
+| `hsk2-mini-1_L2_2` | 2.6 s | 好吧 is very low and creaky; both models write it. |
 
 | File | Voice | Text | Played by |
 |---|---|---|---|
