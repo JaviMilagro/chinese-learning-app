@@ -11,6 +11,7 @@ import { loadEnv, normalizePath, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 // docs/contracts/app.md, Offline start.
 import { serviceWorker } from "./sw/build.ts";
+import { STATE_LIMIT_MS } from "./src/test-limit.ts";
 
 // The publishable key is shipped to the browser, so a secret one must stop the
 // build and the development server. The message never holds the key.
@@ -300,6 +301,8 @@ export default defineConfig(({ mode }) => {
       // A test waits for a state, not for a time. A screen with a thousand
       // words takes seconds to draw in jsdom on a busy computer.
       testTimeout: 20_000,
+      // As test-setup.ts gives findBy and vi.waitFor.
+      expect: { poll: { timeout: STATE_LIMIT_MS } },
       coverage: {
         include: ["src/**/*.{ts,tsx}"],
         // docs/code-standards.md §3: every lib/ module is fully covered.

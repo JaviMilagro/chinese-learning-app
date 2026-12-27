@@ -337,5 +337,8 @@ test("a quiz reads its level’s word lists as it opens", async () => {
   const read = vi.spyOn(words_, "wordsOfLevel");
   await open(2, "/test/quiz?level=2&q=hsk2-qq-measure-trousers");
   await arrived();
-  expect(read).toHaveBeenCalledWith(2);
+  // An effect of the screen: it may run after the screen is there.
+  await vi.waitFor(() => {
+    expect(read).toHaveBeenCalledWith(2);
+  });
 });
