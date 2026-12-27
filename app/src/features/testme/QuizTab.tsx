@@ -21,6 +21,7 @@ import { Target } from "./icons";
 import styles from "./hub.module.css";
 import { quizAddress, resultsAddress, retestAddress } from "./addresses";
 import { pickedSize, pickedSkills, SIZES, skillLabel, skillsIn } from "./picks";
+import { useWithMocks } from "./mockQuestions";
 import { QUIZ_FAILED, quizOfLevel } from "./quizFile";
 import { canAsk, chooseQuestions } from "./quizRound";
 import { RETEST_AT_ONCE, waiting } from "./retest";
@@ -144,10 +145,15 @@ function Setup({
 function Earlier({ level, quiz }: { level: number; quiz: QuizFile }) {
   const retests = useRetest();
   const last = useLatestResult("quiz", level);
-  const listed = waiting(
-    (retests ?? []).filter((retest) => retest.level === level),
+  const atLevel = (retests ?? []).filter((retest) => retest.level === level);
+  const file = useWithMocks(
     quiz,
+    atLevel.map((retest) => retest.itemId),
   );
+  // Nothing is counted until the papers are read, so that the number does not
+  // change under a tap. Papers that cannot be read add none.
+  const listed =
+    file === undefined ? [] : waiting(atLevel, file === "failed" ? quiz : file);
   const label = byId(level).label;
   const score = last && percent(last.correctItems, last.totalItems);
   return (

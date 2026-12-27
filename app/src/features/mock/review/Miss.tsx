@@ -5,6 +5,7 @@ import type { MockStimulus, TestItem } from "../../../lib/content-types";
 import { audioUrl } from "../../../lib/audio";
 import { headwordOf, underHeadword } from "../../../lib/headword";
 import { imageUrl } from "../../../lib/media";
+import { pinyinByRecording } from "../../../lib/pinyin";
 import { AudioButton } from "../../../ui/AudioButton";
 import { Disclosure } from "../../../ui/Disclosure";
 import { RouteButton } from "../../../ui/RouteButton";
@@ -60,12 +61,7 @@ function Asked({
     { audio: item.audio, label: "the question" },
   ].flatMap(({ audio, label }) => (audio ? [{ ...audio, label }] : []));
   const passage = stimulus?.passage;
-  const { transcriptPinyin } = item.review;
-  // With two recordings, the second's pinyin is what starts at "Wèn: ".
-  const spelt =
-    heard.length > 1
-      ? transcriptPinyin?.split(/\s*(?=Wèn: )/)
-      : [transcriptPinyin];
+  const spelt = pinyinByRecording(item.review.transcriptPinyin, heard.length);
   return (
     <>
       {heard.map(({ script, path, label }, i) => (
@@ -73,7 +69,7 @@ function Asked({
           <p lang="zh-CN" className={styles.chinese}>
             {script}
           </p>
-          {spelt?.[i] && (
+          {spelt[i] && (
             <p lang="zh-Latn" className={styles.pinyin}>
               {spelt[i]}
             </p>

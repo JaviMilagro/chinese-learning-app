@@ -6,8 +6,8 @@ import { questionById } from "./quizFile";
 
 export const RETEST_AT_ONCE = 20;
 
-// The ids that have a question here, oldest first: a missed mock question, or
-// one since taken out, is passed over.
+// The ids that have a question here, oldest first: one since taken out, or of a
+// paper the app no longer has, is passed over.
 export const waiting = (
   listed: readonly RetestItem[],
   quiz: QuizFile,

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { hasMock, paperIds } from "./mocks";
+import type { MockForm } from "./content-types";
+import { hasMock, loadForm, paperIds } from "./mocks";
 
 // docs/contracts/content.md: a paper is named by its level and length.
 test.each(["full", "mini"])("a %s paper is a mock of its level", (length) => {
@@ -28,4 +29,16 @@ test("the papers of a level and a length, by their names", () => {
     .reverse();
   expect(paperIds(1, "full", papers)).toEqual(["hsk1-full-2", "hsk1-full-1"]);
   expect(paperIds(2, "mini", papers)).toEqual([]);
+});
+
+test("a paper is read by its name, and one the app lacks is undefined", async () => {
+  const paper = { formId: "hsk3-full-1" } as MockForm;
+  const files = {
+    "/x/hsk3-full-1.json": () => Promise.resolve(paper),
+    "/x/hsk3-full-10.json": () => Promise.reject(new Error("not this one")),
+  };
+  expect(await loadForm("hsk3-full-1", files)).toBe(paper);
+  expect(await loadForm("hsk3-full-2", files)).toBeUndefined();
+  // The build's own files: none in the tests.
+  expect(await loadForm("hsk3-full-1")).toBeUndefined();
 });

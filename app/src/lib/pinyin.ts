@@ -142,3 +142,12 @@ export function search<T extends SearchableWord>(
 
 // Whether a text holds Chinese characters, to be marked and drawn as such.
 export const hasHanzi = (text: string) => /\p{Script=Han}/u.test(text);
+
+// The pinyin of a mock question's recordings, one string for each. With two, the
+// second's is what starts at "Wèn: " (docs/contracts/content.md); without that
+// part all of it is the first's.
+export const pinyinByRecording = (
+  pinyin: string | null,
+  recordings: number,
+): readonly (string | null | undefined)[] =>
+  recordings > 1 ? (pinyin?.split(/\s*(?=Wèn: )/) ?? []) : [pinyin];
