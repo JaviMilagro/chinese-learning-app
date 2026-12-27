@@ -39,6 +39,7 @@ EXPECTED: dict[str, int] = {
     "characters/hsk3.json": 150,
     "exam-formats.json": 7,
     "exam-instructions.json": 4,
+    "speaking/hsk3-1.json": 15,
     "exams/hsk3-full-2.json": 104,
     "exams/hsk3-full-1.json": 104,
     "exams/hsk3-mini-1.json": 30,
