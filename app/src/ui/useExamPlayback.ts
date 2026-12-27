@@ -60,16 +60,15 @@ const first = (key: string): Step => ({
   broken: false,
 });
 
-// `clip` and `question` are paths of the content files.
 // The plays already heard before this screen opened are not given again.
 const from = (
   key: string,
-  heard: number,
+  done: number,
   plays: number,
   asked: boolean,
 ): Step =>
-  heard < plays
-    ? { ...first(key), play: heard + 1 }
+  done < plays
+    ? { ...first(key), play: done + 1 }
     : {
         ...first(key),
         play: plays,
@@ -78,12 +77,13 @@ const from = (
         over: true,
       };
 
+// `clip` and `question` are paths of the content files.
 export function useExamPlayback({
   clip,
   question,
   plays,
   gapSec = EXAM_GAP_SEC,
-  heard = 0,
+  done = 0,
 }: {
   clip: string;
   question?: string | undefined;
@@ -91,13 +91,13 @@ export function useExamPlayback({
   // Between two plays.
   gapSec?: number | undefined;
   // Read when the clip or question changes, and on the first render.
-  heard?: number | undefined;
+  done?: number | undefined;
 }) {
   const { play: start, stop, resume, state, waiting, position } = useAudio();
   const key = `${clip}|${question ?? ""}`;
   const asks = question !== undefined;
-  const [step, setStep] = useState(() => from(key, heard, plays, asks));
-  if (step.key !== key) setStep(from(key, heard, plays, asks));
+  const [step, setStep] = useState(() => from(key, done, plays, asks));
+  if (step.key !== key) setStep(from(key, done, plays, asks));
   else if (step.started && !step.over) {
     if (state === "ended") setStep({ ...step, over: true });
     else if (state !== "idle" && position !== step.at)
@@ -261,7 +261,7 @@ export function useExamPlayback({
   return {
     phase,
     // Plays not yet heard.
-    left: step.started ? plays - step.play + (unheard ? 1 : 0) : plays,
+    left: plays - step.play + (!step.started || unheard ? 1 : 0),
     hold,
     // In a quiet, the play that comes next.
     play: step.over && more ? playAfter : step.play,

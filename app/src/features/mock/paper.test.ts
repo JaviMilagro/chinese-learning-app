@@ -1,3 +1,5 @@
+// docs/test-me.md §1, §2, §6 and §10.
+
 import { expect, test } from "vitest";
 import { mediaOf, nextForm, paperOf } from "./paper";
 import { audio, item, testForm } from "./testPaper";
@@ -5,8 +7,8 @@ import { audio, item, testForm } from "./testPaper";
 test("Listening plays each item's recording, after a shared one its question", () => {
   const { steps } = paperOf(testForm);
   expect(
-    steps.map(({ part, clip, question, plays, gapSec }) => ({
-      part,
+    steps.map(({ item, clip, question, plays, gapSec }) => ({
+      part: item.part,
       clip,
       question,
       plays,
@@ -45,6 +47,29 @@ test("items of one bank share a page, others have one each", () => {
   ).toEqual([[["R2", "R2"]], [["W1"], ["W2"]]]);
 });
 
+test("two banks side by side are two pages", () => {
+  const bank = (number: number, stimulus: string) =>
+    item("R2", number, "read_word_bank", { stimulusId: stimulus });
+  const items = [bank(1, "one"), bank(2, "one"), bank(3, "two")];
+  const [reading] = paperOf({ ...testForm, items }).sections;
+  expect(reading?.pages.map((page) => page.length)).toEqual([2, 1]);
+});
+
+test("a section the level's exam has no time for is refused", () => {
+  // HSK 1 has no Writing.
+  expect(() => paperOf({ ...testForm, level: 1 })).toThrow(
+    "No time for writing",
+  );
+});
+
+test("a form without its question's recording is refused", () => {
+  const silent = { ...audio("x.mp4"), path: null };
+  const items = testForm.items.map((one) =>
+    one.part === "L2" ? { ...one, audio: silent } : one,
+  );
+  expect(() => paperOf({ ...testForm, items })).toThrow("No recording");
+});
+
 test("a form without a recording is refused", () => {
   const silent = { ...audio("x.mp4"), path: null };
   const items = [item("L1", 1, "listen_pic_match", { audio: silent })];
@@ -58,10 +83,32 @@ test("all recordings and pictures of a form, each once", () => {
   });
 });
 
+test("what is used twice is fetched once, and every place is looked in", () => {
+  const picture = item("L1", 1, "listen_pic_choice", {
+    audio: audio("same.mp4"),
+    prompt: { ...item("L1", 1, "listen_pic_choice").prompt, image: "p.webp" },
+    options: [
+      { key: "A", word: null, pinyin: null, meaning: null, image: "o.webp" },
+    ],
+  });
+  const stimuli = testForm.stimuli.map((one) => ({
+    ...one,
+    audio: null,
+    bank: null,
+    mediaAssets: ["m.webp"],
+  }));
+  expect(mediaOf({ ...testForm, stimuli, items: [picture, picture] })).toEqual({
+    audio: ["same.mp4"],
+    images: ["m.webp", "p.webp", "o.webp"],
+  });
+});
+
 test("the paper sat least is next, in the order of their numbers", () => {
   const ids = ["hsk1-full-10", "hsk1-full-2"];
   expect(nextForm(ids, [])).toBe("hsk1-full-2");
   expect(nextForm(ids, ["hsk1-full-2"])).toBe("hsk1-full-10");
   expect(nextForm(ids, ["hsk1-full-2", "hsk1-full-10"])).toBe("hsk1-full-2");
+  const often = ["hsk1-full-2", "hsk1-full-2", "hsk1-full-10"];
+  expect(nextForm(ids, often)).toBe("hsk1-full-10");
   expect(nextForm([], [])).toBeUndefined();
 });

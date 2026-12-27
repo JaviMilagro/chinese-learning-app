@@ -175,6 +175,6 @@ Built later by the first feature that needs it, inside `ui/` through an App core
 
 `AudioPlayer` draws the state `useClipPlayer({ clip, lines, plays, question?, examFirst? })` gives: practice, or Exam conditions on `useExamPlayback`.
 
-`useExamPlayback` tells a `phase`: `ready`, `playing`, `quiet`, `interrupted`, `failed` or `done`. A failed clip uses up no play, and a cut-off one goes on where it was, as does one whose file broke after its sound had begun: the next tap goes on from there, or the phase is then `failed`. In the background the plays and the quiet wait. Its six seconds between plays are those of Listening and the Quick Quiz; the mock's gaps differ by level (`docs/test-me.md` §6), and the Mock exam builder adds the parameter in phase 5.
+`useExamPlayback` tells a `phase`: `ready`, `playing`, `quiet`, `interrupted`, `failed` or `done`. A failed clip uses up no play, and a cut-off one goes on where it was, as does one whose file broke after its sound had begun: the next tap goes on from there, or the phase is then `failed`. In the background the plays and the quiet wait. Its six seconds between plays are those of Listening and the Quick Quiz; a mock passes its form's gap as `gapSec` (`docs/test-me.md` §6), and as `done` the plays heard before a reload, which are not given again. The hook's `done` says how many have been heard to their end.
 
 `NeuralOrb` is needed earlier by Home, which uses a still image until Talk To Me delivers it.
