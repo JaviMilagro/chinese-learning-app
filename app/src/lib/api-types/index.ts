@@ -10,6 +10,10 @@ export type Code =
   | "provider_unavailable"
   | "internal";
 
+export interface Api {
+  Models: Models;
+  Routes: Routes;
+}
 export interface Models {
   Code: Code;
   ErrorDetail: ErrorDetail;
@@ -23,10 +27,15 @@ export interface ErrorDetail {
 export interface ErrorResponse {
   error: ErrorDetail;
 }
+export interface Routes {
+  "DELETE /account": {
+    answer: undefined;
+  };
+}
 
-// The status of each route's answer when all went well.
-export const STATUS = {
-  "DELETE /account": 204,
+// The status of each route's answer when all went well, and its media type.
+export const ROUTES = {
+  "DELETE /account": { status: 204, type: null },
 } as const;
 
 export const CODES: readonly string[] = [
