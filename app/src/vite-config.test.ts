@@ -176,10 +176,12 @@ test("the notices added by hand are with their packages", () => {
   const all = notices(
     moduleOf("@supabase/realtime-js/dist/module/index.js"),
     moduleOf("@supabase/storage-js/dist/index.mjs"),
+    moduleOf("livekit-client/dist/livekit-client.esm.mjs"),
   );
   const of = (name: string) => all.find((n) => n.startsWith(`${name} `));
   expect(of("@supabase/realtime-js")).toContain("Will Glozer");
   expect(of("@supabase/storage-js")).toContain("Sindre Sorhus");
+  expect(of("livekit-client")).toContain("adapter.js project authors");
   expect(of("@fontsource-variable/noto-sans-sc")).toContain(
     "Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'",
   );
