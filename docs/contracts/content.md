@@ -35,7 +35,7 @@ data/content/
   speaking/hsk3-1.json         one HSK Speaking set
 ```
 
-A speaking set's pictures are under `assets/images/speaking/`, WebP of 1024 x 768 and at most 200,000 bytes. The `alt` of each is one plain English sentence that says what the picture shows, with no Chinese: it is also what the picture must show when it is made. A repeated sentence's recording says that sentence. `speaking/hsk3-1.json` is still a draft: its five pictures are not made.
+A speaking set's pictures are under `assets/images/speaking/`, WebP of 1024 x 768 and at most 200,000 bytes. The `alt` of each is one plain English sentence that says what the picture shows, with no Chinese: it is also what the picture must show when it is made. A repeated sentence's recording says that sentence, and a released set has one for every sentence. No sentence, picture, description or question comes twice in a set. `speaking/hsk3-1.json` is still a draft: its five pictures are not made.
 
 ## Ids
 

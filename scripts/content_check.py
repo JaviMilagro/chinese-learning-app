@@ -751,12 +751,22 @@ class Checker:
         for item in doc["repeat"]:
             self.pinyin(item["hanzi"], item["pinyin"])
             self.says(item["id"], item["audio"], item["hanzi"])
+            recorded = self.draft or item["audio"] is not None
+            self.need(recorded, f"{item['id']}: a released set has a recording for each sentence")
         for item in doc["pictures"]:
             name, alt = item["image"], item["alt"]
             self.need(
                 name.startswith("speaking/"), f"{name}: a speaking picture is under speaking/"
             )
             self.need(not V.HAN.search(alt), f"{item['id']}: the description is in English")
+        for what, part, field in (
+            ("sentence", "repeat", "hanzi"),
+            ("picture", "pictures", "image"),
+            ("description", "pictures", "alt"),
+            ("question", "questions", "hanzi"),
+        ):
+            said = [item[field] for item in doc[part]]
+            self.need(len(said) == len(set(said)), f"the same {what} twice")
         for item in [*doc["repeat"], *doc["pictures"], *doc["questions"]]:
             self.unique("speaking item", item["id"])
             self.need(item["id"].startswith(f"{set_id}/"), f"{item['id']}: not in {set_id}")
