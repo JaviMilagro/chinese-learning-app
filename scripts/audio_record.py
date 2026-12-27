@@ -5,16 +5,18 @@ r"""Make the clips of a recording list from takes of its lines.
 
 LIST is a Markdown table `| Clip | Voice | Script | Chars |`. A script with 男： and 女： is one
 clip of two voices; those marks are not spoken, 问： is. A take is one line said by one voice,
-saved as TAKES/<key>.<n>.mp3 with the keys that `plan` prints. The takes are generated
-elsewhere, from the line's text alone.
+saved as TAKES/<key>.<n>.mp3 with the keys that `plan` prints. A key holds a hash of the line's
+voice and text, so a changed line has no take. The takes are generated elsewhere, from the line's
+text alone. A list or a take that is wrong stops the run with a message.
 
 `build` hears every take with the two models of audio_check.py (same environment), uses the first
 take both hear as written, or else the first that one hears, and lists the lines where no take has
 both. TAKES/picks.json ({key: n}) overrides the choice, for a take judged by its pitch. A clip is
-assets/audio/exams/<clip with "/" as "_">.mp4; its row has to be in assets/audio/README.md, and
-`build` prints the rows that are not.
+assets/audio/exams/<clip with "/" as "_">.mp4, written whole or not at all; its row has to be in
+assets/audio/README.md, and `build` prints the rows that are not.
 """
 
+import hashlib
 import json
 import re
 import sys
@@ -35,6 +37,7 @@ VOICES = {
 SPEAKERS = {"男": "zen", "女": "yun"}
 INSTRUCTIONS = "nostos"
 NAMES = {"yun": "Yun", "zen": "Zen", "nostos": "Nostos"}
+INSTRUCTION_VOICE = "(the instruction voice)"
 FOLDER = "exams"
 RATE = 44100
 # seconds: from one speaker's last sound to the next one's first; the sound kept round a line;
@@ -48,19 +51,48 @@ Samples = Any
 
 
 def parse(listing: str) -> list[Clip]:
-    found = []
-    for clip, voice, script in re.findall(
-        r"^\| (\S+/\S+) \| (.+?) \| (.+?) \| \d+ \|$", listing, re.M
-    ):
+    found: dict[str, Clip] = {}
+    for line in (s.strip() for s in listing.splitlines()):
+        if not line.startswith("|") or re.fullmatch(r"\|[\s:|-]+|\| *Clip *\|.*", line):
+            continue
+        cells = re.fullmatch(
+            r"\| *([\w-]+(?:/[\w-]+)+) *\| *([^|]+?) *\| *([^|]+?) *\| *\d+ *\|", line
+        )
+        if not cells:
+            sys.exit(f"not a row of clip, voice, script and characters: {line}")
+        clip, voice, script = cells.groups()
         name = clip.replace("/", "_")
-        parts = re.split("([男女])：", script)
-        if len(parts) > 1:
-            said = [(SPEAKERS[m], text) for m, text in zip(parts[1::2], parts[2::2], strict=True)]
-        else:
-            said = [(voice if voice in VOICES else INSTRUCTIONS, script)]
-        lines = [(f"{name}.{i}", who, text) for i, (who, text) in enumerate(said, 1)]
-        found.append((f"{FOLDER}/{name}.mp4", script, lines))
-    return found
+        file = f"{FOLDER}/{name}.mp4"
+        if file in found:
+            sys.exit(f"{clip}: twice in the list")
+        lines = [
+            (f"{name}.{i}.{digest(who, text)}", who, text)
+            for i, (who, text) in enumerate(said(clip, voice, script), 1)
+        ]
+        found[file] = (file, script, lines)
+    return list(found.values())
+
+
+def said(clip: str, voice: str, script: str) -> list[tuple[str, str]]:
+    """(voice, text) of each line of a script."""
+    parts = re.split("([男女])：", script)
+    if len(parts) == 1:
+        if voice == INSTRUCTION_VOICE:
+            return [(INSTRUCTIONS, script)]
+        if voice not in VOICES:
+            sys.exit(f"{clip}: unknown voice {voice}")
+        return [(voice, script)]
+    if parts[0].strip():
+        sys.exit(f"{clip}: text before the first speaker: {parts[0]}")
+    lines = [(SPEAKERS[m], text) for m, text in zip(parts[1::2], parts[2::2], strict=True)]
+    wanted = "+".join(dict.fromkeys(who for who, _ in lines))
+    if voice != wanted:
+        sys.exit(f"{clip}: the voice of this script is {wanted}, not {voice}")
+    return lines
+
+
+def digest(who: str, text: str) -> str:
+    return hashlib.sha256(f"{who}|{text}".encode()).hexdigest()[:8]
 
 
 def takes(folder: Path, key: str) -> list[Path]:
@@ -82,6 +114,18 @@ def decode(path: Path) -> Samples:
     return np.concatenate(parts).astype(float)
 
 
+def kept(first: float, last: float) -> tuple[float, float, float]:
+    """For speech from first to last: where the cut starts and ends, and the quiet to put in
+    front of it."""
+    return max(0.0, first - BEFORE), last + AFTER, max(0.0, LEAD - first)
+
+
+def gap(tail: float, head: float) -> float:
+    """The quiet to add between a line that ends in tail seconds of it and one that starts with
+    head."""
+    return max(0.0, PAUSE - tail - head)
+
+
 def trimmed(x: Samples) -> Samples:
     """One line: its sound with a little round it, levelled."""
     import numpy as np
@@ -89,11 +133,9 @@ def trimmed(x: Samples) -> Samples:
     import audio_cut as C  # it needs numpy, which CI has not
 
     runs = C.bursts(x, RATE)
-    first, last = runs[0][0], runs[-1][1]
-    cut = x[max(0, int((first - BEFORE) * RATE)) : int((last + AFTER) * RATE)].copy()
-    y = C.levelled(cut, RATE)
-    quiet = np.zeros(max(0, int((LEAD - first) * RATE)))
-    return np.concatenate([quiet, y])
+    start, end, quiet = kept(runs[0][0], runs[-1][1])
+    y = C.levelled(x[int(start * RATE) : int(end * RATE)].copy(), RATE)
+    return np.concatenate([np.zeros(int(quiet * RATE)), y])
 
 
 def joined(lines: list[Samples]) -> Samples:
@@ -106,8 +148,7 @@ def joined(lines: list[Samples]) -> Samples:
     for line in lines[1:]:
         tail = len(out) / RATE - C.bursts(out, RATE)[-1][1]
         head = C.bursts(line, RATE)[0][0]
-        gap = np.zeros(max(0, int((PAUSE - tail - head) * RATE)))
-        out = np.concatenate([out, gap, line])
+        out = np.concatenate([out, np.zeros(int(gap(tail, head) * RATE)), line])
     return out
 
 
@@ -150,34 +191,43 @@ def row(file: str, script: str, lines: list[Line]) -> str:
     return f"| `{file}` | {voices} | {script} | HSK mock papers |"
 
 
-def build(clips: list[Clip], folder: Path) -> int:
-    listener = A.Listener()
-    reading = A.pinyin_reading()
+def build(clips: list[Clip], folder: Path, listener: Any, reading: A.Reading) -> int:
     record = folder / "heard.json"
-    heard: dict[str, list[str]] = (
+    heard: dict[str, list[str]] = (  # by the hash of the take's file
         json.loads(record.read_text(encoding="utf-8")) if record.is_file() else {}
     )
     picks_file = folder / "picks.json"
     picks = json.loads(picks_file.read_text(encoding="utf-8")) if picks_file.is_file() else {}
+    # every take and pick is looked for before the first clip is written
+    found: dict[str, dict[int, Path]] = {}
+    for _, _, lines in clips:
+        for key, _, text in lines:
+            found[key] = {int(p.stem.rsplit(".", 1)[1]): p for p in takes(folder, key)}
+            if not found[key]:
+                sys.exit(f"{key} {text}: no take")
+            if key in picks and picks[key] not in found[key]:
+                sys.exit(f"{key}: picks.json names take {picks[key]}, which is not there")
     doubtful = []
     for file, _, lines in clips:
-        said = []
+        parts = []
         for key, _, text in lines:
-            found = {int(p.stem.rsplit(".", 1)[1]): p for p in takes(folder, key)}
-            if not found:
-                sys.exit(f"{key}: no take")
-            for path in found.values():
-                if path.name not in heard:
-                    heard[path.name] = listener.transcripts(listener.samples(path))
-            own = {n: heard[p.name] for n, p in found.items()}
+            own = {}
+            for n, path in found[key].items():
+                content = hashlib.sha256(path.read_bytes()).hexdigest()
+                if content not in heard:
+                    heard[content] = listener.transcripts(listener.samples(path))
+                own[n] = heard[content]
             n, agreed = choose(text, own, reading)
             if key in picks:
                 n = picks[key]
             elif agreed < 2:
                 doubtful.append(f"{key} {text} take {n}: {own}")
-            said.append(trimmed(decode(found[n])))
-            print(f"{key}: take {n} of {len(found)}, {text} heard {own[n]}", flush=True)
-        encode(joined(said), A.AUDIO / file)
+            parts.append(trimmed(decode(found[key][n])))
+            print(f"{key}: take {n} of {len(found[key])}, {text} heard {own[n]}", flush=True)
+        target = A.AUDIO / file
+        whole = target.with_suffix(".tmp")
+        encode(joined(parts), whole)
+        whole.replace(target)
         record.write_text(json.dumps(heard, ensure_ascii=False), encoding="utf-8")
     listed = W.recordings(A.AUDIO)
     for file, script, lines in clips:
@@ -195,7 +245,7 @@ def main(args: list[str]) -> int:
     if not clips:
         sys.exit(f"{listing}: no clip in it")
     if command == "build":
-        return build(clips, folder)
+        return build(clips, folder, A.Listener(), A.pinyin_reading())
     for _, _, lines in clips:
         for key, who, text in lines:
             if not takes(folder, key):
