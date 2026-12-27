@@ -63,10 +63,10 @@ const sections = [
   }),
   section("/test", async () => {
     const feature = await import("./features/testme/routes");
-    const { mockRoutes } = await import("./features/mock/routes");
-    const { ComingLater, SpeakingLater } = feature;
+    const { mockRoutes, MockTab } = await import("./features/mock/routes");
+    const { SpeakingLater } = feature;
     return [
-      ...feature.testmeRoutes({ Mock: ComingLater, Speaking: SpeakingLater }),
+      ...feature.testmeRoutes({ Mock: MockTab, Speaking: SpeakingLater }),
       ...mockRoutes,
     ];
   }),

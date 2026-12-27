@@ -8,7 +8,7 @@ const Note = ({ text }: { text: string }) => (
   </section>
 );
 
-// The Mock tab, until its feature brings it.
+// Stands for the Mock tab, another feature's, in this one's tests.
 export const ComingLater = () => <Note text={COMING_LATER} />;
 
 // The Speaking tab, until then.
