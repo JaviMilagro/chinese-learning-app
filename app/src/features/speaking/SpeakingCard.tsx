@@ -69,6 +69,9 @@ export function SpeakingCard({
   const actions = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
+    // Not from under the fingers of a learner typing notes: the next Space
+    // would press the button.
+    if (document.activeElement instanceof HTMLTextAreaElement) return;
     if (state.phase === "recording" || state.phase === "done")
       actions.current?.querySelector("button")?.focus();
   }, [state.phase]);
