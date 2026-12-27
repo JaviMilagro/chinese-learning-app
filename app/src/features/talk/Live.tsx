@@ -1,8 +1,9 @@
-// The talk itself (docs/talk-to-me.md §4.2): 小雅, what is said, Mute and End.
+// The talk itself (docs/talk-to-me.md §4.2): 小雅, what is said with its pinyin,
+// Mute and End.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
-import { useProfile, useTalkHelp } from "../../data/functions";
+import { useProfile, useTalkHelp, useTalkPinyin } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { byId } from "../../lib/levels";
 import { Button } from "../../ui/Button";
@@ -16,7 +17,8 @@ import { useLoaded } from "../../ui/WhenRead";
 import { englishHelp } from "./englishHelp";
 import styles from "./live.module.css";
 import { wasTapped } from "./tap";
-import { topicsOf } from "./topics";
+import { openerOf, topicsOf, type Line } from "./topics";
+import { usePinyin } from "./usePinyin";
 import { useTalk, type Phase, type TalkStart } from "./useTalk";
 
 // What the line under the orb says once it is not a matter of who speaks.
@@ -33,21 +35,33 @@ function Talk({
   onLeave,
   onAgain,
   title,
+  content,
+  withPinyin,
   ...start
 }: TalkStart & {
+  // Whether pinyin shows until the learner picks.
+  withPinyin: boolean;
   title: string;
+  // The lines whose pinyin the content has.
+  content: readonly Line[];
   onLeave: () => void;
   onAgain: () => void;
 }) {
-  const { phase, turns, speaking, muted, toggleMute } = useTalk(start);
+  const { phase, turns, speaking, muted, session, toggleMute } = useTalk(start);
+  const [kept, keep] = useTalkPinyin();
+  // Picked in this talk, and so held even where the device refuses to keep it.
+  const [picked, setPicked] = useState<"on" | "off">();
+  const shown = (picked ?? kept ?? (withPinyin ? "on" : "off")) === "on";
+  const pinyin = usePinyin(session, turns, shown, content);
   // A file of the app could not be fetched: the app offers Reload, and asking
   // again would fail the same way.
   const stale = useStale();
   // The newest turn in view. Only the list moves: the page stays put.
   const list = useRef<HTMLOListElement>(null);
+  // Also as pinyin arrives, which makes what is said higher.
   useEffect(() => {
     if (list.current) list.current.scrollTop = list.current.scrollHeight;
-  }, [turns]);
+  }, [turns, shown, pinyin.answers]);
   // Muted is said over who speaks: it is what the learner can change.
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
   const who = muted ? "Muted" : listening;
@@ -60,6 +74,20 @@ function Talk({
         title={title}
         backLabel="Back to Talk To Me"
         onBack={onLeave}
+        trailing={
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-pressed={shown}
+            onClick={() => {
+              const next = shown ? "off" : "on";
+              setPicked(next);
+              keep(next).catch(() => undefined);
+            }}
+          >
+            Pinyin
+          </button>
+        }
       />
       <div className={styles.orb}>
         <NeuralOrb
@@ -88,6 +116,11 @@ function Talk({
               {turn.speaker === "agent" ? "小雅: " : "You: "}
             </span>
             <span lang="zh-CN">{turn.zh}</span>
+            {pinyin.of(turn.zh) && (
+              <span lang="zh-Latn" className={styles.pinyin}>
+                {pinyin.of(turn.zh)}
+              </span>
+            )}
           </li>
         ))}
       </ol>
@@ -152,8 +185,15 @@ function Call() {
       [level],
     ),
   );
+  const opener = useLoaded(
+    useCallback(
+      () => (level ? openerOf(level) : Promise.resolve(undefined)),
+      [level],
+    ),
+  );
+  const [content, setContent] = useState<readonly Line[]>();
   // The kept English help is read with the profile, which gives the level.
-  if (!start && level && topics !== undefined) {
+  if (!start && level && topics !== undefined && opener !== undefined) {
     const asked = params.get("topic");
     // A topic that is not the level's is a free chat (talk-to-me.md §4.1). With
     // no list to look in, the server is the one to say.
@@ -163,6 +203,12 @@ function Call() {
       topicId: known ? asked : null,
       englishHelp: englishHelp(level, kept),
     });
+    // Fixed with the talk, so that the same list stands through it.
+    const about =
+      topics === "failed" ? undefined : topics.find(({ id }) => id === asked);
+    const first =
+      about?.firstMessage ?? (opener === "failed" ? undefined : opener);
+    setContent(first ? [first] : []);
   }
   const topic =
     topics === "failed"
@@ -170,10 +216,13 @@ function Call() {
       : topics?.find(({ id }) => id === start?.topicId);
   return (
     <SectionBackground section="talk">
-      {start ? (
+      {start && content ? (
         <Talk
           key={attempt}
           {...start}
+          content={content}
+          // Up to HSK 4, by the learner's own level (talk-to-me.md §5.1).
+          withPinyin={(profile?.hskLevel ?? 1) <= 4}
           title={
             topic
               ? `${topic.title} · ${topic.hanzi}`

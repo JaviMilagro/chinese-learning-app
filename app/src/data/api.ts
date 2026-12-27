@@ -70,6 +70,9 @@ export const api = {
     id: string,
     body: Routes["POST /talk/sessions/{id}/finish"]["body"],
   ) => call("POST /talk/sessions/{id}/finish", { path: { id }, body }, 120_000),
+  // The pinyin of one turn of the talk under way.
+  pinyinOf: (id: string, text: string) =>
+    call("POST /talk/sessions/{id}/pinyin", { path: { id }, body: { text } }),
   // The words of one spoken answer. `signal` gives up on it.
   transcribe: async (audio: Blob, signal: AbortSignal) => {
     const heard: unknown = await call(

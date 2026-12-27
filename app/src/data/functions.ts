@@ -74,6 +74,17 @@ export function useTalkHelp() {
   return [useView().talkHelp, saveTalkHelp] as const;
 }
 
+const saveTalkPinyin = async (shown: "on" | "off") => {
+  const learner = await currentLearner();
+  await learner.setTalkPinyin(shown);
+};
+
+// Whether this learner shows pinyin in a talk, "on" or "off", kept like the
+// English help.
+export function useTalkPinyin() {
+  return [useView().talkPinyin, saveTalkPinyin] as const;
+}
+
 // The talks whose finish the server has not answered yet, kept on this device
 // alone. `setTalk` keeps one as given, or takes it away with null.
 export async function openTalks() {

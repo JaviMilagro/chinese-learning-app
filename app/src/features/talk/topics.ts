@@ -6,6 +6,13 @@ export interface Topic {
   hanzi: string;
   pinyin: string;
   scene: string;
+  // 小雅's first line in a talk about it.
+  firstMessage: Line;
+}
+
+export interface Line {
+  hanzi: string;
+  pinyin: string;
 }
 
 const FILES = import.meta.glob<readonly Topic[]>(
@@ -13,11 +20,20 @@ const FILES = import.meta.glob<readonly Topic[]>(
   { import: "topics" },
 );
 
-export function topicsOf(level: number): Promise<readonly Topic[]> {
-  const file = Object.entries(FILES).find(([path]) =>
+// 小雅's first line in a free talk.
+const OPENERS = import.meta.glob<Line>(
+  "../../../../data/content/talk/hsk*.json",
+  { import: "opener" },
+);
+
+function fileOf<T>(files: Record<string, () => Promise<T>>, level: number) {
+  const file = Object.entries(files).find(([path]) =>
     path.endsWith(`/hsk${String(level)}.json`),
   );
   return file
     ? file[1]()
     : Promise.reject(new Error(`No topics for HSK level ${String(level)}`));
 }
+
+export const topicsOf = (level: number) => fileOf(FILES, level);
+export const openerOf = (level: number) => fileOf(OPENERS, level);

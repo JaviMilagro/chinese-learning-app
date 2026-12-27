@@ -1,4 +1,4 @@
-"""POST /talk/sessions and POST /talk/sessions/{id}/finish (docs/contracts/api.md)."""
+"""The routes of Talk To Me under /talk/sessions (docs/contracts/api.md)."""
 
 from typing import Annotated, Literal
 from uuid import UUID
@@ -8,7 +8,7 @@ from pydantic import AfterValidator, BaseModel, Field
 
 from app.auth import UserId
 from app.services import feedback as coaching
-from app.services import talk
+from app.services import pinyin, talk
 from app.services.claude import Claude
 from app.services.elevenlabs import Voice
 from app.services.replies import without_nul
@@ -66,6 +66,14 @@ class TalkFinish(BaseModel):
     signals: Signals = Signals()
 
 
+class PinyinAsked(BaseModel):
+    text: Annotated[Text, Field(min_length=1, max_length=500)]
+
+
+class Pinyin(BaseModel):
+    pinyin: str
+
+
 class TalkFinished(BaseModel):
     feedback: coaching.ConversationFeedback | None = None
     # Why there is none: fewer than two turns of the learner's, or the day's feedbacks are used.
@@ -100,3 +108,9 @@ def finish_talk(
         return TalkFinished(reason="too_short")
     made = coaching.of_talk(db, settings, claude, user, row, body.signals.model_dump())
     return TalkFinished(feedback=made, reason=None if made else "cap_reached")
+
+
+@router.post("/talk/sessions/{id}/pinyin")
+def pinyin_of_turn(id: UUID, body: PinyinAsked, user: UserId, db: Database) -> Pinyin:
+    talk.under_way(db, user, id)
+    return Pinyin(pinyin=pinyin.of(body.text))

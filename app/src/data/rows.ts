@@ -238,6 +238,8 @@ export interface View {
   exam: string | null | undefined;
   // The English help picked for Talk To Me (null: none). The same.
   talkHelp: string | null | undefined;
+  // Whether that call shows pinyin, "on" or "off" (null: not picked). The same.
+  talkPinyin: string | null | undefined;
   // Writes the server refused and the learner has not dismissed.
   refused: readonly Refused[];
 }
@@ -251,6 +253,7 @@ export const EMPTY_VIEW: View = {
   waitingMocks: undefined,
   exam: undefined,
   talkHelp: undefined,
+  talkPinyin: undefined,
   refused: [],
 };
 
@@ -267,7 +270,7 @@ export function viewOf(
     submissions?: SubmissionRow[];
   },
   unsent: readonly Write[],
-): Omit<View, "refused" | "exam" | "talkHelp"> {
+): Omit<View, "refused" | "exam" | "talkHelp" | "talkPinyin"> {
   let profile = saved.profile === undefined ? saved.first : saved.profile;
   const rows = new Map(saved.rows.map((r) => [`${r.kind} ${r.item_key}`, r]));
 

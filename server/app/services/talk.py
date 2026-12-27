@@ -3,6 +3,9 @@
 import json
 import logging
 import random
+import threading
+import time
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -30,6 +33,13 @@ TOO_LONG = timedelta(days=1)
 # How many of a learner's other talks one request tidies at ElevenLabs.
 FEW = 3
 TABLE = "talk_sessions"
+
+# The pinyin of turns: how long after its start a talk is still under way, and how many a learner is given a minute.
+UNDER_WAY = timedelta(minutes=15)
+PINYIN_A_MINUTE = 60
+# When each learner's last requests for pinyin came. Held by this process alone, and lost with it.
+_asked: dict[UUID, deque[float]] = {}
+_asking = threading.Lock()
 
 # docs/talk-to-me.md §5.1, for the levels with content.
 ADAPTATION: dict[int, tuple[float, str, str]] = {
@@ -262,6 +272,26 @@ def finish(
             raise ProviderError
     _delete_calls(db, voice, row)
     return row
+
+
+def under_way(db: Supabase, user: UUID, session: UUID) -> None:
+    """Refuses unless the learner's talk is under way and they may ask one more thing of it this minute."""
+    row = _talk_of(db, session)
+    if row is None or row["user_id"] != str(user):
+        raise ApiError(Code.NOT_FOUND)
+    if row["duration_seconds"] is not None or datetime.now(UTC) - datetime.fromisoformat(row["started_at"]) > UNDER_WAY:
+        raise ApiError(Code.CONFLICT)
+    now = time.monotonic()
+    with _asking:
+        # Those who have asked nothing for a minute are forgotten.
+        for other in [each for each, times in _asked.items() if now - times[-1] >= 60]:
+            del _asked[other]
+        times = _asked.setdefault(user, deque())
+        while times and now - times[0] >= 60:
+            times.popleft()
+        if len(times) >= PINYIN_A_MINUTE:
+            raise ApiError(Code.CAP_REACHED)
+        times.append(now)
 
 
 def _old(row: dict[str, Any]) -> bool:
