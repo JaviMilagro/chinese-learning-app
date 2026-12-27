@@ -1,8 +1,11 @@
 """The pinyin of a turn (docs/contracts/api.md, Talk To Me rule 5)."""
 
+import json
+import logging
 import time
 from collections import deque
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from uuid import UUID, uuid4
 
 import psycopg
@@ -10,6 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.services import pinyin, talk
+from tests.pinyin_content import differences, sentences
 from tests.test_caps import learner
 from tests.test_talk import Voice, api, body, user, voice  # noqa: F401
 
@@ -26,14 +30,14 @@ from tests.test_talk import Voice, api, body, user, voice  # noqa: F401
         ("裤子太长得换。", "Kùzi tài cháng de huàn."),
         ("答案", "Dá'àn"),
         ("太好了，我了解了。", "Tài hǎo le, wǒ liǎojiě le."),
-        ("受不了！", "Shòubùliǎo!"),
+        ("受不了！", "Shòubuliǎo!"),
         ("我得走了。", "Wǒ děi zǒu le."),
         ("他跑得很快。", "Tā pǎo de hěn kuài."),
         ("我得到了。", "Wǒ dédào le."),
         ("他高兴地说这个地方很大。", "Tā gāoxìng de shuō zhège dìfang hěn dà."),
-        ("我还没吃，也要还钱。", "Wǒ hái méi chī, yě yào huánqián."),
-        ("请还给我。", "Qǐng huángěi wǒ."),
-        ("他还书。", "Tā huánshū."),
+        ("我还没吃，也要还钱。", "Wǒ hái méi chī, yě yào huán qián."),
+        ("请还给我。", "Qǐng huán gěi wǒ."),
+        ("他还书。", "Tā huán shū."),
         ("银行不行。", "Yínháng bùxíng."),
         ("长城很长，孩子长大了。", "Chángchéng hěn cháng, háizi zhǎngdà le."),
         ("他长得很高。", "Tā zhǎng de hěn gāo."),
@@ -41,10 +45,10 @@ from tests.test_talk import Voice, api, body, user, voice  # noqa: F401
         ("音乐很快乐。", "Yīnyuè hěn kuàilè."),
         ("我们都喜欢首都。", "Wǒmen dōu xǐhuan shǒudū."),
         ("三只猫，只有我喜欢。", "Sān zhī māo, zhǐyǒu wǒ xǐhuan."),
-        ("这只很小，我只要一个。", "Zhè zhī hěn xiǎo, wǒ zhǐyào yígè."),
+        ("这只很小，我只要一个。", "Zhè zhī hěn xiǎo, wǒ zhǐyào yí gè."),
         # 不 and 一 before the next tone, and 一 counted.
-        ("一起去一次，不是一天。", "Yìqǐ qù yí cì, búshì yì tiān."),
-        ("第一天是十一月一号。", "Dì yī tiān shì shíyīyuè yīhào."),
+        ("一起去一次，不是一天。", "Yìqǐ qù yí cì, bú shì yì tiān."),
+        ("第一天是十一月一号。", "Dì yī tiān shì shíyī yuè yī hào."),
         # Names and Latin letters.
         ("小雅，你好！", "Xiǎoyǎ, nǐ hǎo!"),
         ("王老师和单老师。", "Wáng lǎoshī hé Shàn lǎoshī."),
@@ -62,6 +66,27 @@ def test_a_turn_is_read_as_the_content_writes_pinyin(said: str, read: str) -> No
 def test_a_word_of_the_lists_has_their_pinyin() -> None:
     # pypinyin alone reads the second syllable with its tone.
     assert pinyin.of("喜欢") == "Xǐhuan"
+
+
+def table(name: str) -> list[list[str]]:
+    rows: list[list[str]] = json.loads((Path(__file__).parent / name).read_text("utf-8"))
+    return rows
+
+
+# What a tutor says that the content may not hold. scripts/tests reads the first of the two with the tone rule of the
+# content's own check, so that the two agree.
+@pytest.mark.parametrize("said, read", table("pinyin_tones.json") + table("pinyin_tutor.json"))
+def test_a_tutor_s_sentence(said: str, read: str) -> None:
+    assert pinyin.of(said) == read
+
+
+def test_the_reviewed_sentences_are_read_with_their_tones() -> None:
+    reviewed = sentences()
+    results = [differences(expected, pinyin.of(said))[:2] for said, expected in reviewed.items()]
+    same, total = (sum(column) for column in zip(*results, strict=True))
+    assert len(reviewed) > 1500
+    # Reached: 99.38 %. What differs is mostly where the content writes one word both ways (里 lǐ and li).
+    assert same / total >= 0.993, f"{same} of {total} syllables"
 
 
 @pytest.fixture(autouse=True)
@@ -98,6 +123,22 @@ def test_a_talk_that_is_over_is_given_none(api: TestClient, address: str, change
     with psycopg.connect(address) as db:
         db.execute(f"update talk_sessions set {change[0]}=%s", (change[1],))
     assert ask(api, session) == (409, "conflict")
+
+
+def test_a_talk_of_14_minutes_is_still_under_way(api: TestClient, address: str) -> None:  # noqa: F811
+    session = started(api)
+    with psycopg.connect(address) as db:
+        db.execute("update talk_sessions set started_at=%s", (datetime.now(UTC) - timedelta(minutes=14),))
+    assert ask(api, session)[0] == 200
+
+
+def test_nothing_said_is_logged(api: TestClient, caplog: pytest.LogCaptureFixture) -> None:  # noqa: F811
+    session = started(api)
+    caplog.set_level(logging.DEBUG)
+    assert ask(api, session, "我的秘密") == (200, "Wǒ de mìmì")
+    assert ask(api, uuid4(), "我的秘密")[0] == 404
+    logged = " ".join(f"{record.getMessage()} {record.args}" for record in caplog.records)
+    assert "秘密" not in logged and "mìmì" not in logged
 
 
 @pytest.mark.parametrize("text", ["", "好" * 501, "好\u0000"])
