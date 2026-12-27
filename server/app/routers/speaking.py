@@ -55,7 +55,19 @@ class Transcription(BaseModel):
     uncertain: list[str]
 
 
-@router.post("/speaking/transcribe")
+@router.post(
+    "/speaking/transcribe",
+    # The body is read from the request, so it is named here for the app's types.
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                media_type: {"schema": {"type": "string", "contentMediaType": "application/octet-stream"}}
+                for media_type in RECORDING_TYPES
+            },
+        }
+    },
+)
 def transcribe(
     body: Annotated[Recording, Depends(recording)],
     user: UserId,
