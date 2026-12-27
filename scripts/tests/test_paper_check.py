@@ -38,11 +38,9 @@ def sections(level: int, length: str = "mini") -> Any:
 def test_the_example_paper_passes_every_rule(tmp_path: Path) -> None:
     content = tmp_path / "content"
     shutil.copytree(C.ROOT / "data" / "content", content)
-    # its instructions have no recording yet, which a paper in content/ may not ship without
-    (content / "exam-instructions.json").unlink()
     (content / "exams").mkdir(exist_ok=True)
     shutil.copy(FIXTURES / f"{FORM}.json", content / NAME)
-    expected = {n: c for n, c in C.EXPECTED.items() if n != "exam-instructions.json"}
+    expected = dict(C.EXPECTED)
     expected[NAME] = C.size(load(f"{FORM}.json"))
     # the one exception: its pictures stand in from writing/, a real paper's are under exams/
     assert all("under exams/" in e for e in C.check(content, expected=expected).errors)
@@ -136,6 +134,11 @@ BROKEN: list[tuple[str, Change, str]] = [
     ("a question asked twice", lambda d: stim(d, "L3/s1")["audio"].update(
         script=DIALOGUE + "问：他们几点见？", voices=["yun", "zen", "nostos"]), "plays twice"),
     ("an order broken", swap("L1/1", "L1/2"), f"{FORM}/L1/1: items stand"),
+    ("a number in two words", lambda d: of(d, "R4/1")["prompt"].update(tokensWithPinyin=[
+        {"hanzi": "十", "pinyin": "shí"}, {"hanzi": "二", "pinyin": "èr"}]), "十二 is one number"),
+    ("men apart", lambda d: of(d, "R4/1")["prompt"].update(tokensWithPinyin=[
+        {"hanzi": "学生", "pinyin": "xuéshēng"}, {"hanzi": "们", "pinyin": "men"}]),
+     "学生们 is one"),
 ]  # fmt: skip
 
 
@@ -149,10 +152,17 @@ def test_a_broken_paper_fails(change: Change, message: str) -> None:
 
 def test_a_dialogue_in_one_voice_lists_it_once() -> None:
     doc = load(f"{FORM}.json")
+    audio = of(doc, "L2/1")["audio"]  # one of the named exceptions, P.ONE_VOICE
+    audio.update(script="女：明天见。女：好啊。", voices=["yun"])
+    assert P.paper(doc, sections(2)) == []
+
+
+def test_a_dialogue_is_a_man_and_a_woman() -> None:
+    doc = load(f"{FORM}.json")
     audio = stim(doc, "L3/s1")["audio"]
     assert audio["script"] == DIALOGUE
     audio.update(script="女：明天见。女：好啊。", voices=["yun"])
-    assert P.paper(doc, sections(2)) == []
+    assert any("a man and a woman" in e for e in P.paper(doc, sections(2)))
 
 
 def quiz_with(hanzi: str) -> dict[str, Any]:
@@ -160,14 +170,81 @@ def quiz_with(hanzi: str) -> dict[str, Any]:
     return {"quiz/hsk2.json": {"stimuli": [passage], "items": []}}
 
 
+@pytest.mark.parametrize("said,found", [("明天见面", 0), ("明天再见面", 0), ("明天早上见面", 1)])
+def test_a_sentence_counts_from_six_characters(said: str, found: int) -> None:
+    doc = load(f"{FORM}.json")
+    stim(doc, "L1/s1")["audio"]["script"] = said + "。"
+    assert len(P.repeats({"a": doc}, quiz_with(said + "。"))) == found
+
+
+@pytest.mark.parametrize("apart", ["Sān shí kuài.", "Shí èr diǎn.", "Háizi men hǎo."])
+def test_running_pinyin_keeps_numbers_and_men_together(apart: str) -> None:
+    doc = load(f"{FORM}.json")
+    of(doc, "R4/1")["review"]["transcriptPinyin"] = apart
+    assert any("written apart" in e for e in P.paper(doc, sections(2)))
+    doc = load(f"{FORM}.json")
+    of(doc, "L3/1")["options"][0]["pinyin"] = apart
+    assert any("written apart" in e for e in P.paper(doc, sections(2)))
+
+
+def test_a_sentence_printed_in_an_option_is_read() -> None:
+    doc = load(f"{FORM}.json")
+    of(doc, "L3/1")["options"][0]["word"] = "明天早上见面"
+    assert P.repeats({"a": doc}, quiz_with("明天早上见面。")) == [
+        "a: 明天早上见面 is in quiz/hsk2.json already"
+    ]
+
+
+def test_a_paper_of_no_known_shape_is_a_fault(tmp_path: Path) -> None:
+    content, drafts = tmp_path / "content", tmp_path / "drafts"
+    (drafts / "exams").mkdir(parents=True)
+    content.mkdir()
+    shutil.copy(C.ROOT / "data/content/exam-formats.json", content)
+    doc = load(f"{FORM}.json") | {"level": 7}
+    (drafts / NAME).write_text(json.dumps(doc), encoding="utf-8")
+    assert P.check(content, drafts) == [
+        f"drafts/{NAME}: exam-formats.json has no mini paper of level 7"
+    ]
+
+
+def test_broken_formats_end_in_an_error_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    content = tmp_path / "content"
+    shutil.copytree(C.ROOT / "data" / "content", content)
+    (content / "exam-formats.json").write_text("{", encoding="utf-8")
+    (tmp_path / "drafts" / "exams").mkdir(parents=True)
+    shutil.copy(FIXTURES / f"{FORM}.json", tmp_path / "drafts" / NAME)
+    assert C.main([str(content)]) == 1
+    assert "exam-formats.json: " in capsys.readouterr().out
+
+
+def test_every_clip_of_r11_is_read_by_yun() -> None:
+    readers = C.Checker(C.ROOT / "assets", C.word_lists()).readers
+    of_r11 = [voices for name, voices in readers.items() if name.startswith("r11/")]
+    assert of_r11 and all(voices == ["yun"] for voices in of_r11)
+
+
+@pytest.mark.parametrize("voice,found", [("nostos", 0), ("yun", 1)])
+def test_nostos_reads_the_instructions(tmp_path: Path, voice: str, found: int) -> None:
+    check = C.Checker(tmp_path / "assets", C.word_lists())
+    doc = copy.deepcopy(INSTRUCTIONS)
+    line = doc["listening"][0]
+    line["path"] = "exams/one.mp4"
+    check.recorded[line["path"]] = {line["script"]}
+    check.readers[line["path"]] = [voice]
+    check.exam_instructions(doc, "")
+    assert len(check.errors) == found, check.errors
+
+
 def test_a_paper_repeats_no_quiz_and_no_paper() -> None:
     doc, other = load(f"{FORM}.json"), load(f"{FORM}.json")
     assert P.repeats({"a": doc}, {}) == []
     assert P.repeats({"a": doc}, quiz_with("好的。他每天在家。")) == []  # under six characters
-    said = P.repeats({"a": doc}, quiz_with("别看手机了，快睡觉吧！"))
-    assert said == ["a: 别看手机了快睡觉吧 is in quiz/hsk2.json already"]
+    said = P.repeats({"a": doc}, quiz_with("不要看手机了，快睡觉吧！"))
+    assert said == ["a: 不要看手机了快睡觉吧 is in quiz/hsk2.json already"]
     both = P.repeats({"a": doc, "b": other}, {})
-    assert any("b: 别看手机了快睡觉吧 is in a already" in e for e in both)
+    assert any("b: 不要看手机了快睡觉吧 is in a already" in e for e in both)
     assert any("b: writing/task-07.webp is shown in a already" in e for e in both)
 
 
@@ -224,6 +301,61 @@ def test_within_one_paper_nothing_comes_twice() -> None:
         "a: 每天晚上睡觉前他都喜欢看书 comes twice in this paper",
         f"a: {picture} comes twice in this paper",
     ]
+
+
+def test_two_pictures_are_not_described_alike() -> None:
+    doc, other = load(f"{FORM}.json"), load(f"{FORM}.json")
+    text = json.dumps(other, ensure_ascii=False).replace("writing/", "other/")
+    said = P.repeats({"a": doc, "b": json.loads(text)}, {})
+    assert any("describes a picture of a too" in e for e in said)
+
+
+def test_the_spares_are_not_all_at_one_letter() -> None:
+    doc = load(f"{FORM}.json")
+    for s in doc["stimuli"]:
+        for entry in s["bank"] or []:
+            entry["isSpare"] = entry["letter"] == "D"
+    assert any("every bank leaves D unused" in e for e in P.paper(doc, sections(2)))
+
+
+@pytest.mark.parametrize(
+    "keys,found",
+    [("AAAA", 1), ("CABABA", 1), ("BACBA", 1), ("BCABCABCAB", 1), ("BACCAB", 0), ("ABCD", 0)],
+)
+def test_the_right_letters_run_in_no_pattern(keys: str, found: int) -> None:
+    doc = load(f"{FORM}.json")
+    doc["items"] = [
+        doc["items"][0] | {"itemNumber": n, "answer": {"correctKey": k}} for n, k in enumerate(keys)
+    ]
+    assert bool(P._pattern(P._keys(doc)[doc["items"][0]["part"]])) == bool(found)
+
+
+def test_two_papers_of_a_level_do_not_share_their_letters() -> None:
+    doc = load(f"{FORM}.json")
+    first = doc["items"][0]
+    doc["items"] = [first | {"answer": {"correctKey": k}} for k in "BACC"]
+    assert any("has the letters BACC, as in a" in e for e in P._alike({"a": doc, "b": doc}))
+    assert not list(P._alike({"a": doc, "b": doc | {"level": 3, "stimuli": []}}))
+
+
+def test_a_paper_with_patterned_letters_is_a_fault() -> None:
+    doc = load(f"{FORM}.json")
+    for item in doc["items"]:
+        if item["part"] == "L3":
+            item["answer"]["correctKey"] = "A"
+    part = [i for i in doc["items"] if i["part"] == "L3"]
+    doc["items"] += [part[-1] | {"itemId": f"{FORM}/L3/{n}"} for n in (8, 9)]
+    assert any("run in a pattern: AAAA" in e for e in P.paper(doc, sections(2)))
+
+
+def test_the_check_of_all_papers_compares_their_letters(tmp_path: Path) -> None:
+    content = tmp_path / "content"
+    (content / "exams").mkdir(parents=True)
+    shutil.copy(C.ROOT / "data" / "content" / "exam-formats.json", content)
+    for name in ("a.json", "b.json"):
+        shutil.copy(FIXTURES / f"{FORM}.json", content / "exams" / name)
+    said = P.check(content, tmp_path / "drafts")
+    assert any("exams/b.json" in e and "has the letters" in e for e in said)
 
 
 def test_one_run_reports_the_faults_of_every_kind(
@@ -353,6 +485,9 @@ def test_the_command_runs_the_rules_of_a_paper(
 INSTRUCTIONS = json.loads(
     (C.ROOT / "data/content/exam-instructions.json").read_text(encoding="utf-8")
 )
+# the tests below give a line its recording themselves
+for said in INSTRUCTIONS["listening"]:
+    said["path"] = None
 
 
 @pytest.mark.parametrize(

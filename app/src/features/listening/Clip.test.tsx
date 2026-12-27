@@ -36,7 +36,10 @@ test("opens with the text hidden and the clip fetched", async () => {
   expect(screen.getByText("LISTEN · HSK 1")).toBeInTheDocument();
   expect(screen.getByText("Transcript hidden")).toBeInTheDocument();
   expect(screen.queryByText(first().zh)).toBeNull();
-  expect(prefetched).toHaveBeenCalledWith(recordingsOf(rest ? [rest] : []));
+  // An effect of the screen: it may run after the screen is there.
+  await vi.waitFor(() => {
+    expect(prefetched).toHaveBeenCalledWith(recordingsOf(rest ? [rest] : []));
+  });
 });
 
 test("the text comes one layer at a time", async () => {

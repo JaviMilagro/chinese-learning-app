@@ -1,6 +1,7 @@
 // A question of a matching part: its sentence, then the bank it shares with its
 // neighbours, whose entries are what one taps.
 
+import { useState } from "react";
 import type { TestItem } from "../../lib/content-types";
 import { imageUrl } from "../../lib/media";
 import { Sentence } from "../../ui/Sentence";
@@ -19,6 +20,7 @@ export function Match({
   answers: Readonly<Record<string, string>>;
   onPick: (letter: string | null) => void;
 }) {
+  const [moved, setMoved] = useState("");
   const bank = bankOf(paper, item);
   const pinyin = item.showPinyin === "all";
   const chosen = answers[item.itemId];
@@ -79,14 +81,18 @@ export function Match({
               className={styles.entry}
               aria-label={
                 image
-                  ? `Picture ${letter}${alt ? `. ${alt}` : ""}${says}`
+                  ? `Picture ${letter}${says}${alt ? `. ${alt}` : ""}`
                   : undefined
               }
               aria-pressed={letter === chosen}
               onClick={(event) => {
                 // Not the second tap of a double tap. The one already picked
                 // takes the answer back.
-                if (event.detail < 2) onPick(letter === chosen ? null : letter);
+                if (event.detail >= 2) return;
+                setMoved(
+                  by === undefined ? "" : `Moved from question ${String(by)}`,
+                );
+                onPick(letter === chosen ? null : letter);
               }}
             >
               <span className={styles.letter}>{letter}</span>{" "}
@@ -112,6 +118,10 @@ export function Match({
           );
         })}
       </div>
+      {/* Always there, so that what is put in it is heard. */}
+      <p role="status" className={styles.unseen}>
+        {moved}
+      </p>
     </>
   );
 }

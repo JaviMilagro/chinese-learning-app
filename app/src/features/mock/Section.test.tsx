@@ -1,7 +1,7 @@
 // The break and a section of Reading (docs/test-me.md §6), on a small paper.
 
 import { act, fireEvent, screen } from "@testing-library/react";
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import type { MockForm, MockStimulus } from "../../lib/content-types";
 import { button } from "../../lib/test-media";
 import { SETTLE_MS } from "../../ui/press";
@@ -159,6 +159,59 @@ test("one question to a page: its sentence, and its bank to tap", () => {
   expect(held.current?.answers).toEqual({});
 });
 
+test("a letter of another bank is that bank's own", () => {
+  const other = { ...bankStimulus, stimulusId: "more" };
+  const items = [
+    ...form.items.slice(0, 2),
+    item("R2", 5, "read_word_bank", { stimulusId: "more", prompt: gap }),
+  ];
+  const held = open(
+    reading(),
+    paperOf({ ...form, stimuli: [bankStimulus, other], items }),
+  );
+  fireEvent.click(entry("A"));
+  click("Question 5, part 2");
+  expect(entry("A").textContent).not.toContain("used in");
+  fireEvent.click(entry("A"));
+  expect(Object.values(held.current?.answers ?? {})).toEqual(["A", "A"]);
+});
+
+test("the strip and the page follow to a new page", () => {
+  // jsdom lays nothing out: the current number is said to stand far along.
+  const scrolled = vi.fn();
+  const top = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  Object.defineProperties(HTMLElement.prototype, {
+    offsetLeft: {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.getAttribute("aria-current") ? 500 : 0;
+      },
+    },
+    offsetWidth: { configurable: true, get: () => 40 },
+    scrollLeft: { configurable: true, get: () => 0, set: scrolled },
+  });
+  onTestFinished(() => {
+    for (const name of ["offsetLeft", "offsetWidth", "scrollLeft"])
+      Reflect.deleteProperty(HTMLElement.prototype, name);
+    top.mockRestore();
+  });
+  open(reading());
+  scrolled.mockClear();
+  top.mockClear();
+  click("Question 4, part 3");
+  expect(scrolled).toHaveBeenLastCalledWith(520);
+  expect(top).toHaveBeenCalledWith(0, 0);
+  expect(button("Question 4, part 3").getAttribute("aria-current")).toBe(
+    "page",
+  );
+  expect(button("Question 1, part 2").hasAttribute("aria-current")).toBe(false);
+});
+
+test("the pause after a section the clock ended says so", () => {
+  open({ at: "break", next: "reading", until: null, timeUp: true });
+  expect(screen.getByRole("alert").textContent).toContain("Time’s up");
+});
+
 test("a letter another question has says whose, and moves here", () => {
   const held = open(reading());
   fireEvent.click(entry("A"));
@@ -168,6 +221,17 @@ test("a letter another question has says whose, and moves here", () => {
   expect(entry("A").textContent).not.toContain("yǐjīng");
   fireEvent.click(entry("A"));
   expect(held.current?.answers).toEqual({ [SECOND]: "A" });
+  // Said once, for who cannot see the strip.
+  expect(screen.getByText("Moved from question 1")).not.toBeNull();
+  click("Previous");
+  expect(screen.queryByText(/Moved from/)).toBeNull();
+  // A picture says whose it is in its name.
+  click("Next");
+  fireEvent.click(entry("B"));
+  click("Previous");
+  expect(entry("B").getAttribute("aria-label")).toBe(
+    "Picture B, used in question 2. A cat.",
+  );
 });
 
 test("the second tap of a double tap does not take an answer back", () => {
@@ -185,6 +249,8 @@ test("replies are listed one under another, in a button each", () => {
     }),
   ];
   open(reading(), paperOf({ ...form, stimuli: [replies], items }));
+  // A sentence of the bank is put together from its words.
+  expect(entry("A").textContent).toContain("好的");
   expect(entry("A").textContent).toContain("hǎo de");
   expect(entry("A").querySelector("p")).toBeNull();
 });

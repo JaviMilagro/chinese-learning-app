@@ -193,7 +193,10 @@ test("another level's due clip is that level's", async () => {
 test("the recordings of the level are fetched ahead", async () => {
   await open(1);
   await cards();
-  expect(prefetched).toHaveBeenCalledWith(recordingsOf(clipsOfLevel(1)));
+  // An effect of the screen: it may run after the screen is there.
+  await vi.waitFor(() => {
+    expect(prefetched).toHaveBeenCalledWith(recordingsOf(clipsOfLevel(1)));
+  });
   // The full clip, each line and each spoken question.
   expect(recordingsOf(clipsOfLevel(1))).toHaveLength(3 + 11 + 9);
 });

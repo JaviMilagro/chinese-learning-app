@@ -119,14 +119,27 @@ def test_a_joined_clip_is_stale_when_a_line_changes(change: str, tmp_path: Path)
         ("我们学习汉语", ["我們學習漢語", "我们学习汉语"], True),
         ("B 超", ["超", "超"], False),
         ("。", ["", ""], False),
+        ("女：你好吗？男：很好。", ["你好吗很好", "你好吗很好"], False),  # not in exams/
+        ("问：你好吗？", ["你好吗", "你好吗"], False),
     ],
 )
 def test_ok(text: str, heard: list[str], ok: bool) -> None:
-    assert A.is_ok([text], heard, READING) is ok
+    assert A.is_ok("w.mp4", [text], heard, READING) is ok
+
+
+@pytest.mark.parametrize(
+    ("text", "heard", "ok"),
+    [
+        ("女：你好吗？男：很好。", "你好吗很好", True),
+        ("问：你好吗？", "你好吗", False),  # 问： is said
+    ],
+)
+def test_ok_in_an_exam(text: str, heard: str, ok: bool) -> None:
+    assert A.is_ok("exams/x.mp4", [text], [heard, heard], READING) is ok
 
 
 def test_only_one_text_can_be_compared() -> None:
-    assert not A.is_ok(["好", "号"], ["好", "好"], READING)
+    assert not A.is_ok("w.mp4", ["好", "号"], ["好", "好"], READING)
 
 
 class Listener:

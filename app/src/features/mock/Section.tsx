@@ -213,6 +213,8 @@ export function Section({
         />
       ) : isMatching(first) ? (
         <Match
+          // What was said of one question is not said of the next.
+          key={first.itemId}
           paper={paper}
           item={first}
           answers={session.answers}

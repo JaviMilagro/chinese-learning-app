@@ -80,7 +80,7 @@ export function answer(
   // In a matching part of Reading, and in Writing's component question, a
   // letter answers one question: it leaves the one that had it.
   const taken =
-    kept && session.stage.at === "work" && item && isMatching(item)
+    kept && item && isMatching(item)
       ? paper.form.items
           .filter(
             (one) =>

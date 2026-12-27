@@ -204,17 +204,19 @@ const pass = async (ms: number) => {
   await idle();
 };
 const sends = () => send.mock.calls.length;
-const emptied = (box: Awaited<ReturnType<typeof outbox>>) =>
+const emptied = (box: Awaited<ReturnType<typeof outbox>>, within?: number) =>
   vi.waitFor(async () => {
     expect(await box.unsent()).toEqual([]);
-  });
+  }, within);
+// For what must happen at once: less than the first retry takes.
+const AT_ONCE_MS = 1000;
 const never: Send = () => new Promise<Answer>(() => undefined);
 
 // None of these calls flush: the outbox has to send by itself.
 test("a write is sent as soon as it is added", async () => {
   const box = await outbox();
   await box.add(write("a"));
-  await emptied(box);
+  await emptied(box, AT_ONCE_MS);
   expect(log).toEqual(["a"]);
 });
 
@@ -224,7 +226,7 @@ test("writes kept from last time are sent on opening", async () => {
   await first.add(write("a"));
   first.close();
   answers = {};
-  await emptied(await outbox());
+  await emptied(await outbox(), AT_ONCE_MS);
 });
 
 test("a retry comes by itself, later each time, up to a cap", async () => {
@@ -438,7 +440,7 @@ test("closing as it opens sends nothing and keeps no lock", async () => {
   const slow = vi.fn<Send>(never);
   (await outbox(slow)).close();
   answers = {};
-  await emptied(await outbox());
+  await emptied(await outbox(), AT_ONCE_MS);
   expect(slow).not.toHaveBeenCalled();
 });
 
