@@ -10,6 +10,7 @@
           "invalid",
           "cap_reached",
           "provider_unavailable",
+          "not_available",
           "internal"
         ],
         "title": "Code",

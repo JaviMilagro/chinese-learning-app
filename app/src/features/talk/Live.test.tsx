@@ -2288,3 +2288,23 @@ test("starters stand aside for the help drawer", async () => {
   click("Hide help");
   expect(starter()).not.toBeNull();
 });
+
+test("where no talk can be had, it says so, with no Try again", async () => {
+  vi.mocked(api.startTalk).mockRejectedValue(new ApiError("not_available"));
+  await open();
+  await says("Talk To Me is not available now.");
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  click("Done");
+  expect(api.finishTalk).not.toHaveBeenCalled();
+});
+
+test("a talk whose feedback is not to be had now is kept", async () => {
+  vi.mocked(api.finishTalk).mockRejectedValue(new ApiError("not_available"));
+  await open();
+  await says("Listening to you");
+  turn("user", "我很忙");
+  click("End");
+  await seen("The feedback could not be made. It is not available now.");
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  expect(await openIds()).toHaveLength(1);
+});

@@ -9,6 +9,7 @@ import { Button } from "../../ui/Button";
 import { NeuralOrb } from "../../ui/NeuralOrb";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionTimer } from "../../ui/SectionTimer";
+import type { Early } from "./useAnswers";
 import styles from "./speaking.module.css";
 import { StepsContext } from "./steps";
 import { once } from "../../lib/once";
@@ -61,7 +62,7 @@ export function SpeakingCard({
   onNext: (heard: Heard) => void;
   onSkip: () => void;
   // Ends the part here, at the day's limit.
-  onFinish: () => void;
+  onFinish: (early: Early) => void;
   onBack: () => void;
 }) {
   const { state } = recording;
@@ -163,9 +164,16 @@ export function SpeakingCard({
         {state.phase === "trouble" && (
           <TroublePanel state={state} retry={retry} onSend={recording.resend} />
         )}
-        {state.phase === "trouble" && state.trouble === "cap" ? (
+        {state.phase === "trouble" &&
+        (state.trouble === "cap" || state.trouble === "closed") ? (
           // What was answered is kept for the feedback.
-          <Button onClick={once(onFinish)}>Finish practice</Button>
+          <Button
+            onClick={once(() => {
+              onFinish(state.trouble === "closed" ? "closed" : true);
+            })}
+          >
+            Finish practice
+          </Button>
         ) : (
           (state.phase === "trouble" ||
             state.phase === "asking" ||

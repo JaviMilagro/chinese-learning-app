@@ -41,7 +41,10 @@ export function Feedback({
 
   const ended = sent.capped && (
     <p className={styles.quiet}>
-      Today's limit for recordings is used up, so the practice ended early.
+      {sent.capped === "closed"
+        ? "HSK Speaking is not available now"
+        : "Today's limit for recordings is used up"}
+      , so the practice ended early.
     </p>
   );
   const title = `${label} Speaking feedback`;

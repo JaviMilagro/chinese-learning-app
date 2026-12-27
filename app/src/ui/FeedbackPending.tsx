@@ -100,10 +100,12 @@ export function FeedbackPending({
   };
   const limit = code === "cap_reached" ? capped : undefined;
   const signedOut = code === "not_signed_in";
-  const retried = !limit && !signedOut;
+  const closed = code === "not_available";
+  const retried = !limit && !signedOut && !closed;
   let why = navigator.onLine
     ? `The feedback could not be made. ${kept} still here.`
     : `You are offline. ${kept} still here: try again when you are connected again.`;
+  if (closed) why = "The feedback could not be made. It is not available now.";
   if (signedOut) why = "Please sign in again. Your feedback was not made.";
   if (limit)
     why = limit(

@@ -50,6 +50,8 @@ export type Phase =
   | "ended"
   | "lost"
   | "full"
+  // The server cannot give talks until the owner acts: asking again is no use.
+  | "closed"
   | "failed"
   | MicTrouble;
 
@@ -340,13 +342,18 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     };
     const run = start().finally(letGo);
     run.catch((error: unknown) => {
-      const full = error instanceof ApiError && error.code === "cap_reached";
+      const code = error instanceof ApiError ? error.code : undefined;
+      const full = code === "cap_reached";
+      // Refused before any time was booked, as at the cap.
+      const refused = full || code === "not_available";
       const mic =
         error instanceof DOMException && MIC_GONE.includes(error.name);
-      setPhase(full ? "full" : mic ? refusal(error) : "failed");
-      if (full) setResetsAt(error.resetsAt);
+      setPhase(
+        full ? "full" : refused ? "closed" : mic ? refusal(error) : "failed",
+      );
+      if (full) setResetsAt((error as ApiError).resetsAt);
       // A start with no answer may have booked the time all the same.
-      if (asked && !full) void finish();
+      if (asked && !refused) void finish();
       else void forget().then(release);
     });
     return () => {

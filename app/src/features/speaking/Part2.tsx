@@ -11,7 +11,7 @@ import { Asked } from "./Asked";
 import { SpeakingCard } from "./SpeakingCard";
 import styles from "./speaking.module.css";
 import { once } from "../../lib/once";
-import { useAnswers, type Answer } from "./useAnswers";
+import { useAnswers, type Done } from "./useAnswers";
 import { useRecording, type Send } from "./useRecording";
 
 const DESCRIBE_SECONDS = 15;
@@ -30,7 +30,7 @@ export function Part2({
   items: SpeakingSet["pictures"];
   send: Send;
   // The answers given, one for each picture that was not skipped.
-  onDone: (answers: Answer[], capped?: boolean) => void;
+  onDone: Done;
   onBack: () => void;
 }) {
   const recording = useRecording({ seconds: DESCRIBE_SECONDS, send });

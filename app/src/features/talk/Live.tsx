@@ -50,6 +50,7 @@ const SAYS: Record<Exclude<Phase, "live" | "ended" | "lost">, string> = {
   asking: "Allow the microphone to start",
   connecting: "Connecting…",
   full: "No more talks can be started today.",
+  closed: "Talk To Me is not available now.",
   failed: "Talk To Me could not start. Check your connection, then try again.",
 };
 

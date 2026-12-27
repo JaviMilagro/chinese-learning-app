@@ -10,7 +10,7 @@ import { SpeakingCard } from "./SpeakingCard";
 import styles from "./speaking.module.css";
 import { HeldContext } from "./steps";
 import { once } from "../../lib/once";
-import { useAnswers, type Answer } from "./useAnswers";
+import { useAnswers, type Done } from "./useAnswers";
 import { useRecording, type Send } from "./useRecording";
 
 export const REPEAT_SECONDS = 10;
@@ -40,7 +40,7 @@ export function Part1({
   items: readonly RepeatItem[];
   send: Send;
   // The answers given, one for each sentence that was not skipped.
-  onDone: (answers: Answer[], capped?: boolean) => void;
+  onDone: Done;
   onBack: () => void;
 }) {
   const [stopped, setStopped] = useState<keyof typeof STOPPED | null>(null);

@@ -334,3 +334,15 @@ test("the way on is docked, and the way back stays at the end of the page", asyn
   expect(docked("Practise again")).toBeTruthy();
   expect(docked("Back to Test Me")).toBeFalsy();
 });
+
+test("feedback that is not to be had now is said, with no retry", async () => {
+  ask.mockRejectedValue(new ApiError("not_available"));
+  await open({ ...ATTEMPT, capped: "closed" });
+  expect(
+    says("HSK Speaking is not available now, so the practice ended early."),
+  ).toBe(true);
+  expect(says("The feedback could not be made. It is not available now.")).toBe(
+    true,
+  );
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});

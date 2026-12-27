@@ -18,6 +18,8 @@ const SAID: Record<Exclude<Trouble, "cap">, string> = {
   held: "Recording ended while you were deciding.",
   lost: "The microphone stopped.",
   unsent: "Your answer was not sent.",
+  closed:
+    "Your answer was not sent. HSK Speaking is not available now. The practice ends here.",
   offline:
     "You are offline. Your answer is still here: send it when you are connected again.",
   signedOut: "Please sign in again. Your answer was not sent.",
@@ -66,8 +68,13 @@ export function TroublePanel({
   onSend: () => void;
 }) {
   const { trouble, kept, resetsAt } = state;
-  if (trouble === "cap")
-    return <Notice className={styles.notice}>{capMessage(resetsAt)}</Notice>;
+  // Where the practice ends here, nothing is left to try.
+  if (trouble === "cap" || trouble === "closed")
+    return (
+      <Notice className={styles.notice}>
+        {trouble === "cap" ? capMessage(resetsAt) : SAID.closed}
+      </Notice>
+    );
   return (
     <>
       <Notice className={styles.notice}>{SAID[trouble]}</Notice>

@@ -68,6 +68,8 @@ function news(
   if (marking === "asked" || marking === "marking")
     return "Writing is being marked…";
   if (marking === "failed") return "Writing could not be marked yet.";
+  if (marking === "closed")
+    return "Writing could not be marked yet. Marking is not available now.";
   if (marking === "free") return "Writing can be marked now.";
   const again = resetsAt
     ? `from ${new Date(resetsAt).toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" })}`
@@ -240,7 +242,9 @@ export function Report({
                     : "Your total and result appear once Writing is marked."}
                 </p>
                 {online &&
-                  !["asked", "marking", "capped"].includes(marking) && (
+                  !["asked", "marking", "capped", "closed"].includes(
+                    marking,
+                  ) && (
                     <Button
                       variant="secondary"
                       onClick={(clicks) => {

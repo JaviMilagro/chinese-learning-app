@@ -213,3 +213,19 @@ test("a question can be skipped out of trouble", async () => {
   await tap("Skip this question");
   expect(done).toHaveBeenCalledExactlyOnceWith([]);
 });
+
+test("an answer that cannot be taken now ends the practice, and says why", async () => {
+  const send = answers();
+  const done = open(send);
+  send.mockRejectedValue(new ApiError("not_available"));
+  await tap("Start answer");
+  await wait(1);
+  await tap("Done");
+  expect(document.body.textContent).toContain(
+    "Your answer was not sent. HSK Speaking is not available now. The practice ends here.",
+  );
+  expect(screen.queryByRole("button", { name: "Send again" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Record again" })).toBeNull();
+  await tap("Finish practice");
+  expect(done).toHaveBeenCalledExactlyOnceWith([], "closed");
+});

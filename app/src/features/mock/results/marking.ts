@@ -7,6 +7,7 @@
 //     │                          marks it"       │
 //     └──────────────────────────── failed ──────┘
 //   mark() at its cap: capped, or overdue when the cap's time is already past.
+//   mark() where no marking can be had until the owner acts: closed.
 
 import { useEffect, useSyncExternalStore } from "react";
 import { ApiError, ServerError } from "../../../data/api";
@@ -18,7 +19,7 @@ const LOOK_MS = 5_000;
 const REFUSALS = 2;
 
 export interface Marking {
-  at: "asked" | "marking" | "failed" | "capped" | "overdue";
+  at: "asked" | "marking" | "failed" | "capped" | "overdue" | "closed";
   // Our request for the marking is out: it is what tells of a failure then.
   asking: boolean;
   refused: number;
@@ -69,6 +70,10 @@ export function mark(id: string) {
     },
     (error: unknown) => {
       put(id, { asking: false });
+      if (error instanceof ApiError && error.code === "not_available") {
+        put(id, { at: "closed" });
+        return;
+      }
       if (!(error instanceof ApiError && error.code === "cap_reached")) {
         count(id, error);
         return;
@@ -109,7 +114,7 @@ export function useMarking(id: string | undefined): Marking | undefined {
       const at = known.get(id)?.at;
       if (out || document.visibilityState !== "visible") return;
       // Nothing marks a result whose marking was not let through.
-      if (at === "capped" || at === "overdue") return;
+      if (at === "capped" || at === "overdue" || at === "closed") return;
       out = true;
       await look(id);
       out = false;

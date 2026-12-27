@@ -44,6 +44,8 @@ export type Trouble =
   | "signedOut"
   // No more can be sent today.
   | "cap"
+  // None can be sent until the owner acts.
+  | "closed"
   // There is no microphone to record with.
   | MicTrouble;
 
@@ -265,6 +267,9 @@ export function useRecording({
           if (error instanceof ApiError && code === "cap_reached") {
             kept.current = null;
             fail("cap", error.resetsAt);
+          } else if (code === "not_available") {
+            kept.current = null;
+            fail("closed");
           } else if (code === "not_signed_in") fail("signedOut");
           else fail(navigator.onLine ? "unsent" : "offline");
         },
