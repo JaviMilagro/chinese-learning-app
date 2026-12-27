@@ -139,9 +139,10 @@ test("only the tab that opened the mock last has it", async ({
 });
 
 // Through Listening and the pause, to the first page of Reading.
-async function toReading(page: Page) {
+async function toReading(page: Page, delivery = "Paper") {
   await page.clock.install();
   await page.goto("/test/mock/full");
+  await button(page, delivery).click();
   await button(page, "Begin without saving").click();
   // Past both Listening items, without waiting for them.
   for (const part of ["第一部分", "第二部分"]) {
@@ -153,7 +154,11 @@ async function toReading(page: Page) {
     await page.clock.fastForward(16_000);
   }
   await expect(page.getByRole("timer")).toBeVisible();
-  await button(page, "Skip wait").click();
+  // On a computer there is no pause.
+  await button(
+    page,
+    delivery === "Paper" ? "Skip wait" : "Start Reading",
+  ).click();
 }
 
 const snapper = (page: Page, info: TestInfo) => async (name: string) => {
@@ -255,3 +260,20 @@ for (const width of [390, 320]) {
     ).toBeVisible();
   });
 }
+
+test("on a computer a character is typed and picked, at 320px", async ({
+  page,
+  context,
+}, info) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await signedIn(context);
+  await toReading(page, "Computer");
+  await button(page, /^Question 4,/).click();
+  await handIn(page, "Reading");
+  await button(page, "Start Writing").click();
+  await button(page, /^Question 6,/).click();
+  await page.getByRole("textbox", { name: /pinyin/ }).fill("xue");
+  await page.getByRole("button", { name: "学", exact: true }).click();
+  await expect(button(page, /^Question 6, .*answered$/)).toBeVisible();
+  await snapper(page, info)("typed");
+});

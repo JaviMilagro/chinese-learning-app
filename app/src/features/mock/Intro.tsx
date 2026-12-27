@@ -5,9 +5,11 @@ import { useEffect, useState } from "react";
 import { byId } from "../../lib/levels";
 import { downloadMedia, MediaError } from "../../lib/media";
 import { Button } from "../../ui/Button";
+import { Chips } from "../../ui/Chips";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import styles from "./mock.module.css";
 import { mediaOf, type Paper, SECTION_NAMES } from "./paper";
+import type { Session } from "./session";
 
 // Each recording of a mock is played this often (data/content/exam-formats.json).
 const TIMES = ["", "once", "twice"];
@@ -55,23 +57,23 @@ function useDownload(paper: Paper) {
 }
 
 // The exam in its own order, a row for each thing that happens.
-function outline(paper: Paper) {
+function outline(paper: Paper, delivery: Session["delivery"]) {
   const { level, length, items } = paper.form;
   const { exam } = byId(level);
   const timed = (length === "full" ? exam.sections : exam.miniSections) ?? [];
   const listening = timed.find((one) => one.id === "L")?.minutes ?? 0;
+  // On a computer there are no answers to copy.
+  const pause = delivery === "paper" ? paper.transferMin : 0;
   const total = paper.sections.reduce(
     (sum, one) => sum + one.minutes,
-    listening + paper.transferMin,
+    listening + pause,
   );
   const [first, ...rest] = paper.sections.map(
     (one) => `${SECTION_NAMES[one.id]}, ${String(one.minutes)} min`,
   );
   const rows = [
     `Listening, about ${String(listening)} min: ${String(paper.steps.length)} questions. Each recording plays ${TIMES[exam.listenPlays] ?? ""}, by itself. No going back.`,
-    ...(paper.transferMin > 0
-      ? [`Pause, ${String(paper.transferMin)} min: you may skip it.`]
-      : []),
+    ...(pause > 0 ? [`Pause, ${String(pause)} min: you may skip it.`] : []),
     ...(first ? [`${first}: any order, until the time is up.`] : []),
     ...rest.map((one) => `${one}: the same.`),
     {
@@ -92,12 +94,16 @@ export function Intro({
   onBack,
 }: {
   paper: Paper;
-  onBegin: () => void;
+  onBegin: (delivery: Session["delivery"]) => void;
   onBack: () => void;
 }) {
   const [download, again] = useDownload(paper);
   const { level, length } = paper.form;
-  const { head, rows } = outline(paper);
+  const [delivery, setDelivery] = useState<Session["delivery"]>("paper");
+  const { head, rows } = outline(paper, delivery);
+  const written = paper.form.items.some(
+    (item) => item.type === "write_char_pinyin",
+  );
   // What is read out: the start and the end of the download, not its count.
   const said = {
     fetching: "Downloading the mock…",
@@ -109,7 +115,7 @@ export function Intro({
   }[download.at];
   const begin = (clicks: number) => {
     // Not the second tap of what led here.
-    if (clicks < 2) onBegin();
+    if (clicks < 2) onBegin(delivery);
   };
   return (
     <>
@@ -128,6 +134,29 @@ export function Intro({
           ))}
         </ul>
       </section>
+      {/* Only where it changes something. */}
+      {(written || paper.transferMin > 0) && (
+        <>
+          <Chips
+            label="How you sit it"
+            options={[
+              ["paper", "Paper"],
+              ["computer", "Computer"],
+            ]}
+            value={delivery}
+            onPick={(value) => {
+              setDelivery(value === "computer" ? "computer" : "paper");
+            }}
+          />
+          {written && (
+            <p className={styles.status}>
+              {delivery === "paper"
+                ? "Characters are drawn by hand."
+                : "Characters are typed by their pinyin."}
+            </p>
+          )}
+        </>
+      )}
       <p role="status" className={styles.status}>
         {said}
       </p>

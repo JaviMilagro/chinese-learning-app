@@ -181,10 +181,10 @@ function Loader({
           <Intro
             paper={paper}
             onBack={leave}
-            onBegin={() => {
+            onBegin={(delivery) => {
               // Another tab began one meanwhile: that one, not a second.
               if (kept !== null && kept !== first) onTake();
-              else setStarted(begin(paper, crypto.randomUUID(), "paper"));
+              else setStarted(begin(paper, crypto.randomUUID(), delivery));
             }}
           />
         );
