@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { CONTENT_MAX_LEVEL } from "../lib/config";
-import { COMING_LATER } from "../lib/format";
+import { laterFrom } from "../lib/format";
 import { byId, find, levelState, levels } from "../lib/levels";
 import { Chevron } from "./Chevron";
 import styles from "./LevelPicker.module.css";
@@ -153,11 +153,7 @@ export function LevelPicker({
               </li>
             );
           })}
-          {later && (
-            <li className={styles.later}>
-              {later.label} and above · {COMING_LATER}
-            </li>
-          )}
+          {later && <li className={styles.later}>{laterFrom(later.id)}</li>}
         </ul>
       )}
     </div>

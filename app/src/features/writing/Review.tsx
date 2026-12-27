@@ -32,6 +32,14 @@ import {
   upcoming,
 } from "./session";
 
+// What a row says of itself. A mistake says nothing: the screen is their list.
+function tagOf(item: ReviewItem, now: Date) {
+  if (!item.lastRating)
+    return <span className={styles.note}>Saved from a test</span>;
+  const state = status(item, now);
+  return state === "mistake" ? undefined : <StatusTag status={state} />;
+}
+
 function Rows({
   chars,
   items,
@@ -56,13 +64,7 @@ function Rows({
               word={char}
               pinyin={card.pinyin}
               meanings={[card.meaning]}
-              tags={
-                lastRating ? (
-                  <StatusTag status={status(item, now)} />
-                ) : (
-                  <span className={styles.note}>Saved from a test</span>
-                )
-              }
+              tags={tagOf(item, now)}
               trailing={
                 lastRating &&
                 dueAt && (

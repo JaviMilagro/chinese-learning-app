@@ -5,7 +5,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { setLevel, useProfile, type Profile } from "../../data/functions";
-import { count, lockHint } from "../../lib/format";
+import { CONTENT_MAX_LEVEL } from "../../lib/config";
+import { count, laterFrom, lockHint } from "../../lib/format";
 import { canSwitchTo, find, levels, levelState } from "../../lib/levels";
 import type { HskLevel } from "../../lib/levels";
 import { statusTone, toneVariables } from "../../lib/theme";
@@ -67,6 +68,11 @@ function subtitle(option: HskLevel, standing: Standing, highest: number) {
   if (standing === "open") return "Unlocked · tap to switch";
   return lockHint(option.id, highest);
 }
+
+// The first level without lessons has its own row, which leads to its words.
+// Those above it are one line.
+const ROWS = levels.slice(0, CONTENT_MAX_LEVEL + 1);
+const REST = find(CONTENT_MAX_LEVEL + 2);
 
 // Moving to an unlocked level is free, and asked once.
 function SwitchSheet({
@@ -161,8 +167,11 @@ function Levels({ learner }: { learner: Learner }) {
   return (
     <>
       <ul className={styles.list} aria-label="HSK 3.0 levels">
-        {levels.map((option) => {
+        {ROWS.map((option) => {
           const standing = standingOf(option.id, learner);
+          // Its subtitle says "Coming later": no lock holds it back.
+          const later =
+            levelState(option.id, learner.highest) === "coming_later";
           return (
             <li key={option.id}>
               <button
@@ -191,19 +200,25 @@ function Levels({ learner }: { learner: Learner }) {
                       // The one a mock would open next stands out.
                       standing === "locked" &&
                       option.id === learner.highest + 1 &&
-                      levelState(option.id, learner.highest) !== "coming_later"
+                      !later
                         ? styles.next
                         : styles.sub
                     }
                   >
                     {subtitle(option, standing, learner.highest)}
                   </span>
-                </span>{" "}
-                <span className={styles.pill}>{PILLS[standing]}</span>
+                </span>
+                {!later && (
+                  <>
+                    {" "}
+                    <span className={styles.pill}>{PILLS[standing]}</span>
+                  </>
+                )}
               </button>
             </li>
           );
         })}
+        {REST && <li className={styles.later}>{laterFrom(REST.id)}</li>}
       </ul>
       {problem}
       {toast}
@@ -244,11 +259,6 @@ export function ChangeLevel() {
           title="Your HSK level"
           backLabel="Back"
           onBack={back}
-          trailing={
-            learner && (
-              <span className={styles.badge}>{find(learner.level)?.label}</span>
-            )
-          }
         />
         {learner ? <Levels learner={learner} /> : <Loading />}
       </div>
