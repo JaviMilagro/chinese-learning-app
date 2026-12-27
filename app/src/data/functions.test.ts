@@ -26,7 +26,7 @@ import {
 
 let server: ReturnType<typeof fakeSupabase>;
 let client: ReturnType<typeof createSupabase>;
-let stop: () => void;
+let stop: () => Promise<void>;
 let run = 0;
 let me = "";
 
@@ -74,13 +74,24 @@ beforeEach(async () => {
   stop = followSession(client);
   await signIn(client, me);
 });
-afterEach(() => {
-  act(() => {
-    stop();
-  });
+afterEach(async () => {
+  await act(() => stop());
   localStorage.clear();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+});
+
+// A test's page goes after it: nothing it started may still be on the way.
+test("stopping resolves once a learner still opening has opened", async () => {
+  await act(() => stop());
+  const added = vi.spyOn(globalThis, "addEventListener");
+  stop = followSession(client);
+  await act(() => stop());
+  // The outbox's and the learner's, which each add one as they open.
+  expect(added.mock.calls.filter(([type]) => type === "online")).toHaveLength(
+    2,
+  );
+  added.mockRestore();
 });
 
 const anotherSignsIn = async (result: ReturnType<typeof app>) => {
@@ -307,7 +318,7 @@ test("more rows than one answer holds are all read", async () => {
 
 test("without a learner there is nothing to write to", async () => {
   act(() => {
-    stop();
+    void stop();
   });
   await expect(setLevel(2)).rejects.toThrow("nobody is signed in");
 });
@@ -561,7 +572,7 @@ test.each([[T(1)], [null], [undefined]])(
 
 test("until the rows are first read, there are no items", async () => {
   act(() => {
-    stop();
+    void stop();
   });
   me = `${me}-new`;
   server.state.down = true;
@@ -602,7 +613,7 @@ test("a learner who leaves is released", async () => {
     expect(outbox.closed).toBe(true);
   });
   act(() => {
-    stop();
+    void stop();
   });
   await new Promise((resolve) => setTimeout(resolve, 20));
   const locking = vi.spyOn(navigator.locks, "request");
@@ -651,19 +662,19 @@ test("a write stored as the app stops does not reject", async () => {
   await loaded();
   const writing = setLevel(2);
   act(() => {
-    stop();
+    void stop();
   });
   await expect(writing).resolves.toBeUndefined();
 });
 
 test("nothing opens after the app stops", async () => {
   act(() => {
-    stop();
+    void stop();
   });
   stop = followSession(client);
   // Stops while the news of a sign-in is still going round.
   const { data } = client.auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_IN") stop();
+    if (event === "SIGNED_IN") void stop();
   });
   await signIn(client, `${me}-late`);
   await new Promise((resolve) => setTimeout(resolve, 20));
@@ -675,7 +686,7 @@ test("nothing opens after the app stops", async () => {
 const reopenedOffline = async () => {
   await loaded();
   act(() => {
-    stop();
+    void stop();
   });
   server.state.offline = true;
   expireSession(me);
@@ -726,7 +737,7 @@ test("the session is renewed and the queue sent without a reload", async () => {
 test("a refresh token the server refuses ends the session", async () => {
   await loaded();
   act(() => {
-    stop();
+    void stop();
   });
   server.state.revoked = true;
   expireSession(me);

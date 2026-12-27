@@ -1,5 +1,13 @@
-// The learner's review rows, kept as the database would, at the stand-in
-// project of learner.ts. Used by tests only.
+// The learner's review rows at the stand-in project of learner.ts: put_reviews
+// stores each row it is sent over the one it had, and a read gives them back.
+// Used by tests only.
+//
+// Not modelled of the database (supabase/migrations/): it refuses a new item
+// above the unlocked level and more than 2,000 at once; it keeps a stored row
+// over one that started the item anew, was reviewed earlier or was computed from
+// an older state (`based_on`); it caps a review time at its own clock; an
+// update leaves the level, source and saved fields alone; and save_items is not
+// answered here.
 
 import type { BrowserContext } from "@playwright/test";
 

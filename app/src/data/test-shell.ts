@@ -19,7 +19,7 @@ export const stored = async () =>
 
 export function setUpShell(name: string) {
   let run = 0;
-  let stop: () => void;
+  let stop: () => Promise<void>;
   const shell = {
     server: undefined as unknown as ReturnType<typeof fakeSupabase>,
     client: undefined as unknown as ReturnType<typeof createSupabase>,
@@ -27,7 +27,7 @@ export function setUpShell(name: string) {
     // As at the next start of the app.
     restart() {
       act(() => {
-        stop();
+        void stop();
       });
       shell.client = createSupabase();
       stop = followSession(shell.client);
@@ -39,14 +39,14 @@ export function setUpShell(name: string) {
     shell.client = createSupabase();
     stop = followSession(shell.client);
   });
-  afterEach(() => {
+  afterEach(async () => {
     cleanup();
-    act(() => {
-      stop();
-    });
+    // Waiting needs the real ones.
+    vi.useRealTimers();
+    // Nothing a test started is left to run without its page.
+    await act(() => stop());
     history.replaceState(null, "", "/");
     localStorage.clear();
-    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();

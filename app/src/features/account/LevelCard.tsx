@@ -1,11 +1,14 @@
 // The level, the mock and the way to the next level (docs/account.md §3.4, §4
-// and §8). No mock can be taken yet, so no score is shown.
+// and §8). No mock can be taken yet, so no score is shown. Without a paper of
+// its level the card has no mock line, bar or pass mark. How the next level
+// opens stays under the breakdown: it is the rule.
 
 import { useCallback } from "react";
 import { useReviewItems, type Profile } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { count, lockHint, passRule } from "../../lib/format";
 import { byId, find } from "../../lib/levels";
+import { hasMock } from "../../lib/mocks";
 import { progress } from "../../lib/progress";
 import { wordsOfLevel } from "../../lib/words";
 import { Disclosure } from "../../ui/Disclosure";
@@ -61,15 +64,17 @@ export function LevelCard({ learner }: { learner: Profile }) {
           </span>
         </p>
       </div>
-      <div className={styles.mock}>
-        <p>No {mock.label} mock taken yet</p>
-        {passRatio !== null && (
-          <span aria-hidden="true" className={styles.bar}>
-            <span style={{ left: `${String(passRatio * 100)}%` }} />
-          </span>
-        )}
-        <p className={styles.muted}>{passRule(mock.exam).short}</p>
-      </div>
+      {hasMock(mock.id) && (
+        <div className={styles.mock}>
+          <p>No {mock.label} mock taken yet</p>
+          {passRatio !== null && (
+            <span aria-hidden="true" className={styles.bar}>
+              <span style={{ left: `${String(passRatio * 100)}%` }} />
+            </span>
+          )}
+          <p className={styles.muted}>{passRule(mock.exam).short}</p>
+        </div>
+      )}
       <Disclosure label="View breakdown">
         <WordsStarted level={level.id} />
         {next && (

@@ -1,5 +1,6 @@
 // Sign-in and onboarding in a real browser: docs/account.md.
 
+import { boxes } from "./boxes";
 import { expect, test, type Page } from "@playwright/test";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
@@ -68,13 +69,13 @@ for (const width of [320, 390]) {
     const resend = page.getByRole("button", { name: "Resend link" });
     await resend.click();
     await expect(page.getByRole("alert")).toContainText("Too many links");
-    const before = await resend.boundingBox();
+    const [before] = await boxes(resend);
     const x = (before?.x ?? 0) + (before?.width ?? 0) / 2;
     const y = (before?.y ?? 0) + (before?.height ?? 0) / 2;
     await page.mouse.click(x, y);
     await page.mouse.click(x, y);
     await expect(page.getByRole("alert")).toHaveCount(0);
-    expect(await resend.boundingBox()).toEqual(before);
+    expect(await boxes(resend)).toEqual([before]);
     await expect(
       page.getByRole("heading", { name: "Check your inbox" }),
     ).toBeVisible();
