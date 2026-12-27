@@ -235,6 +235,17 @@ test("Home greets the learner and shows the sections", async () => {
   ).toEqual(["/profile", "/writing", "/vocabulary", "/listening", "/test"]);
 });
 
+test("Talk To Me is a door where the server has it open", async () => {
+  localStorage.setItem("open-sections", '["talk"]');
+  await home();
+  await shown();
+  expect(screen.getByRole("link", { name: "Talk To Me" })).toHaveAttribute(
+    "href",
+    "/talk",
+  );
+  expect(screen.queryByText("Coming soon")).toBeNull();
+});
+
 test("the Vocabulary tile opens the section", async () => {
   await home();
   await shown();

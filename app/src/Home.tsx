@@ -3,12 +3,14 @@
 
 import { Link } from "react-router";
 import { useProfile } from "./data/functions";
+import { useOpenSections } from "./data/open";
 import { Refused } from "./features/account";
 import styles from "./Home.module.css";
 import { HomeTiles, type Built } from "./HomeTiles";
 import { useScreenHeading } from "./ui/focus";
 
-// The sections that have their screens.
+// The sections that have their screens. Talk To Me also needs the server, and
+// is a door only where that says it has it open.
 const BUILT: Built = {
   vocabulary: "/vocabulary",
   writing: "/writing",
@@ -30,6 +32,7 @@ function ProfileLink() {
 export function Home() {
   const name = useProfile()?.name;
   const heading = useScreenHeading("Home");
+  const talk = useOpenSections().includes("talk");
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
@@ -58,7 +61,7 @@ export function Home() {
       <div className={styles.actions}>
         <Refused />
       </div>
-      <HomeTiles built={BUILT} />
+      <HomeTiles built={talk ? { ...BUILT, talk: "/talk" } : BUILT} />
     </div>
   );
 }
