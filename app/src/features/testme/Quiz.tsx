@@ -12,15 +12,19 @@ import {
 import { clearRetest, saveQuizResult, useProfile } from "../../data/functions";
 import { useCardLevels } from "../../data/missed";
 import { prefetchClips } from "../../lib/audio";
+import { prefetchImages } from "../../lib/media";
 import type { QuizFile, TestItem } from "../../lib/content-types";
 import { byId, selectable } from "../../lib/levels";
 import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
+import { Reload } from "../../ui/Reload";
 import { SectionBackground } from "../../ui/SectionBackground";
+import { WhenRead } from "../../ui/WhenRead";
 import { useLeave } from "../../ui/useLeave";
+import { useWithMocks } from "./mockQuestions";
 import { skillLabel, skillsIn } from "./picks";
 import { Question } from "./Question";
-import { questionById } from "./quizFile";
+import { QUIZ_FAILED, questionById } from "./quizFile";
 import { isRight, sentenceOf, type Answer } from "./quizRound";
 import { Results } from "./Results";
 import { WithQuiz } from "./WithQuiz";
@@ -36,6 +40,7 @@ interface Progress {
 
 function Round({
   level,
+  quiz,
   file,
   questions,
   retest,
@@ -43,6 +48,8 @@ function Round({
   onFinish,
 }: {
   level: number;
+  // The quiz's own questions, and the file those asked are read from.
+  quiz: QuizFile;
   file: QuizFile;
   questions: readonly TestItem[];
   retest: boolean;
@@ -64,11 +71,14 @@ function Round({
   useCardLevels(level);
   useEffect(() => {
     void prefetchClips(
-      questions.map(
-        (q) =>
-          file.stimuli.find((s) => s.stimulusId === q.stimulusId)?.audio
-            ?.path ?? null,
-      ),
+      questions.flatMap((q) => [
+        file.stimuli.find((s) => s.stimulusId === q.stimulusId)?.audio?.path ??
+          null,
+        q.audio?.path ?? null,
+      ]),
+    );
+    void prefetchImages(
+      questions.flatMap((q) => q.options.map((option) => option.image)),
     );
   }, [file, questions]);
   const keep = (next: Partial<Progress>) => {
@@ -85,7 +95,7 @@ function Round({
     return (
       <Results
         level={level}
-        quiz={file}
+        quiz={quiz}
         total={questions.length}
         correct={questions.length - missed.length}
         missed={missed}
@@ -145,18 +155,54 @@ function Round({
 }
 
 // The questions the address names, if every one is there.
-function Named({ level, file }: { level: number; file: QuizFile }) {
+function Named({ level, quiz }: { level: number; quiz: QuizFile }) {
   const [params] = useSearchParams();
   const ids = params.get("q") ?? "";
+  const named = useMemo(() => ids.split(","), [ids]);
+  const read = useWithMocks(quiz, named);
+  return (
+    <WhenRead value={read} failure={QUIZ_FAILED}>
+      {({ file, failed }) => (
+        <Found
+          level={level}
+          quiz={quiz}
+          file={file}
+          unread={failed}
+          ids={named}
+        />
+      )}
+    </WhenRead>
+  );
+}
+
+function Found({
+  level,
+  quiz,
+  file,
+  unread,
+  ids,
+}: {
+  level: number;
+  quiz: QuizFile;
+  file: QuizFile;
+  // A paper could not be read.
+  unread: boolean;
+  ids: readonly string[];
+}) {
+  const [params] = useSearchParams();
+  const retest = params.get("retest") === "1";
   const questions = useMemo(() => {
-    const found = [...new Set(ids.split(","))].map((id) =>
-      questionById(file, id),
-    );
-    return found.every((item) => item !== undefined) ? found : [];
-  }, [file, ids]);
-  const round = { level, file, questions };
+    const found = [...new Set(ids)].map((id) => questionById(file, id));
+    const there = found.filter((item) => item !== undefined);
+    // A quiz is all of its questions or none. A retest goes on without those of
+    // a paper that could not be read.
+    return there.length === found.length || (retest && unread) ? there : [];
+  }, [file, ids, retest, unread]);
+  if (retest && unread && questions.length === 0)
+    return <Reload>{QUIZ_FAILED}</Reload>;
+  const round = { level, quiz, file, questions };
   // A retest takes what is answered right off the list, and stores no result.
-  return params.get("retest") === "1" ? (
+  return retest ? (
     <Round {...round} retest onRight={(itemId) => void clearRetest(itemId)} />
   ) : (
     <Round
@@ -176,7 +222,7 @@ export function Quiz() {
       {profile ? (
         selectable(profile).some(({ id }) => id === level) ? (
           <WithQuiz level={level}>
-            {(quiz) => <Named level={level} file={quiz} />}
+            {(quiz) => <Named level={level} quiz={quiz} />}
           </WithQuiz>
         ) : (
           <Navigate to="/test" replace />
