@@ -179,6 +179,16 @@ def test_a_sentence_counts_from_six_characters(said: str, found: int) -> None:
     assert len(P.repeats({"a": doc}, quiz_with(said + "。"))) == found
 
 
+@pytest.mark.parametrize("apart", ["Sān shí kuài.", "Shí èr diǎn.", "Háizi men hǎo."])
+def test_running_pinyin_keeps_numbers_and_men_together(apart: str) -> None:
+    doc = load(f"{FORM}.json")
+    of(doc, "R4/1")["review"]["transcriptPinyin"] = apart
+    assert any("written apart" in e for e in P.paper(doc, sections(2)))
+    doc = load(f"{FORM}.json")
+    of(doc, "L3/1")["options"][0]["pinyin"] = apart
+    assert any("written apart" in e for e in P.paper(doc, sections(2)))
+
+
 def test_a_sentence_printed_in_an_option_is_read() -> None:
     doc = load(f"{FORM}.json")
     of(doc, "L3/1")["options"][0]["word"] = "明天早上见面"

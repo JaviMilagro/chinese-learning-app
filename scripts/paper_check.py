@@ -22,6 +22,11 @@ MARK = re.compile(r"([男女问])：")
 SENTENCE = 6
 END = re.compile(r"[。！？!?]|[男女]：")
 NUMERALS = set("一二三四五六七八九十百")
+# in running pinyin, a number above ten or 们 written apart from the rest of its word
+SPLIT = re.compile(
+    r"\b(?:(?:èr|sān|sì|wǔ|liù|qī|bā|jiǔ) shí|shí (?:yī|èr|sān|sì|wǔ|liù|qī|bā|jiǔ))\b| men\b",
+    re.IGNORECASE,
+)
 # a dialogue is a man and a woman, as in every official paper of HSK 1 to 3. The example paper
 # of the tests reuses recordings of one voice.
 ONE_VOICE = {f"hsk2-mini-99/L2/{n}" for n in (1, 2, 3)}
@@ -97,8 +102,18 @@ def _token_lists(node: Any) -> Iterator[list[Any]]:
             yield from _token_lists(value)
 
 
+def _running(doc: Any) -> Iterator[str]:
+    """The pinyin of options and transcripts."""
+    for item in doc["items"]:
+        yield from filter(None, (o.get("pinyin") for o in item["options"]))
+        yield item["review"]["transcriptPinyin"] or ""
+
+
 def _spacing(doc: Any) -> Iterator[str]:
     """Pinyin is spaced as in the word cards: shí'èr and xuéshēngmen are one word each."""
+    for said in _running(doc):
+        if found := SPLIT.search(said):
+            yield f"{found[0].strip()!r} is written apart in {said!r}"
     for tokens in _token_lists(doc):
         words = [t["hanzi"] for t in tokens]
         for before, word in zip(["", *words], words, strict=False):
