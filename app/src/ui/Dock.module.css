@@ -34,12 +34,15 @@
     padding-bottom: 12px;
   }
 
-  /* A row's control, or what takes `clears` with the buttons in it, reached by keyboard comes to rest
-     above them. Not the page's scroll padding, which would move it for their own
-     buttons too. 13rem also clears them with every text doubled. */
-  .clears,
-  .clears button,
-  :root:has(.dock) .list button {
+  /* On a screen with docked buttons, whatever is reached by keyboard comes to
+     rest above them: one rule, so that no screen has to remember it. Not the
+     page's scroll padding, which would move it for their own buttons too.
+     13rem also clears them with every text doubled. */
+  :root:has(.dock)
+    :is(a[href], button, input, select, textarea, summary, [tabindex="0"]):not(
+      .dock *,
+      dialog *
+    ) {
     scroll-margin-bottom: 13rem;
   }
 

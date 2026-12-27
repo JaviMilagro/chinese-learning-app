@@ -5,5 +5,5 @@
 }
 
 .all {
-  composes: list from "./Dock.module.css";
+  composes: list from "./shared.module.css";
 }
