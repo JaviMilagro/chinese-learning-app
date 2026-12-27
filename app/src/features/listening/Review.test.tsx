@@ -34,7 +34,9 @@ test("the words missed are marked in the line that holds them", () => {
   const marked = screen.getByText("忘在会议室里了");
   expect(marked.tagName).toBe("MARK");
   expect(marked.closest("li")).toHaveTextContent("Missed · Q2");
-  expect(screen.getByText("1 phrase missed")).toBeInTheDocument();
+  // The filter says how many lines were missed, and nothing else does.
+  expect(button("Missed (1)")).toBeInTheDocument();
+  expect(screen.queryByText(/phrases? missed/)).toBeNull();
 });
 
 test("a skipped question stands with its right answer", () => {
@@ -101,9 +103,8 @@ const missing = (...numbers: number[]) =>
 const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
 const lines = () => screen.getAllByRole("listitem");
 
-test("with nothing missed there is no badge and no filter", () => {
+test("with nothing missed there is no filter", () => {
   review(right);
-  expect(screen.queryByText(/phrases? missed/)).toBeNull();
   expect(screen.queryByRole("group", { name: "Lines shown" })).toBeNull();
 });
 

@@ -107,6 +107,10 @@ export function unlockRule(exam: Exam, next: HskLevel): string {
 // Said of a level that has no content yet.
 export const COMING_LATER = "Coming later";
 
+// The one line for `level` and all above it, which have no lessons yet.
+export const laterFrom = (level: number) =>
+  `${byId(level).label} and above · ${COMING_LATER}`;
+
 // docs/contracts/app.md, Levels: the one hint for a level that cannot be
 // picked. For learners who have finished onboarding.
 export function lockHint(level: number, highest: number): string {
