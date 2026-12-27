@@ -26,6 +26,7 @@ export function SpeakingCard({
   recording,
   warnings,
   listening = false,
+  changes,
   shown,
   children,
   retry,
@@ -46,6 +47,8 @@ export function SpeakingCard({
   warnings: readonly number[];
   // A sentence is being played.
   listening?: boolean;
+  // What else in the part takes a button away when it changes.
+  changes?: string;
   // What is asked about, which stays on screen.
   shown?: ReactNode;
   // What the part itself offers before the recording.
@@ -78,11 +81,13 @@ export function SpeakingCard({
     if (state.phase === "recording" || state.phase === "done")
       actions.current?.querySelector("button")?.focus();
   }, [state.phase]);
-  // After every change: a new item, or a picture asked for again, takes a
-  // pressed button away too.
+  // A new item, or a picture asked for again, takes a pressed button away
+  // too. Only then, and without scrolling: the focus is also on nothing after a
+  // tap on empty space, and the page must stay where it was.
   useEffect(() => {
-    if (document.activeElement === document.body) status.current?.focus();
-  });
+    if (document.activeElement === document.body)
+      status.current?.focus({ preventScroll: true });
+  }, [index, state.phase, listening, changes]);
 
   const listen = listening ? "Listen" : "";
   const said = {

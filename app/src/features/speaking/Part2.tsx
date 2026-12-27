@@ -77,6 +77,7 @@ export function Part2({
       count={answered.count}
       recording={recording}
       warnings={WARNINGS}
+      changes={picture}
       shown={
         <>
           <p lang="zh-CN" className={styles.asked}>
