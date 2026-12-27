@@ -99,7 +99,8 @@ and without `voices_read` it cannot list the voices; nothing in the app needs ei
 - **Pinyin.** 5 of 163 sentences had a wrong reading; the three causes are fixed and in `tests/test_pinyin.py`.
 - **Wait.** About 2 s from the end of speech to her voice, and under 1 s after a typed message.
 - **Silence** brings nothing back. **Speaking over her** stops her line where it was.
-- **A lost connection** can leave the app on "Listening to you" while it tries to get back, for longer than 50 s in one
-  try (made by closing the connection in the browser, not on a real network). ElevenLabs had ended the call, and its
-  charge, by 69 s. In another try LiveKit reconnected by itself and the app ended the talk as lost.
+- **A lost connection** left the app on "Listening to you" while it tried to get back, for longer than 50 s. The app
+  now watches what arrives (`app/src/features/talk/link.ts`): in a try on 28 Dec 2026 (made in the browser, not on a
+  real network) a 6 s drop went on, and a cut was said to be lost at about 11 s and ended the talk at about 20 s.
+  ElevenLabs ends the call, and its charge, by itself.
 - **HSK Speaking** kept each mistake as said (不 for 没, 个 for 本, a missing 得), and the feedback found them all.

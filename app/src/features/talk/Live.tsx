@@ -43,6 +43,9 @@ import { useNoNetwork } from "./useNoNetwork";
 import { useElapsed } from "./useElapsed";
 import { useTalk, type Phase, type TalkStart } from "./useTalk";
 
+// Said over everything else: nothing below is true of a talk that is cut off.
+const CUT_OFF = { away: "Reconnecting…", lost: "The connection is lost" };
+
 // What the line under the orb says once it is not a matter of who speaks.
 const SAYS: Record<Exclude<Phase, "live" | "ended" | "lost">, string> = {
   ...MIC_SAID,
@@ -100,6 +103,7 @@ function Talk({
     turns,
     speaking,
     muted,
+    link,
     session,
     ending,
     resetsAt,
@@ -163,8 +167,10 @@ function Talk({
   }, [turns, shown, pinyin.answers, help, offering, ending, unsent, follow]);
   // Muted is said over who speaks: it is what the learner can change.
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
-  const who = muted ? "Muted" : listening;
-  const tone = speaking ? "agent" : muted ? "muted" : "user";
+  const inTalk = muted ? "Muted" : listening;
+  const who = link === "here" ? inTalk : CUT_OFF[link];
+  const heard = speaking ? "agent" : muted ? "muted" : "user";
+  const tone = link === "here" ? heard : "sleeping";
   // Whether a talk is under way, or about to be.
   const starting = phase === "asking" || phase === "connecting";
   const running = starting || phase === "live";

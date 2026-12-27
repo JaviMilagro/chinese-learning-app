@@ -1,0 +1,79 @@
+// Whether the call still reaches 小雅. The service sends something every 2 s or
+// so, a silent talk included (27 Dec 2026), so what stops arriving tells a cut
+// that neither the browser nor LiveKit has noticed yet.
+
+// "away": nothing gets through, for the moment. "lost": not for a while.
+export type Link = "here" | "away" | "lost";
+
+// What of LiveKit's room is listened to.
+export interface Room {
+  on: (event: string, heard: (why?: number) => void) => void;
+}
+
+// Without a word from the service: as good as cut.
+const HUSH_MS = 4000;
+// Without a connection: said to be lost, then over.
+const LOST_MS = 10_000;
+const OVER_MS = 20_000;
+
+export function watchLink(
+  room: Room | undefined,
+  say: (link: Link) => void,
+  over: () => void,
+) {
+  let hush: number | undefined;
+  let lost: number | undefined;
+  let end: number | undefined;
+  let down = false;
+  // Whether the service has been heard at all: only then does its silence count.
+  let heard = false;
+  let stopped = false;
+  const clear = () => {
+    window.clearTimeout(hush);
+    window.clearTimeout(lost);
+    window.clearTimeout(end);
+  };
+  // For as long as it has been gone already.
+  const away = (gone = 0) => {
+    if (stopped || down) return;
+    down = true;
+    say("away");
+    lost = window.setTimeout(() => {
+      say("lost");
+    }, LOST_MS - gone);
+    end = window.setTimeout(over, OVER_MS - gone);
+  };
+  const here = () => {
+    if (stopped) return;
+    clear();
+    if (heard)
+      hush = window.setTimeout(() => {
+        away(HUSH_MS);
+      }, HUSH_MS);
+    if (!down) return;
+    down = false;
+    say("here");
+  };
+  const offline = () => {
+    away();
+  };
+  // A network is not yet the service: where it can be heard, it is waited for.
+  const online = () => {
+    if (!heard) here();
+  };
+  addEventListener("offline", offline);
+  addEventListener("online", online);
+  room?.on("dataReceived", () => {
+    heard = true;
+    here();
+  });
+  room?.on("reconnecting", offline);
+  room?.on("signalReconnecting", offline);
+  room?.on("reconnected", here);
+  return () => {
+    stopped = true;
+    clear();
+    removeEventListener("offline", offline);
+    removeEventListener("online", online);
+  };
+}

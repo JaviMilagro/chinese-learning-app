@@ -2189,3 +2189,25 @@ test("starters stand aside for the help drawer", async () => {
   click("Hide help");
   expect(starter()).not.toBeNull();
 });
+
+test("a cut connection is said over who speaks, and ends the talk as lost", async () => {
+  await open();
+  await says("Listening to you");
+  click("Mute");
+  act(() => {
+    on.link("away");
+  });
+  await says("Reconnecting…");
+  act(() => {
+    on.link("lost");
+  });
+  await says("The connection is lost");
+  act(() => {
+    on.link("here");
+  });
+  await says("Muted");
+  act(() => {
+    on.ended(true);
+  });
+  await seen("The connection was lost.");
+});

@@ -281,3 +281,112 @@ test("a taken starter is sent as the prompt names it, and is no turn", async () 
   onMessage({ role: "user", message: "starter_picked: 说说你的家人。" });
   expect(on.turn).not.toHaveBeenCalled();
 });
+
+// A call in a room that says what the test tells it to.
+async function inLivekit() {
+  const heard = new Map<string, () => void>();
+  const room = {
+    on: (event: string, listener: () => void) => {
+      heard.set(event, listener);
+    },
+  };
+  const endSession = vi.fn().mockResolvedValue(undefined);
+  sdk.startSession.mockReset().mockResolvedValue({
+    getId: () => "conv_1",
+    connection: { getRoom: () => room },
+    endSession,
+  });
+  vi.useFakeTimers();
+  const on = reports();
+  const handle = await startCall(
+    {
+      conversationToken: "token",
+      dynamicVariables: {},
+      firstMessage: "你好！",
+      speed: 1,
+    },
+    on,
+  );
+  const hear = (event: string) => heard.get(event)?.();
+  const told = () => on.link.mock.calls.map(([link]) => link as string);
+  return { on, hear, told, handle };
+}
+const wait = (seconds: number) => vi.advanceTimersByTimeAsync(seconds * 1000);
+// The service's own beat, for a while.
+async function beat(hear: (event: string) => void, seconds: number) {
+  for (let at = 0; at < seconds; at += 2) {
+    hear("dataReceived");
+    await wait(2);
+  }
+}
+
+test("a service gone silent is said to be lost at 10 s, and over at 20 s", async () => {
+  const { on, hear, told } = await inLivekit();
+  await beat(hear, 30);
+  hear("dataReceived");
+  expect(told()).toEqual([]);
+  await wait(4);
+  expect(told()).toEqual(["away"]);
+  await wait(5.9);
+  expect(told()).toEqual(["away"]);
+  await wait(0.1);
+  expect(told()).toEqual(["away", "lost"]);
+  await wait(9.9);
+  expect(on.ended).not.toHaveBeenCalled();
+  await wait(0.1);
+  expect(on.ended.mock.calls).toEqual([[true]]);
+});
+
+test.each(["offline", "reconnecting", "signalReconnecting"])(
+  "%s is said at once, and a drop that comes back goes on",
+  async (sign) => {
+    const { on, hear, told } = await inLivekit();
+    hear("dataReceived");
+    if (sign === "offline") dispatchEvent(new Event(sign));
+    else hear(sign);
+    expect(told()).toEqual(["away"]);
+    await wait(8);
+    await beat(hear, 30);
+    expect(told()).toEqual(["away", "here"]);
+    expect(on.ended).not.toHaveBeenCalled();
+  },
+);
+
+test("a network back is not the service back, but a room back is", async () => {
+  const { on, hear, told } = await inLivekit();
+  hear("dataReceived");
+  dispatchEvent(new Event("offline"));
+  dispatchEvent(new Event("online"));
+  expect(told()).toEqual(["away"]);
+  hear("reconnected");
+  expect(told()).toEqual(["away", "here"]);
+  // Its beat is waited for again.
+  await wait(20);
+  expect(on.ended.mock.calls).toEqual([[true]]);
+});
+
+test("of a service never heard, only the browser and the room are believed", async () => {
+  const { on, told } = await inLivekit();
+  await wait(60);
+  dispatchEvent(new Event("offline"));
+  dispatchEvent(new Event("online"));
+  await wait(60);
+  expect(told()).toEqual(["away", "here"]);
+  expect(on.ended).not.toHaveBeenCalled();
+});
+
+test.each(["hung up", "ended"])(
+  "a call %s is watched no longer",
+  async (how) => {
+    const { on, hear, told, handle } = await inLivekit();
+    hear("dataReceived");
+    const options = sdk.startSession.mock.calls[0]?.[0] as Options;
+    if (how === "ended") options.onDisconnect({ reason: "agent" });
+    else await handle.hangUp();
+    on.ended.mockClear();
+    dispatchEvent(new Event("offline"));
+    await wait(30);
+    expect(told()).toEqual([]);
+    expect(on.ended).not.toHaveBeenCalled();
+  },
+);
