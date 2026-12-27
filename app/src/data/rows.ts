@@ -236,6 +236,8 @@ export interface View {
   waitingMocks: WaitingMock[] | undefined;
   // The mock under way, as text (null: none). Undefined until the device is read.
   exam: string | null | undefined;
+  // The English help picked for Talk To Me (null: none). The same.
+  talkHelp: string | null | undefined;
   // Writes the server refused and the learner has not dismissed.
   refused: readonly Refused[];
 }
@@ -248,6 +250,7 @@ export const EMPTY_VIEW: View = {
   submissions: undefined,
   waitingMocks: undefined,
   exam: undefined,
+  talkHelp: undefined,
   refused: [],
 };
 
@@ -264,7 +267,7 @@ export function viewOf(
     submissions?: SubmissionRow[];
   },
   unsent: readonly Write[],
-): Omit<View, "refused" | "exam"> {
+): Omit<View, "refused" | "exam" | "talkHelp"> {
   let profile = saved.profile === undefined ? saved.first : saved.profile;
   const rows = new Map(saved.rows.map((r) => [`${r.kind} ${r.item_key}`, r]));
 

@@ -40,7 +40,7 @@ const notSent = async (page: Page) => {
 test("a sentence is heard, recorded and sent as text", async ({
   page,
 }, info) => {
-  await page.goto("/e2e/speaking/index.html");
+  await page.goto("/e2e/speaking/index.html?part=1");
   const shot = (name: string) =>
     page.screenshot({ path: info.outputPath(name) });
   await fitsBoth(page);
@@ -88,7 +88,7 @@ test("a microphone taken away while the sentence plays leaves the screen", async
       return stream;
     };
   });
-  await page.goto("/e2e/speaking/index.html");
+  await page.goto("/e2e/speaking/index.html?part=1");
   await page.getByRole("button", { name: "Play sentence" }).click();
   await expect(page.locator("p[role=status]")).toHaveText("Listen");
   // As an unplugged device leaves it: ended, and no event.
@@ -109,7 +109,7 @@ test("with doubled text at 320 px no word is broken while it records", async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  await page.goto("/e2e/speaking/index.html");
+  await page.goto("/e2e/speaking/index.html?part=1");
   await page.getByRole("button", { name: "Play sentence" }).click();
   await expect(page.locator("p[role=status]")).toHaveText("Recording");
   await doubleText(page);
@@ -154,7 +154,7 @@ test("a sentence the browser will not start is said so", async ({ page }) => {
       return Promise.reject(new DOMException("", "NotAllowedError"));
     };
   });
-  await page.goto("/e2e/speaking/index.html");
+  await page.goto("/e2e/speaking/index.html?part=1");
   await page.getByRole("button", { name: "Play sentence" }).click();
   await expect(page.getByRole("alert")).toHaveText(
     "The sentence could not be played.",
@@ -204,4 +204,29 @@ test("a question is prepared with notes and answered", async ({
   await page.screenshot({ path: info.outputPath("answer.png") });
   await doubleText(page);
   await fits(page);
+});
+
+test("with doubled text the step line breaks no word", async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/e2e/speaking/index.html");
+    await page.getByRole("button", { name: "Start" }).click();
+    await expect(page.locator("ol li")).toHaveCount(3);
+    await doubleText(page);
+    await fits(page);
+    const broken = await page.locator("ol li").evaluateAll((all) =>
+      all.flatMap((item) => {
+        const node = item.lastChild as Text;
+        return Array.from(node.data.matchAll(/\p{Script=Latin}+/gu)).flatMap(
+          (word) => {
+            const range = document.createRange();
+            range.setStart(node, word.index);
+            range.setEnd(node, word.index + word[0].length);
+            return range.getClientRects().length > 1 ? [word[0]] : [];
+          },
+        );
+      }),
+    );
+    expect(broken).toEqual([]);
+  }
 });
