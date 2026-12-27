@@ -134,6 +134,37 @@ test("a checked order is still there after a reload", async () => {
   expect(main()).toContain("Correct order: 我妈妈想去医院");
 });
 
+// The first question answered and gone past: a shape that is read.
+const KEPT = { id: "a", passed: [GAP], answers: { [GAP]: "A" } };
+const reloadedWith = async (usr: unknown) => {
+  await open(1, quiz(GAP, TEXT), { usr, key: "k", idx: 0 });
+  await heading();
+};
+
+test("the progress an entry keeps is read", async () => {
+  await reloadedWith(KEPT);
+  expect(screen.getByText("2 / 2")).toBeInTheDocument();
+});
+
+test.each([
+  ["of the version before", { id: "a", at: 1, answers: ["A"] }],
+  ["that is a text", "rubbish"],
+  ["without a name", { ...KEPT, id: 1 }],
+  ["without the questions gone past", { ...KEPT, passed: 1 }],
+  ["with a question that is no id", { ...KEPT, passed: [GAP, 1] }],
+  ["without answers", { ...KEPT, answers: null }],
+  ["with answers that are a text", { ...KEPT, answers: "A" }],
+  ["with answers in a list", { ...KEPT, answers: ["A"] }],
+  ["with an answer of no kind", { ...KEPT, answers: { [GAP]: {} } }],
+  ["with tiles that are no places", { ...KEPT, answers: { [GAP]: ["A"] } }],
+])("progress %s counts as none", async (_, usr) => {
+  await reloadedWith(usr);
+  expect(screen.getByText("1 / 2")).toBeInTheDocument();
+  fireEvent.click(option(/本/));
+  await click("Next question");
+  expect(screen.getByText("2 / 2")).toBeInTheDocument();
+});
+
 test.each([
   ["a question that does not exist", "/test/quiz?level=1&q=hsk1-qq-gone"],
   ["no questions", "/test/quiz?level=1"],
