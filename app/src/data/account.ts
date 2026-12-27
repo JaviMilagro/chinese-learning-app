@@ -288,6 +288,7 @@ const CHANGES = {
   add_retests: "saved",
   clear_retest: "saved",
   save_quiz_result: "practice",
+  submit_mock: "practice",
 } as const satisfies Record<QueuedFn, string>;
 
 export function useRefused() {
