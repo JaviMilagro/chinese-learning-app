@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { preview, type PreviewServer } from "vite";
 import { builtApp } from "./built";
 import { signedIn } from "./learner";
+import { doubleText } from "./text";
 import { keepReviews } from "./reviews";
 
 interface Clip {
@@ -174,6 +175,20 @@ async function clear(page: Page, above: RegExp | string) {
     }
   expect(hidden).toEqual([]);
 }
+
+// With text twice its size, on a screen just high enough for docked buttons.
+for (const height of [664, 667])
+  test(`no filter of the review is focused behind the buttons at 390x${String(height)}`, async ({
+    page,
+    context,
+  }) => {
+    await database(context);
+    await page.setViewportSize({ width: 390, height });
+    await page.goto(`/listening/clip?clip=${subway.id}`);
+    await answer(page);
+    await doubleText(page);
+    await clear(page, "All clips");
+  });
 
 // A clip of long lines, at the size of a phone and of one whose browser shows
 // its bars.

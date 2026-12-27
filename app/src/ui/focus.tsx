@@ -26,6 +26,17 @@ export function useScreenHeading(title: string) {
   return heading;
 }
 
+// The message that came while a dialog was open, once none is: whether one took
+// the focus.
+export function focusUnread() {
+  if (document.querySelector("dialog[open]")) return false;
+  const unread = document.querySelector<HTMLElement>("[data-unread]");
+  if (!unread) return false;
+  delete unread.dataset.unread;
+  unread.focus();
+  return true;
+}
+
 // For a component whose own place for the focus has gone.
 export function focusScreenHeading() {
   const heading = document.querySelector("h1");
@@ -47,7 +58,10 @@ export function Notice({
 }) {
   const notice = useRef<HTMLElement>(null);
   useEffect(() => {
-    notice.current?.focus();
+    const box = notice.current;
+    box?.focus();
+    // Behind a dialog, which holds the focus: taken when that closes.
+    if (box && document.activeElement !== box) box.dataset.unread = "";
   }, []);
   const Box = lasting ? "div" : "p";
   return (

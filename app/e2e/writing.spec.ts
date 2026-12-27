@@ -301,6 +301,27 @@ test("review mistakes: the way on stays in view over a long list", async ({
   await expect(start).toBeInViewport({ ratio: 1 });
 });
 
+test("choose characters: a tile with the focus stays above the buttons", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/writing/choose");
+  const start = page.getByRole("button", { name: /^Select at least/ });
+  const tiles = page.locator("button[aria-pressed]");
+  await expect(tiles.first()).toBeVisible();
+  await tiles.first().focus();
+  // Rows enough to reach the foot of the screen and go on past it.
+  for (let i = 0; i < 30; i++) {
+    await page.keyboard.press("Tab");
+    const at = await page.locator(":focus").boundingBox();
+    const top = (await start.boundingBox())?.y ?? 0;
+    expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(top);
+  }
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+});
+
 // A contrast theme drops the fills and keeps the colours that are not its own.
 test("choose characters in forced colours: the marks and a picked tile", async ({
   context,

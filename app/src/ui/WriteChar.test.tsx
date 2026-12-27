@@ -48,7 +48,8 @@ test("Clear is reported, and nothing is answered by it", () => {
 
 test("nothing is said of wrong strokes unless asked for", () => {
   const onAnswer = vi.fn();
-  render(<WriteChar target="安" onAnswer={onAnswer} />);
+  const onClear = vi.fn();
+  render(<WriteChar target="安" onAnswer={onAnswer} onClear={onClear} />);
   for (let i = 0; i < 3; i++)
     act(() => {
       box.events.onMistake?.(0, false);
@@ -60,6 +61,7 @@ test("nothing is said of wrong strokes unless asked for", () => {
     box.events.onComplete?.();
   });
   expect(onAnswer).toHaveBeenCalledWith("");
+  expect(onClear).not.toHaveBeenCalled();
 });
 
 test("a finished one stands there over Clear, and can be drawn again", () => {
