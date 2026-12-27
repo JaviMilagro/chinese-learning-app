@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ExamInstructions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["listening"],
+  "properties": {
+    "listening": {
+      "description": "One per listening part, spoken before it in every paper of every level",
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/instruction" }
+    }
+  },
+  "$defs": {
+    "instruction": {
+      "title": "ExamInstruction",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["part", "script", "tokensWithPinyin", "path"],
+      "properties": {
+        "part": { "enum": ["L1", "L2", "L3", "L4"] },
+        "script": { "$ref": "defs.schema.json#/$defs/text" },
+        "tokensWithPinyin": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["hanzi", "pinyin"],
+            "properties": {
+              "hanzi": { "$ref": "defs.schema.json#/$defs/text" },
+              "pinyin": { "$ref": "test-items.schema.json#/$defs/nullableText" }
+            }
+          }
+        },
+        "path": { "description": "Read by nostos", "$ref": "defs.schema.json#/$defs/audio" }
+      }
+    }
+  }
+}
