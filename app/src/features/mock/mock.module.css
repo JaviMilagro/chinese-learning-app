@@ -281,8 +281,8 @@
 
 /* Two beside each other where their words fit, else one. */
 .lengths {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10em), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -292,6 +292,7 @@
 
 button.length {
   display: flex;
+  flex: 1 1 10em;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
@@ -314,16 +315,17 @@ button.length {
   color: var(--secondary-text);
 }
 
-/* In the last mock's icon tile, which widens for larger text. */
+/* The last mock's score, in the card's icon tile. */
 .total {
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
 
+/* The tile is as wide as a long score needs. Its edge is seen only in a
+   contrast theme, which colours it and drops the background. */
 span:has(> .total) {
-  width: auto;
+  width: max-content;
   min-width: var(--tap);
-  /* Seen only in a contrast theme, which colours it. */
   border: 2px solid transparent;
 }
