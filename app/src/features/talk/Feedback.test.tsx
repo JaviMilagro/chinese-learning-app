@@ -8,6 +8,7 @@ import { ApiError } from "../../data/api";
 import * as data from "../../data/functions";
 import { button, tap } from "../../lib/test-media";
 import { Feedback, type Finished } from "./Feedback";
+import { opensAgain } from "./opens";
 
 const MADE: NonNullable<Finished["feedback"]> = {
   sessionId: "2b6f0cc9-0c4f-4b8e-9f0e-6a3f5d1b7c11",
@@ -136,14 +137,9 @@ test("a talk too short for feedback says so", async () => {
 
 test("with the day's feedback used, it says when it opens again", async () => {
   await open(answers({ reason: "cap_reached" }));
-  const midnight = new Date();
-  midnight.setUTCHours(24, 0, 0, 0);
-  const time = midnight.toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  // opens.test.ts has the words, "tomorrow" among them, zone by zone.
   expect(document.activeElement?.textContent).toBe(
-    `Today's feedback is used up. It opens again at ${time}.`,
+    `Today's feedback is used up. ${opensAgain()}`,
   );
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
 });
