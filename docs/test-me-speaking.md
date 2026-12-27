@@ -72,7 +72,7 @@ Entry lives in `design/TestMe.dc.html` alongside Quick Quiz and HSK Mock, handin
   6. `坐高铁去旅游，比以前更方便了。` (`G3-073`)
   7. `他一边听音乐，一边在公园里跑步。` (`G3-086`)
   8. `虽然今天有点儿冷，可是天气很舒服。` (`G3-088`)
-- **Part 2 (Describe a picture — 5 distinct HSK 3 scene illustrations, 15 s each; HSK 1–3 Chinese-only instruction `请看这张照片，说一说你看到了什么。` _Qǐng kàn zhè zhāng zhàopiàn, shuō yi shuō nǐ kàn dào le shénme._):** `Daily Life` (friends jogging in an autumn park), `Daily Life` (family eating dumplings & rice), `Contemporary Society` (boarding high-speed rail), `Workplace` (office schedule meeting), `Daily Life` (friends moving boxes into an apartment).
+- **Part 2 (Describe a picture — 5 distinct HSK 3 scene illustrations, 15 s each; HSK 1–3 Chinese-only instruction `请看这张照片，说一说你看到了什么。` _Qǐng kàn zhè zhāng zhàopiàn, shuō yi shuō nǐ kàn dào le shénme._):** `Daily Life` (two people jogging in an autumn park), `Daily Life` (family eating rice and dumplings or small steamed buns), `Contemporary Society` (passengers on a platform beside a high-speed train), `Workplace` (three people in a meeting with laptops), `Daily Life` (two people carrying boxes into a room).
 - **Part 3 (Answer 2 questions — 3 min prep each, 1.5 min speak each, Chinese-only):**
   1. `你最喜欢哪个季节？为什么？请说一说你在这个季节常做什么。`
   2. `周末你喜欢在家休息，还是和朋友出去运动？为什么？`

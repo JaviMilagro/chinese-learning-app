@@ -9,6 +9,7 @@ import { api, ApiError } from "../../data/api";
 import * as data from "../../data/functions";
 import { button, tap } from "../../lib/test-media";
 import { ConversationFeedback } from "../../ui/ConversationFeedback";
+import { Pattern } from "../../ui/Pattern";
 import { secondTap } from "./fake-microphone";
 import { Feedback } from "./Feedback";
 import type { Attempt } from "./Session";
@@ -182,6 +183,21 @@ test("brackets are marked as pinyin only after Chinese, and the count stays up",
   expect(
     screen.getByRole("button", { name: /Practise saying these/ }).textContent,
   ).toBe("Practise saying these 1Speech recognition doesn't grade tones.");
+});
+
+test("brackets that hold Chinese are Chinese, in a pattern and in a sentence", () => {
+  const { container } = render(
+    <>
+      <Pattern text="没（有）……（以外）" />
+      <Pattern text="Say it (以外)." prose />
+    </>,
+  );
+  const said = (lang: string) =>
+    [...container.querySelectorAll(`[lang="${lang}"]`)].map(
+      (one) => one.textContent,
+    );
+  expect(said("zh-CN")).toEqual(["没", "（有）", "……", "（以外）", "(以外)"]);
+  expect(said("zh-Latn")).toEqual([]);
 });
 
 test("with no badge and nothing to show, not even a card is drawn", () => {

@@ -38,7 +38,8 @@ export function Pattern({
     BETWEEN.test(parts[i - 1] ?? "");
   return parts.map((part, i) => {
     if (i % 2 === 0) return part;
-    const bracket = /^[(（]/u.test(part);
+    // Brackets with Chinese in them, as in 没（有）, are Chinese and no pinyin.
+    const bracket = /^[(（]/u.test(part) && !/\p{Script=Han}/u.test(part);
     if (bracket && prose && !afterChinese(i)) return part;
     return (
       <span key={i} lang={bracket ? undefined : "zh-CN"}>

@@ -135,6 +135,7 @@ def test_an_attempt_gets_its_feedback(api: TestClient, claude: Claude, address: 
     assert [turn["speaker"] for turn in turns] == ["agent", "user"] * 4
     assert turns[0] == {"speaker": "agent", "part": 1, "zh": "我喜欢喝茶。"}
     assert turns[4] == {"speaker": "agent", "part": 2, "picture": "A family eats dumplings."}
+    assert turns[6] == {"speaker": "agent", "part": 3, "zh": "你周末做什么？"}
     assert turns[1] == {
         "speaker": "user",
         "part": 1,
@@ -238,6 +239,8 @@ def test_a_word_is_said_again_only_for_being_misheard(
         ("王小明", "我叫王小明", ["叫王小明"], ["叫NameA"]),
         ("Amy", "我叫Amy", ["am", "my"], []),
         ("Javi Example", "我叫JaviExample", ["Exam"], []),
+        # Once each, and together no longer than the answer: "周末在家" does not fit after "在家".
+        ("王小明", "我周末在家", ["在家", "在家", "周末在家", "我"], ["在家", "我"]),
         # Punctuation is no part of a word.
         ("王小明", "我喜欢，喝茶", ["欢喝"], ["欢喝"]),
     ],
@@ -273,6 +276,15 @@ def test_the_name_in_a_sentence_of_the_set_is_hidden_too(
     assert attempt(api).status_code == 200
     assert sent(claude)[0]["zh"] == "NameA喜欢喝茶。"
     assert "王小明" not in claude.sent[0]["messages"][0]["content"]
+
+
+def test_a_picture_is_described_as_it_is(
+    api: TestClient, claude: Claude, address: str, user: UUID, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    named(address, user, "Autumn")
+    monkeypatch.setitem(SET["pictures"][0], "alt", "A walk under autumn trees.")
+    assert attempt(api).status_code == 200
+    assert sent(claude)[4]["picture"] == "A walk under autumn trees."
 
 
 def test_a_correction_and_a_part_note_get_the_name_back(

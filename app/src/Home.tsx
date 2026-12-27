@@ -3,12 +3,15 @@
 
 import { Link } from "react-router";
 import { useProfile } from "./data/functions";
+import { useKnownSections, useNoAnswer } from "./data/open";
 import { Refused } from "./features/account";
 import styles from "./Home.module.css";
 import { HomeTiles, type Built } from "./HomeTiles";
 import { useScreenHeading } from "./ui/focus";
 
-// The sections that have their screens.
+// The sections that have their screens. Talk To Me also needs the server: it
+// is closed where that has said it does not have it. With no answer from it,
+// the screen of Talk To Me says what is missing.
 const BUILT: Built = {
   vocabulary: "/vocabulary",
   writing: "/writing",
@@ -30,6 +33,9 @@ function ProfileLink() {
 export function Home() {
   const name = useProfile()?.name;
   const heading = useScreenHeading("Home");
+  const sections = useKnownSections();
+  const noAnswer = useNoAnswer();
+  const talk = noAnswer || (sections?.includes("talk") ?? true);
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
@@ -58,7 +64,7 @@ export function Home() {
       <div className={styles.actions}>
         <Refused />
       </div>
-      <HomeTiles built={BUILT} />
+      <HomeTiles built={talk ? { ...BUILT, talk: "/talk" } : BUILT} />
     </div>
   );
 }
