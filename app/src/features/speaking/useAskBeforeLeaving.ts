@@ -8,47 +8,49 @@ const onGuard = () =>
   (window.history.state as { speaking?: boolean } | null)?.speaking === true;
 
 const guard = () => {
-  if (!onGuard())
-    window.history.pushState(
-      { ...(window.history.state as object), speaking: true },
-      "",
-    );
+  window.history.pushState(
+    { ...(window.history.state as object), speaking: true },
+    "",
+  );
 };
 
 export function useAskBeforeLeaving(underway: boolean) {
   const [asking, setAsking] = useState(false);
-  // While our own step back is on its way.
-  const dropping = useRef(false);
+  // The learner has answered that they leave.
+  const gone = useRef(false);
+  // A step off the entry is on its way.
+  const stepping = useRef(false);
 
   useEffect(() => {
-    if (!underway) return;
-    guard();
-    const back = () => {
-      if (!dropping.current) setAsking(true);
+    if (underway) {
+      stepping.current = false;
+      guard();
+      // As with any dialog, Back closes the question if it is open.
+      const back = () => {
+        if (gone.current) return;
+        guard();
+        setAsking((open) => !open);
+      };
+      window.addEventListener("popstate", back);
+      return () => {
+        window.removeEventListener("popstate", back);
+      };
+    }
+    // With nothing under way the entry only swallows a Back: it is left behind
+    // by a practice that ended, a reload or Forward.
+    const off = () => {
+      if (!onGuard()) stepping.current = false;
+      else if (!stepping.current) {
+        stepping.current = true;
+        window.history.back();
+      }
     };
-    window.addEventListener("popstate", back);
+    off();
+    window.addEventListener("popstate", off);
     return () => {
-      window.removeEventListener("popstate", back);
+      window.removeEventListener("popstate", off);
     };
   }, [underway]);
-
-  // Takes the extra entry off the history, if it is still on top, then goes on.
-  const drop = (then?: () => void) => {
-    if (!onGuard()) {
-      then?.();
-      return;
-    }
-    dropping.current = true;
-    window.addEventListener(
-      "popstate",
-      () => {
-        dropping.current = false;
-        then?.();
-      },
-      { once: true },
-    );
-    window.history.back();
-  };
 
   return {
     asking,
@@ -57,9 +59,12 @@ export function useAskBeforeLeaving(underway: boolean) {
     },
     stay: () => {
       setAsking(false);
-      // After Back the entry is gone; this tap may put it back.
-      guard();
     },
-    drop,
+    // Off the extra entry, then on.
+    leave: (then: () => void) => {
+      gone.current = true;
+      window.addEventListener("popstate", then, { once: true });
+      window.history.back();
+    },
   };
 }

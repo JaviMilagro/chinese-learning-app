@@ -205,3 +205,28 @@ test("a question is prepared with notes and answered", async ({
   await doubleText(page);
   await fits(page);
 });
+
+test("with doubled text the step line breaks no word", async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/e2e/speaking/index.html");
+    await page.getByRole("button", { name: "Start" }).click();
+    await expect(page.locator("ol li")).toHaveCount(3);
+    await doubleText(page);
+    await fits(page);
+    const broken = await page.locator("ol li").evaluateAll((all) =>
+      all.flatMap((item) => {
+        const node = item.lastChild as Text;
+        return Array.from(node.data.matchAll(/\p{Script=Latin}+/gu)).flatMap(
+          (word) => {
+            const range = document.createRange();
+            range.setStart(node, word.index);
+            range.setEnd(node, word.index + word[0].length);
+            return range.getClientRects().length > 1 ? [word[0]] : [];
+          },
+        );
+      }),
+    );
+    expect(broken).toEqual([]);
+  }
+});

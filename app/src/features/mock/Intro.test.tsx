@@ -197,3 +197,27 @@ test("where nothing is saved, the learner may begin without", async () => {
   await click("Begin without saving");
   expect(begun).toHaveBeenCalledTimes(1);
 });
+
+test("on a computer there is no pause, and characters are typed", async () => {
+  download.mockResolvedValue(undefined);
+  await open(paperAt(2, "full"));
+  expect(screen.getByText("Characters are drawn by hand.")).not.toBeNull();
+  await click("Computer");
+  expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
+    "4 questions, about 52 min",
+  );
+  expect(screen.getByRole("list").textContent).not.toContain("Pause");
+  expect(
+    screen.getByText("Characters are typed by their pinyin."),
+  ).not.toBeNull();
+  await click("Begin Listening");
+  expect(begun).toHaveBeenCalledWith("computer");
+});
+
+test("where the choice would change nothing it is not asked", async () => {
+  download.mockResolvedValue(undefined);
+  await open(paperAt(1, "mini"));
+  expect(screen.queryByRole("button", { name: "Computer" })).toBeNull();
+  await click("Begin Listening");
+  expect(begun).toHaveBeenCalledWith("paper");
+});
