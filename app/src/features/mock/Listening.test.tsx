@@ -155,7 +155,7 @@ test("a cut-off recording waits for the learner to go on", async () => {
   expect(status()).toBe("Playing 1 of 2");
 });
 
-test("after the last item Listening is over", async () => {
+test("after the last item of a paper with no more, the mock is over", async () => {
   const { kept } = await open({
     stage: { at: "listening", step: 2, heard: 1, closes: null },
   });
@@ -164,7 +164,7 @@ test("after the last item Listening is over", async () => {
   await wait(3);
   media.end();
   await wait(15);
-  expect(screen.getByRole("heading").textContent).toBe("Listening is over");
+  expect(screen.getByRole("heading").textContent).toBe("The mock is over");
   expect(kept()?.stage).toEqual({ at: "done" });
   expect(kept()?.answers[SECOND]).toBeUndefined();
 });

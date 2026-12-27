@@ -9,6 +9,7 @@ import { Button } from "../../ui/Button";
 import { LOADING } from "../../ui/clipWords";
 import { CloseButton } from "../../ui/CloseButton";
 import { useScreenHeading } from "../../ui/focus";
+import { bankOf } from "./bank";
 import { Choices } from "./Choices";
 import styles from "./mock.module.css";
 import type { Paper } from "./paper";
@@ -24,6 +25,7 @@ import {
 const PARTS = ["一", "二", "三", "四"];
 const ASKS: Partial<Record<string, string>> = {
   listen_pic_choice: "听句子，选图片",
+  listen_pic_match: "听对话，选图片",
   listen_q_reply: "听问题，选回答",
   listen_text_choice: "听一听，选答案",
 };
@@ -148,6 +150,14 @@ export function Listening({
       </section>
       <Choices
         item={item}
+        options={
+          item.options.length > 0
+            ? item.options
+            : bankOf(paper, item).map(({ letter, image }) => ({
+                key: letter,
+                image,
+              }))
+        }
         chosen={session.answers[item.itemId]}
         onPick={(key) => {
           change((now) => answer(paper, now, item.itemId, key, Date.now()));

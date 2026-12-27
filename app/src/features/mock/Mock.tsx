@@ -1,5 +1,5 @@
 // The mock at /test/mock/:length (docs/test-me.md §6), so far up to the end of
-// Listening.
+// Reading.
 // The one under way is kept on the device, so that a reload returns to it.
 
 import { useCallback, useEffect, useState } from "react";
@@ -14,10 +14,12 @@ import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
+import { Break } from "./Break";
 import { Listening } from "./Listening";
 import styles from "./mock.module.css";
 import { nextForm, type Paper } from "./paper";
 import { loadPaper } from "./papers";
+import { Section } from "./Section";
 import { begin, catchUp, restore, type Session } from "./session";
 
 const HUB = "/test?tab=mock";
@@ -62,6 +64,9 @@ export function Running({
     if (!lost && !gone) void save({ ...session, tab });
   }, [session, tab, lost, gone, save]);
   const { stage } = session;
+  const exit = () => {
+    setLeaving(true);
+  };
   if (lost && !gone)
     return (
       <>
@@ -86,21 +91,29 @@ export function Running({
           session={session}
           stage={stage}
           change={setSession}
-          onExit={() => {
-            setLeaving(true);
-          }}
+          onExit={exit}
+        />
+      ) : stage.at === "break" ? (
+        <Break paper={paper} stage={stage} change={setSession} onExit={exit} />
+      ) : stage.at === "work" && stage.section === "reading" ? (
+        <Section
+          paper={paper}
+          session={session}
+          stage={stage}
+          change={setSession}
+          onExit={exit}
         />
       ) : (
         <>
           <ScreenHeader
             backLabel="Leave the mock"
-            onBack={() => {
-              setLeaving(true);
-            }}
-            title="Listening is over"
+            onBack={exit}
+            title={stage.at === "work" ? "Writing" : "The mock is over"}
           />
           <p className={styles.note}>
-            The next sections are not in the app yet.
+            {stage.at === "work"
+              ? "This section is not in the app yet."
+              : "The result is not in the app yet."}
           </p>
         </>
       )}

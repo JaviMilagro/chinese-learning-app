@@ -1,23 +1,39 @@
-// The three answers of a question, as pictures or as Chinese sentences. An
-// answer can be changed, and nothing says whether it is right.
+// The answers of an item, as pictures or as Chinese sentences. An answer can
+// be changed, and nothing says whether it is right.
 
 import type { TestItem } from "../../lib/content-types";
 import { imageUrl } from "../../lib/media";
 import { QuizOption } from "../../ui/QuizOption";
 import styles from "./mock.module.css";
 
+interface Option {
+  key: string;
+  word?: string | null | undefined;
+  pinyin?: string | null | undefined;
+  image?: string | null | undefined;
+}
+
 export function Choices({
+  label = "Answers",
   item,
+  options,
   chosen,
   onPick,
 }: {
+  label?: string;
   item: TestItem;
+  options: readonly Option[];
   chosen: string | undefined;
   onPick: (key: string) => void;
 }) {
   return (
-    <div role="group" aria-label="Answers" className={styles.choices}>
-      {item.options.map(({ key, word, pinyin, image }) =>
+    <div
+      role="group"
+      aria-label={label}
+      // More than the three of a choice stand two to a row.
+      className={options.length > 4 ? styles.grid : styles.choices}
+    >
+      {options.map(({ key, word, pinyin, image }) =>
         image ? (
           <button
             key={key}

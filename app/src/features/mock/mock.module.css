@@ -69,6 +69,79 @@
   border-radius: var(--radius-control);
 }
 
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bank {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.entry img {
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-control);
+}
+
+.number {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--secondary-text);
+}
+
+/* Every letter in sight, on the narrowest phone too. */
+.letters > div {
+  flex-wrap: wrap;
+}
+
+.strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.jump {
+  flex-shrink: 0;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jump[data-answered="true"] {
+  background: var(--accent-soft);
+}
+
+.jump[aria-current="page"] {
+  border: 3px solid var(--action);
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .note {
   composes: card from "../../ui/shared.module.css";
   margin: 0;
