@@ -162,7 +162,18 @@
 
 /* Under the sentence, which takes room from them. */
 .pictures > .entry img {
-  max-height: max(56px, calc((100dvh - 375px) / 3));
+  max-height: max(56px, calc((100dvh - 405px) / 3));
+}
+
+/* A screen too short for three rows under a sentence takes two. */
+@media (max-height: 600px) {
+  .pictures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pictures > .entry img {
+    max-height: none;
+  }
 }
 
 .pictures .used {
