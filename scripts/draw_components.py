@@ -21,6 +21,12 @@ UNITS = 1024  # side of the square the stroke data is drawn on
 BASELINE = 900  # the data's y axis points up, from this far below the top
 OVERSAMPLE = 3  # drawn larger and scaled down, for smooth edges
 CURVE_POINTS = 16
+# The dashed box where the left-out part goes, in pixels of the picture.
+BOX_WIDTH = 200
+BOX_GAP = 12  # between the box and what is left of the character
+BOX_LINE = 5
+DASH, SPACE = 24, 18
+FAINT = 165  # its grey, on white
 
 
 def outline(path: str) -> list[tuple[float, float]]:
@@ -47,20 +53,63 @@ def outline(path: str) -> list[tuple[float, float]]:
     return points
 
 
+def place(point: tuple[float, float]) -> tuple[float, float]:
+    """Where a point of the stroke data is on the picture."""
+    scale = GLYPH / UNITS
+    x, y = point
+    return (SIZE[0] - GLYPH) / 2 + x * scale, (SIZE[1] - GLYPH) / 2 + (BASELINE - y) * scale
+
+
+def extent(strokes: list[str], numbers: set[int]) -> tuple[float, float, float, float]:
+    """Left, top, right and bottom of those strokes on the picture."""
+    xs, ys = zip(*(place(p) for n in numbers for p in outline(strokes[n])), strict=True)
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def box(strokes: list[str], missing: list[int]) -> tuple[float, float, float, float] | None:
+    """The box beside what is left, on the side the left-out part was, as high as
+    what is left: it says where the part goes and nothing of its shape. None for a
+    part that goes around the rest or over or under it, which no such box shows."""
+    gone = extent(strokes, set(missing))
+    left, top, right, bottom = extent(strokes, set(range(len(strokes))) - set(missing))
+    if min(gone[2], right) - max(gone[0], left) > min(gone[2] - gone[0], right - left) / 2:
+        return None
+    if gone[0] + gone[2] < left + right:
+        return left - BOX_GAP - BOX_WIDTH, top, left - BOX_GAP, bottom
+    return right + BOX_GAP, top, right + BOX_GAP + BOX_WIDTH, bottom
+
+
+def dashed(pen: ImageDraw.ImageDraw, corners: tuple[float, float, float, float]) -> None:
+    left, top, right, bottom = (v * OVERSAMPLE for v in corners)
+    step = (DASH + SPACE) * OVERSAMPLE
+    ends = [(left, top), (right, top), (right, bottom), (left, bottom), (left, top)]
+    for (x0, y0), (x1, y1) in zip(ends, ends[1:], strict=False):
+        length = abs(x1 - x0) + abs(y1 - y0)
+        at = 0.0
+        while at < length:
+            to = min(at + DASH * OVERSAMPLE, length)
+            pen.line(
+                [(x0 + (x1 - x0) * t / length, y0 + (y1 - y0) * t / length) for t in (at, to)],
+                fill=FAINT,
+                width=BOX_LINE * OVERSAMPLE,
+            )
+            at += step
+
+
 def draw(strokes: list[str], missing: list[int]) -> Image.Image:
-    """The character without the strokes of `missing`, centred, black on white."""
+    """The character without the strokes of `missing`, centred, black on white,
+    with a faint dashed box where they go when a box can show it."""
     if not missing or not set(missing) < set(range(len(strokes))):
         raise ValueError(f"cannot leave out {missing} of {len(strokes)} strokes")
     image = Image.new("L", (SIZE[0] * OVERSAMPLE, SIZE[1] * OVERSAMPLE), 255)
     pen = ImageDraw.Draw(image)
-    scale = GLYPH / UNITS * OVERSAMPLE
-    left = (SIZE[0] - GLYPH) / 2 * OVERSAMPLE
-    top = (SIZE[1] - GLYPH) / 2 * OVERSAMPLE
+    where = box(strokes, missing)
+    if where:
+        dashed(pen, where)
     for number, path in enumerate(strokes):
         if number not in missing:
-            pen.polygon(
-                [(left + x * scale, top + (BASELINE - y) * scale) for x, y in outline(path)], fill=0
-            )
+            points = (place(p) for p in outline(path))
+            pen.polygon([(x * OVERSAMPLE, y * OVERSAMPLE) for x, y in points], fill=0)
     return image.resize(SIZE, Image.Resampling.LANCZOS)
 
 

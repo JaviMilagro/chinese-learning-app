@@ -127,7 +127,7 @@ test("the pause counts down and goes on by itself, or is skipped", async () => {
       `Reading has ${String(minutes)} minutes. Its clock starts when the pause ends or you skip the wait.`,
     ),
   ).not.toBeNull();
-  expect(screen.getByRole("timer").textContent).toBe("5:00");
+  expect(screen.getByRole("timer").textContent).toBe("Pause · 5:00");
   await wait(5 * MIN);
   expect(held.current?.stage.at).toBe("work");
 });
@@ -402,5 +402,5 @@ test("a clock set back leaves the pause no longer than it is", async () => {
   open({ at: "break", next: "reading", until: Date.now() + 5 * MIN });
   vi.setSystemTime(Date.now() - 60 * MIN);
   await wait(1000);
-  expect(screen.getByRole("timer").textContent).toBe("5:00");
+  expect(screen.getByRole("timer").textContent).toBe("Pause · 5:00");
 });

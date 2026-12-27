@@ -9,8 +9,11 @@ import styles from "./SectionTimer.module.css";
 export function SectionTimer({
   deadline,
   warnings = [],
+  label,
 }: {
   deadline: number;
+  // Said before the time, where nothing else says what it counts.
+  label?: string;
   // Seconds left from which it warns, and then more strongly.
   warnings?: readonly number[];
 }) {
@@ -27,6 +30,7 @@ export function SectionTimer({
         style={tone && toneVariables(tone)}
         data-warning={passed || undefined}
       >
+        {label !== undefined && `${label} · `}
         {duration(left)}
       </span>
       {/* A warning is read out once; the seconds are not. */}

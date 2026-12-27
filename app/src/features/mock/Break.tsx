@@ -41,8 +41,8 @@ export function Break({
         </p>
         {/* A line of its own, so that it covers no word. */}
         {until !== null && (
-          <div>
-            <SectionTimer deadline={until} />
+          <div className={styles.pause}>
+            <SectionTimer deadline={until} label="Pause" />
           </div>
         )}
         <Button

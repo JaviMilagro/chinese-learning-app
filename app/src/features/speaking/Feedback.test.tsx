@@ -326,3 +326,11 @@ test("a practice the day's limit ended says so, and names no day", async () => {
   ).toBe(true);
   expect(document.body.textContent).not.toContain("tomorrow");
 });
+
+test("the way on is docked, and the way back stays at the end of the page", async () => {
+  await open();
+  const docked = (name: string) =>
+    screen.getAllByRole("button", { name }).at(-1)?.closest("[data-long]");
+  expect(docked("Practise again")).toBeTruthy();
+  expect(docked("Back to Test Me")).toBeFalsy();
+});

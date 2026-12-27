@@ -372,7 +372,7 @@ test("the breakdown counts the words started and names the next rule", async () 
 test("moved down, the next level is the one above the highest", async () => {
   await open({ hsk_level: 1, highest_unlocked_level: 2 });
   click("View breakdown");
-  expect(level()).toHaveTextContent("Next level: HSK 3 (1,011 words)");
+  expect(level()).toHaveTextContent("Next to unlock: HSK 3 (1,011 words)");
   expect(level()).toHaveTextContent(
     "Score 180 / 300 on the HSK 2 mock to unlock HSK 3",
   );

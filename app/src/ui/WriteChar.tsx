@@ -55,8 +55,7 @@ export function WriteChar({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a new function each time
   }, [state]);
   return (
-    <div className={styles.write}>
-      <HanziWriterBox writer={writer} label="Draw the missing character" />
+    <HanziWriterBox writer={writer} label="Draw the missing character">
       {tellsWrong && (
         <p className={styles.strokes} role="status">
           {wrong > 0 &&
@@ -64,8 +63,7 @@ export function WriteChar({
         </p>
       )}
       {!answered && (
-        // Its place is kept while it is hidden, so showing it adds no height. The
-        // box’s loading line, above, still goes, and this moves up by it.
+        // Its place is kept while it is hidden, so showing it adds no height.
         <div
           className={styles.clear}
           style={{ visibility: state === "ready" ? "visible" : "hidden" }}
@@ -82,6 +80,6 @@ export function WriteChar({
           </Button>
         </div>
       )}
-    </div>
+    </HanziWriterBox>
   );
 }

@@ -7,6 +7,7 @@ import { imageUrl } from "../../lib/media";
 import { Button } from "../../ui/Button";
 import { Notice } from "../../ui/focus";
 import { Loading, SLOW_MS } from "../../ui/Loading";
+import { Asked } from "./Asked";
 import { SpeakingCard } from "./SpeakingCard";
 import styles from "./speaking.module.css";
 import { once } from "../../lib/once";
@@ -80,9 +81,7 @@ export function Part2({
       changes={picture}
       shown={
         <>
-          <p lang="zh-CN" className={styles.asked}>
-            {ASKED}
-          </p>
+          <Asked text={ASKED} />
           {/* A broken picture would show its description, which is the answer. */}
           {picture !== "broken" && (
             <img

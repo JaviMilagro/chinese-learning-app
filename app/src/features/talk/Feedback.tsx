@@ -6,29 +6,22 @@ import { useState, type ReactNode } from "react";
 import { saveSuggestedWords } from "../../data/functions";
 import { useSignInAgain } from "../../data/useSignInAgain";
 import type { Routes } from "../../lib/api-types";
-import { clockTime, duration } from "../../lib/format";
+import { duration } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { once } from "../../lib/once";
 import { Button } from "../../ui/Button";
 import { ConversationFeedback } from "../../ui/ConversationFeedback";
+import { Dock } from "../../ui/Dock";
 import { FeedbackPending, useAsked } from "../../ui/FeedbackPending";
 import { Notice } from "../../ui/focus";
 import { Pattern } from "../../ui/Pattern";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import styles from "./feedback.module.css";
 import { Refused } from "./finish";
+import { opensAgain } from "./opens";
 
 export type Finished = Routes["POST /talk/sessions/{id}/finish"]["answer"];
 type Made = NonNullable<Finished["feedback"]>;
-
-// The day's limits follow UTC (docs/contracts/api.md, rule 4): the next starts
-// at its midnight.
-const nextDay = () => {
-  const now = new Date();
-  return new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
-  ).toISOString();
-};
 
 function headerLine({ topic, level, durationSeconds }: Made): ReactNode {
   const length = duration(durationSeconds);
@@ -67,7 +60,8 @@ export function Feedback({
       if (!(error instanceof Refused)) throw error;
       return { feedback: undefined, reason: "refused" as const };
     });
-    return { ...answer, opensAt: nextDay() };
+    // Said as it was when the answer came.
+    return { ...answer, opens: opensAgain() };
   });
   const signInAgain = useSignInAgain();
   // A lost call is said by the message that takes the focus on arrival, and by
@@ -118,7 +112,7 @@ export function Feedback({
             <section className={styles.card}>
               <Notice className={styles.said}>
                 {made.reason === "cap_reached" &&
-                  `Today's feedback is used up. It opens again at ${clockTime(made.opensAt)}.`}
+                  `Today's feedback is used up. ${made.opens}`}
                 {made.reason === "too_short" &&
                   "Chat was too short for feedback."}
                 {made.reason === "refused" &&
@@ -126,7 +120,10 @@ export function Feedback({
               </Notice>
             </section>
           )}
-          <Button onClick={once(onAgain)}>New talk</Button>
+          {/* The way on stays in view; the way back is at the end of the page. */}
+          <Dock long>
+            <Button onClick={once(onAgain)}>New talk</Button>
+          </Dock>
           <Button variant="secondary" onClick={once(onLeave)}>
             Back to Talk To Me
           </Button>

@@ -65,7 +65,7 @@
   visibility: hidden;
 }
 
-.box:has(:focus-visible) + .keys {
+.box:has(:focus-visible) ~ .keys {
   visibility: visible;
 }
 

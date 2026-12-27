@@ -79,7 +79,8 @@ export function LevelCard({ learner }: { learner: Profile }) {
         <WordsStarted level={level.id} />
         <p className={styles.next}>
           <strong>
-            Next level: {next.label} ({count(next.cumulativeWords)} words)
+            {level.id < mockLevel ? "Next to unlock" : "Next level"}:{" "}
+            {next.label} ({count(next.cumulativeWords)} words)
           </strong>
           {passKeptFor(next.id, highest)
             ? passKept(next.label)

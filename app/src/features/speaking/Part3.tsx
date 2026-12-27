@@ -7,6 +7,7 @@ import type { SpeakingSet } from "../../lib/content-types";
 import { useCountdown } from "../../lib/countdown";
 import { Button } from "../../ui/Button";
 import { SectionTimer } from "../../ui/SectionTimer";
+import { Asked } from "./Asked";
 import { SpeakingCard } from "./SpeakingCard";
 import styles from "./speaking.module.css";
 import { HeldContext } from "./steps";
@@ -82,11 +83,7 @@ export function Part3({
       count={answered.count}
       recording={recording}
       warnings={WARNINGS}
-      shown={
-        <p lang="zh-CN" className={styles.asked}>
-          {answered.item.hanzi}
-        </p>
-      }
+      shown={<Asked text={answered.item.hanzi} />}
       retry={{ label: "Record again", act: record }}
       onNext={next}
       onSkip={() => {

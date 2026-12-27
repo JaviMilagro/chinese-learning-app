@@ -373,6 +373,11 @@
   margin: 0;
 }
 
+/* Over the middle of the button that skips it. */
+.pause {
+  text-align: center;
+}
+
 /* The hub's Mock tab. */
 .name {
   margin: 0;

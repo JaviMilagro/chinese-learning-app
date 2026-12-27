@@ -15,6 +15,12 @@ section.summary {
   color: var(--secondary-text);
 }
 
+/* The score takes the focus by itself when it arrives, and is no control: the
+   Tab key never goes to it, so a ring would only look like a selection. */
+.summary:focus {
+  outline: none;
+}
+
 .headline {
   display: flex;
   flex-wrap: wrap;

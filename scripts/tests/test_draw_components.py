@@ -49,3 +49,29 @@ def test_a_picture_goes_beside_its_paper(tmp_path: Path) -> None:
     paper.parent.mkdir(parents=True)
     paper.write_text("{}", encoding="utf-8")
     assert components.target(name, tmp_path) == tmp_path / "assets" / "images" / name
+
+
+def bar(left: int, right: int) -> str:
+    return f"M {left} 100 L {right} 100 L {right} 700 L {left} 700 Z"
+
+
+@pytest.mark.parametrize("missing", [0, 1])
+def test_a_box_stands_on_the_side_of_the_part_left_out(missing: int) -> None:
+    strokes = [bar(100, 300), bar(500, 900)]
+    where = components.box(strokes, [missing])
+    assert where is not None
+    rest = components.extent(strokes, {1 - missing})
+    assert where[2] < rest[0] if missing == 0 else where[0] > rest[2]
+    assert (where[1], where[3]) == (rest[1], rest[3])  # its height says nothing of the part
+    image = components.draw(strokes, [missing])
+    assert ImageChops.invert(image.crop(where)).getbbox()  # something is drawn in it
+
+
+def test_no_box_for_a_part_that_goes_around_the_rest() -> None:
+    assert components.box([bar(100, 900), bar(400, 600)], [0]) is None
+
+
+def test_no_box_for_a_part_over_or_under_the_rest() -> None:
+    low, high = (f"M 100 {y} L 900 {y} L 900 {y + 200} L 100 {y + 200} Z" for y in (100, 500))
+    assert components.box([low, high], [0]) is None
+    assert components.box([low, high], [1]) is None
