@@ -13,7 +13,12 @@ import {
   type Profile,
   type ReviewItem,
 } from "./functions";
-import { currentLearner, followSession } from "./learner";
+import {
+  currentLearner,
+  currentView,
+  followSession,
+  subscribeView,
+} from "./learner";
 import { openOutbox } from "./outbox";
 import type { ReviewUpdate } from "./functions";
 import { viewOf, type ReviewRow } from "./rows";
@@ -612,14 +617,43 @@ test("a learner who leaves is released", async () => {
   await waitFor(() => {
     expect(outbox.closed).toBe(true);
   });
-  act(() => {
-    void stop();
-  });
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  await act(() => stop());
   const locking = vi.spyOn(navigator.locks, "request");
   dispatchEvent(new Event("online"));
   expect(locking).not.toHaveBeenCalled();
   locking.mockRestore();
+});
+
+// The same learner opened again: what the one before was still writing when it
+// was closed says nothing to the screen.
+test("a read that ends as its learner is closed leaves the screen alone", async () => {
+  await loaded();
+  const names: (string | undefined)[] = [];
+  let unsubscribe = () => undefined as unknown;
+  const clear = Object.getOwnPropertyDescriptor(
+    IDBObjectStore.prototype,
+    "clear",
+  )?.value as IDBObjectStore["clear"];
+  vi.spyOn(IDBObjectStore.prototype, "clear").mockImplementationOnce(function (
+    this: IDBObjectStore,
+  ) {
+    // The read is being stored: the app closes the learner and opens them.
+    void stop();
+    stop = followSession(client);
+    unsubscribe = subscribeView(() => {
+      names.push(currentView().profile?.name);
+    });
+    return clear.call(this);
+  });
+  await act(async () => {
+    await (await currentLearner()).reread();
+  });
+  await waitFor(() => {
+    expect(names).toContain("Ana");
+  });
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(names).not.toContain(undefined);
+  unsubscribe();
 });
 
 test("a late answer for a learner who has left is not shown", async () => {
@@ -673,11 +707,15 @@ test("nothing opens after the app stops", async () => {
   });
   stop = followSession(client);
   // Stops while the news of a sign-in is still going round.
+  let stopped: Promise<void> | undefined;
   const { data } = client.auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_IN") void stop();
+    if (event === "SIGNED_IN") stopped = stop();
   });
   await signIn(client, `${me}-late`);
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  await vi.waitFor(() => {
+    expect(stopped).toBeDefined();
+  });
+  await stopped;
   data.subscription.unsubscribe();
   expect(currentLearner).toThrow("nobody is signed in");
 });
