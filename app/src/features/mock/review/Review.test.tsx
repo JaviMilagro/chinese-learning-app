@@ -350,12 +350,19 @@ test("a blank has no answer of its own", async () => {
   expect(found.textContent).not.toContain("Your answer");
 });
 
-test("a miss of the retest list has no button, and nothing goes there", async () => {
+test("a miss of the retest list is added by its own button", async () => {
   await open([ORDER]);
   await row(0);
+  // There is no word here to save with the others.
   expect(
-    screen.queryByRole("button", { name: /save|add to/i }),
+    screen.queryByRole("button", { name: /Save missed/ }),
   ).not.toBeInTheDocument();
+  await press("Add to Retest: question 2");
+  await button("Added to Retest: question 2");
+  await vi.waitFor(() => {
+    expect(retests()).toEqual([ORDER]);
+  });
+  expect(saved()).toEqual([]);
 });
 
 test("one tap saves every missed word and character, and nothing else", async () => {
@@ -401,9 +408,12 @@ test("the word lists are asked for on opening, so that a tap does not wait", asy
   const lists = vi.spyOn(words, "wordsOfLevel");
   await open([HEARD]);
   await rows();
-  expect(lists.mock.calls.map(([level]) => level)).toEqual(
-    expect.arrayContaining([2, 3]),
-  );
+  // The lists are asked for in an effect, which may run after the rows show.
+  await vi.waitFor(() => {
+    expect(lists.mock.calls.map(([level]) => level)).toEqual(
+      expect.arrayContaining([2, 3]),
+    );
+  });
 });
 
 test("a question the app no longer has is counted apart", async () => {
