@@ -1,6 +1,6 @@
 // The service worker: the app opens without a connection
 // (docs/contracts/app.md, Offline start). The build puts VERSION, CLIPS, IMAGES,
-// ENTRY, FILES and CLIP_LIMIT_MS above this code (sw/build.ts). It never stores or answers anything
+// ENTRY, FILES, CLIP_LIMIT_MS, CLIP_TYPE and IMAGE_TYPE above this code (sw/build.ts). It never stores or answers anything
 // of the learner's: only the build's own files.
 
 // Each install fills a store of its own, named after its version, so that one
@@ -17,9 +17,9 @@ const KEPT = [
   {
     folder: "/audio/",
     store: `clips-${CLIPS}`,
-    type: /^(audio|video|application\/octet)/,
+    type: CLIP_TYPE,
   },
-  { folder: "/images/", store: `images-${IMAGES}`, type: /^image\// },
+  { folder: "/images/", store: `images-${IMAGES}`, type: IMAGE_TYPE },
 ];
 const known = new Set(FILES);
 
