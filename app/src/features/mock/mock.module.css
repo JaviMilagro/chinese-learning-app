@@ -279,7 +279,7 @@
   color: var(--secondary-text);
 }
 
-/* Two beside each other where their words fit, else one. */
+/* Full and mini share a row while their sums fit in it. */
 .lengths {
   display: flex;
   flex-wrap: wrap;
