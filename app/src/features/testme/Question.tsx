@@ -10,11 +10,11 @@ import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
 import { QuizOption } from "../../ui/QuizOption";
 import { RouteButton } from "../../ui/RouteButton";
+import { Sentence } from "../../ui/Sentence";
 import { WriteChar } from "../../ui/WriteChar";
 import { Order } from "./Order";
 import { isRight, type Answer } from "./quizRound";
 import styles from "./quiz.module.css";
-import { Sentence } from "./Sentence";
 
 const INSTRUCTIONS: Partial<Record<TestItem["type"], string>> = {
   read_word_meaning: "What does it mean?",
