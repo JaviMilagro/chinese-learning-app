@@ -58,7 +58,7 @@ Everything the specs already answer, and anything small that is cheap to undo. F
 
 Ask once, with a recommendation, and carry on with work that does not depend on the answer.
 
-- **Money. The spending limit is €0**: no paid service, plan, credit or generated audio until the owner sets a budget here. Images within the existing Antigravity allowance are fine. One budget is set (27 Dec 2026): up to 60,000 credits of the ElevenLabs plan the owner already has, for all recordings and, since the same day, the mock pictures together. Nothing beyond that plan. About 59,500 were used by the end of that day, so it is spent.
+- **Money. The spending limit is €0**: no paid service, plan, credit or generated audio until the owner sets a budget here. Images within the existing Antigravity allowance are fine. One budget is set (27 Dec 2026): up to 60,000 credits of the ElevenLabs plan the owner already has, for all recordings and, since the same day, the mock pictures together. Nothing beyond that plan. About 59,500 were used by the end of that day, so it is spent. For tests with the real services the owner allowed, the same day, up to 20,000 more credits of that plan and about 5 dollars once at Anthropic, paid ahead, with no automatic reload.
 - Accounts, sign-ins and keys that only the owner can create.
 - Deleting data, a database, a branch with unmerged work, or anything outside this repository.
 - Deploying the app, or making it public in any way.

@@ -11,6 +11,7 @@ How agents build the real app (`app/`, `server/`, `supabase/`) from the specs an
 | 3. Pilot | Done, 26 Dec 2026 | A learner can learn, review, quiz, save, search and hear the words of HSK 1 to 3, with and without a connection, in the design of the prototypes. Every pull request passed CI and two independent reviews with no Blocker or Major open. The app opens offline, and Home has its design. The contracts hold what the pilot taught (`docs/contracts/app.md`, Building a section). Left out: the gap-fill of word review. Not tried: Safari, Firefox, a real phone, a screen reader |
 | 4. First wave | Done, 27 Dec 2026 | Writing (trace, recall, mistakes, choosing characters, sentence practice), Listening (nine clips, practice and exam conditions, review), Quick Quiz and Retest with every kind of question at HSK 1 to 3, and Account (sign-in, first steps, profile, change of level, preview, deleting the account) work online and offline. Every pull request passed CI and two independent reviews with no Blocker or Major open. Every recording was checked by two speech models and the bad cuts were repaired; twelve words or sentences need a new recording. `docs/simplicity-report-3.md` judges the screens. Left out: the AI check of sentences (no budget yet), and the mock exam papers, which are written at the start of phase 5. Not tried: a real phone, Safari, Firefox, a screen reader, a native speaker, the deletion of an account on the real project |
 | 5. Second wave | Done, 27 Dec 2026 | A learner can sit the mock exams of HSK 1 to 3 (two full papers and a mini one a level, all recorded and with their pictures), see the score, the missed items and the feedback on the writing, and unlock the next level. Talk To Me holds a spoken talk at the learner's level with pinyin, help, tips and conversation starters, and ends in feedback. HSK Speaking 3 is built and stays closed until the owner has tried it with their own voice (`SPEAKING_OPEN`). The owner's five simpler screens and the small points of `docs/simplicity-report-4.md` are in. Every pull request passed CI and two independent reviews with no Blocker or Major open. All AI services were stand-ins: no real call has been made. Not tried: a real phone, Safari, Firefox, a screen reader, a native speaker |
+| 6. Hardening | Done, 28 Dec 2026 | The flows across sections, offline use, privacy and running costs were each looked at by an agent of its own, and every Blocker and Major found is settled. Real calls have been made: talks, their feedback, the marking of a mock and the transcription of spoken answers work with ElevenLabs and Anthropic, and what each costs is measured ("What it costs", below). The whole app now has daily limits besides each learner's own, a recording is measured by the server before it is paid for, a full or refused storage on the device is said and survived, a talk whose connection is cut ends in 20 seconds, and an account deleted elsewhere is wiped from the device. Every pull request passed CI and two independent reviews with no Blocker or Major open. HSK Speaking stays closed (`SPEAKING_OPEN`) until the owner has tried it. Not tried: a real phone, Safari, Firefox, a screen reader, a native speaker, a device whose storage is really full |
 
 ## Agents
 
@@ -50,7 +51,9 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 |---|---|
 | The end of phase 2 | A Supabase project, with its keys in the `.env` files Platform prepares. Work that needs no project comes first |
 | Whenever the owner wants it | An Anthropic API key with a budget, for Writing's sentence checking. The rest of Writing works without it |
-| Phase 5, the first real call | Keys for the server: one of the owner's ElevenLabs plan, and an Anthropic one with a budget. Until then Talk To Me and the marking run against stand-ins |
+| Phase 5, the first real call | Done, 27 Dec 2026: keys for the server, one of the owner's ElevenLabs plan and an Anthropic one with a budget |
+| The next start of the server | Migration `0006_limits.sql`, run in the Supabase SQL editor. The server of phase 6 needs it |
+| Release | At ElevenLabs: "Improve the models for everyone" off (Terms and privacy, Data use), no usage billing or top-up, and a credit limit on the key. At Anthropic: auto-reload off and a monthly limit |
 | Release | In Supabase, Authentication, Audit Logs: stop writing them to the database. They keep the email of a deleted account |
 | Release | A Google sign-in client. Until then the app is tested with email links |
 | Release | An email sender of our own. Supabase's built-in one writes only to members of its organization, and its email cannot be changed. The mail filter case in `docs/account.md` needs one too |
@@ -84,16 +87,26 @@ One owner per flow that crosses sections. The owner writes its end-to-end test.
 
 The gap-fill of word review was left out of the pilot (26 December 2026): four readings kept finding example sentences that take a second word. It comes back only with sentences written for it, each checked to have one right answer.
 
-## Phase 6 list
+## What it costs
 
-What phase 5 left to look at. The flows, offline use, privacy and running costs of the Phases table come on top.
+Measured with the real services on 27 December 2026.
 
-- **First real calls, once the server has its keys:** how ElevenLabs ends a talk at the time limit; whether a finish right after hanging up is taken; how long a token lives and whether it opens one talk only; whether the cues for help and starters stay out of what the learner said; whether the tutor ever writes a stand-in for the name (`server/talk_agent/README.md`). What a talk and a marking really cost.
-- **HSK Speaking:** the owner's trial with their own voice, also on a real iPhone, where a long answer may pass the size limit and be stopped early.
-- **Talk To Me, later:** what `talk-to-me.md` lists under Later, and no play button beside the corrections (`POST /tts` is not built). The pinyin of a live talk is made by rules: about 95 of 100 sentences are right throughout.
-- **Offline:** a mock that never gets an answer from the server holds back the later ones in the outbox.
-- **Tests:** four that failed once on a loaded computer (the clips in the build, a cap whose time is past, a marking that fails, the mock in the browser with two workers). One browser tab crashed once in a full HSK 2 sitting and never again.
-- **Before release:** limits on the size and number of uploads at the host, its headers for `sw.js`, an app icon, and use of ElevenLabs stopped at the plan's limit.
+| One of each | ElevenLabs credits | Anthropic |
+|---|---|---|
+| A minute of talk | 440 | – |
+| A talk of 5 minutes and its feedback | 2,233 | $0.04 to 0.06 |
+| Marking the 5 sentences of a mock | – | $0.08 |
+| An HSK Speaking practice, 4 short answers | 5 | $0.08 |
+
+An ordinary learner (20 talks of 5 minutes, 8 speaking practices and 2 mocks a month) costs about 53,000 credits and $2.50 a month, so the owner's ElevenLabs plan of 121,000 credits carries about two. The app-wide limits of `contracts/api.md` hold the worst month at about 120,000 credits and $8.50, whoever signs up.
+
+## Left after phase 6
+
+- **HSK Speaking:** the owner's trial with their own voice, also on a real iPhone and in Firefox. It takes WebM with Opus only, which an iPhone records from iOS 18.4 on.
+- **Talk To Me:** what `talk-to-me.md` lists under Later, and no play button beside the corrections (`POST /tts` is not built). The pinyin of a live talk is made by rules: about 95 of 100 sentences are right throughout. At HSK 1 the tutor's lines have 6 to 15 characters where 4 to 8 are asked. A learner who walks away pays until the 5-minute limit.
+- **Limits:** two talks at once, with room for one feedback that day, end with one of them without feedback.
+- **Tests:** a few have failed once on a loaded computer and passed again. One browser tab crashed once in a full HSK 2 sitting and never again.
+- **Before release:** limits on the size and number of uploads at the host, its headers for `sw.js`, an app icon, and sign-up by invitation until the budgets grow.
 
 ## Decisions
 
@@ -107,7 +120,7 @@ What phase 5 left to look at. The flows, offline use, privacy and running costs 
 6. Pictures are **flat illustrations made with Antigravity (Nano Banana)**, and most of the mock papers' with ElevenLabs (the owner's yes of 27 Dec 2026), in the palette of the prototypes: one style, no text inside, and only one possible answer per picture. The prototypes' SVG pictures are placeholders.
 7. **Claude Opus 5.6** (`claude-opus-5-6`, medium effort) marks writing and writes conversation feedback.
 8. **ElevenLabs Scribe v3** transcribes HSK Speaking answers, after a trial with real learner recordings.
-9. The daily caps in `docs/contracts/api.md` apply. The spending limit is in `docs/coordinator.md`: €0, but for the recordings the owner allowed on 27 Dec 2026.
+9. The daily caps in `docs/contracts/api.md` apply. The spending limit is in `docs/coordinator.md`: €0, but for the recordings and the real tests the owner allowed on 27 Dec 2026.
 10. Version 1 teaches writing only the **250 handwriting characters** of HSK 1 to 3. The switch "Include recognition-only characters" of the prototype is left out for now (26 December 2026).
 
 **Coordinator, open to change.** Each is stated in the spec it belongs to.
@@ -135,3 +148,7 @@ What phase 5 left to look at. The flows, offline use, privacy and running costs 
 | App core takes part in the pilot: the app opens offline, and Home gets its design. The refused changes stay on Home | Phases, above |
 | The gap-fill of word review waits for sentences written for it (the owner's choice, 26 Dec 2026); review is flashcards until then | `vocabulary.md` §5.3 |
 | A queue is the due words, shortest interval first, then saved words never studied; 20 a session | `vocabulary.md` §9 |
+| HSK Speaking takes Opus in WebM only, and the server sends on a file of its own that holds just the sound it has counted: no reading of an uploaded file was safe from hidden sound | `contracts/api.md`, HSK Speaking |
+| A talk says "Reconnecting" after 4 seconds of silence on the line and "The connection is lost" after 10, and ends after 20 | `talk-to-me.md` §8 |
+| The whole app has daily limits besides each learner's own, set in the server's settings | `contracts/api.md` |
+| The tutor's language model in a talk is Anthropic's (`claude-haiku-5-5`), with no fallback to another company | `server/talk_agent/README.md` |
