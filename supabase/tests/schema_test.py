@@ -42,7 +42,11 @@ db.execute("insert into auth.users (id) values (%s),(%s)", (A, B))
 fails = 0
 
 
-def one(sql: str, args: tuple[Any, ...] = ()) -> Any:
+# A statement's arguments, by place or by name.
+Args = tuple[Any, ...] | dict[str, Any]
+
+
+def one(sql: str, args: Args = ()) -> Any:
     """The first column of the first row, as the owner of the tables."""
     row = db.execute(sql, args).fetchone()
     assert row
@@ -54,7 +58,7 @@ print(one("select version()"))
 print(one("select prosrc from pg_proc where oid='auth.uid()'::regprocedure").strip())
 
 
-def run(role: str, uid: str | None, sql: str, args: tuple[Any, ...] = ()) -> Any:
+def run(role: str, uid: str | None, sql: str, args: Args = ()) -> Any:
     with db.transaction():
         db.execute(f"set local role {role}")
         # What the Data API sets from a verified token. The image's older auth.uid() reads claim.sub only.
@@ -73,7 +77,7 @@ def check(name: str, got: object, want: object) -> None:
     print("ok  " if ok else "FAIL", name, "" if ok else f"got {got!r} want {want!r}")
 
 
-def denied(name: str, role: str, uid: str | None, sql: str, args: tuple[Any, ...] = (), why: str | None = None) -> None:
+def denied(name: str, role: str, uid: str | None, sql: str, args: Args = (), why: str | None = None) -> None:
     try:
         r = run(role, uid, sql, args)
     except psycopg.Error as e:
@@ -82,11 +86,11 @@ def denied(name: str, role: str, uid: str | None, sql: str, args: tuple[Any, ...
     check(name, f"allowed: {r}", "denied")
 
 
-def u(sql: str, args: tuple[Any, ...] = (), uid: str = A) -> Any:
+def u(sql: str, args: Args = (), uid: str = A) -> Any:
     return run("authenticated", uid, sql, args)
 
 
-def s(sql: str, args: tuple[Any, ...] = ()) -> Any:
+def s(sql: str, args: Args = ()) -> Any:
     return run("service_role", None, sql, args)
 
 

@@ -32,6 +32,7 @@ def _require(held: bool) -> None:
 
 def _opus(packet: bytes) -> float:
     config, code = packet[0] >> 3, packet[0] & 3
+    frame: float
     if config < 12:
         frame = (10, 20, 40, 60)[config % 4]
     elif config < 16:

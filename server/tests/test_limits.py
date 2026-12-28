@@ -31,7 +31,7 @@ MIGRATIONS = Path(__file__).parents[2] / "supabase" / "migrations"
 
 
 def settings(**given: int) -> Settings:
-    return Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, **given)
+    return Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY).model_copy(update=given)
 
 
 @pytest.fixture
