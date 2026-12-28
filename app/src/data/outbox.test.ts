@@ -1033,3 +1033,14 @@ test("the retry's time changes nothing under a send that is out", async () => {
   await pass(FIRST_RETRY_MS);
   expect(mocksSent()).toEqual(["a", "b", "a", "a"]);
 });
+
+test("the retry holds every write that failed, not only the first", async () => {
+  fakeTimers();
+  send.mockResolvedValue({ outcome: "retry" });
+  const box = await outbox();
+  for (const name of ["a", "b", "c"]) {
+    await box.add(aMock(name));
+    await idle();
+  }
+  expect(mocksSent()).toEqual(["a", "b", "c"]);
+});

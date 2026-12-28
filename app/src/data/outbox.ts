@@ -136,6 +136,8 @@ export async function deleteOutbox(userId: string): Promise<void> {
 
 export async function openOutbox(userId: string, send: Send) {
   const name = databaseName(userId);
+  // Nothing is awaited between this and `onversionchange` below: another tab's
+  // wipe that asks in that gap would be missed, and wait for this connection.
   const database = await open(name);
   // Tells the other tabs that the lists changed.
   const channel = new BroadcastChannel(name);
