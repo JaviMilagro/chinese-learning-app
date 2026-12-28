@@ -4,6 +4,7 @@ ElevenLabs that answers as its API reference says (app/services/elevenlabs.py). 
 import json
 import logging
 import threading
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -18,6 +19,7 @@ from fastapi.testclient import TestClient
 
 from app.auth import signed_in
 from app.main import create_app
+from app.services import talk
 from app.services.claude import ClaudeClient
 from app.services.elevenlabs import ElevenLabs
 from app.services.supabase import Supabase
@@ -54,8 +56,10 @@ class Voice:
         assert request.headers["xi-api-key"] == "el-key"
         path = request.url.path.removeprefix("/v1/convai/")
         what = "token" if path == "conversation/token" else request.method
-        if what in self.broken:
-            return httpx2.Response(self.broken[what], json={"detail": "secret detail"})
+        # By what is asked, or by that and the call it is asked of.
+        of = f"{what} {path.removeprefix('conversations/')}"
+        if what in self.broken or of in self.broken:
+            return httpx2.Response(self.broken.get(what) or self.broken[of], json={"detail": "secret detail"})
         if what == "token":
             assert request.url.params["agent_id"] == "agent_1"
             with self.lock:
@@ -66,7 +70,12 @@ class Voice:
         call = path.removeprefix("conversations/")
         if request.method == "DELETE":
             self.deleted.append(call)
-            return httpx2.Response(200 if self.held.pop(call, None) else 404, json={})
+            # One sent while the call is still being processed is answered 204 too, and the conversation stays:
+            # seen on 27 Dec 2026.
+            if self.held.get(call, ("",))[0] == "processing":
+                return httpx2.Response(204)
+            # A deletion it did is answered 204 with nothing, as the real service answered on 27 Dec 2026.
+            return httpx2.Response(204) if self.held.pop(call, None) else httpx2.Response(404, json={})
         if call not in self.held:
             return httpx2.Response(404, json={"detail": "not found"})
         status, seconds = self.held[call]
@@ -76,6 +85,25 @@ class Voice:
 @pytest.fixture
 def voice() -> Voice:
     return Voice()
+
+
+@pytest.fixture(autouse=True)
+def waited(voice: Voice, monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    """No test waits: the waits asked for are kept, and a call being processed is done by the end of the first."""
+    waits: list[float] = []
+
+    def pause(seconds: float) -> None:
+        waits.append(seconds)
+        if seconds:
+            voice.held.update(
+                {call: ("done", length) for call, (at, length) in voice.held.items() if at == "processing"}
+            )
+
+    monkeypatch.setattr(talk, "pause", pause)
+    # At once, where the test can see what it did.
+    monkeypatch.setattr(talk, "spawn", lambda work: work())
+    monkeypatch.setattr(talk, "_waiting", set())
+    return waits
 
 
 @pytest.fixture
@@ -723,6 +751,23 @@ def test_the_learners_other_talks_are_tidied(
         assert left(address, todays)[0] == []
 
 
+@pytest.mark.parametrize("ready", [True, False])
+def test_a_call_is_deleted_only_once_it_has_been_processed(
+    api: TestClient, address: str, voice: Voice, waited: list[float], monkeypatch: pytest.MonkeyPatch, ready: bool
+) -> None:
+    if not ready:
+        monkeypatch.setattr(talk, "pause", waited.append)
+    session = uuid4()
+    start(api, session)
+    voice.held["conv_1"] = ("processing", 30)
+    assert finish(api, session).status_code == 200
+    # Its length is counted at once, and the deletion waits for it to be done.
+    assert rows(address, session)[0][1] == 30
+    assert voice.deleted == (["conv_1"] if ready else [])
+    assert left(address, session)[0] == ([] if ready else ["conv_1"])
+    assert waited == list(talk.LATER)[: 1 if ready else None]
+
+
 def test_a_call_still_going_is_not_deleted_by_the_tidying(api: TestClient, address: str, voice: Voice) -> None:
     abandoned = uuid4()
     start(api, abandoned)
@@ -903,5 +948,105 @@ def test_deleting_an_account_goes_on_after_an_error_and_stops_at_no_answer(
 
     app.state.elevenlabs = ElevenLabs("el-key", "agent_1", httpx2.MockTransport(failing))
     monkeypatch.setattr(app.state.supabase, "delete_user", lambda user: None)
+    # What the answer waits for: the tries after it are not run.
+    monkeypatch.setattr(talk, "spawn", lambda work: None)
     assert api.delete("/account").status_code == 204
     assert len(asked) == (1 if silent else 2)
+
+
+def test_a_call_is_waited_for_though_the_finish_fails(
+    api: TestClient, app: FastAPI, address: str, voice: Voice, user: UUID, waited: list[float]
+) -> None:
+    install(app, address, voice, user, claude=Claude("not json"))
+    session = uuid4()
+    start(api, session)
+    voice.held["conv_1"] = ("processing", 30)
+    assert finish(api, session, spoken=2).status_code == 503
+    assert waited == [talk.LATER[0]] and voice.held == {} and left(address, session)[0] == []
+
+
+def test_a_request_that_fails_is_tried_again(
+    api: TestClient, address: str, voice: Voice, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = uuid4()
+    start(api, session)
+    voice.held["conv_1"] = ("processing", 30)
+    waits: list[float] = []
+    monkeypatch.setattr(talk, "pause", waits.append)
+    finish(api, session)
+    voice.held["conv_1"] = ("done", 30)
+    voice.broken["GET"] = 500
+
+    def recovers(seconds: float) -> None:
+        waits.append(seconds)
+        if seconds == talk.LATER[1]:
+            voice.broken.clear()
+
+    waits.clear()
+    monkeypatch.setattr(talk, "pause", recovers)
+    # Sent again: the talk is settled, and this asks only for the deletion.
+    assert finish(api, session).status_code == 200
+    assert waits == list(talk.LATER[:2]) and voice.held == {}
+
+
+def test_one_call_that_fails_does_not_keep_the_others(api: TestClient, address: str, voice: Voice) -> None:
+    session = uuid4()
+    start(api, session)
+    start(api, session)
+    voice.held = {"conv_1": ("done", 3), "conv_2": ("done", 3)}
+    voice.broken["DELETE conv_1"] = 500
+    assert finish(api, session).status_code == 200
+    assert left(address, session)[0] == ["conv_1"] and list(voice.held) == ["conv_1"]
+
+
+def test_a_talk_is_waited_for_once_and_so_many_at_once(
+    api: TestClient, voice: Voice, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked: list[Callable[[], None]] = []
+    monkeypatch.setattr(talk, "spawn", asked.append)
+    sessions = [uuid4(), uuid4()]
+    for number, session in enumerate(sessions, 1):
+        start(api, session)
+        voice.held[f"conv_{number}"] = ("processing", 30)
+    for _ in range(3):
+        finish(api, sessions[0])
+    assert len(asked) == 1
+    monkeypatch.setattr(talk, "MOST_WAITERS", 1)
+    finish(api, sessions[1])
+    assert len(asked) == 1
+    # One that has ended leaves its place.
+    asked[0]()
+    voice.held["conv_2"] = ("processing", 30)
+    finish(api, sessions[1])
+    assert len(asked) == 2
+
+
+def test_the_waiting_is_on_a_thread_of_its_own() -> None:
+    where: list[int] = []
+    done = threading.Event()
+
+    def work() -> None:
+        where.append(threading.get_ident())
+        done.set()
+
+    talk._spawn(work)
+    assert done.wait(5) and where != [threading.get_ident()]
+
+
+@pytest.mark.parametrize("ready", [True, False])
+def test_an_account_deleted_over_a_call_being_processed_waits_for_it(
+    api: TestClient,
+    app: FastAPI,
+    voice: Voice,
+    waited: list[float],
+    monkeypatch: pytest.MonkeyPatch,
+    ready: bool,
+) -> None:
+    if not ready:
+        monkeypatch.setattr(talk, "pause", waited.append)
+    start(api, uuid4())
+    voice.held["conv_1"] = ("processing", 30)
+    monkeypatch.setattr(app.state.supabase, "delete_user", lambda user: None)
+    assert api.delete("/account").status_code == 204
+    assert list(voice.held) == ([] if ready else ["conv_1"])
+    assert waited == list(talk.LATER)[: 1 if ready else None]

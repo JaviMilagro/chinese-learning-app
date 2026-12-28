@@ -337,3 +337,11 @@ def test_the_deletion_is_asked_after_the_reply(app: FastAPI, api: TestClient, sc
 
     assert send(TestClient(watched)).status_code == 200
     assert happened == ["replied", "deleted"]
+
+
+def test_a_transcript_deleted_with_a_204_is_no_failure(
+    api: TestClient, scribe: Scribe, caplog: pytest.LogCaptureFixture
+) -> None:
+    scribe.deletion = 204
+    assert send(api).status_code == 200
+    assert scribe.deleted and "not deleted" not in caplog.text

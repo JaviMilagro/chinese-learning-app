@@ -140,6 +140,13 @@ def _cut(run: str) -> list[str]:
             # 三个人 is three people, not three "individuals".
             if len(word) > 1 and word[0] == "个" and run[at - 1 : at] in COUNTERS and at:
                 continue
+            # 试试用 is "try using", not 试 and "a trial"; in 考试试题 the first 试 is its own word's.
+            twice = word[0] == "试" and at and run[at - 1] == "试"
+            if len(word) > 1 and twice and not any(run[max(at - long, 0) : at] in lists for long in (2, 3)):
+                continue
+            # 和好 is "make it up" before 了; 和好朋友 is "and good friends".
+            if word == "和好" and run[end : end + 1] != "了":
+                continue
             if word in lists or end == at + 1:
                 level = lists[word].level if word in lists else 10
                 found.append((best[end][0] + 1, best[end][1] + level, word))
@@ -210,6 +217,9 @@ def _by_place(word: str, before: str, earlier: str, after: str, head: str, follo
             if after.startswith(("第", "病", "奖")) or re.match("了(感冒|病|第|奖|很多|一|个|什么)", after):
                 return "dé"
             return _must(before, earlier, after, following)
+        case "哇":
+            # Alone it is the cry "wow"; after a word it is the light particle, as in 好哇.
+            return None if head or after else "wā"
         case "地":
             return "dì" if not head or before[-1:] in ("扫", "拖", "在", "块") else "de"
         case "长":
