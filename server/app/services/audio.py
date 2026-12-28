@@ -139,7 +139,7 @@ def _ogg(data: bytes) -> float:
                 _require(packet.startswith(b"OpusTags"))
                 unread = len(packet)
             else:
-                played += _opus(packet)
+                played += _opus(bytes(packet))
             ended += 1
             packet.clear()
     _require(played > 0 and unread <= UNREAD_BYTES and not packet)
