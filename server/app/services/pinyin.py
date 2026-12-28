@@ -142,8 +142,10 @@ def _cut(run: str) -> list[str]:
                 continue
             # 试试用 is "try using", not 试 and "a trial"; in 考试试题 the first 试 is its own word's.
             twice = word[0] == "试" and at and run[at - 1] == "试"
-            if len(word) > 1 and twice and not any(run[max(at - long, 0) : at] in lists for long in (2, 3)):
-                continue
+            if len(word) > 1 and twice:
+                ends = [run[at - long : at] for long in (2, 3) if at >= long]
+                if not any(one in lists or one == "口试" for one in ends):
+                    continue
             # 和好 is "make it up" before 了; 和好朋友 is "and good friends".
             if word == "和好" and run[end : end + 1] != "了":
                 continue

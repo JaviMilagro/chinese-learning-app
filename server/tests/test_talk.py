@@ -995,6 +995,31 @@ def test_a_request_that_fails_is_tried_again(
     assert waits == list(talk.LATER[:2]) and voice.held == {}
 
 
+def test_a_talk_that_cannot_be_read_once_is_still_waited_for(
+    api: TestClient, app: FastAPI, address: str, voice: Voice, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = uuid4()
+    start(api, session)
+    voice.held["conv_1"] = ("processing", 30)
+    select = app.state.supabase.select
+    waits: list[float] = []
+
+    def unreadable(table: str, **params: str) -> Any:
+        monkeypatch.setattr(app.state.supabase, "select", select)
+        raise httpx2.ConnectError("down")
+
+    def pause(seconds: float) -> None:
+        waits.append(seconds)
+        if len(waits) == 1:
+            monkeypatch.setattr(app.state.supabase, "select", unreadable)
+        else:
+            voice.held["conv_1"] = ("done", 30)
+
+    monkeypatch.setattr(talk, "pause", pause)
+    assert finish(api, session).status_code == 200
+    assert waits == list(talk.LATER[:2]) and voice.held == {}
+
+
 def test_one_call_that_fails_does_not_keep_the_others(api: TestClient, address: str, voice: Voice) -> None:
     session = uuid4()
     start(api, session)
