@@ -511,7 +511,7 @@ test("a marking that cannot be had now is said, and not looked into", async () =
   shell.server.state.apiError = { status: 503, code: "not_available" };
   fakeLooks();
   open(id);
-  await said("Writing could not be marked yet.");
+  await said("Writing cannot be marked now.");
   await later(15_000);
   expect(looks()).toHaveLength(0);
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();

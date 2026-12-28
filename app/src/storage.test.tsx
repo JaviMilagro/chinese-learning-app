@@ -384,6 +384,7 @@ test("with storage refused the app says so, and signing out works", async () => 
   press("Sign out");
   // The heading asks, and no longer says what brought the learner here.
   screen.getByRole("heading", { name: "Sign out?" });
+  expect(document.title).toBe("Sign out? · Learn Chinese");
   expect(
     screen.queryByRole("heading", { name: "Storage is blocked." }),
   ).toBeNull();

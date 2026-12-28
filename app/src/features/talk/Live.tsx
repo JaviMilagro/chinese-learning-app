@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -172,6 +173,12 @@ function Talk({
     newest.current = Math.max(newest.current, last);
   }, [turns, shown, pinyin.answers, help, offering, ending, unsent, follow]);
   // Muted is said over who speaks: it is what the learner can change.
+  // A starter that has the focus goes out of sight with the link: the focus
+  // moves to the conversation, as when one is taken.
+  useLayoutEffect(() => {
+    if (document.activeElement?.closest(`.${String(styles.away)}`))
+      list.current?.focus();
+  }, [link]);
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
   const inTalk = muted ? "Muted" : listening;
   const who = link === "here" ? inTalk : CUT_OFF[link];

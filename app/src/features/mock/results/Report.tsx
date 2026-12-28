@@ -67,8 +67,8 @@ function news(
   if (!online) return "Writing can be marked when you're back online.";
   if (marking === "asked" || marking === "marking")
     return "Writing is being marked…";
-  if (marking === "failed" || marking === "closed")
-    return "Writing could not be marked yet.";
+  if (marking === "failed") return "Writing could not be marked yet.";
+  if (marking === "closed") return "Writing cannot be marked now.";
   if (marking === "free") return "Writing can be marked now.";
   const again = resetsAt
     ? `from ${new Date(resetsAt).toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" })}`
@@ -185,12 +185,18 @@ export function Report({
   const which = found ?? unsent;
   const line = useRef<HTMLParagraphElement>(null);
   const marked = found !== null && found.total !== null;
-  // The card says it then, so the line above is only read out.
+  // The card says it then, so the line above is only read out. It keeps its
+  // room, so that the card stays where it is.
   const stuck =
     found !== null &&
     !marked &&
     online &&
     (marking === "failed" || marking === "closed");
+  // The focus does not stay on a line that is not seen.
+  const said = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (stuck && document.activeElement === line.current) said.current?.focus();
+  }, [stuck]);
   // A score that arrives on a screen that was waiting for it takes the focus.
   const card = useRef<HTMLElement>(null);
   const waited = useRef(false);
@@ -227,7 +233,11 @@ export function Report({
         ref={line}
         role="status"
         tabIndex={-1}
-        className={marked || !result || stuck ? styles.unseen : styles.news}
+        className={
+          marked || !result
+            ? styles.unseen
+            : `${String(styles.news)} ${stuck ? String(styles.silent) : ""}`
+        }
       >
         {news(result, marking, online, resetsAt)}
       </p>
@@ -241,9 +251,11 @@ export function Report({
           >
             {found.total === null ? (
               <>
-                <p>
+                <p ref={said} tabIndex={stuck ? -1 : undefined}>
                   {stuck
-                    ? "Writing could not be marked yet. Your total and result appear once it is marked."
+                    ? marking === "closed"
+                      ? "Writing cannot be marked now. Your total and result appear once it is marked. Open this report again later."
+                      : "Writing could not be marked yet. Your total and result appear once it is marked."
                     : online && marking === "marking"
                       ? "You can leave this screen. Your result will be here."
                       : "Your total and result appear once Writing is marked."}

@@ -2292,6 +2292,48 @@ test.each(["away", "lost"] as const)(
   },
 );
 
+test("a focused starter gives the focus to the conversation", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  starter()?.focus();
+  expect(document.activeElement).toBe(starter());
+  act(() => {
+    on.link("away");
+  });
+  expect(document.activeElement).toBe(screen.getAllByRole("log")[0]);
+});
+
+test("while the link is away no line asks to tap a starter again", async () => {
+  call.askStarter.mockReturnValue(false);
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  tapStarter();
+  const line = screen.getByRole("alert");
+  expect(line.className).not.toContain("away");
+  act(() => {
+    on.link("away");
+  });
+  expect(line).toHaveTextContent("did not reach 小雅");
+  expect(line.className).toContain("away");
+});
+
+test("while the link is away no line asks to tap I'm stuck again", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  vi.useFakeTimers();
+  click("I'm stuck");
+  wait(15_000);
+  expect(unanswered()?.className).not.toContain("away");
+  act(() => {
+    on.link("away");
+  });
+  expect(unanswered()?.className).toContain("away");
+  vi.useRealTimers();
+});
+
 test("an open drawer can be hidden while the link is away", async () => {
   await open();
   await says("Listening to you");

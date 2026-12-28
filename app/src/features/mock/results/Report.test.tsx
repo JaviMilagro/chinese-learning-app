@@ -53,7 +53,7 @@ function show(props: Partial<Parameters<typeof Report>[0]> = {}) {
   const retry = vi.fn();
   const review = vi.fn();
   const done = vi.fn();
-  render(
+  const report = (changed: typeof props) => (
     <MemoryRouter>
       <Report
         result={result()}
@@ -63,10 +63,15 @@ function show(props: Partial<Parameters<typeof Report>[0]> = {}) {
         onReview={review}
         onDone={done}
         {...props}
+        {...changed}
       />
-    </MemoryRouter>,
+    </MemoryRouter>
   );
-  return { retry, review, done };
+  const { rerender } = render(report({}));
+  const change = (changed: typeof props) => {
+    rerender(report(changed));
+  };
+  return { retry, review, done, change };
 }
 const main = () => document.body.textContent;
 
@@ -192,23 +197,29 @@ test("a used-up cap says when, and offers no button", () => {
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
 });
 
-test.each(["failed", "closed"] as const)(
+test.each([
+  [
+    "failed",
+    "Writing could not be marked yet. Your total and result appear once it is marked.",
+  ],
+  [
+    "closed",
+    "Writing cannot be marked now. Your total and result appear once it is marked. Open this report again later.",
+  ],
+] as const)(
   "a marking that %s is said once on the screen, in the card",
-  (state) => {
+  (state, text) => {
     show({ result: marking, marking: state });
-    expect(
-      screen.getByText(
-        "Writing could not be marked yet. Your total and result appear once it is marked.",
-      ),
-    ).toBeTruthy();
-    // The line above is only read out.
-    expect(screen.getByRole("status").className).toContain("unseen");
+    expect(screen.getByText(text)).toBeTruthy();
+    // The line above is only read out, and keeps its room.
+    expect(screen.getByRole("status").className).toContain("silent");
+    expect(screen.getByRole("status").className).not.toContain("unseen");
   },
 );
 
 test("offline, a failed marking says when it can be made", () => {
   show({ result: marking, marking: "failed", online: false });
-  expect(screen.getByRole("status").className).not.toContain("unseen");
+  expect(screen.getByRole("status").className).not.toContain("silent");
   expect(main()).toContain(
     "Your total and result appear once Writing is marked.",
   );
@@ -221,6 +232,21 @@ test("Try again leaves the focus on the line that says what happens", () => {
   });
   expect(document.activeElement).toBe(screen.getByRole("status"));
 });
+
+test.each(["failed", "closed"] as const)(
+  "after Try again a marking that %s takes the focus into the card",
+  (state) => {
+    const { change } = show({ result: marking, marking: "failed" });
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }), {
+      detail: 1,
+    });
+    change({ marking: "asked" });
+    change({ marking: state });
+    expect(document.activeElement).toBe(
+      screen.getByText(/Your total and result appear once it is marked/),
+    );
+  },
+);
 
 test("the parts are named, and Writing is one score", () => {
   show();
