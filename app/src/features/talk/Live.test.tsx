@@ -1694,11 +1694,12 @@ test("the time 小雅 speaks is not the learner's silence, and her words do not 
 
 // Before the turn is written: it arrives when the learner stops.
 test("while the learner's voice is heard the count stands, and then starts again", async () => {
-  await silentTalk();
+  await silentTalk(600);
   wait(100_000);
   hears(true);
   expect(warned()).toBeNull();
-  wait(60_000);
+  // Longer than the whole count: held, not started again.
+  wait(130_000);
   expect(over()).toBe(false);
   hears(false);
   wait(89_000);
@@ -1720,7 +1721,7 @@ test("with the link away there is no warning, and the count stands", async () =>
   linked("here");
   wait(0);
   expect(warned()).not.toBeNull();
-  wait(19_000);
+  wait(29_000);
   expect(over()).toBe(false);
   wait(1000);
   expect(over()).toBe(true);
@@ -1779,12 +1780,56 @@ test("where both ends are near, the one that comes first is said", async () => {
   wait(115_000);
   expect(warned()).not.toBeNull();
   expect(ends()).toBeNull();
-  // With the link away the warning is not there to stand for it.
+  wait(4000);
+  expect(over()).toBe(false);
+  wait(1000);
+  expect(over()).toBe(true);
+  vi.useRealTimers();
+});
+
+test("with the link away in the last 30 s it says that it ends soon", async () => {
+  await silentTalk();
+  wait(80_000);
+  turn("user", "你好");
+  wait(75_000);
+  turn("user", "我很忙");
+  wait(115_000);
+  // The warning is not there to stand for it.
   linked("away");
   expect(ends()).not.toBeNull();
+  vi.useRealTimers();
+});
+
+test.each(["小雅 speaks", "the link is away"])(
+  "held while %s during the warning, 30 s are left again",
+  async (what) => {
+    await silentTalk();
+    const hold = (held: boolean) => {
+      if (what === "小雅 speaks") speaks(held);
+      else linked(held ? "away" : "here");
+    };
+    // 10 s of the 30 are left.
+    wait(110_000);
+    hold(true);
+    wait(15_000);
+    hold(false);
+    wait(29_000);
+    expect(warned()).not.toBeNull();
+    expect(over()).toBe(false);
+    wait(1000);
+    expect(over()).toBe(true);
+    vi.useRealTimers();
+  },
+);
+
+test("a voice heard as the link goes away does not hold the count after it", async () => {
+  await silentTalk();
+  hears(true);
+  // No word that it stopped, as after a full reconnect.
+  linked("away");
+  wait(10_000);
   linked("here");
-  expect(ends()).toBeNull();
-  wait(4000);
+  wait(119_000);
   expect(over()).toBe(false);
   wait(1000);
   expect(over()).toBe(true);

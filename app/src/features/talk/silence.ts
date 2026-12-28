@@ -18,7 +18,10 @@ export function watchSilence(say: (endsAt?: number) => void, over: () => void) {
   const rest = () => {
     window.clearTimeout(soon);
     window.clearTimeout(end);
-    if (since !== undefined) counted += Date.now() - since;
+    // Held during the warning, it goes on from where that came: the 30 s it
+    // says are left each time.
+    if (since !== undefined)
+      counted = Math.min(SAID_MS, counted + Date.now() - since);
     since = undefined;
   };
   const count = () => {

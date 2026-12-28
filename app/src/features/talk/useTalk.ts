@@ -306,6 +306,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
         link: (now) => {
           setLink(now);
           silence.hold("away", now !== "here");
+          // After a full reconnect LiveKit does not say that a voice stopped.
+          if (now !== "here") silence.hold("voice", false);
         },
         help: (found) => {
           // One that arrives after the reply is for nothing on the screen.
