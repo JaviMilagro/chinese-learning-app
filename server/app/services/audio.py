@@ -75,8 +75,7 @@ def _packets(data: bytes) -> list[bytes]:
         size, at = _number(data, at, marked=False)
         if element in OPENED:
             continue
-        # A size that is not known, -1, leaves a last byte that is no element.
-        _require(size <= len(data) - at)
+        _require(0 <= size <= len(data) - at)
         body, at = data[at : at + size], at + size
         if element in (SIMPLE_BLOCK, BLOCK):
             # The track's number, a time of 2 bytes and the flags stand before the packet.

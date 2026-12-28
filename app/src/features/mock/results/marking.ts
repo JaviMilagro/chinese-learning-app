@@ -51,6 +51,12 @@ function count(id: string, error: unknown) {
   put(id, refused < REFUSALS ? { refused } : { refused, at: "failed" });
 }
 
+// That marking cannot be had is remembered only while the report is open: opened
+// again, it asks as if for the first time.
+export function forgetClosed(id: string) {
+  if (known.get(id)?.at === "closed") known.delete(id);
+}
+
 // Asks for the marking, unless our request for it is still out.
 export function mark(id: string) {
   const was = known.get(id);

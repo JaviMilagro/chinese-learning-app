@@ -13,7 +13,7 @@ import { mockName } from "../../../lib/levels";
 import { paperLength } from "../../../lib/mocks";
 import { useOnline } from "../../../ui/useOnline";
 import { isMarked } from "../review/feedback";
-import { mark, useMarking } from "./marking";
+import { forgetClosed, mark, useMarking } from "./marking";
 import { Report } from "./Report";
 
 function Result({ id }: { id: string }) {
@@ -41,6 +41,13 @@ function Result({ id }: { id: string }) {
       removeEventListener("online", ask);
     };
   }, [id, waits]);
+
+  useEffect(
+    () => () => {
+      forgetClosed(id);
+    },
+    [id],
+  );
 
   // After the asking: a screen that asks does not look at once.
   const marking = useMarking(waits ? id : undefined);

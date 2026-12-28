@@ -106,6 +106,8 @@ test("a marking that fails can be asked for again", async ({ page }) => {
   }).toPass();
   const again = page.getByRole("button", { name: "Try again" });
   await expect(again).toBeVisible();
+  // The line above the card, which says the same, is read out and not seen.
+  await expect(page.getByRole("status")).toHaveCSS("opacity", "0");
   // While it is asked for again the card stands where it stood, and the focus
   // then goes to what can be seen in it.
   const card = () => boxes(page.locator("section"));

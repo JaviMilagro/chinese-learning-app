@@ -39,6 +39,28 @@ def test_what_a_real_browser_records_is_measured_and_sent_as_it_was() -> None:
     assert remade(sent) == (length, sent)
 
 
+# The length of one frame by the packet's configuration, 0 to 31 (RFC 6716, Table 2), in milliseconds.
+FRAMES = [10, 20, 40, 60] * 3 + [10, 20] * 2 + [2.5, 5, 10, 20] * 4
+
+
+@pytest.mark.parametrize("code", [0, 1, 2, 3])
+@pytest.mark.parametrize("config", range(32))
+def test_a_packet_of_every_kind_counts_its_length(config: int, code: int) -> None:
+    frame = FRAMES[config]
+    # Code 3 says how many: three, where 120 ms have the room for them.
+    said = 3 if 3 * frame <= 120 else 1
+    frames = (1, 2, 2, said)[code]
+    packet = bytes([config << 3 | code, *([said] if code == 3 else [])])
+    assert seconds(webm(0) + cluster(packet)) == pytest.approx(frames * frame / 1000)
+
+
+def test_a_packet_in_a_block_group_is_counted_and_sent() -> None:
+    grouped = element("a0", element("a1", b"\x81\0\0\0" + TOC))
+    length, sent = remade(webm(1) + element("1f43b675", element("e7", bytes(4)) + grouped))
+    assert length == pytest.approx(1.02)
+    assert len(packets(sent)) == 51
+
+
 def test_the_length_is_counted_from_the_sound() -> None:
     length, sent = remade(webm(200))
     assert length == pytest.approx(200)
@@ -100,6 +122,10 @@ def test_two_channels_are_said_in_what_is_sent() -> None:
         pytest.param(webm(codec=b"A_VORBIS"), id="another-codec"),
         pytest.param(webm(extra=element("ae", element("86", b"A_OPUS"))), id="two-codecs"),
         pytest.param(webm() + bytes.fromhex("a3") + UNKNOWN + b"\x81\0\0\x80" + TOC + b"\0", id="size-unknown"),
+        pytest.param(
+            (RECORDINGS / "chromium.webm").read_bytes() + bytes.fromhex("ec") + UNKNOWN + b"\x80",
+            id="size-unknown-and-passed-over",
+        ),
         pytest.param(webm() + cluster(flags=0x82), id="laced"),
         pytest.param(webm() + cluster(b""), id="no-first-byte"),
         pytest.param(webm() + cluster(bytes([TOC[0] | 3])), id="no-frame-count"),

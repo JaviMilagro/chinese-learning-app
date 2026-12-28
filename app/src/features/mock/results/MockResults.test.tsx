@@ -5,6 +5,7 @@ import {
   act,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
 } from "@testing-library/react";
@@ -14,6 +15,7 @@ import { ApiError, NoAnswer, ServerError } from "../../../data/api";
 import { signIn } from "../../../data/fake-supabase";
 import { lookAtMarking, markMock, submitMock } from "../../../data/functions";
 import { onboarded, setUpShell, shownStored } from "../../../data/test-shell";
+import { useMarking } from "./marking";
 import { mockResultRoutes } from "./routes";
 
 // Spied on, each still doing what it does until a test says otherwise.
@@ -515,4 +517,21 @@ test("a marking that cannot be had now is said, and not looked into", async () =
   await later(15_000);
   expect(looks()).toHaveLength(0);
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});
+
+test("a closed marking is forgotten with its report, and asked for again", async () => {
+  const { id } = await waiting();
+  shell.server.state.apiError = { status: 503, code: "not_available" };
+  const router = open(id);
+  await said("Writing cannot be marked now.");
+  fireEvent.click(screen.getByRole("button", { name: "Done" }), { detail: 1 });
+  await said("Test Me");
+  // Nothing is held of it, as the Mock tab would read it.
+  const tab = renderHook(() => useMarking(id));
+  expect(tab.result.current?.at).not.toBe("closed");
+  tab.unmount();
+  shell.server.state.apiError = null;
+  await act(() => router.navigate(`/test/mock/results/${id}`));
+  await said("Passed");
+  expect(marks()).toHaveLength(2);
 });

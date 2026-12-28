@@ -58,7 +58,8 @@ section.summary {
 
 /* Read out and not seen, in the room it had. */
 .silent {
-  color: transparent;
+  /* Not by its colour, which a forced-colours theme replaces. */
+  opacity: 0;
   user-select: none;
 }
 
