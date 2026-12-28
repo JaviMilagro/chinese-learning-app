@@ -35,6 +35,8 @@ export interface CallEvents {
   // 小雅 was talked over: her last turn ends where she stopped.
   cut: (whole: string, said: string) => void;
   speaking: (speaking: boolean) => void;
+  // Whether the learner's voice is heard, before any of it is written.
+  voice: (heard: boolean) => void;
   tip: (tip: Tip) => void;
   help: (help: Help) => void;
   link: (link: Link) => void;
@@ -159,6 +161,9 @@ export async function startCall(
   const room = made?.getRoom?.();
   room?.on("disconnected", (why) => {
     closed = why as number | undefined;
+  });
+  room?.on("activeSpeakersChanged", (speakers) => {
+    on.voice((speakers as { isLocal: boolean }[]).some((one) => one.isLocal));
   });
   const hangUp = () => {
     unwatch();

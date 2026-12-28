@@ -154,6 +154,8 @@ function Talk({
     turns.every(({ speaker }) => speaker === "agent") &&
     starters.length > 0 &&
     !help.open;
+  // The warning for a silent learner, in place of "Listening to you".
+  const warn = quiet && !speaking && link === "here";
   // Whether the learner stands at the end of the list, and not further back.
   const atEnd = useRef(true);
   // Where it stood when last looked at.
@@ -179,15 +181,10 @@ function Talk({
     help,
     offering,
     ending,
-    quiet,
+    warn,
     unsent,
     follow,
   ]);
-  // What the talk says of its own end. Its time running out is said first:
-  // speaking would not put that off.
-  const soon = ending
-    ? " · ends soon"
-    : quiet && " · ends in 30 seconds unless you speak";
   // Muted is said over who speaks: it is what the learner can change.
   // A starter that has the focus goes out of sight with the link: the focus
   // moves to the conversation, as when one is taken.
@@ -196,7 +193,12 @@ function Talk({
       list.current?.focus();
   }, [link]);
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
-  const inTalk = muted ? "Muted" : listening;
+  const stillThere = muted ? "You are muted." : "Still there?";
+  const inTalk = warn
+    ? `${stillThere} Ends in 30 seconds`
+    : muted
+      ? "Muted"
+      : listening;
   const who = link === "here" ? inTalk : CUT_OFF[link];
   const heard = speaking ? "agent" : muted ? "muted" : "user";
   const tone = link === "here" ? heard : "sleeping";
@@ -270,7 +272,9 @@ function Talk({
                 : SAYS[phase]}
           </span>
           {/* Read once: it is apart from who speaks, which changes. */}
-          <span aria-live="polite">{phase === "live" && soon}</span>
+          <span aria-live="polite">
+            {phase === "live" && ending && !warn && " · ends soon"}
+          </span>
         </p>
         {isMic(phase) && (
           <p className={styles.privacy}>No microphone audio is stored.</p>

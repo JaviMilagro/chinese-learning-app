@@ -5,15 +5,16 @@
 const SAID_MS = 90_000;
 const OVER_MS = 120_000;
 
-// Counts from `start`, but for the time 小雅 speaks, which may be told before.
-export function watchSilence(say: (soon: boolean) => void, over: () => void) {
+// Counts from `start`, but while something holds it, which may be told before.
+// `say` is given when the talk will end, once that is near.
+export function watchSilence(say: (endsAt?: number) => void, over: () => void) {
   // Counted already, and since when it is counted now.
   let counted = 0;
   let since: number | undefined;
   let soon: number | undefined;
   let end: number | undefined;
   let started = false;
-  let speaking = false;
+  const held = { speaking: false, voice: false, away: false };
   const rest = () => {
     window.clearTimeout(soon);
     window.clearTimeout(end);
@@ -21,31 +22,37 @@ export function watchSilence(say: (soon: boolean) => void, over: () => void) {
     since = undefined;
   };
   const count = () => {
-    if (!started || speaking || since !== undefined) return;
+    if (!started || since !== undefined || Object.values(held).includes(true))
+      return;
     since = Date.now();
-    if (counted < SAID_MS)
-      soon = window.setTimeout(() => {
-        say(true);
-      }, SAID_MS - counted);
+    const endsAt = since + OVER_MS - counted;
+    soon = window.setTimeout(() => {
+      say(endsAt);
+    }, SAID_MS - counted);
     end = window.setTimeout(over, OVER_MS - counted);
+  };
+  // The learner is there: it starts again.
+  const heard = () => {
+    rest();
+    counted = 0;
+    say();
+    count();
   };
   return {
     start: () => {
       started = true;
       count();
     },
-    speaking: (now: boolean) => {
-      speaking = now;
-      if (now) rest();
+    // 小雅 speaks, the learner's voice is heard, or the link is away.
+    hold: (why: keyof typeof held, now: boolean) => {
+      // The room tells who speaks also when the learner's part has not changed.
+      if (held[why] === now) return;
+      held[why] = now;
+      if (why === "voice") heard();
+      else if (now) rest();
       else count();
     },
-    // A turn of the learner's: it starts again.
-    heard: () => {
-      rest();
-      counted = 0;
-      say(false);
-      count();
-    },
+    heard,
     stop: () => {
       rest();
       started = false;

@@ -1605,8 +1605,17 @@ test("in its last 30 s a talk says that it ends soon", async () => {
 });
 
 // docs/talk-to-me.md §8, "The learner says nothing".
-const unless = "· ends in 30 seconds unless you speak";
-const warned = () => screen.queryByText(unless, { exact: false });
+const warned = () => screen.queryByText(/Ends in 30 seconds/u);
+const hears = (heard: boolean) => {
+  act(() => {
+    on.voice(heard);
+  });
+};
+const linked = (link: "here" | "away") => {
+  act(() => {
+    on.link(link);
+  });
+};
 
 // A talk that connected on the fake clock, so that its silence counts on it.
 async function silentTalk(maxSeconds = 300) {
@@ -1625,7 +1634,10 @@ test("a learner silent for 90 s is warned, and at 2 minutes the talk ends as any
   wait(89_000);
   expect(warned()).toBeNull();
   wait(1000);
-  expect(warned()?.getAttribute("aria-live")).toBe("polite");
+  // In place of who speaks, and read out as that is.
+  expect(screen.getByRole("status")).toHaveTextContent(
+    /^Still there\? Ends in 30 seconds$/u,
+  );
   wait(29_000);
   expect(over()).toBe(false);
   wait(1000);
@@ -1652,7 +1664,11 @@ test("the learner's words take the warning away and start the 2 minutes again", 
 test("muted, a learner says nothing: the talk ends all the same", async () => {
   await silentTalk();
   click("Mute");
-  wait(120_000);
+  wait(90_000);
+  expect(screen.getByRole("status")).toHaveTextContent(
+    /^You are muted\. Ends in 30 seconds$/u,
+  );
+  wait(30_000);
   expect(over()).toBe(true);
   vi.useRealTimers();
 });
@@ -1673,6 +1689,124 @@ test("the time 小雅 speaks is not the learner's silence, and her words do not 
   expect(over()).toBe(false);
   wait(1000);
   expect(over()).toBe(true);
+  vi.useRealTimers();
+});
+
+// Before the turn is written: it arrives when the learner stops.
+test("while the learner's voice is heard the count stands, and then starts again", async () => {
+  await silentTalk();
+  wait(100_000);
+  hears(true);
+  expect(warned()).toBeNull();
+  wait(60_000);
+  expect(over()).toBe(false);
+  hears(false);
+  wait(89_000);
+  // The room tells who speaks again and again, the learner's part unchanged.
+  hears(false);
+  expect(warned()).toBeNull();
+  wait(1000);
+  expect(warned()).not.toBeNull();
+  vi.useRealTimers();
+});
+
+test("with the link away there is no warning, and the count stands", async () => {
+  await silentTalk();
+  wait(100_000);
+  linked("away");
+  expect(warned()).toBeNull();
+  wait(60_000);
+  expect(over()).toBe(false);
+  linked("here");
+  wait(0);
+  expect(warned()).not.toBeNull();
+  wait(19_000);
+  expect(over()).toBe(false);
+  wait(1000);
+  expect(over()).toBe(true);
+  vi.useRealTimers();
+});
+
+test("小雅 speaking before the call has connected holds the count", async () => {
+  let connected: () => void = () => undefined;
+  vi.mocked(startCall).mockImplementationOnce((_, events) => {
+    on = events;
+    return new Promise((done) => {
+      connected = () => {
+        done(call);
+      };
+    });
+  });
+  await open();
+  await dialling();
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+  speaks(true);
+  await act(async () => {
+    connected();
+    await Promise.resolve();
+  });
+  await says("小雅 is speaking");
+  wait(130_000);
+  expect(over()).toBe(false);
+  vi.useRealTimers();
+});
+
+test.each(["I'm stuck", "a starter"])(
+  "a tap on %s shows the learner is there",
+  async (what) => {
+    call.askStarter.mockReturnValue(false);
+    await silentTalk();
+    turn("agent", "你好！");
+    wait(100_000);
+    if (what === "a starter") tapStarter();
+    else click("I'm stuck");
+    expect(warned()).toBeNull();
+    wait(89_000);
+    expect(warned()).toBeNull();
+    wait(1000);
+    expect(warned()).not.toBeNull();
+    vi.useRealTimers();
+  },
+);
+
+// Last words at 155 s: silent until 275 s, and the time booked runs to 300 s.
+test("where both ends are near, the one that comes first is said", async () => {
+  await silentTalk();
+  wait(80_000);
+  turn("user", "你好");
+  wait(75_000);
+  turn("user", "我很忙");
+  wait(115_000);
+  expect(warned()).not.toBeNull();
+  expect(ends()).toBeNull();
+  // With the link away the warning is not there to stand for it.
+  linked("away");
+  expect(ends()).not.toBeNull();
+  linked("here");
+  expect(ends()).toBeNull();
+  wait(4000);
+  expect(over()).toBe(false);
+  wait(1000);
+  expect(over()).toBe(true);
+  vi.useRealTimers();
+});
+
+// 小雅 holds the count past the time booked: that end is the first now.
+test("a count held until the time booked is first gives way to it", async () => {
+  await silentTalk();
+  wait(80_000);
+  turn("user", "你好");
+  wait(75_000);
+  turn("user", "我很忙");
+  wait(100_000);
+  speaks(true);
+  expect(screen.getByRole("status")).toHaveTextContent(/^小雅 is speaking$/u);
+  // Silent for 100 s now, and the last 20 would end at 305 s.
+  wait(30_000);
+  speaks(false);
+  wait(0);
+  expect(warned()).toBeNull();
+  expect(ends()).not.toBeNull();
   vi.useRealTimers();
 });
 
@@ -2270,7 +2404,7 @@ test("a starter that comes keeps a learner at the end there", async () => {
   expect(list.scrollTop).toBe(700);
 });
 
-test.each(["a tap not sent", "the last 30 s"])(
+test.each(["a tap not sent", "the last 30 s", "the silence warning"])(
   "%s takes room, and a learner at the end stays there",
   async (what) => {
     call.askStarter.mockReturnValue(false);
@@ -2289,7 +2423,7 @@ test.each(["a tap not sent", "the last 30 s"])(
     fireEvent.scroll(list);
     list.scrollTop = 400;
     if (what === "a tap not sent") tapStarter();
-    else wait(270_000);
+    else wait(what === "the last 30 s" ? 270_000 : 90_000);
     expect(list.scrollTop).toBe(700);
     vi.useRealTimers();
   },

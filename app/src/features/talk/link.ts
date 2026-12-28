@@ -10,8 +10,9 @@ export type Link = "here" | "away" | "lost";
 
 // What of LiveKit's room is listened to.
 export interface Room {
-  // With the reason of a "disconnected", and the bytes of a "dataReceived".
-  on: (event: string, heard: (given?: number | Uint8Array) => void) => void;
+  // With the reason of a "disconnected", the bytes of a "dataReceived", and
+  // those of "activeSpeakersChanged".
+  on: (event: string, heard: (given?: unknown) => void) => void;
 }
 
 // Without a word from the service: as good as cut.

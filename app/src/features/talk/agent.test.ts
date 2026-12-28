@@ -324,6 +324,24 @@ async function beat(hear: (event: string) => void, seconds: number) {
   }
 }
 
+test("the learner's voice is told as the room hears it, not another's", async () => {
+  let speakers: (given: { isLocal: boolean }[]) => void = () => undefined;
+  const room = {
+    on: (event: string, listener: typeof speakers) => {
+      if (event === "activeSpeakersChanged") speakers = listener;
+    },
+  };
+  sdk.startSession.mockReset().mockResolvedValue({
+    getId: () => "conv_1",
+    connection: { getRoom: () => room },
+  });
+  const on = await dialled();
+  speakers([{ isLocal: false }, { isLocal: true }]);
+  speakers([{ isLocal: false }]);
+  speakers([]);
+  expect(on.voice.mock.calls).toEqual([[true], [false], [false]]);
+});
+
 test("a service gone silent is said to be lost at 10 s, and over at 20 s", async () => {
   const { on, hear, told } = await inLivekit();
   await beat(hear, 30);
