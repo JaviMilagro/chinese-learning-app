@@ -9,7 +9,7 @@ on 27 and 28 December 2026: what that showed is under [The first real test](#the
   usage-based billing, never add credits (a "top up") and leave **Auto Top Up** off. When the credits run out, talks
   stop until the plan renews.
 - **Anthropic: about 5 dollars, paid ahead, once.** Automatic reload off, so nothing more is charged.
-- The app's own limits (`docs/contracts/api.md`, Caps) give each learner 10 minutes of talk, 12 call tokens and 20
+- The app's own limits (`docs/contracts/api.md`, Caps) give each learner 5 minutes of talk, 3 call tokens and 3
   feedbacks a day. The agent takes at most **50 calls a day and 3 at once**, each of 5 minutes at most, so never more
   than 250 minutes a day.
 
@@ -74,7 +74,7 @@ and without `voices_read` it cannot list the voices; nothing in the app needs ei
    server waits for `done`.
 4. No. The service ends the call at 300 s, and the app shows its feedback as after any talk.
 5. A token works for 15 minutes and starts one call.
-6. Yes: a talk finished before connecting can still be connected, within those 15 minutes. So the 12 tokens a day and the
+6. Yes: a talk finished before connecting can still be connected, within those 15 minutes. So the 3 tokens a day and the
    agent's limits are what bound it.
 7. The length was read after each call, and no recording was kept. Calls are deleted as soon as they are processed; the
    one day of retention was not waited for.
@@ -94,20 +94,20 @@ and without `voices_read` it cannot list the voices; nothing in the app needs ei
 **What she did.**
 
 - **Level.** At HSK 3 she mostly kept to 30 or 40 characters and words of the level. At HSK 1 her lines were 6 to 15
-  characters where 4 to 8 are asked, and the English in brackets came with 3 of 5 replies (the two without followed an
+  characters where 4 to 8 were asked then, and the English in brackets came with 3 of 5 replies (the two without followed an
   opening sent without it; the server now sends it with its English in Guided).
 - **HSK 1 length**, measured on 28 Dec 2026 on her model with this prompt and typed turns (85 replies each way): the
   middle line is 7 or 8 characters; 8 in 10 are within 8 with Guided help and half without it; about 9 in 10 are within
   12. Stricter wordings shortened her at the cost of correction tips, of a habit (好， before every line) or of her
-  counting written into the reply, so the prompt is as it was. **Proposed:** a ceiling of 4 to 12 characters for HSK 1,
-  which is a reaction and a short question. HSK 2 kept within 16 in 87% with Guided and 69% without; HSK 3 within 30 in
+  counting written into the reply, so the prompt is as it was. The ceiling for HSK 1 has been 4 to 12 characters since
+  (the owner, 28 Dec 2026), which is a reaction and a short question. HSK 2 kept within 16 in 87% with Guided and 69% without; HSK 3 within 30 in
   all and 93%.
 - She used the learner's name, kept to a topic, and answered starters, tips and "I'm stuck". Not every mistake got a tip.
 - **Pinyin.** 5 of 163 sentences had a wrong reading; the three causes are fixed and in `tests/test_pinyin.py`.
 - **Wait.** About 2 s from the end of speech to her voice, and under 1 s after a typed message.
 - **A learner who walks away** is heard by nobody and pays the whole 5 minutes of their day; a silent half minute cost
-  12 credits. **Proposed, not built:** end after 2 minutes with nothing from the learner (no word, no tap), saying so 30 s
-  before. Her silence alone does not end a talk, as a learner may think for long.
+  12 credits. Since then the app ends a talk after 2 minutes in which the learner has said
+  nothing, saying so 30 s before (`docs/talk-to-me.md` §8); the agent is as it was.
 - **Silence** brings nothing back. **Speaking over her** stops her line where it was.
 - **A lost connection** left the app on "Listening to you" while it tried to get back, for longer than 50 s. The app
   now watches what arrives (`app/src/features/talk/link.ts`): in a try on 28 Dec 2026 (made in the browser, not on a

@@ -17,7 +17,7 @@ const WHAT_WE_STORE = [
   ],
   [
     "AI services",
-    "When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Anthropic keeps requests to its AI model for 30 days. ElevenLabs, which provides the voice, also keeps a copy for a while.",
+    "When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Anthropic keeps requests to its AI model for 30 days, or up to 2 years if its safety checks flag them. ElevenLabs, which provides the voice, also keeps a copy for a while.",
   ],
   [
     "This device",
@@ -72,7 +72,8 @@ export function Privacy({
     <>
       {/* The sheet stands beside the small print, not in it. */}
       <div className={styles.privacy}>
-        We keep only your name, email, HSK level and study progress.{" "}
+        We keep your name, email, HSK level, study progress and answers, and how
+        much you use the AI features.{" "}
         <button
           type="button"
           className={styles.link}

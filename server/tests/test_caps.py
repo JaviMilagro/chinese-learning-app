@@ -26,7 +26,9 @@ from app.settings import AppSettings, Settings
 from tests.conftest import KEY, URL
 from tests.data_api import answer
 
-SETTINGS = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, cap_writing_check=5)
+SETTINGS = Settings(
+    _env_file=None, supabase_url=URL, supabase_secret_key=KEY, cap_writing_check=5, cap_talk_seconds=600
+)
 
 
 def data_api(address: str) -> httpx2.MockTransport:

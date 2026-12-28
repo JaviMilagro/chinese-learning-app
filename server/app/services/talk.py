@@ -57,7 +57,7 @@ _asking = threading.Lock()
 
 # docs/talk-to-me.md §5.1, for the levels with content.
 ADAPTATION: dict[int, tuple[float, str, str]] = {
-    1: (0.8, "1 short sentence (4–8 characters)", "Warm, slow, clear Putonghua; no slang or heavy érhuà"),
+    1: (0.8, "1 short sentence (4–12 characters)", "Warm, slow, clear Putonghua; no slang or heavy érhuà"),
     2: (0.88, "1–2 short sentences (8–16 characters)", "Friendly, clear everyday polite speech"),
     3: (0.95, "2 sentences and a natural follow-up (15–30 characters)", "Natural polite everyday Mandarin"),
 }
@@ -168,19 +168,20 @@ def _book(db: Supabase, settings: Settings, user: UUID) -> tuple[Reservation, Re
     day's tokens. A talk finished before it connects gets its seconds back while its token still works, so the
     seconds alone would bound no number of tokens.
     """
-    today = datetime.now(UTC).date()
-    of_day = {"select": "units", "feature": f"eq.{Feature.TALK_SECONDS}", "used_on": f"eq.{today}"}
-    mine = db.select("ai_usage", user_id=f"eq.{user}", **of_day)
-    everyone = db.select("ai_usage_app", **of_day)
-    # What is left of the learner's day, and of the app's.
-    left = min(
-        settings.cap_talk_seconds - (mine[0]["units"] if mine else 0),
-        settings.app_cap_talk_seconds - (everyone[0]["units"] if everyone else 0),
-    )
-    if left < SHORTEST_CALL:
-        raise _refusal(db, settings, user, today, mine, everyone)
+    # First: with no token left, none of the day's talks is, whatever seconds are still held.
     one = reserve(db, settings, user, Feature.TALK_STARTS, 1)
     try:
+        today = datetime.now(UTC).date()
+        of_day = {"select": "units", "feature": f"eq.{Feature.TALK_SECONDS}", "used_on": f"eq.{today}"}
+        mine = db.select("ai_usage", user_id=f"eq.{user}", **of_day)
+        everyone = db.select("ai_usage_app", **of_day)
+        # What is left of the learner's day, and of the app's.
+        left = min(
+            settings.cap_talk_seconds - (mine[0]["units"] if mine else 0),
+            settings.app_cap_talk_seconds - (everyone[0]["units"] if everyone else 0),
+        )
+        if left < SHORTEST_CALL:
+            raise _refusal(db, settings, user, today, mine, everyone)
         return reserve(db, settings, user, Feature.TALK_SECONDS, min(settings.talk_call_seconds, left)), one
     except Exception:
         _give_back(db, one, 1)

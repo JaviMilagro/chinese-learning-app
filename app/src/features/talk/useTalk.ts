@@ -8,6 +8,7 @@ import type { Routes } from "../../lib/api-types";
 import { refusal, type MicTrouble } from "../../lib/microphone";
 import { loadSdk, startCall, type Help, type Tip, type Turn } from "./agent";
 import type { Link } from "./link";
+import { watchSilence } from "./silence";
 import type { Finished } from "./Feedback";
 import { finishKept, finishTalk, holdTalk } from "./finish";
 
@@ -73,6 +74,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const pick = useRef<(question: string) => boolean>(() => false);
   // Whether the time booked is about to run out.
   const [ending, setEnding] = useState(false);
+  // Whether it is about to end for the learner's silence.
+  const [quiet, setQuiet] = useState(false);
   // When the server says a day's limit ends.
   const [resetsAt, setResetsAt] = useState<string>();
   // A starter was asked of 小雅.
@@ -81,6 +84,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const [unsent, setUnsent] = useState(false);
   // The talk's own id, once there is one.
   const [session, setSession] = useState<string>();
+  // A tap that shows the learner is there.
+  const tapped = useRef<() => void>(() => undefined);
   const mute = useRef<(muted: boolean) => void>(() => undefined);
   const hangUp = useRef<() => void>(() => undefined);
   const finishing = useRef<() => Promise<Finished>>(() =>
@@ -193,11 +198,24 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     const show = () => {
       setTurns([...said]);
     };
+    // When the time booked runs out, once the call has connected.
+    let timeUp = 0;
+    // Of the two ends, the one that comes first is said.
+    const silence = watchSilence(
+      (endsAt) => {
+        setQuiet(endsAt !== undefined && endsAt <= timeUp);
+      },
+      () => {
+        toFeedback();
+      },
+    );
+    tapped.current = silence.heard;
     // Once, and after the call is over: the server counts its length.
     const finish = async () => {
       if (finished) return;
       finished = true;
       settleHelp();
+      silence.stop();
       window.clearTimeout(limit);
       window.clearTimeout(warning);
       const call = await dialled?.catch(() => undefined);
@@ -260,6 +278,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
           // The learner has replied: what was offered is behind them.
           setUnsent(false);
           if (speaker === "user") {
+            silence.heard();
             settleHelp();
             setHelp({ open: false });
           }
@@ -277,8 +296,19 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
           else said.splice(at, 1);
           show();
         },
-        speaking: setSpeaking,
-        link: setLink,
+        speaking: (now) => {
+          setSpeaking(now);
+          silence.hold("speaking", now);
+        },
+        voice: (heard) => {
+          silence.hold("voice", heard);
+        },
+        link: (now) => {
+          setLink(now);
+          silence.hold("away", now !== "here");
+          // After a full reconnect LiveKit does not say that a voice stopped.
+          if (now !== "here") silence.hold("voice", false);
+        },
         help: (found) => {
           // One that arrives after the reply is for nothing on the screen.
           if (stuck === undefined) return;
@@ -330,6 +360,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       setPhase((now) => (now === "connecting" ? "live" : now));
       // Over already: left, or ended while it connected.
       if (finished) return;
+      timeUp = Date.now() + maxSeconds * 1000;
+      silence.start();
       // At the time booked, counted from when it connected. The agent's own
       // limit is the second guard.
       limit = window.setTimeout(toFeedback, maxSeconds * 1000);
@@ -374,6 +406,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     link,
     session,
     ending,
+    quiet,
     resetsAt,
     // Ends the talk and leaves the screen on it.
     end: () => {
@@ -384,8 +417,12 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     taken,
     unsent,
     // Answers whether it was sent.
-    pickStarter: (question: string) => pick.current(question),
+    pickStarter: (question: string) => {
+      tapped.current();
+      return pick.current(question);
+    },
     toggleHelp: () => {
+      tapped.current();
       setHelp(({ found }) => ({ open: !help.open, found }));
       // Asked again only while nothing has come.
       if (!help.open && !help.found) ask.current();

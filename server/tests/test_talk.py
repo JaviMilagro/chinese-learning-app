@@ -186,7 +186,7 @@ def test_a_start_reserves_a_call_and_says_how_to_connect(
         "topic_title": "Open conversation",
         "topic_scene": "",
         "english_help_mode": "guided",
-        "turn_length_rule": "1 short sentence (4–8 characters)",
+        "turn_length_rule": "1 short sentence (4–12 characters)",
         "register_rule": "Warm, slow, clear Putonghua; no slang or heavy érhuà",
         "learner_name": "x",
     }
@@ -340,7 +340,7 @@ def test_talks_never_finished_hold_no_more_than_is_booked(api: TestClient, voice
 def test_talks_finished_before_they_connect_get_no_more_than_the_days_tokens(
     api: TestClient, address: str, voice: Voice, user: UUID
 ) -> None:
-    for _ in range(12):
+    for _ in range(3):
         session = uuid4()
         assert start(api, session).status_code == 200
         over(address, session)
@@ -348,7 +348,7 @@ def test_talks_finished_before_they_connect_get_no_more_than_the_days_tokens(
     assert used(address, user) == 0
     refused = start(api, uuid4())
     assert code(refused) == (429, "cap_reached") and refused.json()["error"]["resetsAt"]
-    assert len(voice.issued) == 12 and used(address, user) == 0 and given(address, user) == 12
+    assert len(voice.issued) == 3 and used(address, user) == 0 and given(address, user) == 3
 
 
 def test_the_token_is_not_counted_when_its_seconds_cannot_be_reserved(
@@ -402,6 +402,8 @@ def test_a_start_that_lost_to_its_twin_and_its_answer_gives_back(
 def test_copies_kept_as_not_listed_hold_no_older_one_back(
     api: TestClient, app: FastAPI, address: str, voice: Voice
 ) -> None:
+    # Five starts: more than a learner's day has.
+    app.state.settings = app.state.settings.model_copy(update={"cap_talk_starts": 5})
     older = uuid4()
     recent = [uuid4() for _ in range(3)]
     for session in (*recent, older):
@@ -987,6 +989,29 @@ def test_a_talk_that_never_connected_holds_its_seconds_while_its_token_works(
     over(address, first)
     assert finish(api, first, spoken=0).status_code == 200
     assert used(address, user) == 300 and start(api, uuid4()).status_code == 200
+
+
+# docs/contracts/api.md, Caps.
+def test_a_learners_day_is_five_minutes_three_starts_and_three_feedbacks() -> None:
+    given_none = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY)
+    assert (given_none.cap_talk_seconds, given_none.cap_talk_starts, given_none.cap_talk_feedback) == (300, 3, 3)
+
+
+# A talk that never connected used the last start and still holds the day's seconds: no talk is left today, and the
+# seconds that may come back change nothing about it.
+def test_with_no_start_left_the_day_is_over_whatever_is_held(
+    app: FastAPI, api: TestClient, address: str, voice: Voice, user: UUID
+) -> None:
+    install(app, address, voice, user, day=300)
+    for _ in range(2):
+        session = uuid4()
+        start(api, session)
+        over(address, session)
+        finish(api, session, spoken=0)
+    assert start(api, uuid4()).status_code == 200 and used(address, user) == 300
+    refused = start(api, uuid4())
+    assert code(refused) == (429, "cap_reached") and refused.json()["error"]["resetsAt"]
+    assert given(address, user) == 3
 
 
 def test_the_day_used_up_in_calls_opens_tomorrow(api: TestClient, voice: Voice) -> None:

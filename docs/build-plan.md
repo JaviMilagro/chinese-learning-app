@@ -103,7 +103,7 @@ An ordinary learner (20 talks of 5 minutes, 8 speaking practices and 2 mocks a m
 ## Left after phase 6
 
 - **HSK Speaking:** the owner's trial with their own voice, also on a real iPhone and in Firefox. It takes WebM with Opus only, which an iPhone records from iOS 18.4 on.
-- **Talk To Me:** what `talk-to-me.md` lists under Later, and no play button beside the corrections (`POST /tts` is not built). The pinyin of a live talk is made by rules: about 95 of 100 sentences are right throughout. At HSK 1 the tutor's lines have 6 to 15 characters where 4 to 8 are asked. A learner who walks away pays until the 5-minute limit.
+- **Talk To Me:** what `talk-to-me.md` lists under Later, and no play button beside the corrections (`POST /tts` is not built). The pinyin of a live talk is made by rules: about 95 of 100 sentences are right throughout. At HSK 1 the tutor's lines had 6 to 15 characters in the real test, and 4 to 12 are asked since. A learner who walks away pays until the app ends the talk, after 2 minutes without a word of theirs.
 - **Limits:** two talks at once, with room for one feedback that day, end with one of them without feedback.
 - **Tests:** a few have failed once on a loaded computer and passed again. One browser tab crashed once in a full HSK 2 sitting and never again.
 - **Before release:** limits on the size and number of uploads at the host, its headers for `sw.js`, an app icon, and sign-up by invitation until the budgets grow.
@@ -152,3 +152,4 @@ An ordinary learner (20 talks of 5 minutes, 8 speaking practices and 2 mocks a m
 | A talk says "Reconnecting" after 4 seconds of silence on the line and "The connection is lost" after 10, and ends after 20 | `talk-to-me.md` §8 |
 | The whole app has daily limits besides each learner's own, set in the server's settings | `contracts/api.md` |
 | The tutor's language model in a talk is Anthropic's (`claude-haiku-5-5`), with no fallback to another company | `server/talk_agent/README.md` |
+| The owner's four answers (28 Dec 2026): 4 to 12 characters for the tutor at HSK 1; a talk ends after 2 minutes without a word of the learner's; a learner's day is 300 seconds of talk, 3 talk starts and 3 feedbacks; the new words on what is kept and how long Anthropic keeps requests | `talk-to-me.md` §5.1, §8; `contracts/api.md`, Caps; `account.md` §9, decision 8 |
