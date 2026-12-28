@@ -823,3 +823,213 @@ test("a mock whose answer cannot be stored waits longer each time", async () => 
   expect(mocksSent()).not.toContain("two");
   expect(await box.unsent()).toHaveLength(2);
 });
+
+// docs/contracts/app.md, Offline: a write that cannot be sent keeps back only
+// those after it that touch the same thing.
+const reviews = (word: string): Write => ({
+  fn: "put_reviews",
+  args: { p_items: [{ kind: "word", item_key: word }] },
+});
+const save = (word: string): Write => ({
+  fn: "save_items",
+  args: { p_kind: "word", p_items: [{ item_key: word }] },
+});
+const quiz: Write = { fn: "save_quiz_result", args: {} };
+const retest: Write = { fn: "add_retests", args: {} };
+const clear: Write = { fn: "clear_retest", args: {} };
+const level: Write = { fn: "set_level", args: {} };
+const unknown: Write = { fn: "from_a_later_version", args: {} };
+const mock = aMock("m");
+
+// The server fails the first of these, and takes every other one.
+async function failingFirst(writes: Write[], answer: Answer | "never") {
+  fakeTimers();
+  const first = JSON.stringify(writes[0]);
+  const taken: Write[] = [];
+  send.mockImplementation((one) => {
+    if (JSON.stringify(one) === first)
+      return answer === "never"
+        ? new Promise<Answer>(() => undefined)
+        : Promise.resolve(answer);
+    taken.push({ fn: one.fn, args: one.args });
+    return Promise.resolve({ outcome: "sent" });
+  });
+  const box = await outbox();
+  for (const one of writes) await box.add(one);
+  await idle();
+  const kept = async () =>
+    (await box.unsent()).map(({ fn, args }) => ({ fn, args }));
+  return { box, taken, kept };
+}
+
+test.each([
+  ["a review of a word", reviews("a"), [reviews("b"), quiz, retest, level]],
+  ["a level change", level, [reviews("a"), quiz, retest, mock]],
+  ["a quiz result", quiz, [reviews("a"), save("a"), level, retest]],
+  ["a retest change", retest, [reviews("a"), level, quiz]],
+  ["a saved word", save("a"), [reviews("b"), quiz, retest]],
+  ["a mock", mock, [level, quiz, retest, reviews("a"), aMock("n")]],
+  ["a write it does not know", unknown, [mock]],
+])("%s that fails keeps no independent write back", async (_, bad, others) => {
+  const { taken, kept } = await failingFirst([bad, ...others], {
+    outcome: "retry",
+  });
+  expect(taken).toEqual(others);
+  expect(await kept()).toEqual([bad]);
+});
+
+test.each([
+  ["a review of the same word", reviews("a"), reviews("a")],
+  ["saving a word under review", reviews("a"), save("a")],
+  ["a review of a word being saved", save("a"), reviews("a")],
+  ["another saved word", save("a"), save("b")],
+  ["saving a word after a level change", level, save("a")],
+  ["a level change after saving a word", save("a"), level],
+  ["another level change", level, level],
+  ["clearing after adding to retest", retest, clear],
+  ["adding to retest after clearing", clear, retest],
+  ["another quiz result", quiz, quiz],
+  ["a write it does not know", quiz, unknown],
+  ["what follows a write it does not know", unknown, quiz],
+])("%s waits for the one that failed", async (_, bad, after) => {
+  // Told apart from the first even where the two are alike.
+  const next = { ...after, args: { ...after.args, second: true } };
+  const { box, taken, kept } = await failingFirst([bad, next], {
+    outcome: "retry",
+  });
+  expect(taken).toEqual([]);
+  expect(await kept()).toEqual([bad, next]);
+  // Both go once the first gets through, in their order and once each.
+  send.mockReset();
+  await box.flush();
+  expect(send.mock.calls.map(([one]) => one)).toEqual([bad, next]);
+  expect(await box.unsent()).toEqual([]);
+});
+
+test("what waits behind a waiting write holds its own back", async () => {
+  const both: Write = {
+    fn: "put_reviews",
+    args: {
+      p_items: [
+        { kind: "word", item_key: "a" },
+        { kind: "word", item_key: "b" },
+      ],
+    },
+  };
+  const { taken, kept } = await failingFirst(
+    [reviews("a"), both, reviews("b"), reviews("c")],
+    { outcome: "retry" },
+  );
+  expect(taken).toEqual([reviews("c")]);
+  expect(await kept()).toEqual([reviews("a"), both, reviews("b")]);
+});
+
+test("a write that never gets an answer keeps no independent one back", async () => {
+  const { taken, kept } = await failingFirst(
+    [reviews("a"), reviews("a"), quiz],
+    "never",
+  );
+  await pass(SEND_TIMEOUT_MS);
+  await pass(FIRST_RETRY_MS);
+  expect(taken).toEqual([quiz]);
+  expect(await kept()).toEqual([reviews("a"), reviews("a")]);
+});
+
+test("a mock that never gets an answer keeps none back in short visits", async () => {
+  const taken: unknown[] = [];
+  send.mockImplementation((one) => {
+    if (one.args.p === "one") return new Promise<Answer>(() => undefined);
+    taken.push(one.args.p);
+    return Promise.resolve({ outcome: "sent" });
+  });
+  const first = await outbox();
+  await first.add(aMock("one"));
+  await first.add(aMock("two"));
+  await idle();
+  // Closed long before the send gives up, so nothing is ever answered.
+  first.close();
+  await idle();
+  await outbox();
+  await idle();
+  expect(taken).toEqual(["two"]);
+});
+
+// Each send hangs until the test answers it.
+function held() {
+  const answer: ((a: Answer) => void)[] = [];
+  send.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        answer.push(resolve);
+      }),
+  );
+  return answer;
+}
+const noAnswer: Answer = { outcome: "retry", unanswered: true };
+
+test("the connection coming back during a silent send does not send it again first", async () => {
+  fakeTimers();
+  const answer = held();
+  const box = await outbox();
+  await box.add(aMock("a"));
+  await box.add(aMock("b"));
+  await until(() => sends() === 1);
+  network.dispatchEvent(new Event("online"));
+  await idle();
+  answer[0]?.(noAnswer);
+  await until(() => sends() === 2);
+  answer[1]?.({ outcome: "sent" });
+  await until(() => sends() === 3);
+  expect(mocksSent()).toEqual(["a", "b", "a"]);
+});
+
+test("a write added while a silent send is out does not wait for its retry", async () => {
+  fakeTimers();
+  send.mockImplementation((one) =>
+    one.args.p === "a"
+      ? new Promise<Answer>(() => undefined)
+      : Promise.resolve({ outcome: "sent" }),
+  );
+  const box = await outbox();
+  await box.add(aMock("a"));
+  await until(() => sends() === 1);
+  await box.add(aMock("b"));
+  await pass(SEND_TIMEOUT_MS);
+  expect(mocksSent()).toEqual(["a", "b"]);
+});
+
+test("a tab opened earlier starts with the writes after the silent one", async () => {
+  const other = vi.fn<Send>(() => Promise.resolve({ outcome: "sent" }));
+  send.mockImplementation(never);
+  const first = await outbox();
+  // Open before anything was sent, and behind the first for the lock.
+  await outbox(other);
+  await first.add(aMock("a"));
+  await until(() => sends() === 1);
+  await first.add(aMock("b"));
+  first.close();
+  await until(() => other.mock.calls.length === 2);
+  expect(other.mock.calls.map(([one]) => one.args.p)).toEqual(["b", "a"]);
+});
+
+test("the retry's time changes nothing under a send that is out", async () => {
+  fakeTimers();
+  const answer = held();
+  const box = await outbox();
+  await box.add(aMock("a"));
+  await until(() => sends() === 1);
+  answer[0]?.({ outcome: "retry" });
+  await idle();
+  await box.add(aMock("b"));
+  await until(() => sends() === 2);
+  await pass(FIRST_RETRY_MS);
+  answer[1]?.({ outcome: "sent" });
+  await until(() => sends() === 3);
+  answer[2]?.({ outcome: "retry" });
+  await idle();
+  // The retry after this one waits twice as long, though "b" got through.
+  await pass(FIRST_RETRY_MS);
+  expect(mocksSent()).toEqual(["a", "b", "a"]);
+  await pass(FIRST_RETRY_MS);
+  expect(mocksSent()).toEqual(["a", "b", "a", "a"]);
+});

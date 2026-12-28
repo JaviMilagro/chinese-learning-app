@@ -20,6 +20,9 @@ const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name });
 // The first status is the recording's; each option has one of its own.
 const status = (page: Page) => page.getByRole("status").first();
+// After a page load a check waits first for the screen to be there: a busy
+// computer takes longer over that than a check is given.
+const arrived = (screen: Locator) => screen.waitFor();
 const fits = async (page: Page) => {
   expect(
     await page.evaluate(
@@ -42,6 +45,7 @@ for (const [width, height] of [
     await signedIn(context);
     await page.clock.install();
     await page.goto("/test/mock/full");
+    await arrived(button(page, "Begin without saving"));
     // The development server has no worker, so nothing is kept here.
     await expect(status(page)).toContainText("not saved on this device");
     await fits(page);
@@ -71,6 +75,7 @@ for (const [width, height] of [
 
     // A reload returns to the same item, its window still running.
     await page.reload();
+    await arrived(button(page, "Picture B"));
     await expect(status(page)).toContainText("Answer now");
     await expect(button(page, "Picture B")).toHaveAttribute(
       "aria-pressed",
@@ -127,6 +132,7 @@ test("only the tab that opened the mock last has it", async ({
 
   const second = await context.newPage();
   await second.goto("/test/mock/full");
+  await arrived(button(second, "Picture B"));
   await expect(button(second, "Picture B")).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -355,8 +361,11 @@ for (const width of [390, 320]) {
     await button(page, /跑步/).click();
     await snap("passage");
 
-    // A reload returns to the page, with its answers and its one deadline.
+    // A reload returns to the page, with its answers and its one deadline. The
+    // screen shows a pick at once and the device has it a moment later.
+    await expect.poll(() => keptMock(page)).toContain('/R4/4":"B"');
     await page.reload();
+    await arrived(button(page, /跑步/));
     await expect(button(page, /跑步/)).toHaveAttribute("aria-pressed", "true");
     await handIn(page, "Reading");
     await expect(button(page, "Start Writing")).toBeVisible();
@@ -558,6 +567,7 @@ test("the hub's Mock tab starts a mock and leads to the last one", async ({
   );
   await page.goto("/test?tab=mock");
   const last = page.getByRole("link", { name: /Last HSK 2 full mock/ });
+  await arrived(last);
   await expect(last).toContainText("214 / 300 · Estimated");
   await doubleText(page);
   await snapper(page, info)("tab");
