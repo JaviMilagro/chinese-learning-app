@@ -234,6 +234,10 @@ async function postMock(
   }
 }
 
+// Statuses that say nothing about the write: no connection, no sign-in, or a
+// server or gateway that turns requests away.
+const NOT_THE_WRITE = [0, 401, 429, 502, 503, 504];
+
 async function writeRows(
   client: Client,
   write: Write,
@@ -245,6 +249,9 @@ async function writeRows(
   const outcome = outcomeOf({ status, error });
   if (outcome === "refused")
     return { outcome, reason: error?.message ?? String(status) };
+  // A send that was given up has its answer from the outbox.
+  if (outcome === "retry" && !signal.aborted && NOT_THE_WRITE.includes(status))
+    return { outcome, unanswered: true };
   return { outcome };
 }
 
@@ -254,7 +261,7 @@ export const sender =
   async (write, { userId, signal }): Promise<Answer> => {
     const token = await tokenFor(client, userId);
     // Someone else is signed in, or nobody: the write waits for its own user.
-    if (!token) return { outcome: "retry" };
+    if (!token) return { outcome: "retry", unanswered: true };
     const answer =
       write.fn === "submit_mock"
         ? await postMock(write, token, signal)
