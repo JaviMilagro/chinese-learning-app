@@ -214,3 +214,45 @@ test("an empty 200 is not a missing profile", async () => {
     readAll(client, alice, new AbortController().signal),
   ).rejects.toThrow();
 });
+
+// Such an answer is not about the write, so the writes behind it are not tried.
+test.each([0, 401, 429, 502, 503, 504])(
+  "a %i ends the round, and one the server cannot take does not",
+  async (status) => {
+    const { box } = await queued(levelWrite);
+    server.state.down = true;
+    await box.add({ fn: "clear_retest", args: { p_item_id: "hsk1-a" } });
+    await box.flush();
+    const asked: string[] = [];
+    const answerWith = (code: number) => {
+      vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) => {
+        asked.push(new URL(new Request(input, init).url).pathname);
+        return code
+          ? Promise.resolve(new Response("", { status: code }))
+          : Promise.reject(new TypeError("Failed to fetch"));
+      });
+    };
+    const real = fetch;
+    answerWith(status);
+    await box.flush();
+    expect(asked).toHaveLength(1);
+
+    vi.stubGlobal("fetch", real);
+    answerWith(500);
+    asked.length = 0;
+    await box.flush();
+    expect(asked).toHaveLength(2);
+    expect(await box.unsent()).toHaveLength(2);
+  },
+);
+
+// Or the outbox would go on to the next write, with no session for it either.
+test("a write with no session to send it says nothing came back", async () => {
+  const client = createSupabase();
+  const { signal } = new AbortController();
+  expect(await sender(client)(write, { userId: alice, signal })).toEqual({
+    outcome: "retry",
+    unanswered: true,
+  });
+  expect(server.calls).toEqual([]);
+});
