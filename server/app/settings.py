@@ -65,7 +65,7 @@ class Settings(BaseSettings):
 
     # For the whole app and day, beside each learner's (docs/contracts/api.md, Caps): all learners together, and not
     # freed by deleting an account. Named app_cap_<the feature in ai_usage_app>.
-    app_cap_talk_seconds: Cap = 360
+    app_cap_talk_seconds: Cap = 380
     app_cap_talk_starts: Cap = 15
     app_cap_writing_check: Cap = 20
     app_cap_mock_marking: Cap = 1

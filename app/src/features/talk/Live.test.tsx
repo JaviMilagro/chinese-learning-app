@@ -2209,3 +2209,15 @@ test("a talk whose feedback is not to be had now is kept", async () => {
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   expect(await openIds()).toHaveLength(1);
 });
+
+test("with the time held for a few minutes, it says when to try again", async () => {
+  const resetsAt = new Date(Date.now() + 10 * 60_000).toISOString();
+  vi.mocked(api.startTalk).mockRejectedValue(
+    new ApiError("cap_reached", resetsAt),
+  );
+  await open();
+  await says(
+    `No talk can be started just now. Try again after ${clockTime(resetsAt)}.`,
+  );
+  expect(document.body.textContent).not.toContain("today");
+});

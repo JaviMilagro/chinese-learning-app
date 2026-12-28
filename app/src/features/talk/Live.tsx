@@ -27,7 +27,7 @@ import { useLoaded } from "../../ui/WhenRead";
 import { englishHelp } from "./englishHelp";
 import { Feedback } from "./Feedback";
 import { Help } from "./Help";
-import { opensAgain } from "./opens";
+import { heldSays, opensAgain } from "./opens";
 import { Starters } from "./Starters";
 import styles from "./live.module.css";
 import { forgetTap, wasTapped } from "./tap";
@@ -228,7 +228,7 @@ function Talk({
             {phase === "live"
               ? who
               : phase === "full"
-                ? `${SAYS.full} ${opensAgain(resetsAt)}`
+                ? (heldSays(resetsAt) ?? `${SAYS.full} ${opensAgain(resetsAt)}`)
                 : SAYS[phase]}
           </span>
           {/* Read once: it is apart from who speaks, which changes. */}

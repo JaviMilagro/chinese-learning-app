@@ -312,6 +312,7 @@ def test_without_the_model_key_the_talk_is_settled_and_asked_again(
     app.state.claude = None
     assert finish(api, session).json() == made and made["feedback"]
     # A talk too short needs no model.
+    voice.held["conv_2"] = ("done", 3)
     assert finish(api, talk(api), spoken=0).json() == {"feedback": None, "reason": "too_short"}
 
 

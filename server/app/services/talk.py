@@ -27,6 +27,10 @@ log = logging.getLogger("app")
 SHORTEST_CALL = 30
 # A call in one of these has no length yet.
 ONGOING = ("initiated", "in-progress")
+# A token can open a call for 15 minutes after it is given. A start sent again is given one only in the talk's first
+# minute, so this long after its start no token of a talk works any more.
+AGAIN_WITHIN = timedelta(minutes=1)
+TOKENS_WORK = timedelta(minutes=15) + AGAIN_WITHIN
 # A call not listed after this long is taken never to be.
 TOO_LONG = timedelta(days=1)
 # How many of a learner's other talks one request tidies at ElevenLabs.
@@ -160,13 +164,41 @@ def _book(db: Supabase, settings: Settings, user: UUID) -> tuple[Reservation, Re
         settings.app_cap_talk_seconds - (everyone[0]["units"] if everyone else 0),
     )
     if left < SHORTEST_CALL:
-        raise ApiError(Code.CAP_REACHED, resets_at=next_day())
+        raise ApiError(Code.CAP_REACHED, resets_at=_opens(db, settings, user, today, mine, everyone))
     one = reserve(db, settings, user, Feature.TALK_STARTS, 1)
     try:
         return reserve(db, settings, user, Feature.TALK_SECONDS, min(settings.talk_call_seconds, left)), one
     except Exception:
         _give_back(db, one, 1)
         raise
+
+
+def _opens(
+    db: Supabase,
+    settings: Settings,
+    user: UUID,
+    today: date,
+    mine: list[dict[str, Any]],
+    everyone: list[dict[str, Any]],
+) -> datetime:
+    """When a talk can be started again: tomorrow, or in a few minutes when the seconds that would do are held for
+    tokens that still work.
+    """
+    held = db.select(TABLE, booked_day=f"eq.{today}", duration_seconds="is.null")
+    held = [row for row in held if _age(row) < TOKENS_WORK]
+    left = min(
+        settings.cap_talk_seconds
+        - (mine[0]["units"] if mine else 0)
+        + sum(row["reserved_seconds"] for row in held if row["user_id"] == str(user)),
+        settings.app_cap_talk_seconds
+        - (everyone[0]["units"] if everyone else 0)
+        + sum(row["reserved_seconds"] for row in held),
+    )
+    if not held or left < SHORTEST_CALL:
+        return next_day()
+    free = min(datetime.fromisoformat(row["started_at"]) for row in held) + TOKENS_WORK
+    # Up to the whole minute, which is what the app shows.
+    return (free + timedelta(seconds=59)).replace(second=0, microsecond=0).astimezone(UTC)
 
 
 def _token(
@@ -203,6 +235,7 @@ def _again(
         # Its seconds count against the day they were booked, so it starts no call on another.
         or row["booked_day"] != datetime.now(UTC).date().isoformat()
         or (row["level"], row["topic_id"]) != (level, topic_id)
+        or _age(row) >= AGAIN_WITHIN
     ):
         raise ApiError(Code.CONFLICT)
     if voice is None:
@@ -277,7 +310,7 @@ def under_way(db: Supabase, user: UUID, session: UUID) -> None:
     row = _talk_of(db, session)
     if row is None or row["user_id"] != str(user):
         raise ApiError(Code.NOT_FOUND)
-    if row["duration_seconds"] is not None or datetime.now(UTC) - datetime.fromisoformat(row["started_at"]) > UNDER_WAY:
+    if row["duration_seconds"] is not None or _age(row) > UNDER_WAY:
         raise ApiError(Code.CONFLICT)
     now = time.monotonic()
     with _asking:
@@ -292,8 +325,12 @@ def under_way(db: Supabase, user: UUID, session: UUID) -> None:
         times.append(now)
 
 
+def _age(row: dict[str, Any]) -> timedelta:
+    return datetime.now(UTC) - datetime.fromisoformat(row["started_at"])
+
+
 def _old(row: dict[str, Any]) -> bool:
-    return datetime.now(UTC) - datetime.fromisoformat(row["started_at"]) >= TOO_LONG
+    return _age(row) >= TOO_LONG
 
 
 def _settle(
@@ -319,7 +356,9 @@ def _settle(
     unlisted = (conversation_id is not None and conversation_id not in lengths) or (
         not lengths and any(turn["speaker"] == "user" for turn in turns)
     )
-    if unlisted and not _old(row):
+    # A token never seen as a call may still open one: its seconds are not given back while it works.
+    held = any(each not in lengths for each in ids) and _age(row) < TOKENS_WORK
+    if (unlisted and not _old(row)) or held:
         raise ProviderError
     reserved = row["reserved_seconds"]
     # One never listed gives nothing back.
