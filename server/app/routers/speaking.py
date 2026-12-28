@@ -5,6 +5,7 @@ The recording is the body itself, held in memory and nowhere else: a multipart u
 
 from typing import Annotated, NamedTuple
 
+import anyio
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from pydantic import BaseModel, Field
 from starlette.requests import ClientDisconnect
@@ -13,7 +14,7 @@ from app.auth import UserId
 from app.errors import ApiError, Code, NotAvailable, ProviderError
 from app.services import audio as recordings
 from app.services import speaking_feedback
-from app.services.caps import Feature, reserved
+from app.services.caps import Feature, check_app_room, reserved
 from app.services.claude import Claude
 from app.services.elevenlabs import Scribe
 from app.services.speaking import uncertain
@@ -36,6 +37,8 @@ RECORDING_BYTES = 1_000_000
 RECORDING_SECONDS = 95
 # What a browser's recorder makes.
 RECORDING_TYPES = ("audio/webm", "audio/mp4", "audio/ogg")
+# The most recordings measured at once. Each is measured on a thread, so that no other request waits for it.
+MEASURING = anyio.CapacityLimiter(2)
 
 
 class Recording(NamedTuple):
@@ -58,7 +61,7 @@ async def recording(request: Request) -> Recording:
         # The line was lost in the middle of sending: nothing went wrong here, and nobody reads the answer.
         raise ApiError(Code.INVALID) from None
     try:
-        length = recordings.seconds(bytes(audio), media_type)
+        length = await anyio.to_thread.run_sync(recordings.seconds, bytes(audio), media_type, limiter=MEASURING)
     except ValueError:
         raise ApiError(Code.INVALID) from None
     if length > RECORDING_SECONDS:
@@ -96,7 +99,8 @@ def transcribe(
 ) -> Transcription:
     if scribe is None:
         raise ProviderError
-    # An answer is worth paying for only if its feedback can be made.
+    # An answer is worth paying for only if its feedback can be made, today and at all.
+    check_app_room(db, settings, Feature.SPEAKING_FEEDBACK)
     if claude is not None:
         claude.check()
     with reserved(db, settings, user, Feature.SPEAKING_TRANSCRIPTS, 1):

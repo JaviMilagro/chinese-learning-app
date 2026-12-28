@@ -31,6 +31,17 @@ ONGOING = ("initiated", "in-progress")
 # minute, so this long after its start no token of a talk works any more.
 AGAIN_WITHIN = timedelta(minutes=1)
 TOKENS_WORK = timedelta(minutes=15) + AGAIN_WITHIN
+# Only a deletion of one in these lasts: one sent while a call is "processing" is answered 204 and the conversation
+# stays (seen on 27 Dec 2026).
+PROCESSED = ("done", "failed")
+# A call just ended is still being processed: how long to wait, in seconds, before each new try to delete it.
+LATER = (5, 15, 40)
+pause = time.sleep
+# The most talks and accounts waited for at once.
+MOST_WAITERS = 20
+# The ids of those being waited for.
+_waiting: set[UUID] = set()
+_waiters = threading.Lock()
 # A call not listed after this long is taken never to be.
 TOO_LONG = timedelta(days=1)
 # How many of a learner's other talks one request tidies at ElevenLabs.
@@ -164,7 +175,7 @@ def _book(db: Supabase, settings: Settings, user: UUID) -> tuple[Reservation, Re
         settings.app_cap_talk_seconds - (everyone[0]["units"] if everyone else 0),
     )
     if left < SHORTEST_CALL:
-        raise ApiError(Code.CAP_REACHED, resets_at=_opens(db, settings, user, today, mine, everyone))
+        raise _refusal(db, settings, user, today, mine, everyone)
     one = reserve(db, settings, user, Feature.TALK_STARTS, 1)
     try:
         return reserve(db, settings, user, Feature.TALK_SECONDS, min(settings.talk_call_seconds, left)), one
@@ -173,16 +184,16 @@ def _book(db: Supabase, settings: Settings, user: UUID) -> tuple[Reservation, Re
         raise
 
 
-def _opens(
+def _refusal(
     db: Supabase,
     settings: Settings,
     user: UUID,
     today: date,
     mine: list[dict[str, Any]],
     everyone: list[dict[str, Any]],
-) -> datetime:
-    """When a talk can be started again: tomorrow, or in a few minutes when the seconds that would do are held for
-    tokens that still work.
+) -> ApiError:
+    """Why no talk can be booked: the day is used up, or what would do is held for tokens that still work. No `resetsAt`
+    goes with the second: the seconds come back only when their talk is finished, and they may be another learner's.
     """
     held = db.select(TABLE, booked_day=f"eq.{today}", duration_seconds="is.null")
     held = [row for row in held if _age(row) < TOKENS_WORK]
@@ -194,11 +205,9 @@ def _opens(
         - (everyone[0]["units"] if everyone else 0)
         + sum(row["reserved_seconds"] for row in held),
     )
-    if not held or left < SHORTEST_CALL:
-        return next_day()
-    free = min(datetime.fromisoformat(row["started_at"]) for row in held) + TOKENS_WORK
-    # Up to the whole minute, which is what the app shows.
-    return (free + timedelta(seconds=59)).replace(second=0, microsecond=0).astimezone(UTC)
+    if held and left >= SHORTEST_CALL:
+        return ApiError(Code.CAP_REACHED)
+    return ApiError(Code.CAP_REACHED, resets_at=next_day())
 
 
 def _token(
@@ -301,7 +310,9 @@ def finish(
         # Still not finished: a start added a call while this counted them.
         if row is None or row["duration_seconds"] is None:
             raise ProviderError
-    _delete_calls(db, voice, row)
+    # Now, so that it is done even when what follows fails.
+    if _delete_calls(db, voice, row):
+        _later(session, lambda: _still_there(db, voice, session))
     return row
 
 
@@ -385,28 +396,73 @@ def _settle(
         log.error("units not booked %s %s %s", Feature.TALK_SECONDS, seconds - reserved, type(exc).__name__)
 
 
-def _delete_calls(db: Supabase, voice: ElevenLabs | None, row: dict[str, Any]) -> None:
-    """Deletes ElevenLabs' copies of a talk's calls. A failure is left to a later request."""
+def _delete_calls(db: Supabase, voice: ElevenLabs | None, row: dict[str, Any]) -> bool:
+    """Deletes ElevenLabs' copies of a talk's calls. True when one is still to be tried again shortly: it is being
+    processed, or a request for it failed.
+    """
     if voice is None:
-        return
+        return False
+    waiting = False
 
     def note(conversation: str, seconds: int | None, deleted: bool) -> None:
         db.rpc("note_talk_call", p_session=row["id"], p_conversation=conversation, p_seconds=seconds, p_deleted=deleted)
 
-    try:
-        for each in row["conversation_ids"]:
+    for each in row["conversation_ids"]:
+        try:
+            call = voice.conversation(each)
+            waiting = waiting or bool(call and call.status == "processing")
+            if call and call.status in ONGOING:
+                continue
             # A talk not finished is still to be counted: the length is noted before the copy goes.
-            if row["duration_seconds"] is None:
-                call = voice.conversation(each)
-                if call and call.status in ONGOING:
-                    continue
-                if call:
-                    note(each, call.metadata.call_duration_secs, False)
+            if call and row["duration_seconds"] is None:
+                note(each, call.metadata.call_duration_secs, False)
+            if call and call.status not in PROCESSED:
+                continue
             # One that is not there may only not be listed yet: its id is kept until the talk is a day old.
             if voice.delete(each) or _old(row):
                 note(each, None, True)
-    except Exception as exc:
-        log.error("talk not deleted at the provider %s %s", row["id"], type(exc).__name__)
+        except Exception as exc:
+            log.error("talk not deleted at the provider %s %s", row["id"], type(exc).__name__)
+            waiting = True
+    return waiting
+
+
+def _still_there(db: Supabase, voice: ElevenLabs | None, session: UUID) -> bool:
+    row = _talk_of(db, session)
+    return row is not None and _delete_calls(db, voice, row)
+
+
+def _spawn(work: Callable[[], None]) -> None:
+    threading.Thread(target=work, daemon=True).start()
+
+
+spawn = _spawn
+
+
+def _later(key: UUID, again: Callable[[], bool]) -> None:
+    """Tries `again` after each of LATER, until it answers that nothing is left. On a thread of its own, so that no
+    answer waits, none drops it by failing, and no request's thread sleeps. One for a talk or an account and
+    MOST_WAITERS in all; what is left goes with a later request or with the agent's own retention.
+    """
+    with _waiters:
+        if key in _waiting or len(_waiting) >= MOST_WAITERS:
+            return
+        _waiting.add(key)
+
+    def wait() -> None:
+        try:
+            for seconds in LATER:
+                pause(seconds)
+                try:
+                    if not again():
+                        return
+                except Exception as exc:
+                    log.error("talk not deleted at the provider %s %s", key, type(exc).__name__)
+        finally:
+            with _waiters:
+                _waiting.discard(key)
+
+    spawn(wait)
 
 
 def delete_left_over(db: Supabase, voice: ElevenLabs | None, user: UUID, current: UUID) -> None:
@@ -430,20 +486,40 @@ def delete_left_over(db: Supabase, voice: ElevenLabs | None, user: UUID, current
         _delete_calls(db, voice, row)
 
 
+def _gone(voice: ElevenLabs, conversation: str) -> bool:
+    """Deletes one copy. False where it is still there, as one not yet processed cannot be deleted."""
+    call = voice.conversation(conversation)
+    if call and call.status not in PROCESSED:
+        return False
+    voice.delete(conversation)
+    return True
+
+
 def delete_all(db: Supabase, voice: ElevenLabs | None, user: UUID) -> None:
-    """Before an account goes: deletes every copy ElevenLabs still has. Stops, and lets the account go, when it
-    does not answer; the agent's own retention then removes what is left.
+    """Before an account goes: deletes every copy ElevenLabs still has. It lets the account go whatever it answers,
+    and goes on trying those left for a little, by their ids, as the rows that hold them go with the account.
     """
     if voice is None:
         return
     try:
-        for row in db.select(TABLE, user_id=f"eq.{user}", conversation_ids="neq.[]"):
-            for each in row["conversation_ids"]:
-                try:
-                    voice.delete(each)
-                except NoAnswer:
-                    raise
-                except ProviderError:
-                    log.error("talk not deleted at the provider %s", row["id"])
+        rows = db.select(TABLE, user_id=f"eq.{user}", conversation_ids="neq.[]")
     except Exception as exc:
         log.error("talks not deleted at the provider %s", type(exc).__name__)
+        return
+    left = [each for row in rows for each in row["conversation_ids"]]
+
+    def again() -> bool:
+        for each in list(left):
+            try:
+                if _gone(voice, each):
+                    left.remove(each)
+            # One that does not answer is not asked for the rest.
+            except NoAnswer:
+                log.error("talks not deleted at the provider NoAnswer")
+                break
+            except Exception as exc:
+                log.error("talks not deleted at the provider %s", type(exc).__name__)
+        return bool(left)
+
+    if again():
+        _later(user, again)

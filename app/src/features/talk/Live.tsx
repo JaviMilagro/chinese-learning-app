@@ -27,7 +27,7 @@ import { useLoaded } from "../../ui/WhenRead";
 import { englishHelp } from "./englishHelp";
 import { Feedback } from "./Feedback";
 import { Help } from "./Help";
-import { heldSays, opensAgain } from "./opens";
+import { opensAgain } from "./opens";
 import { Starters } from "./Starters";
 import styles from "./live.module.css";
 import { forgetTap, wasTapped } from "./tap";
@@ -52,6 +52,10 @@ const SAYS: Record<Exclude<Phase, "live" | "ended" | "lost">, string> = {
   closed: "Talk To Me is not available now.",
   failed: "Talk To Me could not start. Check your connection, then try again.",
 };
+
+// A cap with no time to give: the seconds are held for a talk that may still
+// use them, this learner's or another's.
+const HELD = "No talk can be started just now. Try again later.";
 
 const isMic = (phase: Phase): phase is MicTrouble => phase in MIC_SAID;
 
@@ -228,7 +232,9 @@ function Talk({
             {phase === "live"
               ? who
               : phase === "full"
-                ? (heldSays(resetsAt) ?? `${SAYS.full} ${opensAgain(resetsAt)}`)
+                ? resetsAt
+                  ? `${SAYS.full} ${opensAgain(resetsAt)}`
+                  : HELD
                 : SAYS[phase]}
           </span>
           {/* Read once: it is apart from who speaks, which changes. */}

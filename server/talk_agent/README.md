@@ -1,8 +1,7 @@
 # Setting up Talk To Me
 
-`agent.json` and `tools.json` hold the settings of the voice agent, 小雅, written from ElevenLabs' API reference.
-Nothing has been sent to ElevenLabs or to Anthropic yet, so the first real call may show that something here needs
-changing.
+`agent.json` and `tools.json` hold the settings of the voice agent, 小雅. The agent was made from them and first used
+on 27 and 28 December 2026: what that showed is under [The first real test](#the-first-real-test).
 
 ## Money
 
@@ -14,7 +13,7 @@ changing.
   feedbacks a day. The agent takes at most **50 calls a day and 3 at once**, each of 5 minutes at most, so never more
   than 250 minutes a day.
 
-## The owner's four things
+## The owner's five things
 
 On a computer, not a phone. Never send a key to anyone, not in a chat either.
 
@@ -29,6 +28,9 @@ On a computer, not a phone. Never send a key to anyone, not in a chat either.
    4. Under API keys, create a key.
 4. **Both keys in `server/.env`**, after `ELEVENLABS_API_KEY=` and `ANTHROPIC_API_KEY=`. Step 4 of
    `supabase/README.md` says how that file is made and saved.
+5. **Before release, stop ElevenLabs learning from the talks.** An account that is not an enterprise one has what it
+   sends used to improve their audio models until this is turned off: profile icon, **Terms and privacy**, **Data use**,
+   turn **Improve the models for everyone** off. It holds for what is sent from then on.
 
 ## For whoever builds
 
@@ -47,22 +49,57 @@ or 403 means the key may not use ElevenLabs Agents. Run it only after the owner 
 
 ### The first real test
 
-Talks now spend the plan's credits. Start the server (`uv run uvicorn app.main:create_app --factory`) and check:
+Made with the voice `4AfodMgwXps9oZFhHzoj` (Yun), the app built and the server run on one computer, the learner's voice
+played from our own clips or typed. About 17 minutes of talk and 7,500 credits.
 
-1. Is a conversation listed (`GET https://api.elevenlabs.io/v1/convai/conversations/<id>`, header `xi-api-key`) as soon
-   as the call starts, or only later?
-2. In which status is its duration final: `processing` or only `done`?
-3. What do GET and DELETE answer there for an id that does not exist? The server expects 404.
-4. Can the app make a call longer than 5 minutes? It must not be able to.
-5. How long does a token work, and can one token start two calls?
-6. Finish a talk before connecting, then connect with its token. The seconds came back already: is the call still
-   possible? If it is, the 12 tokens a day and the agent's limits are what bound it.
-7. Is the length still readable a minute after the call, and is the call gone after a day? No audio must be kept: the
-   settings record none and delete a call after one day, and the server deletes it when the talk is finished.
-8. What did one 5-minute call and one feedback cost? The daily caps are adjusted from that.
-9. Read ElevenLabs' and Anthropic's current terms on what they keep, for the privacy note.
-10. Does the message `user_requested_help`, sent as the learner's, make the agent call `emit_help_suggestions`?
-11. Does it cut the agent off while it speaks, or before its first line?
-12. Does it come back as a `user_transcript`, in exactly that text? The app drops only that text.
-13. Does ElevenLabs list it as a turn of the learner in the conversation?
-14. Do a tip's tool call and the transcript carry an `event_id` that pairs a tip with its turn?
+**Settings.** The service takes these files as they are and keeps the limits: 5 minutes a call (it ended one at 300 s),
+50 calls a day and 3 at once, no audio kept, transcripts deleted after a day, sign-in needed, and the app may set only
+the first line and the speed. What it does when a file says nothing, and why the files now say it:
+
+- the language model was another company's, with a fallback to a third. It is now `claude-haiku-5-5`, with no fallback;
+- it spoke again after a few seconds of silence, and wrote the silence as `...`;
+- the learner could send files;
+- around a tool's call it answered twice, or said aloud that it had shown a tip.
+
+With `claude-haiku-5-5` and reasoning `none` it also thought aloud in English, so reasoning is `low`.
+
+`create_agent` needs a key with rights to ElevenLabs Agents. Without `user_read` the key cannot read the plan's credits,
+and without `voices_read` it cannot list the voices; nothing in the app needs either.
+
+**Answers.**
+
+1. A conversation is listed once its call starts, as `in-progress`; before that its id answers 404.
+2. Its duration is final in `processing`. The transcript is empty until `done`, some seconds later.
+3. 404. A deletion that works answers 204, and so does one of a call still `processing`, which deletes nothing: the
+   server waits for `done`.
+4. No. The service ends the call at 300 s, and the app shows its feedback as after any talk.
+5. A token works for 15 minutes and starts one call.
+6. Yes: a talk finished before connecting can still be connected, within those 15 minutes. So the 12 tokens a day and the
+   agent's limits are what bound it.
+7. The length was read after each call, and no recording was kept. Calls are deleted as soon as they are processed; the
+   one day of retention was not waited for.
+8. A 5-minute call: 2,233 credits (about 440 a minute, the model being 33 of the whole). A feedback: $0.04 to $0.06, 6 to
+   8 s. A marking of five sentences: $0.08, 14 s. A feedback on HSK Speaking: $0.08, 15 s. Transcribing 12 s of speech:
+   5 credits.
+9. Anthropic keeps requests to Claude Opus 5.6 for 30 days and does not train on them
+   ([API and data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention)). ElevenLabs
+   offers zero retention to enterprise customers only, and trains on the data of others unless turned off (the owner's
+   fifth thing).
+10. Yes.
+11. It cuts her off while she speaks, and the help is about the line as far as it got. Before her first line was not tried.
+12. No: a message the app sends does not come back.
+13. Yes, as a turn of the learner.
+14. Yes: a tool's call carries the `event_id` of the turn that brought it. The app places a tip by its order alone.
+
+**What she did.**
+
+- **Level.** At HSK 3 she mostly kept to 30 or 40 characters and words of the level. At HSK 1 her lines were 6 to 15
+  characters where 4 to 8 are asked, and the English in brackets came with 3 of 5 replies.
+- She used the learner's name, kept to a topic, and answered starters, tips and "I'm stuck". Not every mistake got a tip.
+- **Pinyin.** 5 of 163 sentences had a wrong reading; the three causes are fixed and in `tests/test_pinyin.py`.
+- **Wait.** About 2 s from the end of speech to her voice, and under 1 s after a typed message.
+- **Silence** brings nothing back. **Speaking over her** stops her line where it was.
+- **A lost connection** can leave the app on "Listening to you" while it tries to get back, for longer than 50 s in one
+  try (made by closing the connection in the browser, not on a real network). ElevenLabs had ended the call, and its
+  charge, by 69 s. In another try LiveKit reconnected by itself and the app ended the talk as lost.
+- **HSK Speaking** kept each mistake as said (不 for 没, 个 for 本, a missing 得), and the feedback found them all.

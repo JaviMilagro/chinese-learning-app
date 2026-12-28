@@ -273,7 +273,9 @@ test("left while the call connects, it is hung up and then finished", async () =
 });
 
 test("with the day's talks used, it says so and finishes nothing", async () => {
-  vi.mocked(api.startTalk).mockRejectedValue(new ApiError("cap_reached"));
+  vi.mocked(api.startTalk).mockRejectedValue(
+    new ApiError("cap_reached", "2030-01-01T00:00:00Z"),
+  );
   await open();
   await says("No more talks can be started today.");
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
@@ -2210,14 +2212,9 @@ test("a talk whose feedback is not to be had now is kept", async () => {
   expect(await openIds()).toHaveLength(1);
 });
 
-test("with the time held for a few minutes, it says when to try again", async () => {
-  const resetsAt = new Date(Date.now() + 10 * 60_000).toISOString();
-  vi.mocked(api.startTalk).mockRejectedValue(
-    new ApiError("cap_reached", resetsAt),
-  );
+test("with a cap that has no time, it promises none", async () => {
+  vi.mocked(api.startTalk).mockRejectedValueOnce(new ApiError("cap_reached"));
   await open();
-  await says(
-    `No talk can be started just now. Try again after ${clockTime(resetsAt)}.`,
-  );
+  await says("No talk can be started just now. Try again later.");
   expect(document.body.textContent).not.toContain("today");
 });

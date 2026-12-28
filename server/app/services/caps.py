@@ -69,6 +69,16 @@ def give_back(db: Supabase, reservation: Reservation, units: int) -> None:
         )
 
 
+def check_app_room(db: Supabase, settings: Settings, feature: Feature) -> None:
+    """Before other paid work whose result a call of `feature` is to review: cap_reached when the app's day has none
+    of it left. Nothing is reserved.
+    """
+    today = datetime.now(UTC).date()
+    used = db.select("ai_usage_app", select="units", feature=f"eq.{feature}", used_on=f"eq.{today}")
+    if (used[0]["units"] if used else 0) >= getattr(settings, f"app_cap_{feature}"):
+        raise ApiError(Code.CAP_REACHED, resets_at=next_day())
+
+
 @contextmanager
 def reserved(db: Supabase, settings: Settings, user: UUID, feature: Feature, units: int) -> Iterator[Reservation]:
     """Around one paid call: if the provider did not do the work (ProviderError), all the units come back.

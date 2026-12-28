@@ -60,6 +60,7 @@ export function Feedback({
           capped={(opens) =>
             `Today's limit for speaking feedback is used up, so these answers will not be reviewed. Feedback opens again ${opens}.`
           }
+          unavailable=" These answers will not be reviewed."
           leaveLabel="Back to Test Me"
           onRetry={again}
           onSignIn={signInAgain}

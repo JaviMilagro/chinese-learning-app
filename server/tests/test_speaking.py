@@ -7,6 +7,7 @@ from typing import Any
 from uuid import UUID
 
 import httpx2
+import psycopg
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -14,11 +15,14 @@ from fastapi.testclient import TestClient
 from app.auth import signed_in
 from app.errors import ApiError
 from app.main import create_app
-from app.routers.speaking import RECORDING_BYTES, recording
+from app.routers.speaking import MEASURING, RECORDING_BYTES, recording
+from app.services import audio as recordings
+from app.services.claude import ClaudeClient
 from app.services.elevenlabs import ElevenLabs
 from app.services.supabase import Supabase
 from app.settings import Settings
 from tests.audio import mp4, ogg, webm
+from tests.claude import Claude
 from tests.conftest import KEY, URL
 from tests.test_caps import data_api, learner, today, usage
 
@@ -106,6 +110,52 @@ def test_a_recording_becomes_text(api: TestClient, scribe: Scribe, address: str,
     assert b'filename="answer.webm"\r\nContent-Type: audio/webm\r\n\r\n' + AUDIO in request.content
     # Longer than the other calls: a recording of 90 s takes its time.
     assert request.extensions["timeout"]["read"] == 90
+
+
+@pytest.mark.parametrize(
+    "spent, status, expected",
+    [(1, 200, (429, "cap_reached")), (0, 401, (503, "not_available"))],
+    ids=["no-feedback-left-today", "model-not-available"],
+)
+def test_a_recording_that_could_not_be_reviewed_is_not_paid_for(
+    app: FastAPI,
+    api: TestClient,
+    scribe: Scribe,
+    address: str,
+    user: UUID,
+    spent: int,
+    status: int,
+    expected: tuple[int, str],
+) -> None:
+    app.state.settings = app.state.settings.model_copy(update={"app_cap_speaking_feedback": 1})
+    claude = Claude()
+    claude.status = status
+    app.state.claude = ClaudeClient("an-key", httpx2.MockTransport(claude.handle))
+    with psycopg.connect(address) as admin:
+        admin.execute("delete from public.ai_usage_app")
+        admin.execute(
+            "insert into public.ai_usage_app (used_on, feature, units)"
+            " values ((now() at time zone 'utc')::date,'speaking_feedback',%s)",
+            (spent,),
+        )
+    response = send(api)
+    assert (response.status_code, response.json()["error"]["code"]) == expected
+    assert (scribe.sent, used(address, user)) == ([], 0)
+
+
+def test_a_recording_is_measured_beside_the_other_requests(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    measured: list[int] = []
+
+    def seconds(audio: bytes, media_type: str) -> float:
+        # On the event loop, where every other request would wait, a loop is running.
+        with pytest.raises(RuntimeError):
+            asyncio.get_running_loop()
+        measured.append(MEASURING.borrowed_tokens)
+        return 1.0
+
+    monkeypatch.setattr(recordings, "seconds", seconds)
+    assert send(api).status_code == 200
+    assert measured == [1] and MEASURING.total_tokens == 2
 
 
 def test_the_transcript_is_asked_to_be_deleted(api: TestClient, scribe: Scribe) -> None:
@@ -372,3 +422,11 @@ def test_a_recording_longer_than_the_longest_answer_is_refused_unpaid(
     response = send(api, audio, media_type)
     assert (response.status_code, response.json()["error"]["code"]) == (422, "invalid")
     assert (scribe.sent, used(address, user)) == ([], 0)
+
+
+def test_a_transcript_deleted_with_a_204_is_no_failure(
+    api: TestClient, scribe: Scribe, caplog: pytest.LogCaptureFixture
+) -> None:
+    scribe.deletion = 204
+    assert send(api).status_code == 200
+    assert scribe.deleted and "not deleted" not in caplog.text

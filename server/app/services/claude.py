@@ -26,6 +26,10 @@ log = logging.getLogger("app")
 SPENT = re.compile("credit balance|You have reached your specified")
 # How long after an answer the model is taken to be there still.
 SURE_SECONDS = 300
+# The most a look before paid work waits: the app gives a talk's start up after 15 s, and the start would then still
+# book its seconds. A look that could not tell is not made again for a minute.
+LOOK_SECONDS = 5
+UNSURE_SECONDS = 60
 
 
 def _closed(error: anthropic.APIStatusError) -> bool:
@@ -48,24 +52,29 @@ class ClaudeClient:
         self.client = anthropic.Anthropic(api_key=api_key, timeout=90, max_retries=0, http_client=http)
         # At DEBUG the library logs what is sent, which is what the learner said or wrote.
         logging.getLogger("anthropic").setLevel(logging.WARNING)
-        self.answered = float("-inf")
+        self.answered = self.unsure = float("-inf")
 
     def check(self) -> None:
         """NotAvailable when the budget is used up or the key is refused, found by the smallest request there is, at
         most once in five minutes while it answers. Any other fault says nothing of either, and passes.
         """
-        if time.monotonic() - self.answered < SURE_SECONDS:
+        now = time.monotonic()
+        if now - self.answered < SURE_SECONDS or now - self.unsure < UNSURE_SECONDS:
             return
         try:
-            self.client.messages.create(model=MODEL, max_tokens=1, messages=[{"role": "user", "content": "OK"}])
+            self.client.messages.create(
+                model=MODEL, max_tokens=1, messages=[{"role": "user", "content": "OK"}], timeout=LOOK_SECONDS
+            )
         except anthropic.APIStatusError as exc:
             if _closed(exc):
                 log.error("model not available %s %s", type(exc).__name__, exc.status_code)
                 raise NotAvailable from None
-            return
         except Exception:
+            pass
+        else:
+            self.answered = time.monotonic()
             return
-        self.answered = time.monotonic()
+        self.unsure = time.monotonic()
 
     def ask[Shape: BaseModel](self, system: str, data: object, shape: type[Shape]) -> Shape:
         """`data` goes to the model as quoted JSON, so learner text in it is data, never instructions.

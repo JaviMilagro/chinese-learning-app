@@ -173,6 +173,59 @@ def test_the_model_is_asked_whether_it_is_there_once_in_a_while() -> None:
     assert len(claude.checked) == 2
 
 
+def test_a_look_is_short_and_one_that_could_not_tell_is_not_made_again_at_once() -> None:
+    waited: list[float] = []
+
+    def hangs(request: httpx2.Request) -> httpx2.Response:
+        waited.append(request.extensions["timeout"]["read"])
+        raise httpx2.ReadTimeout("x", request=request)
+
+    client = ClaudeClient("an-key", httpx2.MockTransport(hangs))
+    client.check()
+    client.check()
+    # Well within the 15 s after which the app gives a start up.
+    assert waited == [5]
+    client.unsure -= 61
+    client.check()
+    assert waited == [5, 5]
+
+
+def use_up(address: str, feature: Feature, units: int) -> None:
+    with psycopg.connect(address) as admin:
+        admin.execute(
+            "insert into public.ai_usage_app (used_on, feature, units) values ((now() at time zone 'utc')::date,%s,%s)",
+            (feature, units),
+        )
+
+
+def test_no_talk_starts_when_the_app_has_no_feedback_left_today(
+    api: TestClient, address: str, user: UUID, claude: Claude
+) -> None:
+    use_up(address, Feature.TALK_FEEDBACK, settings().app_cap_talk_feedback)
+    response = start(api, uuid4())
+    assert code(response) == (429, "cap_reached") and response.json()["error"]["resetsAt"]
+    assert usage(address, user) == {} and claude.checked == []
+
+
+@pytest.mark.parametrize("finished, told_when", [(False, False), (True, True)])
+def test_the_apps_day_held_by_another_learner_promises_no_time(
+    app: FastAPI, api: TestClient, address: str, finished: bool, told_when: bool
+) -> None:
+    app.state.settings = settings(app_cap_talk_seconds=300)
+    with psycopg.connect(address) as admin:
+        admin.execute("delete from public.talk_sessions")
+    other = uuid4()
+    start(api, other)
+    with psycopg.connect(address) as admin:
+        admin.execute("set role migrator")
+        admin.execute("update public.talk_sessions set user_id=%s where id=%s", (learner(address, 3), other))
+        if finished:
+            admin.execute("update public.talk_sessions set duration_seconds=300 where id=%s", (other,))
+    response = start(api, uuid4())
+    assert code(response) == (429, "cap_reached")
+    assert ("resetsAt" in response.json()["error"]) is told_when
+
+
 def test_no_talk_starts_when_its_feedback_could_not_be_made(
     api: TestClient, address: str, voice: Voice, user: UUID, claude: Claude
 ) -> None:

@@ -9,6 +9,7 @@ from pydantic import AfterValidator, BaseModel, Field
 from app.auth import UserId
 from app.services import feedback as coaching
 from app.services import pinyin, talk
+from app.services.caps import Feature, check_app_room
 from app.services.claude import Claude
 from app.services.elevenlabs import Voice
 from app.services.replies import without_nul
@@ -90,7 +91,8 @@ def start_talk(
     claude: Claude,
     after: BackgroundTasks,
 ) -> TalkStarted:
-    # A talk is not begun when its feedback could not be made.
+    # A talk is not begun when its feedback could not be made, today or at all.
+    check_app_room(db, settings, Feature.TALK_FEEDBACK)
     if claude is not None:
         claude.check()
     started = talk.start(db, settings, voice, user, body.id, body.level, body.topicId, body.englishHelp)

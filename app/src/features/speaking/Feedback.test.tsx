@@ -341,8 +341,10 @@ test("feedback that is not to be had now is said, with no retry", async () => {
   expect(
     says("HSK Speaking is not available now, so the practice ended early."),
   ).toBe(true);
-  expect(says("The feedback could not be made. It is not available now.")).toBe(
-    true,
-  );
+  expect(
+    says(
+      "The feedback could not be made. It is not available now. These answers will not be reviewed.",
+    ),
+  ).toBe(true);
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
 });
