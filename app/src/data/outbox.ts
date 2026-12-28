@@ -3,7 +3,7 @@
 // rows, so a change is visible at once.
 
 import { keepMarked, type ResultRow, type SubmissionRow } from "./results";
-import { withoutLost } from "./rows";
+import { inTurn, withoutLost } from "./rows";
 
 export interface Write {
   // A database function and its arguments.
@@ -61,7 +61,8 @@ export interface Refused extends Queued {
 export type Answer =
   // `lost`: the states of this write the server did not take (rows.ts).
   | ({ outcome: "sent"; lost?: string[] } & Stored)
-  // `unanswered`: nothing came back, so the next would get nothing either.
+  // `unanswered`: the answer says nothing about this write, such as none at
+  // all, so the next would likely get the same.
   | { outcome: "retry"; unanswered?: true }
   | { outcome: "refused"; reason: string };
 
@@ -71,8 +72,6 @@ export type Send = (
   write: Write,
   context: { userId: string; signal: AbortSignal },
 ) => Promise<Answer>;
-
-const isMock = ({ fn }: Write) => fn === "submit_mock";
 
 export const SEND_TIMEOUT_MS = 30_000;
 export const FIRST_RETRY_MS = 2_000;
@@ -141,16 +140,10 @@ export async function openOutbox(userId: string, send: Send) {
   const stopper = new AbortController();
   // A function, because it can change across any await.
   const closed = () => stopper.signal.aborted;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  // The one retry that waits: until `timer` fires, so do the writes up to `upTo`,
+  // those that were queued when a send that failed was started.
+  let retry: { upTo: number; timer: ReturnType<typeof setTimeout> } | undefined;
   let delay = FIRST_RETRY_MS;
-  // Mocks have a retry of their own, as nothing waits for one. While its timer
-  // is set, the mocks up to `waiting` wait for it.
-  let waiting = 0;
-  let mockTimer: ReturnType<typeof setTimeout> | undefined;
-  let mockDelay = FIRST_RETRY_MS;
-  // The last mock that got no answer. A round starts with those after it, so
-  // one that never gets an answer does not keep the others from being sent.
-  let silent = 0;
 
   const notify = () => {
     for (const listener of listeners)
@@ -334,80 +327,77 @@ export async function openOutbox(userId: string, send: Send) {
   };
 
   // At most one retry is waiting, so more writes do not push it further away.
-  const retryLater = () => {
-    if (timer !== undefined || closed()) return;
-    timer = setTimeout(() => {
-      timer = undefined;
-      delay = Math.min(delay * 2, LAST_RETRY_MS);
-      void pump();
+  const retryLater = (upTo: number) => {
+    if (closed()) return;
+    if (retry) {
+      retry.upTo = Math.max(retry.upTo, upTo);
+      return;
+    }
+    const timer = setTimeout(() => {
+      // Under the lock, so it changes nothing under a round.
+      void pump(() => {
+        forgetRetry();
+        delay = Math.min(delay * 2, LAST_RETRY_MS);
+      });
     }, delay);
+    retry = { upTo, timer };
   };
   const forgetRetry = () => {
-    clearTimeout(timer);
-    timer = undefined;
-  };
-  const forgetMockRetry = () => {
-    clearTimeout(mockTimer);
-    mockTimer = undefined;
-  };
-  // Set at the end of a round, for every mock queued by then. It stays set until
-  // the round it starts has the lock, so it changes nothing under a round.
-  const retryMocksLater = async () => {
-    const queued = await result(
-      database.transaction("queue").objectStore("queue").getAllKeys(),
-    );
-    waiting = Number(queued.at(-1) ?? 0);
-    if (mockTimer !== undefined || closed()) return;
-    mockTimer = setTimeout(() => {
-      void pump(() => {
-        forgetMockRetry();
-        mockDelay = Math.min(mockDelay * 2, LAST_RETRY_MS);
-      });
-    }, mockDelay);
+    clearTimeout(retry?.timer);
+    retry = undefined;
   };
 
-  // The next mock that waits for no time and is not in `tried`.
-  const nextMock = async (tried: ReadonlySet<number>) => {
-    const after = mockTimer === undefined ? 0 : waiting;
-    const due = (one: Queued) =>
-      isMock(one) && one.id > after && !tried.has(one.id);
-    return (
-      (await firstQueued((one) => due(one) && one.id > silent)) ??
-      firstQueued(due)
-    );
-  };
-
-  // The write to send now: the first that is no mock, unless its retry is
-  // waiting, or else the next mock of this round. `head` is the first of all:
-  // without a mock in the way, nothing more is read.
-  const nextWrite = async (head: Queued, tried: ReadonlySet<number>) => {
-    const write = isMock(head)
-      ? await firstQueued((one) => !isMock(one))
-      : head;
-    if (!write) {
-      forgetRetry();
-      delay = FIRST_RETRY_MS;
+  // A round starts with the writes after the last one sent out, so one that
+  // never gets an answer does not keep the others from being sent. It is kept on
+  // the device, for every tab, before each send: the app can close before the
+  // answer. Only a hint, so a device that cannot keep it still sends.
+  const startAfter = async (id: number) => {
+    try {
+      const transaction = database.transaction("profile", "readwrite");
+      transaction.objectStore("profile").put(id, "last");
+      await committed(transaction);
+    } catch {
+      // The next round starts where this one did.
     }
-    if (write && timer === undefined) return write;
-    return nextMock(tried);
   };
 
-  // One round: the writes in order until one has to wait, and each mock that
-  // waits for nothing at most once. The lock is shared by all tabs, so only one
-  // of them is sending.
+  // The next write that waits for no retry, is not in `tried` and has nothing
+  // ahead of it that it has to follow: first among those after the last sent.
+  const nextWrite = async (tried: ReadonlySet<number>) => {
+    const last =
+      (await result(
+        database
+          .transaction("profile")
+          .objectStore("profile")
+          .get("last") as IDBRequest<number | undefined>,
+      )) ?? 0;
+    const after = retry?.upTo ?? 0;
+    const first = (from: number) => {
+      const free = inTurn();
+      return firstQueued(
+        (write) =>
+          free(write) &&
+          write.id > from &&
+          write.id > after &&
+          !tried.has(write.id),
+      );
+    };
+    return (await first(last)) ?? first(0);
+  };
+
+  // One round: each write that waits for nothing, at most once, until one gets
+  // no answer. The lock is shared by all tabs, so only one of them is sending.
   const drain = async () => {
-    // The mocks tried, and whether one has to be tried again.
     const tried = new Set<number>();
-    let failed = false;
+    // The newest write that was queued when a send that failed was started.
+    let failed = 0;
     while (!closed()) {
       const [head] = await all<Queued>("queue", 1);
       // Closed while reading: its signal has fired and will not fire again.
       if (closed()) return;
       if (!head) {
         forgetRetry();
-        forgetMockRetry();
         delay = FIRST_RETRY_MS;
-        mockDelay = FIRST_RETRY_MS;
         return;
       }
       // A screen can still have been rating a state that was refused since. It
@@ -416,42 +406,39 @@ export async function openOutbox(userId: string, send: Send) {
         changed();
         continue;
       }
-      const next = await nextWrite(head, tried);
+      const next = await nextWrite(tried);
       if (closed()) return;
       if (!next) break;
+      const queued = await result(
+        database.transaction("queue").objectStore("queue").getAllKeys(),
+      );
+      await startAfter(next.id);
       const since = await stamp();
       const answer = await attempt(next);
-      // Throws if closed meanwhile: the write then stays for next time. A mock
-      // whose answer cannot be stored waits like one that got none.
+      // Fails if closed meanwhile: the write then stays for next time. So does
+      // one whose answer cannot be stored.
       const stored =
         answer.outcome !== "retry" &&
         (await settle(next, answer, since).then(
           () => true,
-          (error: unknown) => {
-            if (!isMock(next)) throw error;
-            return false;
-          },
+          () => false,
         ));
-      if (stored) changed();
-      if (!isMock(next)) {
-        if (stored) delay = FIRST_RETRY_MS;
-        else retryLater();
+      tried.add(next.id);
+      if (stored) {
+        changed();
+        delay = FIRST_RETRY_MS;
         continue;
       }
-      tried.add(next.id);
-      if (stored) mockDelay = FIRST_RETRY_MS;
-      else {
-        failed = true;
-        // The next mock would fare no better. The next round starts after one
-        // that got no answer.
-        if (answer.outcome !== "retry") break;
-        if (answer.unanswered) {
-          silent = next.id;
-          break;
-        }
-      }
+      failed = Number(queued.at(-1));
+      // Again, as the connection may have come back while it was out. A device
+      // that cannot store one answer would store no other: the next round
+      // starts with this write again.
+      await startAfter(answer.outcome === "retry" ? next.id : next.id - 1);
+      // With no answer, the next would likely get none. A write the server
+      // cannot take now is passed by.
+      if (answer.outcome !== "retry" || answer.unanswered) break;
     }
-    if (failed && !closed()) await retryMocksLater();
+    if (failed) retryLater(failed);
   };
 
   // `first` is done under the lock, after any send that is out has had its say.
@@ -463,29 +450,24 @@ export async function openOutbox(userId: string, send: Send) {
       });
     } catch {
       // IndexedDB failed. Once closed there is nothing left to do.
-      retryLater();
+      retryLater(0);
     }
   }
 
   // Sends without waiting for a retry's time.
-  const flush = () =>
-    pump(() => {
-      forgetRetry();
-      forgetMockRetry();
-    });
+  const flush = () => pump(forgetRetry);
 
   const online = () => {
     // Nothing got through without a connection: the oldest goes first again.
-    silent = 0;
+    // A send that is out has its say after this.
+    void startAfter(0);
     delay = FIRST_RETRY_MS;
-    mockDelay = FIRST_RETRY_MS;
     void flush();
   };
 
   const close = () => {
     stopper.abort();
     forgetRetry();
-    forgetMockRetry();
     channel.close();
     database.close();
   };

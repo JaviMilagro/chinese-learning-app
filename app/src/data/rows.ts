@@ -31,6 +31,52 @@ export type QueuedFn =
   | "save_quiz_result"
   | "submit_mock";
 
+// What a write reads or changes on the server. None: nothing another write
+// does. "*", for a write this version does not know: everything.
+function touches({ fn, args }: Write): string[] {
+  const items = (kind?: Kind) =>
+    (args.p_items as UpdateRow[]).map(
+      (item) => `${kind ?? item.kind} ${item.item_key}`,
+    );
+  switch (fn as QueuedFn) {
+    case "put_reviews":
+      return items();
+    // A saved word takes the learner's level of that moment.
+    case "save_items":
+      return ["level", ...items(args.p_kind as Kind)];
+    case "set_level":
+      return ["level"];
+    // The list is in the order the items were added.
+    case "add_retests":
+    case "clear_retest":
+      return ["retest"];
+    // And the newest result is the last one stored.
+    case "save_quiz_result":
+      return ["quiz"];
+    case "submit_mock":
+      return [];
+    default:
+      return ["*"];
+  }
+}
+
+// Asked about the writes of the queue in their order: whether each may be sent
+// while those ahead of it are still unsent (docs/contracts/app.md, Offline).
+export function inTurn(): (write: Write) => boolean {
+  const ahead = new Set<string>();
+  return (write) => {
+    const keys = touches(write);
+    const held =
+      keys.length > 0 &&
+      (ahead.has("*") ||
+        (keys.includes("*")
+          ? ahead.size > 0
+          : keys.some((key) => ahead.has(key))));
+    for (const key of keys) ahead.add(key);
+    return !held;
+  };
+}
+
 export interface Profile {
   name: string;
   hskLevel: number | null;
