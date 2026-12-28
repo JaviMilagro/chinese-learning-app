@@ -42,7 +42,11 @@ db.execute("insert into auth.users (id) values (%s),(%s)", (A, B))
 fails = 0
 
 
-def one(sql: str, args: tuple[Any, ...] = ()) -> Any:
+# A statement's arguments, by place or by name.
+Args = tuple[Any, ...] | dict[str, Any]
+
+
+def one(sql: str, args: Args = ()) -> Any:
     """The first column of the first row, as the owner of the tables."""
     row = db.execute(sql, args).fetchone()
     assert row
@@ -54,7 +58,7 @@ print(one("select version()"))
 print(one("select prosrc from pg_proc where oid='auth.uid()'::regprocedure").strip())
 
 
-def run(role: str, uid: str | None, sql: str, args: tuple[Any, ...] = ()) -> Any:
+def run(role: str, uid: str | None, sql: str, args: Args = ()) -> Any:
     with db.transaction():
         db.execute(f"set local role {role}")
         # What the Data API sets from a verified token. The image's older auth.uid() reads claim.sub only.
@@ -73,7 +77,7 @@ def check(name: str, got: object, want: object) -> None:
     print("ok  " if ok else "FAIL", name, "" if ok else f"got {got!r} want {want!r}")
 
 
-def denied(name: str, role: str, uid: str | None, sql: str, args: tuple[Any, ...] = (), why: str | None = None) -> None:
+def denied(name: str, role: str, uid: str | None, sql: str, args: Args = (), why: str | None = None) -> None:
     try:
         r = run(role, uid, sql, args)
     except psycopg.Error as e:
@@ -82,11 +86,11 @@ def denied(name: str, role: str, uid: str | None, sql: str, args: tuple[Any, ...
     check(name, f"allowed: {r}", "denied")
 
 
-def u(sql: str, args: tuple[Any, ...] = (), uid: str = A) -> Any:
+def u(sql: str, args: Args = (), uid: str = A) -> Any:
     return run("authenticated", uid, sql, args)
 
 
-def s(sql: str, args: tuple[Any, ...] = ()) -> Any:
+def s(sql: str, args: Args = ()) -> Any:
     return run("service_role", None, sql, args)
 
 
@@ -468,13 +472,13 @@ for bad, why in (
 s("delete from talk_sessions where id=%s", (talk,))
 # docs/contracts/api.md, rule 4 and Caps: reserve and give back
 today = one("select (now() at time zone 'utc')::date")
-reserve = "select reserve_ai(%s,'writing_check',%s,3)"
+reserve = "select reserve_ai(%s,'writing_check',%s,3,1000000)"
 check("cap", [s(reserve, (A, n))[0][0] for n in (2, 1, 1, 4)], [today, today, None, None])
 # mock_marking has no row yet: these would be the day's first
 for units, cap in ((4, 3), (999999, None), (None, 3), (0, 3), (-1, 3)):
-    got = s("select reserve_ai(%s,'mock_marking',%s,%s)", (A, units, cap))
+    got = s("select reserve_ai(%s,'mock_marking',%s,%s,1000000)", (A, units, cap))
     check(f"reserves nothing for {units} units, cap {cap}", got, [(None,)])
-tts = "select reserve_ai(%s,'tts_characters',%s,500)"
+tts = "select reserve_ai(%s,'tts_characters',%s,500,1000000)"
 check("reserve over what is left", [s(tts, (A, n))[0][0] for n in (300, 201)], [today, None])
 used = "select units from ai_usage where user_id=%s and feature='tts_characters'"
 for units, days_earlier, left_over in ((100, 0, 200), (-50, 0, 200), (100, 1, 200), (999, 0, 0)):
@@ -483,18 +487,38 @@ for units, days_earlier, left_over in ((100, 0, 200), (-50, 0, 200), (100, 1, 20
 # the booked day is the UTC day; one of these two zones is on another date at any hour
 for zone, feature in (("Etc/GMT-14", "writing_check"), ("Etc/GMT+12", "mock_marking")):
     db.execute("select set_config('timezone', %s, false)", (zone,))
-    check(f"books the UTC day in {zone}", s("select reserve_ai(%s,%s,1,3)", (B, feature)), [(today,)])
+    check(f"books the UTC day in {zone}", s("select reserve_ai(%s,%s,1,3,1000000)", (B, feature)), [(today,)])
 db.execute("reset timezone")
 # a return touches one learner's one feature
-other = "select reserve_ai(%s,%s,7,500)"
+other = "select reserve_ai(%s,%s,7,500,1000000)"
 for learner_id, feature in ((B, "tts_characters"), (A, "speaking_feedback"), (A, "tts_characters")):
     s(other, (learner_id, feature))
 s("select return_ai(%s,'tts_characters',5,%s)", (A, today))
 usage = "select units from ai_usage where user_id=%s and feature=%s"
 pairs = ((A, "tts_characters"), (B, "tts_characters"), (A, "speaking_feedback"))
 check("a return leaves others alone", [s(usage, pair)[0][0] for pair in pairs], [2, 7, 7])
+# docs/contracts/api.md, Caps: the whole app's day, counted with the learner's own
+whole = "select units from ai_usage_app where feature='speaking_transcripts'"
+of_app = "select reserve_ai(%s,'speaking_transcripts',%s,10,12)"
+check("the app's cap, over two learners", [s(of_app, (who, 8))[0][0] for who in (A, B)], [today, None])
+mine = "select count(*) from ai_usage where user_id=%s and feature='speaking_transcripts'"
+check("what was refused is not counted", (one(whole), one(mine, (B,))), (8, 0))
+check("a learner's own refusal leaves the app's count", (s(of_app, (A, 3))[0][0], one(whole)), (None, 8))
+s("select return_ai(%s,'speaking_transcripts',5,%s)", (A, today))
+check("a return frees the app's units too", (one(whole), s(of_app, (B, 9))[0][0]), (3, today))
+denied("client reads the app's usage", "authenticated", A, "select * from ai_usage_app", why="permission denied")
+before = one("select sum(units) from ai_usage_app where feature='talk_seconds'") or 0
+s("select book_talk_overrun(%s,%s,%s)", (A, 40, today))
+check(
+    "an overrun on a day the app has no row for adds none",
+    one("select sum(units) from ai_usage_app where feature='talk_seconds'") or 0,
+    before,
+)
+s("select reserve_ai(%s,'talk_seconds',1,600,1000000)", (A,))
+s("select book_talk_overrun(%s,%s,%s)", (A, 40, today))
+check("on a day the app has", one("select units from ai_usage_app where feature='talk_seconds'"), before + 41)
 for name, call in (
-    ("client reserves usage", "select reserve_ai(%s,'writing_check',1,99)"),
+    ("client reserves usage", "select reserve_ai(%s,'writing_check',1,99,99)"),
     ("client gives usage back", "select return_ai(%s,'writing_check',1,current_date)"),
 ):
     denied(name, "authenticated", A, call, (A,), "permission denied")
@@ -507,6 +531,7 @@ for t in (
     "retest_items",
     "talk_sessions",
     "ai_usage",
+    "ai_usage_app",
 ):
     denied("anon " + t, "anon", None, f"select * from {t}", why="permission denied")
 
@@ -613,7 +638,7 @@ for learner, result in ((A, M), (B, "55555555-5555-5555-5555-555555555555")):
         (result, learner),
     )
     u("insert into retest_items(item_id,level) values('own',2)", (), learner)
-    s("select reserve_ai(%s,'talk_seconds',1,600)", (learner,))
+    s("select reserve_ai(%s,'talk_seconds',1,600,1000000)", (learner,))
 u(
     "insert into test_results(id,mode,level,status,total_items,correct_items,skills)"
     " values(gen_random_uuid(),'quiz',2,'final',10,7,'{}')",
@@ -627,6 +652,9 @@ s(
 )
 
 tables = [t for (t,) in db.execute("select tablename from pg_tables where schemaname='public'").fetchall()]
+# The app's paid use names no user: a deletion frees none of it (docs/contracts/api.md, Caps).
+tables.remove("ai_usage_app")
+app_used = "select sum(units) from ai_usage_app"
 
 
 def owned(table: str, user: str) -> Any:
@@ -837,9 +865,75 @@ first = "select started_at from review_items where item_key='朋友|péngyou'"
 started = u(first)
 put(item("朋友|péngyou", started_at="2026-03-01T00:00Z", **(rated | {"last_reviewed_at": "2026-03-01T00:00Z"})))
 check("the first started_at is kept", u(first), started)
+# docs/contracts/api.md, Rows: a limit per learner on every table a learner can write to
+D = "00000000-0000-0000-0000-00000000000d"
+db.execute("insert into auth.users (id) values (%s)", (D,))
+u("insert into profiles(id,display_name) values (%s,'D')", (D,), D)
+u("select complete_onboarding(1::smallint)", (), D)
+# Each table: its limit, and an insert of the rows numbered %(a)s to %(b)s for learner D.
+numbered = "from generate_series(%(a)s::int, %(b)s::int) n"
+limited = {
+    "retest_items": (5000, f"insert into retest_items(user_id,item_id,level) select %(d)s, 'n'||n, 1 {numbered}"),
+    "review_items": (
+        5000,
+        "insert into review_items(user_id,kind,item_key,level,started_at)"
+        f" select %(d)s,'word','n'||n,1,'2026-01-01T00:00Z' {numbered}",
+    ),
+    "test_results": (
+        5000,
+        "insert into test_results(id,user_id,mode,level,status,total_items,correct_items,skills)"
+        f" select gen_random_uuid(),%(d)s,'quiz',1,'final',1,1,'{{}}' {numbered}",
+    ),
+    "writing_submissions": (
+        5000,
+        "insert into writing_submissions(test_result_id,user_id,item_id,answer_text)"
+        f" select (select id from test_results where user_id=%(d)s limit 1), %(d)s, 'n'||n, 'x' {numbered}",
+    ),
+    "talk_sessions": (200, f"insert into talk_sessions(user_id,level) select %(d)s, 1 {numbered}"),
+}
+for table, (limit, insert) in limited.items():
+    s(insert, {"d": D, "a": 1, "b": limit})
+    denied(
+        f"one row of {table} over {limit}",
+        "service_role",
+        None,
+        insert,
+        {"d": D, "a": limit + 1, "b": limit + 1},
+        "row_limit",
+    )
+    check(f"{table} stays at its limit", one(f"select count(*) from {table} where user_id=%s", (D,)), limit)
+denied("a client's insert over the limit", "authenticated", D, *retest("over", 1), why="row_limit")
+denied("a quiz over the limit", "authenticated", D, *quiz_row(user_id=D), why="row_limit")
+denied("a save over the limit", "authenticated", D, *save_row(key="over"), why="row_limit")
+denied(
+    "a review of a new item over the limit",
+    "authenticated",
+    D,
+    "select put_reviews(%s)",
+    (json.dumps([item("over")]),),
+    "row_limit",
+)
+# Nothing an outbox holds of what is there gets stuck.
+check("a review of an item there, at the limit", put(item("n1", **rated), uid=D), 1)
+again = "insert into retest_items(item_id,level) values ('n1',1) on conflict do nothing"
+check("a write sent twice, at the limit", u(again, (), D), 0)
+check("another learner still writes", u(again.replace("'n1'", "'other'"), (), B), 1)
+# What a learner's results take on disk, too. Misses that do not compress, 90 kB a quiz.
+heavy = (
+    "insert into test_results(id,user_id,mode,level,status,total_items,correct_items,skills,missed)"
+    " select gen_random_uuid(),%(d)s,'quiz',1,'final',1,1,'{}',"
+    " (select jsonb_agg(md5(random()::text || i::text || n::text)) from generate_series(1,2500) i)"
+    f" {numbered}"
+)
+db.execute("delete from test_results where user_id=%s", (D,))
+s(heavy, {"d": D, "a": 1, "b": 100})
+denied("results of one learner over 20 MB", "service_role", None, heavy, {"d": D, "a": 101, "b": 250}, "row_limit")
+db.execute("delete from auth.users where id=%s", (D,))
 # docs/architecture.md, Privacy: "Delete my account" removes everything
 check("A has a row in every table before", [table for table in tables if not owned(table, A)], [])
+app_before = one(app_used)
 db.execute("delete from auth.users where id=%s", (A,))
+check("deleting an account frees nothing of the app's day", one(app_used), app_before)
 left = {t: one(f"select count(*) from {t} where {'id' if t == 'profiles' else 'user_id'}=%s", (A,)) for t in tables}
 check("deleting the user clears every table", sum(left.values()), 0)
 print("tables", sorted(left))

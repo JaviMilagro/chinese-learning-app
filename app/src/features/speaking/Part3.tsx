@@ -12,7 +12,7 @@ import { SpeakingCard } from "./SpeakingCard";
 import styles from "./speaking.module.css";
 import { HeldContext } from "./steps";
 import { once } from "../../lib/once";
-import { useAnswers, type Answer } from "./useAnswers";
+import { useAnswers, type Done } from "./useAnswers";
 import { useRecording, type Send } from "./useRecording";
 
 export const PREPARE_SECONDS = 180;
@@ -34,7 +34,7 @@ export function Part3({
   items: SpeakingSet["questions"];
   send: Send;
   // The answers given, one for each question that was not skipped.
-  onDone: (answers: Answer[], capped?: boolean) => void;
+  onDone: Done;
   onBack: () => void;
 }) {
   const recording = useRecording({ seconds: ANSWER_SECONDS, send });

@@ -310,6 +310,7 @@ def test_no_new_token_for_a_finished_talk_another_request_or_another_learner(
     install(app, address, voice, learner(address, 3))
     assert code(start(api, session)) == (409, "conflict")
     install(app, address, voice, user)
+    over(address, session)
     finish(api, session, spoken=0)
     assert code(start(api, session)) == (409, "conflict")
     # A finished talk asks ElevenLabs for nothing.
@@ -324,6 +325,7 @@ def test_no_token_without_seconds_left_for_it(api: TestClient, voice: Voice, add
     assert voice.issued == ["conv_1", "conv_2"] and used(address, user) == 600
     # Finishing gives back what all of them did not use.
     voice.held["conv_2"] = ("done", 50)
+    over(address, session)
     assert finish(api, session).status_code == 200
     assert used(address, user) == 50
 
@@ -341,6 +343,7 @@ def test_talks_finished_before_they_connect_get_no_more_than_the_days_tokens(
     for _ in range(12):
         session = uuid4()
         assert start(api, session).status_code == 200
+        over(address, session)
         assert finish(api, session, spoken=0).status_code == 200
     assert used(address, user) == 0
     refused = start(api, uuid4())
@@ -403,6 +406,7 @@ def test_copies_kept_as_not_listed_hold_no_older_one_back(
     recent = [uuid4() for _ in range(3)]
     for session in (*recent, older):
         start(api, session)
+        over(address, session)
         finish(api, session, spoken=0)
     admin(address, "update talk_sessions set started_at = now() - interval '2 hours' where id=%s", older)
     voice.held["conv_4"] = ("done", 5)
@@ -506,6 +510,7 @@ def test_a_call_that_ran_long_is_booked_in_full(api: TestClient, address: str, v
 def test_a_call_never_made_returns_everything(api: TestClient, address: str, voice: Voice, user: UUID) -> None:
     session = uuid4()
     start(api, session)
+    over(address, session)
     assert finish(api, session, spoken=0).json() == {"feedback": None, "reason": "too_short"}
     # ElevenLabs is asked to delete it all the same, and answers that there is none.
     assert used(address, user) == 0 and voice.deleted == ["conv_1"]
@@ -650,6 +655,11 @@ def admin(address: str, statement: str, *values: object) -> None:
     with psycopg.connect(address, autocommit=True) as db:
         db.execute("set role migrator")
         db.execute(statement, values)
+
+
+def over(address: str, session: UUID) -> None:
+    """As if the talk was started long enough ago that no token of it works any more."""
+    admin(address, "update talk_sessions set started_at = now() - interval '17 minutes' where id=%s", session)
 
 
 def age(address: str, session: UUID) -> None:
@@ -866,6 +876,7 @@ def test_a_call_not_listed_yet_is_still_deleted_later(api: TestClient, address: 
     start(api, session)
     start(api, session)
     voice.held["conv_1"] = ("failed", 0)
+    over(address, session)
     assert finish(api, session, spoken=0).status_code == 200
     # conv_2 was in use and is not listed yet: its id is kept, and it is deleted once it is.
     assert left(address, session)[0] == ["conv_2"]
@@ -959,6 +970,41 @@ def test_deleting_an_account_goes_on_after_an_error_and_stops_at_no_answer(
     monkeypatch.setattr(talk, "spawn", lambda work: None)
     assert api.delete("/account").status_code == 204
     assert len(asked) == (1 if silent else 2)
+
+
+def test_a_talk_that_never_connected_holds_its_seconds_while_its_token_works(
+    api: TestClient, address: str, voice: Voice, user: UUID
+) -> None:
+    first, second = uuid4(), uuid4()
+    start(api, first)
+    assert code(finish(api, first, spoken=0)) == (503, "provider_unavailable")
+    assert used(address, user) == 300
+    # The day still has a second call in it.
+    assert start(api, second).json()["maxSeconds"] == 300
+    refused = start(api, uuid4())
+    # Neither "tomorrow" nor a time: the first one's seconds may still come back.
+    assert code(refused) == (429, "cap_reached") and "resetsAt" not in refused.json()["error"]
+    over(address, first)
+    assert finish(api, first, spoken=0).status_code == 200
+    assert used(address, user) == 300 and start(api, uuid4()).status_code == 200
+
+
+def test_the_day_used_up_in_calls_opens_tomorrow(api: TestClient, voice: Voice) -> None:
+    for number in (1, 2):
+        session = uuid4()
+        start(api, session)
+        voice.held[f"conv_{number}"] = ("done", 300)
+        assert finish(api, session).status_code == 200
+    opens = datetime.fromisoformat(start(api, uuid4()).json()["error"]["resetsAt"])
+    assert (opens.hour, opens.minute) == (0, 0)
+
+
+def test_a_start_sent_again_later_gets_no_new_token(api: TestClient, address: str, voice: Voice) -> None:
+    session = uuid4()
+    start(api, session)
+    admin(address, "update talk_sessions set started_at = now() - interval '90 seconds' where id=%s", session)
+    assert code(start(api, session)) == (409, "conflict")
+    assert voice.issued == ["conv_1"]
 
 
 def test_a_call_is_waited_for_though_the_finish_fails(

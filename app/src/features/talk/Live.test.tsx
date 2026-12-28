@@ -273,7 +273,9 @@ test("left while the call connects, it is hung up and then finished", async () =
 });
 
 test("with the day's talks used, it says so and finishes nothing", async () => {
-  vi.mocked(api.startTalk).mockRejectedValue(new ApiError("cap_reached"));
+  vi.mocked(api.startTalk).mockRejectedValue(
+    new ApiError("cap_reached", "2030-01-01T00:00:00Z"),
+  );
   await open();
   await says("No more talks can be started today.");
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
@@ -2212,6 +2214,33 @@ test("starters stand aside for the help drawer", async () => {
   expect(starter()).not.toBeNull();
 });
 
+test("where no talk can be had, it says so, with no Try again", async () => {
+  vi.mocked(api.startTalk).mockRejectedValue(new ApiError("not_available"));
+  await open();
+  await says("Talk To Me is not available now.");
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  click("Done");
+  expect(api.finishTalk).not.toHaveBeenCalled();
+});
+
+test("a talk whose feedback is not to be had now is kept", async () => {
+  vi.mocked(api.finishTalk).mockRejectedValue(new ApiError("not_available"));
+  await open();
+  await says("Listening to you");
+  turn("user", "我很忙");
+  click("End");
+  await seen("The feedback could not be made. It is not available now.");
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  expect(await openIds()).toHaveLength(1);
+});
+
+test("with a cap that has no time, it promises none", async () => {
+  vi.mocked(api.startTalk).mockRejectedValueOnce(new ApiError("cap_reached"));
+  await open();
+  await says("No talk can be started just now. Try again later.");
+  expect(document.body.textContent).not.toContain("today");
+});
+
 // docs/talk-to-me.md §8, "Connection lost".
 test("a cut connection is said over who speaks, and ends the talk as lost", async () => {
   await open();
@@ -2233,6 +2262,89 @@ test("a cut connection is said over who speaks, and ends the talk as lost", asyn
     on.ended(true);
   });
   await seen("The connection was lost.");
+});
+
+test.each(["away", "lost"] as const)(
+  "with the link %s no starter is shown and I'm stuck is not available",
+  async (link) => {
+    await open();
+    await says("Listening to you");
+    turn("agent", "你好！");
+    // The stylesheet hides what has this class, which jsdom does not apply.
+    const hidden = () => starter()?.closest('[class*="away"]');
+    expect(hidden()).toBeNull();
+    act(() => {
+      on.link(link);
+    });
+    // Out of sight and of reach, and still holding its room.
+    expect(hidden()).not.toBeNull();
+    const stuck = screen.getByRole("button", { name: "I'm stuck" });
+    expect(stuck).toHaveAttribute("aria-disabled", "true");
+    click("I'm stuck");
+    expect(call.askHelp).not.toHaveBeenCalled();
+    act(() => {
+      on.link("here");
+    });
+    expect(hidden()).toBeNull();
+    expect(stuck).not.toHaveAttribute("aria-disabled");
+    click("I'm stuck");
+    expect(call.askHelp).toHaveBeenCalledTimes(1);
+  },
+);
+
+test("a focused starter gives the focus to the conversation", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  starter()?.focus();
+  expect(document.activeElement).toBe(starter());
+  act(() => {
+    on.link("away");
+  });
+  expect(document.activeElement).toBe(screen.getAllByRole("log")[0]);
+});
+
+test("while the link is away no line asks to tap a starter again", async () => {
+  call.askStarter.mockReturnValue(false);
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  tapStarter();
+  const line = screen.getByRole("alert");
+  expect(line.className).not.toContain("away");
+  act(() => {
+    on.link("away");
+  });
+  expect(line).toHaveTextContent("did not reach 小雅");
+  expect(line.className).toContain("away");
+});
+
+test("while the link is away no line asks to tap I'm stuck again", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  vi.useFakeTimers();
+  click("I'm stuck");
+  wait(15_000);
+  expect(unanswered()?.className).not.toContain("away");
+  act(() => {
+    on.link("away");
+  });
+  expect(unanswered()?.className).toContain("away");
+  vi.useRealTimers();
+});
+
+test("an open drawer can be hidden while the link is away", async () => {
+  await open();
+  await says("Listening to you");
+  click("I'm stuck");
+  act(() => {
+    on.link("away");
+  });
+  const hide = screen.getByRole("button", { name: "Hide help" });
+  expect(hide).not.toHaveAttribute("aria-disabled");
+  click("Hide help");
+  expect(drawer()).toBeNull();
 });
 
 // docs/talk-to-me.md §7.2.

@@ -349,10 +349,10 @@ def check(draft: Draft, said: list[str]) -> dict[str, Any]:
     }
 
 
-def _said(turns: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The end of the talk, as much of it as fits."""
+def _said(turns: list[dict[str, Any]], signals: dict[str, list[str]]) -> list[dict[str, Any]]:
+    """The end of the talk, as much of it as fits beside the words the app says were hard."""
     kept: list[dict[str, Any]] = []
-    length = 0
+    length = sum(len(word) for words in signals.values() for word in words)
     for turn in reversed(turns):
         length += len(turn["zh"])
         if length > SAID_LIMIT:
@@ -418,7 +418,7 @@ def _make(
     )
     try:
         with reserved(db, settings, user, Feature.TALK_FEEDBACK, 1):
-            data = hidden({"turns": _said(turns), **signals})
+            data = hidden({"turns": _said(turns, signals), **signals})
             draft = drafted(claude, SYSTEM, row["level"], data, Draft)
     except ApiError as error:
         if error.code is not Code.CAP_REACHED:

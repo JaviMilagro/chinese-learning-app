@@ -10,6 +10,7 @@
           "invalid",
           "cap_reached",
           "provider_unavailable",
+          "not_available",
           "internal"
         ],
         "title": "Code",
@@ -1273,18 +1274,6 @@
         "operationId": "transcribe_speaking_transcribe_post",
         "requestBody": {
           "content": {
-            "audio/mp4": {
-              "schema": {
-                "contentMediaType": "application/octet-stream",
-                "type": "string"
-              }
-            },
-            "audio/ogg": {
-              "schema": {
-                "contentMediaType": "application/octet-stream",
-                "type": "string"
-              }
-            },
             "audio/webm": {
               "schema": {
                 "contentMediaType": "application/octet-stream",

@@ -34,6 +34,11 @@
   color: var(--secondary-text);
 }
 
+/* Not to be seen or pressed, with its room kept: nothing moves. */
+.away {
+  visibility: hidden;
+}
+
 .privacy {
   margin: 0;
   font-size: 12px;

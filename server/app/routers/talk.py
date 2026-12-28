@@ -9,6 +9,7 @@ from pydantic import AfterValidator, BaseModel, Field
 from app.auth import UserId
 from app.services import feedback as coaching
 from app.services import pinyin, talk
+from app.services.caps import Feature, check_app_room
 from app.services.claude import Claude
 from app.services.elevenlabs import Voice
 from app.services.replies import without_nul
@@ -82,8 +83,18 @@ class TalkFinished(BaseModel):
 
 @router.post("/talk/sessions")
 def start_talk(
-    body: TalkStart, user: UserId, db: Database, settings: AppSettings, voice: Voice, after: BackgroundTasks
+    body: TalkStart,
+    user: UserId,
+    db: Database,
+    settings: AppSettings,
+    voice: Voice,
+    claude: Claude,
+    after: BackgroundTasks,
 ) -> TalkStarted:
+    # A talk is not begun when its feedback could not be made, today or at all.
+    check_app_room(db, settings, Feature.TALK_FEEDBACK)
+    if claude is not None:
+        claude.check()
     started = talk.start(db, settings, voice, user, body.id, body.level, body.topicId, body.englishHelp)
     after.add_task(talk.delete_left_over, db, voice, user, body.id)
     connection = TalkConnection(**started.connection)

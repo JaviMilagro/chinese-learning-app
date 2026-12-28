@@ -358,7 +358,7 @@ def test_a_missing_function_means_step_2(project: Project, tmp_path: Path, capsy
     project.handle = handle  # type: ignore[method-assign]
     assert run(project, tmp_path) == 1
     out = output(capsys, project)
-    assert "run the five files of step 2" in out and "make two test users" not in out
+    assert "run the six files of step 2" in out and "make two test users" not in out
 
 
 def test_only_the_second_file_missing(project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -415,6 +415,35 @@ def test_only_the_fourth_file_missing(project: Project, tmp_path: Path, capsys: 
     assert "run only the fourth file of step 2" in out and "FAILED: 1" in out
 
 
+def function_of(file: str, name: str) -> str:
+    """One function as a file of step 2 makes it, to put it back that way."""
+    sql = (check_project.HERE / f"migrations/{file}").read_text(encoding="utf-8")
+    start = re.search(rf"create (or replace )?function public\.{name}\(", sql)
+    assert start
+    made = sql[start.start() : sql.index("$$;", sql.index("as $$", start.start()) + 5) + 3]
+    return re.sub(r"^create function", "create or replace function", made)
+
+
+def overrun_of_sixth() -> str:
+    return ";" + function_of("0006_limits.sql", "book_talk_overrun")
+
+
+def without_sixth() -> str:
+    """The project as the fifth file left it."""
+    tables = ("review_items", "test_results", "writing_submissions", "retest_items", "talk_sessions")
+    triggers = "".join(f"drop trigger row_limit on public.{table};" for table in tables)
+    old = "uuid, text, integer, integer"
+    return (
+        f"{triggers} drop function public.limit_rows_of_user(); drop table public.ai_usage_app;"
+        " drop function public.reserve_ai(uuid, text, integer, integer, integer);"
+        f"{function_of('0001_init.sql', 'reserve_ai')}"
+        f"{function_of('0001_init.sql', 'return_ai').replace('$$;', '$$;', 1)};"
+        f"{function_of('0005_talk.sql', 'book_talk_overrun')};"
+        f" revoke execute on function public.reserve_ai({old}) from public, anon, authenticated;"
+        f" grant execute on function public.reserve_ai({old}) to service_role"
+    )
+
+
 def before(project: Project, number: str) -> tuple[str, str]:
     """What takes the project back to before a file of step 2, and what undoes that."""
     sql = (check_project.HERE / f"migrations/{check_project.FILES[number]}").read_text(encoding="utf-8")
@@ -431,8 +460,10 @@ def before(project: Project, number: str) -> tuple[str, str]:
         return (
             f"alter table public.talk_sessions {drop}; drop function public.{functions}; "
             f"alter table public.ai_usage drop constraint ai_usage_feature_check, {check}",
-            sql,
+            sql + overrun_of_sixth(),
         )
+    if number == "sixth":
+        return without_sixth(), sql
     if number == "fourth":
         return "alter table public.test_results drop column asked", sql
     first = (check_project.HERE / "migrations/0001_init.sql").read_text(encoding="utf-8")
@@ -448,6 +479,7 @@ def before(project: Project, number: str) -> tuple[str, str]:
         ("second third fourth", "run the second, third and fourth files of step 2"),
         ("fifth", "run only the fifth file of step 2"),
         ("fourth fifth", "run the fourth and fifth files of step 2"),
+        ("sixth", "run only the sixth file of step 2"),
     ],
 )
 def test_every_missing_file_is_named(

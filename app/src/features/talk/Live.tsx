@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -53,8 +54,13 @@ const SAYS: Record<Exclude<Phase, "live" | "ended" | "lost">, string> = {
   asking: "Allow the microphone to start",
   connecting: "Connecting…",
   full: "No more talks can be started today.",
+  closed: "Talk To Me is not available now.",
   failed: "Talk To Me could not start. Check your connection, then try again.",
 };
+
+// A cap with no time to give: the seconds are held for a talk that may still
+// use them, this learner's or another's.
+const HELD = "No talk can be started just now. Try again later.";
 
 const isMic = (phase: Phase): phase is MicTrouble => phase in MIC_SAID;
 
@@ -167,11 +173,19 @@ function Talk({
     newest.current = Math.max(newest.current, last);
   }, [turns, shown, pinyin.answers, help, offering, ending, unsent, follow]);
   // Muted is said over who speaks: it is what the learner can change.
+  // A starter that has the focus goes out of sight with the link: the focus
+  // moves to the conversation, as when one is taken.
+  useLayoutEffect(() => {
+    if (document.activeElement?.closest(`.${String(styles.away)}`))
+      list.current?.focus();
+  }, [link]);
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
   const inTalk = muted ? "Muted" : listening;
   const who = link === "here" ? inTalk : CUT_OFF[link];
   const heard = speaking ? "agent" : muted ? "muted" : "user";
   const tone = link === "here" ? heard : "sleeping";
+  // Nothing tapped gets through then. What invites a tap keeps its room.
+  const away = link === "here" ? "" : String(styles.away);
   // Whether a talk is under way, or about to be.
   const starting = phase === "asking" || phase === "connecting";
   const running = starting || phase === "live";
@@ -234,7 +248,9 @@ function Talk({
             {phase === "live"
               ? who
               : phase === "full"
-                ? `${SAYS.full} ${opensAgain(resetsAt)}`
+                ? resetsAt
+                  ? `${SAYS.full} ${opensAgain(resetsAt)}`
+                  : HELD
                 : SAYS[phase]}
           </span>
           {/* Read once: it is apart from who speaks, which changes. */}
@@ -308,6 +324,7 @@ function Talk({
         {offersHelp && help.open && <Help id={helpId} found={help.found} />}
         {offering && (
           <Starters
+            className={away}
             starters={starters}
             at={at}
             onNext={nextStarter}
@@ -320,12 +337,12 @@ function Talk({
         )}
       </div>
       {unsent && offering && (
-        <p role="alert" className={styles.privacy}>
+        <p role="alert" className={`${String(styles.privacy)} ${away}`}>
           The question did not reach 小雅. Tap it to try again.
         </p>
       )}
       {help.unanswered && (
-        <p role="alert" className={styles.privacy}>
+        <p role="alert" className={`${String(styles.privacy)} ${away}`}>
           小雅 did not answer. Tap “I'm stuck” to try again.
         </p>
       )}
@@ -345,8 +362,10 @@ function Talk({
                 disabled={phase !== "live"}
                 expanded={help.open}
                 controls={help.open ? helpId : undefined}
+                // Hiding it asks nothing of 小雅.
+                unavailable={Boolean(away) && !help.open}
                 onClick={(clicks) => {
-                  if (clicks <= 1) toggleHelp();
+                  if (clicks <= 1 && (!away || help.open)) toggleHelp();
                 }}
               >
                 {help.open ? "Hide help" : "I'm stuck"}

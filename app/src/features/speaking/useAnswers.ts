@@ -8,12 +8,19 @@ export interface Answer extends Heard {
   itemId: string;
 }
 
+// Why a part ended before its last item: the day's limit (true), or HSK
+// Speaking is not available now.
+export type Early = boolean | "closed";
+
+// What a part hands over at its end: the answers given, one for each item that
+// was not skipped.
+export type Done = (answers: Answer[], early?: Early) => void;
+
 export function useAnswers<Item extends { id: string }>(
   items: readonly Item[],
   // Drops what belongs to the item left behind.
   reset: () => void,
-  // The answers given, one for each item that was not skipped.
-  onDone: (answers: Answer[], capped?: boolean) => void,
+  onDone: Done,
 ) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -33,10 +40,10 @@ export function useAnswers<Item extends { id: string }>(
     return true;
   };
 
-  // Ends the part where it is, at the day's limit.
-  const finish = () => {
+  // Ends the part where it is: no more answers can be sent.
+  const finish = (early: Early) => {
     reset();
-    onDone(answers, true);
+    onDone(answers, early);
   };
 
   return { item, index, count: items.length, next, finish };

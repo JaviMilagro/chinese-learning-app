@@ -2,6 +2,7 @@
 // stand-ins for the project and the server.
 
 import { expect, test, type Page } from "@playwright/test";
+import { boxes } from "./boxes";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
 import { restsAboveDock } from "./tabbing";
@@ -95,13 +96,29 @@ test("a marking that fails can be asked for again", async ({ page }) => {
   await stored(page, marking);
   await page.clock.install();
   await page.goto(ADDRESS);
-  const failed = page.getByText("Writing could not be marked yet.");
+  const failed = page.getByText(
+    "Writing could not be marked yet. Your total and result appear once it is marked.",
+  );
   // The server says it twice, 5 s apart.
   await expect(async () => {
     await page.clock.runFor(5_000);
     await expect(failed).toBeVisible({ timeout: 100 });
   }).toPass();
-  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  const again = page.getByRole("button", { name: "Try again" });
+  await expect(again).toBeVisible();
+  // The line above the card, which says the same, is read out and not seen.
+  await expect(page.getByRole("status")).toHaveCSS("opacity", "0");
+  // While it is asked for again the card stands where it stood, and the focus
+  // then goes to what can be seen in it.
+  const card = () => boxes(page.locator("section"));
+  const before = await card();
+  await again.press("Enter");
+  await expect(again).toBeHidden();
+  expect((await card())[0]?.y).toBe(before[0]?.y);
+  await expect(async () => {
+    await page.clock.runFor(5_000);
+    await expect(failed).toBeFocused({ timeout: 100 });
+  }).toPass();
   await page.screenshot({
     path: "test-results/mock-not-marked.png",
     fullPage: true,

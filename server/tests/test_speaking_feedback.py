@@ -79,7 +79,7 @@ def api(
     user: UUID,
     monkeypatch: pytest.MonkeyPatch,
 ) -> TestClient:
-    app.state.settings = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY)
+    app.state.settings = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, speaking_open=True)
     app.state.supabase = Supabase(URL, KEY, data_api(address))
     app.state.claude = ClaudeClient("an-key", httpx2.MockTransport(claude.handle))
     app.dependency_overrides[signed_in] = lambda: user

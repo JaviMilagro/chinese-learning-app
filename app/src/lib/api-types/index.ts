@@ -8,6 +8,7 @@ export type Code =
   | "invalid"
   | "cap_reached"
   | "provider_unavailable"
+  | "not_available"
   | "internal";
 
 export interface Api {
@@ -326,5 +327,6 @@ export const CODES: readonly string[] = [
   "invalid",
   "cap_reached",
   "provider_unavailable",
+  "not_available",
   "internal",
 ];

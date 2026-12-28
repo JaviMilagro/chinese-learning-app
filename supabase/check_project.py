@@ -33,8 +33,12 @@ from app.settings import Settings  # noqa: E402
 # The app on your own computer (supabase/README.md).
 SITE_URL = "http://localhost:5173"
 RULES = (HERE / "access_rules.txt").read_text(encoding="utf-8").splitlines()
-# Each table of the rules, with the column that says whose row it is.
-TABLES = dict(re.findall(r"^table (\S+) \| .*, rows of a user by (\S+)$", "\n".join(RULES), re.MULTILINE))
+# Each table of the rules that holds rows of users, with the column that says whose row it is.
+TABLES = {
+    table: column
+    for table, column in re.findall(r"^table (\S+) \| .*, rows of a user by (\S+)$", "\n".join(RULES), re.MULTILINE)
+    if column != "nothing"
+}
 JOB = re.search(
     r"cron\.schedule\('[^']+', '([^']+)', '([^']+)'\)",
     (HERE / "migrations/0002_purge_talks_hourly.sql").read_text(encoding="utf-8"),
@@ -45,8 +49,9 @@ FILES = {
     "third": "0003_review_overwrite.sql",
     "fourth": "0004_quiz_asked.sql",
     "fifth": "0005_talk.sql",
+    "sixth": "0006_limits.sql",
 }
-RUN_AGAIN = "run the five files of step 2 again in a new project, or report this"
+RUN_AGAIN = "run the six files of step 2 again in a new project, or report this"
 LEFT_USERS = "delete the users whose email starts with check- in Authentication > Users"
 
 
@@ -85,7 +90,7 @@ def why(error: Exception) -> str:
         if status in (401, 403) and not code.startswith("42"):
             return "the project refused a key: copy both keys again (README, step 4)"
         if code in ("PGRST202", "PGRST205"):
-            return "the tables are not all there: run the five files of step 2"
+            return "the tables are not all there: run the six files of step 2"
         code = code if re.fullmatch(r"[A-Za-z0-9_]{1,12}", code) else ""
         return f"the project answered {status} {code}".rstrip()
     return f"something unexpected went wrong ({type(error).__name__}): report this line"
@@ -103,6 +108,7 @@ def run_files(numbers: list[str]) -> str:
 class Check:
     def __init__(self, url: str, public: str, secret: str, transport: httpx2.BaseTransport | None) -> None:
         self.url, self.public, self.secret = url, public, secret
+        self.reserves = False
         self.http = httpx2.Client(base_url=url, timeout=20, transport=transport)
         self.db = Supabase(url, secret, transport)
         self.users: list[str] = []
@@ -149,7 +155,7 @@ class Check:
         changed = missing | extra
         # What the project lacks, or has otherwise, before each file after the first has run: the second adds a
         # function, the third replaces one, the fourth adds two constraints, the fifth four
-        # and three functions, and replaces one constraint.
+        # and three functions, and replaces one constraint, the sixth adds the app's usage and the limits of rows.
         third = {line for line in changed if line.startswith("function put_reviews(")}
         talk = (
             'constraint on talk_sessions "talk_sessions_call',
@@ -159,11 +165,24 @@ class Check:
             'constraint on ai_usage "ai_usage_feature_check"',
         )
         fifth = {line for line in changed if line.startswith(talk)}
+        # The sixth file replaces this one of the fifth's: there but otherwise, only the sixth is missing.
+        replaced = {line for line in changed if line.startswith("function book_talk_overrun(")}
+        replaced = replaced if replaced & extra else set()
+        fifth -= replaced
+        limits = (
+            "table ai_usage_app",
+            "constraint on ai_usage_app ",
+            "function reserve_ai(",
+            "function return_ai(",
+            "function limit_rows_of_user(",
+        )
+        sixth = {line for line in changed if line.startswith(limits) or '"row_limit"' in line} | replaced
         lacking = {
             "second": {line for line in missing if line.startswith("function purge_job()")},
             "third": third if third & missing else set(),
             "fourth": {line for line in missing if line.startswith('constraint on test_results "test_results_asked')},
             "fifth": fifth if fifth & missing else set(),
+            "sixth": sixth if sixth & missing else set(),
         }
         behind = [number for number, lines in lacking.items() if lines]
         # Only when those files explain every difference.
@@ -260,6 +279,9 @@ class Check:
             pass
         else:
             raise Failed("the server opens a level the learner has not reached")
+        # Without the sixth file the server cannot reserve, and the line above already says what to run.
+        if not self.reserves:
+            return
         settings = Settings(supabase_url=self.url, supabase_secret_key=self.secret)
         give_back(self.db, reserve(self.db, settings, UUID(a), Feature.TTS_CHARACTERS, 10), 10)
         expect([row["units"] for row in self.rows("ai_usage", a)] == [0], "usage was not counted and given back")
@@ -301,6 +323,7 @@ class Check:
             self.step("sign-in settings", lambda: self.sign_in_settings(settings))
             if self.step("the tables are set up", lambda: found.update(self.db.rpc("access_report"))):
                 self.step("the access rules are the expected ones", lambda: self.access_rules(found))
+                self.reserves = any("p_app_cap" in line for line in found)
                 # Without the second file there is nothing to ask, and the line above already says what to run.
                 if any(line.startswith("function purge_job()") for line in found):
                     self.step("the hourly clean-up of old talks", self.clean_up)

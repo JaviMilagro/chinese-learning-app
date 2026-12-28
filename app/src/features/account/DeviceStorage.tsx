@@ -70,13 +70,13 @@ const BLOCKED = {
 // In place of every screen, which would wait for what cannot be opened.
 export function NoStorage({ why }: { why: keyof typeof BLOCKED }) {
   const { title, advice } = BLOCKED[why];
-  const heading = useScreenHeading(title);
   // Signing out removes what still waits to be sent, which cannot be read here.
   const [asked, setAsked] = useState(false);
+  const heading = useScreenHeading(asked ? "Sign out?" : title);
   return (
     <div className={screen.screen}>
       <h1 ref={heading} tabIndex={-1}>
-        {title}.
+        {asked ? "Sign out?" : `${title}.`}
       </h1>
       {asked ? (
         <>

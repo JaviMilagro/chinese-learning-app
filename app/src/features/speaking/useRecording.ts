@@ -44,6 +44,8 @@ export type Trouble =
   | "signedOut"
   // No more can be sent today.
   | "cap"
+  // None can be sent until the owner acts.
+  | "closed"
   // There is no microphone to record with.
   | MicTrouble;
 
@@ -77,8 +79,12 @@ export const BITS_PER_SECOND = 32_000;
 // A recorder may not keep to that rate. It is stopped here, with room for what
 // is still to come before the server's 1,000,000 (docs/contracts/api.md).
 export const FULL_BYTES = 900_000;
-// What a browser can record that the server takes.
-const TYPES = ["audio/webm", "audio/mp4", "audio/ogg"];
+// The one thing recorded, which the server takes: every current browser can,
+// Safari since 18.4.
+const TYPE = "audio/webm;codecs=opus";
+
+export const canRecord = () =>
+  typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(TYPE);
 
 const IDLE: Recording = { phase: "idle" };
 
@@ -183,7 +189,7 @@ export function useRecording({
 
   const ask = useCallback(async (): Promise<boolean> => {
     const media = (navigator as Partial<Navigator>).mediaDevices;
-    if (!media || typeof MediaRecorder === "undefined") {
+    if (!media || !canRecord()) {
       fail("unsupported");
       return false;
     }
@@ -265,6 +271,9 @@ export function useRecording({
           if (error instanceof ApiError && code === "cap_reached") {
             kept.current = null;
             fail("cap", error.resetsAt);
+          } else if (code === "not_available") {
+            kept.current = null;
+            fail("closed");
           } else if (code === "not_signed_in") fail("signedOut");
           else fail(navigator.onLine ? "unsent" : "offline");
         },
@@ -294,13 +303,12 @@ export function useRecording({
       lost();
       return;
     }
-    const type = TYPES.find((one) => MediaRecorder.isTypeSupported(one));
     const parts: Blob[] = [];
     let made: MediaRecorder;
     try {
       made = new MediaRecorder(media, {
         audioBitsPerSecond: BITS_PER_SECOND,
-        ...(type && { mimeType: type }),
+        mimeType: TYPE,
       });
       // In pieces of a second, so that its size is known while it records.
       made.start(1000);

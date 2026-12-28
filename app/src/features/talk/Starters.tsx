@@ -49,6 +49,7 @@ export function Starters({
   held,
   withPinyin,
   onPick,
+  className,
 }: {
   starters: readonly Starter[];
   // Which one stands, counted on and on: the order goes round, and goes on
@@ -59,6 +60,7 @@ export function Starters({
   held: boolean;
   withPinyin: boolean;
   onPick: (question: string) => void;
+  className: string;
 }) {
   const still = useReducedMotion();
   const [typing, setTyping] = useState({ of: at, typed: 1 });
@@ -79,7 +81,7 @@ export function Starters({
   }, [at, typed, still, held, whole, onNext]);
   if (!starter) return null;
   return (
-    <div className={styles.starters}>
+    <div className={`${String(styles.starters)} ${className}`}>
       <span>Or talk about…</span>
       <div className={styles.place}>
         {/* Unseen, each whole: the place is as high as the longest. */}

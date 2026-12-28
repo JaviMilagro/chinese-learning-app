@@ -13,6 +13,8 @@ from anthropic.types import Message
 class Claude:
     def __init__(self, reply: str = "{}") -> None:
         self.sent: list[dict[str, Any]] = []
+        # The requests of one token that only ask whether the model is there (ClaudeClient.check).
+        self.checked: list[dict[str, Any]] = []
         self.reply = reply
         self.stop_reason = "end_turn"
         # The status answered instead of a message.
@@ -21,7 +23,8 @@ class Claude:
     def handle(self, request: httpx2.Request) -> httpx2.Response:
         assert (request.url.host, request.url.path) == ("api.anthropic.com", "/v1/messages")
         assert request.headers["authorization"] == "Bearer an-key"
-        self.sent.append(json.loads(request.content))
+        asked = json.loads(request.content)
+        (self.checked if asked["max_tokens"] == 1 else self.sent).append(asked)
         if self.status != 200:
             error = {"type": "error", "error": {"type": "api_error", "message": "secret detail"}}
             return httpx2.Response(self.status, json=error, headers={"retry-after": "3600"})

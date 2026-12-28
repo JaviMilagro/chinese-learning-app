@@ -39,11 +39,17 @@ export function Feedback({
   const leave = useLeave("/test?tab=speaking");
   const { label, exam } = byId(sent.level);
 
-  const ended = sent.capped && (
-    <p className={styles.quiet}>
-      Today's limit for recordings is used up, so the practice ended early.
-    </p>
-  );
+  const why =
+    sent.capped === "closed"
+      ? "HSK Speaking is not available now"
+      : "Today's limit for HSK Speaking is used up";
+  const early = sent.capped && `${why}, so the practice ended early.`;
+  // Not to be had for the same reason: it is said once, with what it costs.
+  const closedToo =
+    sent.capped === "closed" &&
+    asked.status === "failed" &&
+    (asked.error as { code?: unknown } | null)?.code === "not_available";
+  const ended = early && !closedToo && <p className={styles.quiet}>{early}</p>;
   const title = `${label} Speaking feedback`;
 
   if (asked.status !== "made")
@@ -57,6 +63,7 @@ export function Feedback({
           capped={(opens) =>
             `Today's limit for speaking feedback is used up, so these answers will not be reviewed. Feedback opens again ${opens}.`
           }
+          unavailable={`${closedToo ? String(early) : "The feedback could not be made. It is not available now."} These answers will not be reviewed.`}
           leaveLabel="Back to Test Me"
           onRetry={again}
           onSignIn={signInAgain}

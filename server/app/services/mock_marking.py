@@ -16,8 +16,10 @@ from app.errors import ApiError, Code, ProviderError
 from app.services import chinese
 from app.services.caps import Feature, reserved
 from app.services.claude import ClaudeClient
+from app.services.feedback import disguise
 from app.services.mock_forms import pass_score, read_form
 from app.services.mock_scoring import AI_TYPES, section_score, total_of
+from app.services.profiles import display_name
 from app.services.replies import (
     GRAMMAR_LIST,
     ID_RULE,
@@ -214,7 +216,9 @@ def mark(
             if claude is None:
                 raise ProviderError
             # Before the unit is reserved: a paper that no longer has an item fails here, at no cost.
-            tasks = _tasks(items, waiting)
+            # The learner's name in a sentence is not told to the model (docs/contracts/api.md, rule 6).
+            hidden, restored = disguise(display_name(db, user), list(waiting.values()))
+            tasks = _tasks(items, {item: hidden(answer) for item, answer in waiting.items()})
             with reserved(db, settings, user, Feature.MOCK_MARKING, 1):
                 marked = _ask(claude, row["level"], tasks)
             rows = [
@@ -223,7 +227,7 @@ def mark(
                     "user_id": str(user),
                     "item_id": item,
                     "answer_text": answer,
-                    "feedback": feedback(items[item], answer, marked[item]),
+                    "feedback": restored(feedback(items[item], answer, marked[item])),
                 }
                 for item, answer in waiting.items()
             ]

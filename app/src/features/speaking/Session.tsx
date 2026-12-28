@@ -17,8 +17,8 @@ import styles from "./speaking.module.css";
 import { HeldContext, StepsContext } from "./steps";
 import { once } from "../../lib/once";
 import { useAskBeforeLeaving } from "./useAskBeforeLeaving";
-import type { Answer } from "./useAnswers";
-import type { Send } from "./useRecording";
+import type { Answer, Early } from "./useAnswers";
+import { canRecord, type Send } from "./useRecording";
 
 const HUB = "/test?tab=speaking";
 
@@ -27,8 +27,8 @@ export interface Attempt {
   level: number;
   setId: string;
   answers: Answer[];
-  // The day's limit ended the practice.
-  capped: boolean;
+  // The practice ended early, and why.
+  capped: Early;
 }
 
 export function Session({
@@ -44,14 +44,16 @@ export function Session({
   // 0 before the learner begins.
   const [part, setPart] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
-  const [ended, setEnded] = useState<{ capped: boolean }>();
+  const [ended, setEnded] = useState<{ capped: Early }>();
+  // Said before the learner begins, not after the first answer.
+  const [able] = useState(canRecord);
   const leave = useLeave(HUB);
   const leaving = useAskBeforeLeaving(part > 0 && !ended, HUB);
   const { label, exam } = byId(set.level);
   const names = exam.speaking?.parts.map((one) => one.name) ?? [];
   const title = `${label} Speaking`;
 
-  const done = (given: Answer[], capped = false) => {
+  const done = (given: Answer[], capped: Early = false) => {
     const all = [...answers, ...given];
     setAnswers(all);
     if (!capped && part < 3) {
@@ -71,11 +73,21 @@ export function Session({
   if (!part || ended)
     return (
       <Frame title={title} onBack={leave}>
-        {ended ? (
+        {!able ? (
+          <>
+            <Notice className={styles.notice}>
+              This browser cannot record for HSK Speaking. On an iPhone or iPad,
+              update to iOS 18.4 or later. Elsewhere, try another browser.
+            </Notice>
+            <Button onClick={once(leave)}>Back to Test Me</Button>
+          </>
+        ) : ended ? (
           <Notice className={styles.notice}>
-            {ended.capped
-              ? "Today's limit for recordings is used up, and no answer was recorded."
-              : "No answer was recorded, so there is nothing to give feedback on."}
+            {ended.capped === "closed"
+              ? "HSK Speaking is not available now, and no answer was recorded."
+              : ended.capped
+                ? "Today's limit for HSK Speaking is used up, and no answer was recorded."
+                : "No answer was recorded, so there is nothing to give feedback on."}
           </Notice>
         ) : (
           <>

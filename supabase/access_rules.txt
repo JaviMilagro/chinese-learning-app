@@ -19,6 +19,8 @@ constraint on ai_usage "ai_usage_feature_check" | CHECK ((feature = ANY (ARRAY['
 constraint on ai_usage "ai_usage_pkey" | PRIMARY KEY (user_id, feature, used_on)
 constraint on ai_usage "ai_usage_units_check" | CHECK ((units >= 0))
 constraint on ai_usage "ai_usage_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+constraint on ai_usage_app "ai_usage_app_pkey" | PRIMARY KEY (feature, used_on)
+constraint on ai_usage_app "ai_usage_app_units_check" | CHECK ((units >= 0))
 constraint on profiles "profiles_check" | CHECK ((hsk_level <= highest_unlocked_level))
 constraint on profiles "profiles_check1" | CHECK (((NOT onboarded) OR ((hsk_level IS NOT NULL) AND (highest_unlocked_level IS NOT NULL))))
 constraint on profiles "profiles_display_name_check" | CHECK (((display_name = btrim(display_name)) AND ((char_length(display_name) >= 1) AND (char_length(display_name) <= 40))))
@@ -81,15 +83,16 @@ constraint on writing_submissions "writing_submissions_test_result_id_fkey" | FO
 constraint on writing_submissions "writing_submissions_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
 function access_report() | definer, search_path="", body d30f3ded9c777c3d4c76297fb78054b5
 function add_talk_conversation(p_session uuid, p_conversation text, p_seconds integer, p_day date) | invoker, search_path="", body e73b59abc43379f2dc681ee6d6c46897
-function book_talk_overrun(p_user uuid, p_units integer, p_day date) | invoker, search_path="", body 04cf880fd70a8daeb05f6e083595829a
+function book_talk_overrun(p_user uuid, p_units integer, p_day date) | invoker, search_path="", body 1491fec222c3fd76c698a2b965db605a
 function complete_onboarding(p_level smallint) | definer, search_path="", body 643c0d1e6e3631ad8ea9f99e60a7593d
 function content_max_level() | invoker, search_path="", body 85c236dc79192fa338473cd75efc0e62
+function limit_rows_of_user() | definer, search_path="", body 775701a06f1420db25249fc33c8d9ca5
 function note_talk_call(p_session uuid, p_conversation text, p_seconds integer, p_deleted boolean) | invoker, search_path="", body 7c2bf8db1e77bdcf64f2bf2a34ebca72
 function purge_expired_talks() | definer, search_path="", body 0382263df227241be344ee9f70aa1b07
 function purge_job() | definer, search_path="", body 5bfc6870ebfa4738112bfbc18734647e
 function put_reviews(p_items jsonb) | definer, search_path="", body 1d665fb43ae701ba1b8784eca9890769
-function reserve_ai(p_user uuid, p_feature text, p_units integer, p_cap integer) | invoker, search_path="", body 37f061de99b9c1aa707eeb536f61d1b2
-function return_ai(p_user uuid, p_feature text, p_units integer, p_day date) | invoker, search_path="", body f5a169fe6a67dc099e014230e6914627
+function reserve_ai(p_user uuid, p_feature text, p_units integer, p_cap integer, p_app_cap integer) | invoker, search_path="", body 3034733322bf64f676bda26499aa9bbb
+function return_ai(p_user uuid, p_feature text, p_units integer, p_day date) | invoker, search_path="", body 9cb2837079e19051eeb2561668ec8a1f
 function save_items(p_kind text, p_source text, p_items jsonb) | definer, search_path="", body f15b405393dcc8c9f87f7e5d0e07a499
 function set_level(p_level smallint) | definer, search_path="", body f933d02ae45cbc26d108e6bdef590c7a
 function unlock_next_level() | definer, search_path="", body 3c202a30f9437b5a8fdfad94b58a4c39
@@ -103,10 +106,16 @@ policy on test_results "own quiz results: create" | PERMISSIVE INSERT to authent
 policy on test_results "own results: read" | PERMISSIVE SELECT to authenticated using (user_id = ( SELECT auth.uid() AS uid)) check -
 policy on writing_submissions "own submissions: read" | PERMISSIVE SELECT to authenticated using (user_id = ( SELECT auth.uid() AS uid)) check -
 table ai_usage | row security on, rows of a user by user_id
+table ai_usage_app | row security on, rows of a user by nothing
 table profiles | row security on, rows of a user by id
 table retest_items | row security on, rows of a user by user_id
 table review_items | row security on, rows of a user by user_id
 table talk_sessions | row security on, rows of a user by user_id
 table test_results | row security on, rows of a user by user_id
 table writing_submissions | row security on, rows of a user by user_id
+trigger on retest_items "row_limit" | enabled O, CREATE TRIGGER row_limit AFTER INSERT ON public.retest_items REFERENCING NEW TABLE AS added FOR EACH STATEMENT EXECUTE FUNCTION public.limit_rows_of_user('5000')
+trigger on review_items "row_limit" | enabled O, CREATE TRIGGER row_limit AFTER INSERT ON public.review_items REFERENCING NEW TABLE AS added FOR EACH STATEMENT EXECUTE FUNCTION public.limit_rows_of_user('5000')
+trigger on talk_sessions "row_limit" | enabled O, CREATE TRIGGER row_limit AFTER INSERT ON public.talk_sessions REFERENCING NEW TABLE AS added FOR EACH STATEMENT EXECUTE FUNCTION public.limit_rows_of_user('200')
+trigger on test_results "row_limit" | enabled O, CREATE TRIGGER row_limit AFTER INSERT ON public.test_results REFERENCING NEW TABLE AS added FOR EACH STATEMENT EXECUTE FUNCTION public.limit_rows_of_user('5000')
 trigger on test_results "unlock_next_level" | enabled O, CREATE TRIGGER unlock_next_level AFTER INSERT OR UPDATE ON public.test_results FOR EACH ROW WHEN (((new.mode = 'mock'::text) AND (new.length = 'full'::text) AND (new.status = 'final'::text) AND new.passed)) EXECUTE FUNCTION public.unlock_next_level()
+trigger on writing_submissions "row_limit" | enabled O, CREATE TRIGGER row_limit AFTER INSERT ON public.writing_submissions REFERENCING NEW TABLE AS added FOR EACH STATEMENT EXECUTE FUNCTION public.limit_rows_of_user('5000')

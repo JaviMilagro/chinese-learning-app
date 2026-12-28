@@ -158,8 +158,30 @@ test("skipped and unsent answers do not stop it; nothing gives no feedback", asy
 });
 
 test.each([
+  ["has no recorder", undefined],
+  ["records no WebM, as Safari before 18.4", { isTypeSupported: () => false }],
+])(
+  "a browser that %s is told so before it starts, with a way back",
+  async (_, recorder) => {
+    vi.stubGlobal("MediaRecorder", recorder);
+    open();
+    expect(
+      says(
+        "This browser cannot record for HSK Speaking. On an iPhone or iPad, update to iOS 18.4 or later. Elsewhere, try another browser.",
+      ),
+    ).toBe(true);
+    expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
+    expect(media.played).toEqual([]);
+    // The button under the words, beside the header's arrow.
+    fireEvent.click(screen.getByText("Back to Test Me"));
+    await wait(0.1);
+    expect(says("Left")).toBe(true);
+  },
+);
+
+test.each([
   [1, "Feedback on 1"],
-  [0, "Today's limit for recordings is used up, and no answer was recorded."],
+  [0, "Today's limit for HSK Speaking is used up, and no answer was recorded."],
 ])(
   "the day's limit after %i answers ends the practice with them",
   async (before, then) => {
@@ -495,4 +517,17 @@ test("a reply that comes after Cancel changes nothing", async () => {
   });
   expect(says(NOT_SENT)).toBe(true);
   expect(says("Answer sent")).toBe(false);
+});
+
+test("closed before the first answer, it says so", async () => {
+  const send = answers();
+  send.mockRejectedValue(new ApiError("not_available"));
+  const feedback = open(send);
+  await press("Start");
+  await say(media);
+  await press("Finish practice");
+  expect(
+    says("HSK Speaking is not available now, and no answer was recorded."),
+  ).toBe(true);
+  expect(feedback).not.toHaveBeenCalled();
 });

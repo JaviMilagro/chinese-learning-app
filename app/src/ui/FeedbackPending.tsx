@@ -61,6 +61,7 @@ export function FeedbackPending({
   waiting,
   kept,
   capped,
+  unavailable,
   before = "",
   leaveLabel,
   onRetry,
@@ -75,6 +76,9 @@ export function FeedbackPending({
   // The words for a day's limit that the request is refused for, where it can
   // be. `opens` reads "at 08:00", or "later".
   capped?: (opens: string) => string;
+  // In place of the words for "not available now", where asking later is not
+  // possible: the way back is then the one thing left.
+  unavailable?: string | undefined;
   // Opens the message of a failure: what else happened and is not yet said.
   before?: string;
   leaveLabel: string;
@@ -100,10 +104,14 @@ export function FeedbackPending({
   };
   const limit = code === "cap_reached" ? capped : undefined;
   const signedOut = code === "not_signed_in";
-  const retried = !limit && !signedOut;
+  const closed = code === "not_available";
+  const retried = !limit && !signedOut && !closed;
   let why = navigator.onLine
     ? `The feedback could not be made. ${kept} still here.`
     : `You are offline. ${kept} still here: try again when you are connected again.`;
+  if (closed)
+    why =
+      unavailable ?? "The feedback could not be made. It is not available now.";
   if (signedOut) why = "Please sign in again. Your feedback was not made.";
   if (limit)
     why = limit(
@@ -118,7 +126,10 @@ export function FeedbackPending({
       {retried && <Button onClick={once(onRetry)}>Try again</Button>}
       {signedOut && <Button onClick={once(onSignIn)}>Sign in again</Button>}
       {!retried && (
-        <Button variant="ghost" onClick={once(onLeave)}>
+        <Button
+          variant={closed && unavailable ? "primary" : "ghost"}
+          onClick={once(onLeave)}
+        >
           {leaveLabel}
         </Button>
       )}

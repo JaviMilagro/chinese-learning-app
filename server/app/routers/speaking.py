@@ -3,39 +3,49 @@
 The recording is the body itself, held in memory and nowhere else: a multipart upload would be spooled to disk.
 """
 
-from typing import Annotated, NamedTuple
+from typing import Annotated
 
+import anyio
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from pydantic import BaseModel, Field
 from starlette.requests import ClientDisconnect
 
 from app.auth import UserId
-from app.errors import ApiError, Code, ProviderError
+from app.errors import ApiError, Code, NotAvailable, ProviderError
+from app.services import audio as recordings
 from app.services import speaking_feedback
-from app.services.caps import Feature, reserved
+from app.services.caps import Feature, check_app_room, reserved
 from app.services.claude import Claude
 from app.services.elevenlabs import Scribe
 from app.services.speaking import uncertain
 from app.services.supabase import Database
 from app.settings import AppSettings
 
-router = APIRouter()
+
+def opened(user: UserId, settings: AppSettings) -> None:
+    """While HSK Speaking is closed, its routes are too: before a byte of the body is read."""
+    if not settings.speaking_open:
+        raise NotAvailable
+
+
+router = APIRouter(dependencies=[Depends(opened)])
 
 # The longest answer, 90 s at the 32,000 bits a second the app records at, is about 360,000 bytes.
 RECORDING_BYTES = 1_000_000
-# What a browser's recorder makes.
-RECORDING_TYPES = ("audio/webm", "audio/mp4", "audio/ogg")
+# The longest answer a part asks for is 90 s (docs/test-me-speaking.md), with a little room for a recorder that stops
+# late. The transcription is paid by the second.
+RECORDING_SECONDS = 95
+# What the app records, in every browser that can.
+RECORDING_TYPE = "audio/webm"
+# The most recordings measured at once. Each is measured on a thread, so that no other request waits for it.
+MEASURING = anyio.CapacityLimiter(2)
 
 
-class Recording(NamedTuple):
-    audio: bytes
-    media_type: str
-
-
-async def recording(request: Request) -> Recording:
-    """The body, read no further than the limit, so that a big one is never held whole."""
+async def recording(request: Request) -> bytes:
+    """The server's own file of what the body holds. The body is read no further than the limit, so that a big one is
+    never held whole."""
     media_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
-    if media_type not in RECORDING_TYPES:
+    if media_type != RECORDING_TYPE:
         raise ApiError(Code.INVALID)
     audio = bytearray()
     try:
@@ -46,9 +56,13 @@ async def recording(request: Request) -> Recording:
     except ClientDisconnect:
         # The line was lost in the middle of sending: nothing went wrong here, and nobody reads the answer.
         raise ApiError(Code.INVALID) from None
-    if not audio:
+    try:
+        length, remade = await anyio.to_thread.run_sync(recordings.remade, bytes(audio), limiter=MEASURING)
+    except ValueError:
+        raise ApiError(Code.INVALID) from None
+    if length > RECORDING_SECONDS:
         raise ApiError(Code.INVALID)
-    return Recording(bytes(audio), media_type)
+    return remade
 
 
 class Transcription(BaseModel):
@@ -63,25 +77,27 @@ class Transcription(BaseModel):
     openapi_extra={
         "requestBody": {
             "required": True,
-            "content": {
-                media_type: {"schema": {"type": "string", "contentMediaType": "application/octet-stream"}}
-                for media_type in RECORDING_TYPES
-            },
+            "content": {RECORDING_TYPE: {"schema": {"type": "string", "contentMediaType": "application/octet-stream"}}},
         }
     },
 )
 def transcribe(
-    body: Annotated[Recording, Depends(recording)],
+    audio: Annotated[bytes, Depends(recording)],
     user: UserId,
     db: Database,
     settings: AppSettings,
     scribe: Scribe,
+    claude: Claude,
     afterwards: BackgroundTasks,
 ) -> Transcription:
     if scribe is None:
         raise ProviderError
+    # An answer is worth paying for only if its feedback can be made, today and at all.
+    check_app_room(db, settings, Feature.SPEAKING_FEEDBACK)
+    if claude is not None:
+        claude.check()
     with reserved(db, settings, user, Feature.SPEAKING_TRANSCRIPTS, 1):
-        heard = scribe.transcribe(body.audio, body.media_type)
+        heard = scribe.transcribe(audio)
     # After the reply, so that the learner does not wait for it.
     afterwards.add_task(scribe.forget, heard.transcription_id)
     # The database and the model take no NUL character, and the app sends this text back for feedback.

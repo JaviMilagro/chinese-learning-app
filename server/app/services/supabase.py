@@ -10,7 +10,7 @@ from uuid import UUID
 import httpx2
 from fastapi import Depends, Request
 
-from app.errors import ProviderError
+from app.errors import ApiError, Code, ProviderError
 from app.settings import auth_url
 
 
@@ -40,6 +40,10 @@ class Supabase:
             params={"on_conflict": on_conflict},
             headers={"Prefer": "resolution=ignore-duplicates,return=representation"},
         )
+        # The limit of rows per learner: asking again would fail the same way, so the app must not.
+        body = _json_object(response)
+        if response.status_code == 400 and body and body.get("message") == "row_limit":
+            raise ApiError(Code.INVALID)
         response.raise_for_status()
         added: list[dict[str, Any]] = response.json()
         return added

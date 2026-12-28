@@ -7,6 +7,7 @@ from typing import Any
 from uuid import UUID
 
 import httpx2
+import psycopg
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -14,14 +15,18 @@ from fastapi.testclient import TestClient
 from app.auth import signed_in
 from app.errors import ApiError
 from app.main import create_app
-from app.routers.speaking import RECORDING_BYTES, recording
+from app.routers.speaking import MEASURING, RECORDING_BYTES, recording
+from app.services import audio as recordings
+from app.services.claude import ClaudeClient
 from app.services.elevenlabs import ElevenLabs
 from app.services.supabase import Supabase
 from app.settings import Settings
+from tests.audio import webm
+from tests.claude import Claude
 from tests.conftest import KEY, URL
 from tests.test_caps import data_api, learner, today, usage
 
-AUDIO = b"not really a recording"
+AUDIO = webm(1.0)
 SAID = "我喜欢喝茶"
 KEPT = "transcript-7f3a"
 
@@ -67,7 +72,9 @@ def user(address: str) -> UUID:
 
 @pytest.fixture
 def api(app: FastAPI, client: TestClient, address: str, scribe: Scribe, user: UUID) -> TestClient:
-    app.state.settings = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, cap_speaking_transcripts=2)
+    app.state.settings = Settings(
+        _env_file=None, supabase_url=URL, supabase_secret_key=KEY, speaking_open=True, cap_speaking_transcripts=2
+    )
     app.state.supabase = Supabase(URL, KEY, data_api(address))
     app.state.scribe = ElevenLabs("el-key", "", httpx2.MockTransport(scribe.handle))
     app.dependency_overrides[signed_in] = lambda: user
@@ -100,9 +107,59 @@ def test_a_recording_becomes_text(api: TestClient, scribe: Scribe, address: str,
     }
     for name, value in fields.items():
         assert f'name="{name}"\r\n\r\n{value}\r\n'.encode() in request.content
-    assert b'filename="answer.webm"\r\nContent-Type: audio/webm\r\n\r\n' + AUDIO in request.content
+    assert (
+        b'filename="answer.webm"\r\nContent-Type: audio/webm\r\n\r\n' + recordings.remade(AUDIO)[1] in request.content
+    )
+    # What was sent up is not what goes on.
+    assert AUDIO not in request.content
     # Longer than the other calls: a recording of 90 s takes its time.
     assert request.extensions["timeout"]["read"] == 90
+
+
+@pytest.mark.parametrize(
+    "spent, status, expected",
+    [(1, 200, (429, "cap_reached")), (0, 401, (503, "not_available"))],
+    ids=["no-feedback-left-today", "model-not-available"],
+)
+def test_a_recording_that_could_not_be_reviewed_is_not_paid_for(
+    app: FastAPI,
+    api: TestClient,
+    scribe: Scribe,
+    address: str,
+    user: UUID,
+    spent: int,
+    status: int,
+    expected: tuple[int, str],
+) -> None:
+    app.state.settings = app.state.settings.model_copy(update={"app_cap_speaking_feedback": 1})
+    claude = Claude()
+    claude.status = status
+    app.state.claude = ClaudeClient("an-key", httpx2.MockTransport(claude.handle))
+    with psycopg.connect(address) as admin:
+        admin.execute("delete from public.ai_usage_app")
+        admin.execute(
+            "insert into public.ai_usage_app (used_on, feature, units)"
+            " values ((now() at time zone 'utc')::date,'speaking_feedback',%s)",
+            (spent,),
+        )
+    response = send(api)
+    assert (response.status_code, response.json()["error"]["code"]) == expected
+    assert (scribe.sent, used(address, user)) == ([], 0)
+
+
+def test_a_recording_is_measured_beside_the_other_requests(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    measured: list[int] = []
+
+    def remade(audio: bytes) -> tuple[float, bytes]:
+        # On the event loop, where every other request would wait, a loop is running.
+        with pytest.raises(RuntimeError):
+            asyncio.get_running_loop()
+        measured.append(MEASURING.borrowed_tokens)
+        return 1.0, b""
+
+    monkeypatch.setattr(recordings, "remade", remade)
+    assert send(api).status_code == 200
+    assert measured == [1] and MEASURING.total_tokens == 2
 
 
 def test_the_transcript_is_asked_to_be_deleted(api: TestClient, scribe: Scribe) -> None:
@@ -179,9 +236,9 @@ def test_unsure_words_that_stand_together_are_one(api: TestClient, scribe: Scrib
     assert send(api).json() == {"text": "我把雨伞", "uncertain": ["我", "雨伞", "放", "吗"]}
 
 
-@pytest.mark.parametrize("media_type", ["audio/mp4", "AUDIO/OGG; codecs=opus", "audio/ogg ; codecs=opus"])
+@pytest.mark.parametrize("media_type", ["audio/webm", "AUDIO/WEBM; codecs=opus", "audio/webm ; codecs=opus"])
 def test_what_a_recorder_makes_is_taken(api: TestClient, media_type: str) -> None:
-    assert send(api, media_type=media_type).status_code == 200
+    assert send(api, AUDIO, media_type).status_code == 200
 
 
 @pytest.mark.parametrize(
@@ -190,6 +247,8 @@ def test_what_a_recorder_makes_is_taken(api: TestClient, media_type: str) -> Non
         (AUDIO, "application/json"),
         (AUDIO, "multipart/form-data; boundary=x"),
         (AUDIO, ""),
+        (AUDIO, "audio/mp4"),
+        (AUDIO, "audio/ogg"),
         (b"", "audio/webm"),
         (bytes(RECORDING_BYTES + 1), "audio/webm"),
     ],
@@ -204,7 +263,9 @@ def test_what_is_no_recording_is_refused_unpaid(
 
 
 def test_a_recording_at_the_limit_is_taken(api: TestClient) -> None:
-    assert send(api, bytes(RECORDING_BYTES)).status_code == 200
+    audio = webm(90, size=RECORDING_BYTES)
+    assert len(audio) == RECORDING_BYTES
+    assert send(api, audio).status_code == 200
 
 
 def test_a_body_over_the_limit_is_not_read_to_its_end() -> None:
@@ -279,7 +340,7 @@ def test_a_failure_keeps_the_unit_only_if_it_may_have_cost(
 def test_nothing_said_or_recorded_is_logged(api: TestClient, caplog: pytest.LogCaptureFixture) -> None:
     with caplog.at_level(logging.DEBUG):
         assert send(api).status_code == 200
-    assert SAID not in caplog.text and AUDIO.decode() not in caplog.text
+    assert SAID not in caplog.text and AUDIO.decode("latin-1") not in caplog.text
 
 
 def test_a_stranger_is_refused(app: FastAPI, api: TestClient, scribe: Scribe) -> None:
@@ -337,6 +398,30 @@ def test_the_deletion_is_asked_after_the_reply(app: FastAPI, api: TestClient, sc
 
     assert send(TestClient(watched)).status_code == 200
     assert happened == ["replied", "deleted"]
+
+
+@pytest.mark.parametrize(
+    "path, sent",
+    [
+        ("transcribe", {"content": AUDIO, "headers": {"content-type": "audio/webm"}}),
+        ("feedback", {"json": {"level": 3, "setId": "hsk3-1", "answers": []}}),
+    ],
+)
+def test_while_the_section_is_closed_its_routes_are_too(
+    app: FastAPI, api: TestClient, scribe: Scribe, address: str, user: UUID, path: str, sent: dict[str, Any]
+) -> None:
+    app.state.settings = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY)
+    response = api.post(f"/speaking/{path}", **sent)
+    assert (response.status_code, response.json()["error"]["code"]) == (503, "not_available")
+    assert (scribe.sent, used(address, user)) == ([], 0)
+
+
+def test_a_recording_longer_than_the_longest_answer_is_refused_unpaid(
+    api: TestClient, scribe: Scribe, address: str, user: UUID
+) -> None:
+    response = send(api, webm(96))
+    assert (response.status_code, response.json()["error"]["code"]) == (422, "invalid")
+    assert (scribe.sent, used(address, user)) == ([], 0)
 
 
 def test_a_transcript_deleted_with_a_204_is_no_failure(

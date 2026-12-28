@@ -65,7 +65,8 @@ function fakeMicrophone() {
   let tracks: Track[] = [];
 
   class FakeRecorder {
-    static isTypeSupported = (type: string) => type === "audio/webm";
+    static isTypeSupported = (type: string) =>
+      type === "audio/webm;codecs=opus";
     state = "inactive";
     mimeType: string;
     ondataavailable: ((event: { data: Blob }) => void) | null = null;

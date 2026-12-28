@@ -234,14 +234,22 @@ def test_at_the_cap_the_talk_is_still_finished_and_a_later_day_gives_it(
     assert finish(api, session).json()["feedback"]["durationSeconds"] == 30
 
 
-@pytest.mark.parametrize("status", [401, 429, 500, 529])
+@pytest.mark.parametrize(
+    "status, told",
+    [
+        (401, "not_available"),
+        (429, "provider_unavailable"),
+        (500, "provider_unavailable"),
+        (529, "provider_unavailable"),
+    ],
+)
 def test_a_model_not_reached_costs_nothing_and_is_tried_again(
-    api: TestClient, address: str, voice: Voice, user: UUID, claude: Claude, status: int
+    api: TestClient, address: str, voice: Voice, user: UUID, claude: Claude, status: int, told: str
 ) -> None:
-    claude.status = status
     session = talk(api)
+    claude.status = status
     voice.held["conv_1"] = ("done", 30)
-    assert code(finish(api, session)) == (503, "provider_unavailable")
+    assert code(finish(api, session)) == (503, told)
     assert spent(address, user) == 0 and stored(address, session) is None
     claude.status = 200
     assert finish(api, session).json()["feedback"]["takeaway"] == "You kept the chat going."
@@ -304,6 +312,7 @@ def test_without_the_model_key_the_talk_is_settled_and_asked_again(
     app.state.claude = None
     assert finish(api, session).json() == made and made["feedback"]
     # A talk too short needs no model.
+    voice.held["conv_2"] = ("done", 3)
     assert finish(api, talk(api), spoken=0).json() == {"feedback": None, "reason": "too_short"}
 
 
@@ -815,3 +824,15 @@ def test_a_form_the_agent_alone_said_comes_back_and_who_speaks_is_left(
     assert made["takeaway"] == "Hi Smith."
     sent = json.loads(claude.sent[0]["messages"][0]["content"])["turns"]
     assert [turn["speaker"] for turn in sent] == ["agent", "user", "user"]
+
+
+def test_the_words_that_were_hard_count_towards_what_is_sent(api: TestClient, voice: Voice, claude: Claude) -> None:
+    session = talk(api)
+    voice.held["conv_1"] = ("done", 30)
+    said = [{"speaker": "user", "zh": f"{number:03}" + "好" * 497} for number in range(60)]
+    signals = {"usedHelp": ["好" * 100] * 20}
+    payload = {"conversationId": None, "turns": said, "signals": signals}
+    assert api.post(f"/talk/sessions/{session}/finish", json=payload).status_code == 200
+    data = json.loads(claude.sent[0]["messages"][0]["content"])
+    characters = sum(len(turn["zh"]) for turn in data["turns"]) + sum(map(len, data["usedHelp"]))
+    assert characters == coaching.SAID_LIMIT

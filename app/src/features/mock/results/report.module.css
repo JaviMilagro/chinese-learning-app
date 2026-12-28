@@ -56,6 +56,13 @@ section.summary {
   overflow-wrap: anywhere;
 }
 
+/* Read out and not seen, in the room it had. */
+.silent {
+  /* Not by its colour, which a forced-colours theme replaces. */
+  opacity: 0;
+  user-select: none;
+}
+
 .unseen {
   composes: unseen from "../../../ui/shared.module.css";
 }
