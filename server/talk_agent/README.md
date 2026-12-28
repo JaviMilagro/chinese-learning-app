@@ -113,4 +113,9 @@ and without `voices_read` it cannot list the voices; nothing in the app needs ei
   now watches what arrives (`app/src/features/talk/link.ts`): in a try on 28 Dec 2026 (made in the browser, not on a
   real network) a 6 s drop went on, and a cut was said to be lost at about 11 s and ended the talk at about 20 s.
   ElevenLabs ends the call, and its charge, by itself.
+- **The ping** in a talk of 42 s (28 Dec 2026, in the browser with a silent microphone, 16 credits): connecting at 0 s,
+  first message (`conversation_initiation_metadata`) at 1.45 s, her audio at 1.58 s, her line's text at 1.63 s, first
+  `ping` at 3.16 s, her line over at 6.03 s. Then a `ping` every 1.70 s (at most 1.71 s apart), through 30 s muted
+  (7.0 s to 37.0 s) and after. Not seen: whether they start before a first line that is slow to come, so the app counts
+  silence only from the first `ping`.
 - **HSK Speaking** kept each mistake as said (不 for 没, 个 for 本, a missing 得), and the feedback found them all.

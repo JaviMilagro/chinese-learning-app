@@ -38,7 +38,7 @@ import {
   type Line,
   type Starter,
 } from "./topics";
-import { splitLine } from "./splitLine";
+import { splitTurn } from "./splitLine";
 import { usePinyin } from "./usePinyin";
 import { useNoNetwork } from "./useNoNetwork";
 import { useElapsed } from "./useElapsed";
@@ -264,8 +264,8 @@ function Talk({
           className={styles.turns}
         >
           {turns.map((turn) => {
-            const line =
-              turn.speaker === "agent" ? splitLine(turn.zh) : { zh: turn.zh };
+            const line = splitTurn(turn);
+            const reading = pinyin.of(turn);
             return (
               <Fragment key={turn.id}>
                 <li className={styles.turn} data-speaker={turn.speaker}>
@@ -273,9 +273,9 @@ function Talk({
                     {turn.speaker === "agent" ? "小雅: " : "You: "}
                   </span>
                   <span lang="zh-CN">{line.zh}</span>
-                  {pinyin.of(turn.zh) && (
+                  {reading && (
                     <span lang="zh-Latn" className={styles.pinyin}>
-                      {pinyin.of(turn.zh)}
+                      {reading}
                     </span>
                   )}
                   {line.english && (

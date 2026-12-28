@@ -1,15 +1,17 @@
 // Whether the call still reaches 小雅 (docs/talk-to-me.md §8). ElevenLabs sends
 // a "ping" (client_events in server/talk_agent/agent.json) every 1.7 s or so, so
 // what stops arriving tells a cut that neither the browser nor LiveKit has
-// noticed yet. Seen in a quiet talk of 30 s, from her first line on (27 Dec
-// 2026); not looked at while muted or before her first words.
+// noticed yet. In a real talk (28 Dec 2026) one came every 1.7 s, muted or not.
+// Her first line came too soon there to tell whether they start before a slow
+// one, so the silence counts only once a ping has been heard.
 
 // "away": nothing gets through, for the moment. "lost": not for a while.
 export type Link = "here" | "away" | "lost";
 
 // What of LiveKit's room is listened to.
 export interface Room {
-  on: (event: string, heard: (why?: number) => void) => void;
+  // With the reason of a "disconnected", and the bytes of a "dataReceived".
+  on: (event: string, heard: (given?: number | Uint8Array) => void) => void;
 }
 
 // Without a word from the service: as good as cut.
@@ -27,8 +29,8 @@ export function watchLink(
   let lost: number | undefined;
   let end: number | undefined;
   let down = false;
-  // Whether the service has been heard at all: only then does its silence count.
-  let heard = false;
+  // Whether its ping has been heard at all: only then does its silence count.
+  let pinged = false;
   let stopped = false;
   const clear = () => {
     window.clearTimeout(hush);
@@ -48,7 +50,7 @@ export function watchLink(
   const here = () => {
     if (stopped) return;
     clear();
-    if (heard)
+    if (pinged)
       hush = window.setTimeout(() => {
         away(HUSH_MS);
       }, HUSH_MS);
@@ -61,12 +63,12 @@ export function watchLink(
   };
   // A network is not yet the service: where it can be heard, it is waited for.
   const online = () => {
-    if (!heard) here();
+    if (!pinged) here();
   };
   addEventListener("offline", offline);
   addEventListener("online", online);
-  room?.on("dataReceived", () => {
-    heard = true;
+  room?.on("dataReceived", (data) => {
+    pinged ||= new TextDecoder().decode(data as Uint8Array).includes('"ping"');
     here();
   });
   room?.on("reconnecting", offline);

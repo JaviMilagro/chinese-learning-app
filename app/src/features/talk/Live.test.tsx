@@ -924,6 +924,28 @@ test.each([
   expect(api.pinyinOf).not.toHaveBeenCalled();
 });
 
+test("the opener with a sentence after it is read whole, not as the opener", async () => {
+  const { hanzi } = await openerOf(2);
+  answered();
+  await open();
+  await says("Listening to you");
+  turn("agent", `${hanzi}(Hi!) 你呢？(You?)`);
+  await vi.waitFor(() => {
+    expect(readings()).toEqual([`读 ${hanzi}你呢？`]);
+  });
+});
+
+test("what the learner says is shown and read as said, brackets and all", async () => {
+  answered();
+  await open();
+  await says("Listening to you");
+  turn("user", "好(sounds good)");
+  await vi.waitFor(() => {
+    expect(readings()).toEqual(["读 好(sounds good)"]);
+  });
+  expect(screen.getByText("好(sounds good)")).toBeDefined();
+});
+
 test("turned off it shows none, asks for none, and stays off", async () => {
   answered();
   await open();

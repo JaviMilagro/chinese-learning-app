@@ -158,7 +158,7 @@ export async function startCall(
   };
   const room = made?.getRoom?.();
   room?.on("disconnected", (why) => {
-    closed = why;
+    closed = why as number | undefined;
   });
   const hangUp = () => {
     unwatch();

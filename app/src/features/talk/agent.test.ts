@@ -285,9 +285,9 @@ test("a taken starter is sent as the prompt names it, and is no turn", async () 
 // The link's rules are those of docs/talk-to-me.md §8, "Connection lost".
 // A call in a room that says what the test tells it to.
 async function inLivekit(session: object = {}) {
-  const heard = new Map<string, () => void>();
+  const heard = new Map<string, (data: Uint8Array) => void>();
   const room = {
-    on: (event: string, listener: () => void) => {
+    on: (event: string, listener: (data: Uint8Array) => void) => {
       heard.set(event, listener);
     },
   };
@@ -309,7 +309,9 @@ async function inLivekit(session: object = {}) {
     },
     on,
   );
-  const hear = (event: string) => heard.get(event)?.();
+  // A "dataReceived" is the service's ping, unless said to be another message.
+  const hear = (event: string, type = "ping") =>
+    heard.get(event)?.(new TextEncoder().encode(JSON.stringify({ type })));
   const told = () => on.link.mock.calls.map(([link]) => link as string);
   return { on, hear, told, handle };
 }
@@ -367,8 +369,10 @@ test("a network back is not the service back, but a room back is", async () => {
   expect(on.ended.mock.calls).toEqual([[true]]);
 });
 
-test("of a service never heard, only the browser and the room are believed", async () => {
-  const { on, told } = await inLivekit();
+test("before its first ping, only the browser and the room are believed", async () => {
+  const { on, hear, told } = await inLivekit();
+  hear("dataReceived", "conversation_initiation_metadata");
+  hear("dataReceived", "agent_response");
   await wait(60);
   dispatchEvent(new Event("offline"));
   dispatchEvent(new Event("online"));
@@ -411,6 +415,8 @@ test("a call hung up while its link is away tells and ends nothing", async () =>
   const { on, hear, told, handle } = await inLivekit();
   hear("reconnecting");
   await handle.hangUp();
+  // What the room still brings is heard no more.
+  hear("dataReceived");
   await wait(30);
   expect(told()).toEqual(["away"]);
   expect(on.ended).not.toHaveBeenCalled();
