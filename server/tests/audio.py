@@ -32,3 +32,34 @@ def webm(seconds: float = 1.0, size: int = 0, extra: bytes = b"", codec: bytes =
         return b"".join(out)
 
     return made(size - len(made(0)) if size else 0)
+
+
+# Segment, Tracks, TrackEntry, Cluster.
+PARENTS = {0x18538067, 0x1654AE6B, 0xAE, 0x1F43B675}
+
+
+def walk(data: bytes) -> list[tuple[int, bytes]]:
+    """Every element of a file that declares all its sizes, followed to the letter of them, as a decoder would: the
+    number and the body of each that holds no others. Fails where a child does not end with its parent."""
+    found: list[tuple[int, bytes]] = []
+    at = 0
+    while at < len(data):
+        head = at + 9 - data[at].bit_length()
+        identity = int.from_bytes(data[at:head], "big")
+        start = head + 9 - data[head].bit_length()
+        size = int.from_bytes(data[head:start], "big") & ((1 << 7 * (start - head)) - 1)
+        at = start + size
+        assert at <= len(data)
+        found += walk(data[start:at]) if identity in PARENTS else [(identity, data[start:at])]
+    return found
+
+
+def packets(sent: bytes) -> list[bytes]:
+    """The packets a decoder gets from a file the server wrote."""
+    # Past the track's number, the time and the flags.
+    return [body[4:] for identity, body in walk(sent) if identity == 0xA3]
+
+
+def times(sent: bytes) -> list[int]:
+    """When each cluster of such a file begins, in milliseconds."""
+    return [int.from_bytes(body, "big") for identity, body in walk(sent) if identity == 0xE7]

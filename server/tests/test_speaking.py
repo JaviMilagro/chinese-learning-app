@@ -107,7 +107,11 @@ def test_a_recording_becomes_text(api: TestClient, scribe: Scribe, address: str,
     }
     for name, value in fields.items():
         assert f'name="{name}"\r\n\r\n{value}\r\n'.encode() in request.content
-    assert b'filename="answer.webm"\r\nContent-Type: audio/webm\r\n\r\n' + AUDIO in request.content
+    assert (
+        b'filename="answer.webm"\r\nContent-Type: audio/webm\r\n\r\n' + recordings.remade(AUDIO)[1] in request.content
+    )
+    # What was sent up is not what goes on.
+    assert AUDIO not in request.content
     # Longer than the other calls: a recording of 90 s takes its time.
     assert request.extensions["timeout"]["read"] == 90
 
@@ -146,14 +150,14 @@ def test_a_recording_that_could_not_be_reviewed_is_not_paid_for(
 def test_a_recording_is_measured_beside_the_other_requests(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     measured: list[int] = []
 
-    def seconds(audio: bytes) -> float:
+    def remade(audio: bytes) -> tuple[float, bytes]:
         # On the event loop, where every other request would wait, a loop is running.
         with pytest.raises(RuntimeError):
             asyncio.get_running_loop()
         measured.append(MEASURING.borrowed_tokens)
-        return 1.0
+        return 1.0, b""
 
-    monkeypatch.setattr(recordings, "seconds", seconds)
+    monkeypatch.setattr(recordings, "remade", remade)
     assert send(api).status_code == 200
     assert measured == [1] and MEASURING.total_tokens == 2
 

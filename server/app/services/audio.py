@@ -1,24 +1,26 @@
-"""How long a recording lasts, counted from the audio itself (docs/contracts/api.md, HSK Speaking).
+"""A recording's Opus packets, counted and put in a file of the server's own (docs/contracts/api.md, HSK Speaking).
 
-The transcription is paid by the second, and a header can say anything, so what a file says of its own length is not
-read: every Opus packet tells how long it plays. The one format taken is the one every browser's recorder can make,
-Opus in WebM, in the shape they write it: one track, one packet to a block. Anything that cannot be followed to its
-last byte is refused (ValueError).
+The transcription is paid by the second, so the uploaded file is never sent on: nothing says a decoder reads its
+structure as it is read here. Its packets are taken out, each of which tells how long it plays, and the file that goes
+to the provider holds those and nothing else. What the upload says of its own length, or of its times, is not read.
 
-https://www.rfc-editor.org/rfc/rfc6716#section-3.1 (Opus) and rfc8794 (EBML, WebM).
+The one format taken is the one every browser's recorder can make, Opus in WebM. What cannot be followed to its last
+byte is refused (ValueError).
+
+https://www.rfc-editor.org/rfc/rfc6716#section-3 (Opus) and rfc8794 (EBML, WebM).
 """
 
 import struct
 
-# What a browser's recorder puts beside its sound, many times over. More than this could hide sound from the count.
-UNREAD_BYTES = 10_000
 
-
-def seconds(audio: bytes) -> float:
+def remade(audio: bytes) -> tuple[float, bytes]:
+    """How long the recording plays, in seconds, and the file to send in its place."""
     try:
-        return _webm(audio)
-    except (IndexError, struct.error) as error:
+        packets = _packets(audio)
+    except IndexError as error:
         raise ValueError("cut off or broken") from error
+    lengths = [_length(packet) for packet in packets]
+    return sum(lengths) / 1000, _webm(packets, lengths)
 
 
 def _require(held: bool) -> None:
@@ -26,7 +28,9 @@ def _require(held: bool) -> None:
         raise ValueError("not a recording that can be measured")
 
 
-def _opus(packet: bytes) -> float:
+def _length(packet: bytes) -> float:
+    """In milliseconds."""
+    _require(len(packet) > 0)
     config, code = packet[0] >> 3, packet[0] & 3
     frame: float
     if config < 12:
@@ -35,20 +39,19 @@ def _opus(packet: bytes) -> float:
         frame = (10, 20)[config % 2]
     else:
         frame = (2.5, 5, 10, 20)[config % 4]
+    _require(code != 3 or len(packet) > 1)
     frames = (1, 2, 2, packet[1] & 63 if code == 3 else 0)[code]
-    _require(0 < frames * frame <= 120)
-    return frames * frame / 1000
+    # A frame has at most 1,275 bytes, and 2 more may say how long it is.
+    _require(0 < frames * frame <= 120 and len(packet) <= 2 + frames * 1277)
+    return frames * frame
 
 
-# -- WebM -------------------------------------------------------------------------------------------------------------
+# -- Reading ----------------------------------------------------------------------------------------------------------
 
-# Read through, element by element, whatever size they declare: Segment, Info, Tracks, TrackEntry, Cluster, BlockGroup.
-OPENED = {0x18538067, 0x1549A966, 0x1654AE6B, 0xAE, 0x1F43B675, 0xA0}
-TIMECODE_SCALE, TRACK_NUMBER, CODEC, TIMECODE, SIMPLE_BLOCK, BLOCK = 0x2AD7B1, 0xD7, 0x86, 0xE7, 0xA3, 0xA1
-# Skipped: the EBML header, SeekHead, Cues, Tags, Void, and what a track, a cluster and a block group say beside.
-SKIPPED = {0x1A45DFA3, 0x114D9B74, 0x1C53BB6B, 0x1254C367, 0xEC, 0xBF, 0x4489, 0x4461, 0x4D80, 0x5741, 0x7BA9}
-SKIPPED |= {0x73A4, 0x73C5, 0x83, 0x9C, 0x22B59C, 0x63A2, 0xE1, 0x56AA, 0x56BB, 0xB9, 0x88, 0x55AA, 0x23E383}
-SKIPPED |= {0x536E, 0xAB, 0xA7, 0x9B, 0x75A2, 0xFB, 0x55EE, 0x258688}
+# Read through, whatever size they declare: Segment, Tracks, TrackEntry, Cluster, BlockGroup. Every other element is
+# passed over by its size.
+OPENED = {0x18538067, 0x1654AE6B, 0xAE, 0x1F43B675, 0xA0}
+CODEC, SIMPLE_BLOCK, BLOCK = 0x86, 0xA3, 0xA1
 
 
 def _number(data: bytes, at: int, marked: bool) -> tuple[int, int]:
@@ -62,48 +65,54 @@ def _number(data: bytes, at: int, marked: bool) -> tuple[int, int]:
     return (-1 if value == (1 << (7 * length)) - 1 else value), at + length
 
 
-def _webm(data: bytes) -> float:
+def _packets(data: bytes) -> list[bytes]:
     _require(data[:4] == bytes.fromhex("1a45dfa3"))
-    at = unread = 0
-    scale, cluster, played = 1_000_000, 0, 0.0
-    starts: list[float] = []
-    ends: list[float] = []
+    at = 0
     codecs: list[bytes] = []
-    # The number of the one track, which Chromium makes 1 and Firefox 2, and those its blocks name.
-    numbers: list[int] = []
-    named: set[int] = set()
+    packets: list[bytes] = []
     while at < len(data):
         element, at = _number(data, at, marked=True)
         size, at = _number(data, at, marked=False)
         if element in OPENED:
             continue
-        _require(0 <= size <= len(data) - at)
+        # A size that is not known, -1, leaves a last byte that is no element.
+        _require(size <= len(data) - at)
         body, at = data[at : at + size], at + size
         if element in (SIMPLE_BLOCK, BLOCK):
-            track, head = _number(body, 0, marked=False)
-            relative, flags = struct.unpack_from(">hB", body, head)
-            # One packet to a block: a recorder laces none.
-            _require(not flags & 0x06)
-            named.add(track)
-            length = _opus(body[head + 3 :])
-            played += length
-            starts.append((cluster + relative) * scale / 1e9)
-            ends.append(starts[-1] + length)
-        elif element in (TIMECODE, TIMECODE_SCALE, TRACK_NUMBER):
-            # An EBML integer has at most 8 bytes.
-            _require(len(body) <= 8)
-            value = int.from_bytes(body, "big")
-            if element == TIMECODE:
-                cluster = value
-            elif element == TIMECODE_SCALE:
-                scale = value
-            else:
-                numbers.append(value)
+            # The track's number, a time of 2 bytes and the flags stand before the packet.
+            _, head = _number(body, 0, marked=False)
+            # One packet to a block: a recorder laces none, and a laced one would be misread.
+            _require(not body[head + 2] & 0x06)
+            packets.append(body[head + 3 :])
         elif element == CODEC:
             codecs.append(body)
-        else:
-            _require(element in SKIPPED)
-            unread += size
-    _require(codecs == [b"A_OPUS"] and len(numbers) == 1 and named == set(numbers) and unread <= UNREAD_BYTES)
-    # A pause between two blocks may be heard as silence, so the time they span counts too.
-    return max(played, max(ends) - min(starts))
+    _require(codecs == [b"A_OPUS"] and len(packets) > 0)
+    return packets
+
+
+# -- Writing ----------------------------------------------------------------------------------------------------------
+
+
+def _element(identity: int, body: bytes) -> bytes:
+    return identity.to_bytes((identity.bit_length() + 7) // 8, "big") + (len(body) | 1 << 56).to_bytes(8, "big") + body
+
+
+def _webm(packets: list[bytes], lengths: list[float]) -> bytes:
+    # A packet of two channels says so in its first byte.
+    channels = 2 if any(packet[0] & 4 for packet in packets) else 1
+    # https://www.rfc-editor.org/rfc/rfc7845#section-5.1, with nothing to leave out at the start.
+    opus = b"OpusHead" + struct.pack("<BBHIhB", 1, channels, 0, 48000, 0, 0)
+    audio = _element(0xB5, struct.pack(">d", 48000)) + _element(0x9F, bytes([channels]))
+    track = _element(0xD7, b"\1") + _element(0x73C5, b"\1") + _element(0x83, b"\2") + _element(CODEC, b"A_OPUS")
+    track += _element(0x63A2, opus) + _element(0xE1, audio)
+    # Ticks of a millisecond.
+    parts = [_element(0x1549A966, _element(0x2AD7B1, (1_000_000).to_bytes(3, "big")))]
+    parts.append(_element(0x1654AE6B, _element(0xAE, track)))
+    start = 0.0
+    for packet, length in zip(packets, lengths, strict=True):
+        # A cluster each, one straight after another: a pause in the upload is not in this file.
+        time = _element(0xE7, int(start).to_bytes(4, "big"))
+        parts.append(_element(0x1F43B675, time + _element(SIMPLE_BLOCK, b"\x81\0\0\x80" + packet)))
+        start += length
+    header = _element(0x1A45DFA3, _element(0x4282, b"webm"))
+    return header + _element(0x18538067, b"".join(parts))

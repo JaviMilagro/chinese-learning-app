@@ -42,7 +42,8 @@ MEASURING = anyio.CapacityLimiter(2)
 
 
 async def recording(request: Request) -> bytes:
-    """The body, read no further than the limit, so that a big one is never held whole."""
+    """The server's own file of what the body holds. The body is read no further than the limit, so that a big one is
+    never held whole."""
     media_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
     if media_type != RECORDING_TYPE:
         raise ApiError(Code.INVALID)
@@ -56,12 +57,12 @@ async def recording(request: Request) -> bytes:
         # The line was lost in the middle of sending: nothing went wrong here, and nobody reads the answer.
         raise ApiError(Code.INVALID) from None
     try:
-        length = await anyio.to_thread.run_sync(recordings.seconds, bytes(audio), limiter=MEASURING)
+        length, remade = await anyio.to_thread.run_sync(recordings.remade, bytes(audio), limiter=MEASURING)
     except ValueError:
         raise ApiError(Code.INVALID) from None
     if length > RECORDING_SECONDS:
         raise ApiError(Code.INVALID)
-    return bytes(audio)
+    return remade
 
 
 class Transcription(BaseModel):
