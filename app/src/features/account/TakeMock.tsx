@@ -9,6 +9,7 @@ import { setLevel } from "../../data/functions";
 import { useKeptMock } from "../../data/keptMock";
 import { byId, levels, mockName } from "../../lib/levels";
 import { hasMock, paperIds, paperLength } from "../../lib/mocks";
+import { Unsaved } from "../../lib/unsaved";
 import { Button } from "../../ui/Button";
 import { useMessage } from "../../ui/focus";
 import styles from "./profile.module.css";
@@ -47,9 +48,11 @@ export function TakeMock({
       // Kept and sent later when there is no connection.
       if (level !== current) await setLevel(level);
       void navigate("/test?tab=mock");
-    } catch {
+    } catch (error) {
       going.current = false;
-      report("That did not work. Please try again.");
+      // The app has said a change that could not be saved.
+      if (!(error instanceof Unsaved))
+        report("That did not work. Please try again.");
     }
   }
   if (underWay === undefined) return null;

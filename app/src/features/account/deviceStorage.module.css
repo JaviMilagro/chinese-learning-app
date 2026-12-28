@@ -1,0 +1,6 @@
+/* Above the screen, which goes on below it. */
+.line {
+  composes: card from "../../ui/shared.module.css";
+  max-width: 358px;
+  margin: 12px auto 0;
+}

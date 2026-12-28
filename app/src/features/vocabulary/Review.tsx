@@ -70,7 +70,11 @@ function Round({
   const place = `${String(done + 1)} / ${String(total)}`;
   const rate = (rating: Rating) => {
     const next = answer(session, rating, new Date());
-    if (next.update) void putReviews([next.update]);
+    // Nothing goes on saying when a word comes back if that was not saved.
+    if (next.update)
+      putReviews([next.update]).catch(() => {
+        say(null);
+      });
     setSession(next.session);
     setAnswered(false);
     const comes =

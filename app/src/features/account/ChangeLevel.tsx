@@ -10,6 +10,7 @@ import { COMING_LATER, count, laterFrom, lockHint } from "../../lib/format";
 import { canSwitchTo, find, levels, levelState } from "../../lib/levels";
 import type { HskLevel } from "../../lib/levels";
 import { statusTone, toneVariables } from "../../lib/theme";
+import { Unsaved } from "../../lib/unsaved";
 import { Button } from "../../ui/Button";
 import { useMessage } from "../../ui/focus";
 import { Loading } from "../../ui/Loading";
@@ -164,8 +165,10 @@ function Levels({ learner }: { learner: Learner }) {
       // Kept and sent later when there is no connection.
       await setLevel(target.id);
       say(`Switched to ${target.label} · Ready to practise`);
-    } catch {
-      report("That did not work. Please try again.");
+    } catch (error) {
+      // The app has said a change that could not be saved.
+      if (!(error instanceof Unsaved))
+        report("That did not work. Please try again.");
     }
   }
   return (

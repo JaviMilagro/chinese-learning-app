@@ -1,7 +1,9 @@
 // Review and its summary: docs/vocabulary.md 5.3, 5.4 and 9.
 
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import { currentLearner } from "../../data/learner";
+import { Unsaved } from "../../lib/unsaved";
 import { wordsOfLevel, type Card } from "../../lib/words";
 import { blank, click, heading, open, shell } from "./testing";
 
@@ -216,6 +218,22 @@ test("the next card starts with its hint closed, and a toast says when", async (
   click("Show answer");
   fireEvent.click(rating("Hard"));
   expect(screen.getByText(/^Back (tomorrow|in \d+ days)$/)).toBeInTheDocument();
+});
+
+test("no toast says when a word comes back if the rating was not saved", async () => {
+  await due(3);
+  await open(1, "/vocabulary/review");
+  await started();
+  const { outbox } = await currentLearner();
+  vi.spyOn(outbox, "addOrSend").mockRejectedValue(new Unsaved());
+  click("Show answer");
+  await act(async () => {
+    fireEvent.click(rating("Again"));
+    await currentLearner();
+  });
+  await vi.waitFor(() => {
+    expect(screen.queryByText("Back in this session")).not.toBeInTheDocument();
+  });
 });
 
 // docs/vocabulary.md 5.3.

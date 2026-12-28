@@ -245,3 +245,10 @@ test.each(["full", "mini"] as const)(
     expect(begun).toHaveBeenCalledWith("paper");
   },
 );
+
+test("with no connection a failed download says that one is needed", async () => {
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  download.mockRejectedValueOnce(new MediaError("not-fetched", "offline"));
+  await open();
+  expect(said()).toContain("You need a connection to download this mock.");
+});

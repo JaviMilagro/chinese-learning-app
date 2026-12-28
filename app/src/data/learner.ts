@@ -66,12 +66,31 @@ export function subscribeFarewell(listener: () => void): () => void {
   return () => hearing.delete(listener);
 }
 
+// What is wrong with the device's storage, for the app to say: what could not be
+// saved, until the learner has seen it, or why the app can keep nothing at all.
+// "change" is one that should have reached the server; the others are kept on
+// the device alone.
+type Unkept = "change" | "mock" | "setting";
+let unsaved: Unkept | null = null;
+let noStorage: "blocked" | "full" | null = null;
+export const currentUnsaved = () => unsaved;
+export const currentNoStorage = () => noStorage;
+
 function show(next: View) {
   view = next;
   for (const listener of listeners) listener();
 }
 
 const SENTENCES_LIMIT_MS = 10_000;
+
+// Only the server's own word for it: a session refused, or an error of any
+// other kind, may pass, and the learner's work would be gone for good.
+async function accountGone(client: Client, id: string) {
+  const token = await tokenFor(client, id);
+  if (!token) return false;
+  const { error } = await client.auth.getUser(token);
+  return error?.code === "user_not_found";
+}
 
 async function start(client: Client, id: string) {
   // Before this learner's data is opened again.
@@ -95,6 +114,29 @@ async function start(client: Client, id: string) {
       // Closed meanwhile, by a change of user: it is stored.
       if (!outbox.closed) throw error;
     });
+  // Says so when something could not be saved, on whichever screen it was done.
+  // A change that is lost is not put aside for a lesser one.
+  const tell = (what: Unkept | null) => {
+    if (userId !== id || outbox.closed || unsaved === "change") return;
+    unsaved = what;
+    show(view);
+  };
+  const saving = (work: Promise<void>, what: Unkept) => {
+    const told = work.catch((error: unknown) => {
+      tell(what);
+      throw error;
+    });
+    // Most screens do not wait for it: the app has said it.
+    told.catch(() => undefined);
+    return told;
+  };
+  // Kept on the device, or sent at once where the device cannot keep it.
+  const addOrSend = async (write: Write) => {
+    if (!(await outbox.addOrSend(write))) await shown();
+  };
+  const add = (write: Write) => saving(addOrSend(write), "change");
+  // A mock under way is stored at every answer: it is said once.
+  let examLost = false;
   // Closing the outbox makes a reload that is under way fail; nothing is lost.
   const quietly = (work: Promise<void>) => void work.catch(() => undefined);
   const reread = () =>
@@ -102,6 +144,11 @@ async function start(client: Client, id: string) {
       const at = asked()[id];
       const late = at !== undefined && Date.now() - at >= SEEN_AFTER_MS;
       const saved = await readAll(client, id, signal);
+      // Deleted on another device, this one's copy goes.
+      if (saved.profile === null && (await accountGone(client, id))) {
+        sayFarewell("deleted");
+        await wipeLearner(id);
+      }
       // The account is still there.
       if (late && saved.profile) note(id, null);
       return saved;
@@ -143,9 +190,11 @@ async function start(client: Client, id: string) {
       quietly(reread());
     },
     refresh,
-    // Queued and shown before this resolves, so that the next screen reads it.
+    add,
+    // For the mock handed in, whose screen says it for itself where it fails.
+    // Shown before this resolves, so that the next screen reads it.
     async addShown(write: Write) {
-      await outbox.add(write);
+      await addOrSend(write);
       await shown();
     },
     // A marked mock, shown with its marks before this resolves. Marks that
@@ -171,15 +220,24 @@ async function start(client: Client, id: string) {
     },
     // Shown before this resolves, so that the next screen reads it.
     async setExam(exam: string | null) {
-      await outbox.setExam(exam);
+      try {
+        await outbox.setExam(exam);
+      } catch (error) {
+        // One that will not go is no change the learner loses.
+        if (exam !== null && !examLost) tell("mock");
+        examLost = exam !== null;
+        throw error;
+      }
+      examLost = false;
+      if (unsaved === "mock") tell(null);
       await shown();
     },
     async setTalkHelp(help: string) {
-      await outbox.setTalkHelp(help);
+      await saving(outbox.setTalkHelp(help), "setting");
       await shown();
     },
     async setTalkPinyin(pinyin: "on" | "off") {
-      await outbox.setTalkPinyin(pinyin);
+      await saving(outbox.setTalkPinyin(pinyin), "setting");
       await shown();
     },
     openTalks: outbox.openTalks,
@@ -198,19 +256,35 @@ let opened: Promise<unknown> = Promise.resolve();
 function follow(next: string | null) {
   if (next === userId) {
     // A renewed token or a tab coming back: a good moment to catch up.
-    void learner?.then((l) => {
-      l.refresh();
-    });
+    void learner?.then(
+      (l) => {
+        l.refresh();
+      },
+      () => undefined,
+    );
     return;
   }
-  void learner?.then((l) => {
-    l.close();
-  });
+  void learner?.then(
+    (l) => {
+      l.close();
+    },
+    () => undefined,
+  );
   opened = Promise.allSettled([opened, learner]);
   // Whoever signs in is not told what became of somebody else's account.
   if (next !== null) sayFarewell(null);
   userId = next;
-  learner = next === null ? null : start(currentClient(), next);
+  unsaved = null;
+  noStorage = null;
+  const starting = next === null ? null : start(currentClient(), next);
+  learner = starting;
+  // Where nothing can be opened, waiting would not help.
+  starting?.catch((error: unknown) => {
+    if (learner !== starting) return;
+    const full = (error as Error | null)?.name === "QuotaExceededError";
+    noStorage = full ? "full" : "blocked";
+    show(EMPTY_VIEW);
+  });
   show(EMPTY_VIEW);
 }
 
@@ -289,6 +363,11 @@ export function currentClient() {
 export function currentLearner() {
   if (!learner) throw new Error("nobody is signed in");
   return learner;
+}
+
+export function dismissUnsaved() {
+  unsaved = null;
+  show(view);
 }
 
 export const currentView = () => view;
