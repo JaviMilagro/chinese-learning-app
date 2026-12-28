@@ -55,6 +55,11 @@ def test_the_agent_uses_one_model_and_takes_speech_and_text_only() -> None:
     # Left out, the service picks another company's model, and another again as its fallback.
     assert prompt["llm"].startswith("claude-") and AGENT["platform_settings"]["analysis_llm"].startswith("claude-")
     assert prompt["backup_llm_config"] == {"preference": "disabled"}
+    # With none, she thought aloud into her speech.
+    assert prompt["reasoning_effort"] == "low"
+    # Each is another model reading the talk, and on unless said.
+    platform = AGENT["platform_settings"]
+    assert platform["topic_discovery"] == platform["sentiment_analysis"] == {"enabled": False}
     # On by default.
     assert conversation["conversation"]["file_input"] == {"enabled": False}
     # Any time here has her speak again into a learner's silence, and be paid for it.
