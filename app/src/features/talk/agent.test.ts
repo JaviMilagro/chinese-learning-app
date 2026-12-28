@@ -181,6 +181,8 @@ test("asking for help is sent as the agent's prompt names it", async () => {
   // Sent back as if the learner had said it, it is no turn of theirs.
   const onMessage = messageHandler();
   onMessage({ role: "user", message: "user_requested_help" });
+  // What the service sends for a silence or a noise, seen on 27 Dec 2026.
+  onMessage({ role: "user", message: "..." });
   onMessage({ role: "user", message: "我很好" });
   expect(on.turn.mock.calls).toEqual([[{ speaker: "user", zh: "我很好" }]]);
 });

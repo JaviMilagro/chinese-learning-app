@@ -5,7 +5,7 @@ Run from server/: uv run python -m talk_agent.create_agent --voice <voice id>
 The key is read from the environment or server/.env and never printed. Written from ElevenLabs' API reference:
 https://elevenlabs.io/docs/eleven-agents/api-reference/tools/create
 https://elevenlabs.io/docs/eleven-agents/api-reference/agents/create
-No call has been made to the real service.
+Run against the real service on 27 Dec 2026.
 """
 
 import argparse

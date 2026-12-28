@@ -198,7 +198,8 @@ Moved to Test Me: see `docs/test-me-speaking.md`.
 
 Dynamic variables passed on session init: `{{hsk_level}}` (integer `1..7`), `{{hsk_label}}` (`"HSK 1"`…`"HSK 7–9"`), `{{topic_title}}` (optional — `"Open conversation"` when no topic was picked), `{{topic_scene}}` (optional — empty in open conversation), `{{level_syllabus_topics}}` (brief list of the level's 2025 syllabus themes), `{{target_grammar_ids}}` (topic-specific IDs if a topic was picked, or a rotating set of 2–3 level-`N` grammar IDs for open conversation), `{{english_help_mode}}`, `{{turn_length_rule}}`, `{{register_rule}}`, and `{{learner_name}}`.
 
-The prompt is in `server/talk_agent/agent.json`, and the two tools it calls, `emit_inline_tip` and `emit_help_suggestions`, in `server/talk_agent/tools.json`.
+The prompt is in `server/talk_agent/agent.json`, and the two tools it calls, `emit_inline_tip` and `emit_help_suggestions`, in `server/talk_agent/tools.json`. The agent's model is `claude-haiku-5-5`, with no fallback to
+another, and it says nothing into a learner's silence: what the real service showed is in `server/talk_agent/README.md`.
 
 ### 7.2 First Message Templates
 

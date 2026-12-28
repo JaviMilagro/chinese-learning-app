@@ -56,6 +56,14 @@ from tests.test_talk import Voice, api, body, user, voice  # noqa: F401
         ("好。Anna，1个！", "Hǎo. Anna, 1 gè!"),
         ("他说“好的”。", 'Tā shuō "hǎo de".'),
         ("可爱（真的）", "Kě'ài (zhēn de)"),
+        # Lines 小雅 said on 27 Dec 2026 and their neighbours.
+        ("哇，你喜欢喝茶！好哇！", "Wā, nǐ xǐhuan hē chá! Hǎo wa!"),
+        ("好吃的和好玩的地方。", "Hǎochī de hé hǎo wán de dìfang."),
+        ("你可以试试用新学的字。", "Nǐ kěyǐ shì shi yòng xīn xué de zì."),
+        ("考试试题很难。", "Kǎoshì shití hěn nán."),
+        ("考试试卷在哪儿？", "Kǎoshì shijuàn zài nǎr?"),
+        ("面试试用期多长？", "Miànshì shiyòng qī duō cháng?"),
+        ("他们和好了。", "Tāmen héhǎo le."),
         ("OK", "OK"),
     ],
 )
