@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../../data/api";
 import { hasHanzi } from "../../lib/pinyin";
+import { splitTurn } from "./splitLine";
 import type { Turn } from "./agent";
 import type { Line } from "./topics";
 
@@ -29,7 +30,8 @@ export function usePinyin(
     if (!shown || !id) return;
     let again = AGAIN_AT_ONCE;
     // The newest first: they are the ones in view.
-    for (const { zh } of [...turns].reverse()) {
+    for (const turn of [...turns].reverse()) {
+      const { zh } = splitTurn(turn);
       const times = failed.current.get(zh);
       if (times !== undefined && (times >= TRIES || again === 0)) continue;
       if (!hasHanzi(zh) || content.some((line) => line.hanzi === zh)) continue;
@@ -48,10 +50,11 @@ export function usePinyin(
       );
     }
   }, [id, turns, shown, content]);
-  const of = (zh: string) =>
-    shown
-      ? (content.find((line) => line.hanzi === zh)?.pinyin ?? answers.get(zh))
-      : undefined;
+  const of = (turn: Turn) => {
+    if (!shown) return undefined;
+    const { zh } = splitTurn(turn);
+    return content.find((line) => line.hanzi === zh)?.pinyin ?? answers.get(zh);
+  };
   // `answers` changes as they arrive, for what follows the height of the list.
   return { of, answers };
 }

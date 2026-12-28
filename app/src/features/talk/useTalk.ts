@@ -7,6 +7,7 @@ import { setTalk } from "../../data/functions";
 import type { Routes } from "../../lib/api-types";
 import { refusal, type MicTrouble } from "../../lib/microphone";
 import { loadSdk, startCall, type Help, type Tip, type Turn } from "./agent";
+import type { Link } from "./link";
 import type { Finished } from "./Feedback";
 import { finishKept, finishTalk, holdTalk } from "./finish";
 
@@ -58,6 +59,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const [turns, setTurns] = useState<readonly Said[]>([]);
   const [speaking, setSpeaking] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [link, setLink] = useState<Link>("here");
   // The help drawer: whether it is open, and what 小雅 has given for it.
   const [help, setHelp] = useState<{
     open: boolean;
@@ -274,6 +276,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
           show();
         },
         speaking: setSpeaking,
+        link: setLink,
         help: (found) => {
           // One that arrives after the reply is for nothing on the screen.
           if (stuck === undefined) return;
@@ -361,6 +364,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     turns,
     speaking,
     muted,
+    link,
     session,
     ending,
     resetsAt,

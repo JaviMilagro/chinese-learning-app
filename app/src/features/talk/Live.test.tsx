@@ -924,6 +924,28 @@ test.each([
   expect(api.pinyinOf).not.toHaveBeenCalled();
 });
 
+test("the opener with a sentence after it is read whole, not as the opener", async () => {
+  const { hanzi } = await openerOf(2);
+  answered();
+  await open();
+  await says("Listening to you");
+  turn("agent", `${hanzi}(Hi!) 你呢？(You?)`);
+  await vi.waitFor(() => {
+    expect(readings()).toEqual([`读 ${hanzi}你呢？`]);
+  });
+});
+
+test("what the learner says is shown and read as said, brackets and all", async () => {
+  answered();
+  await open();
+  await says("Listening to you");
+  turn("user", "好(sounds good)");
+  await vi.waitFor(() => {
+    expect(readings()).toEqual(["读 好(sounds good)"]);
+  });
+  expect(screen.getByText("好(sounds good)")).toBeDefined();
+});
+
 test("turned off it shows none, asks for none, and stays off", async () => {
   answered();
   await open();
@@ -2188,4 +2210,46 @@ test("starters stand aside for the help drawer", async () => {
   expect(starter()).toBeNull();
   click("Hide help");
   expect(starter()).not.toBeNull();
+});
+
+// docs/talk-to-me.md §8, "Connection lost".
+test("a cut connection is said over who speaks, and ends the talk as lost", async () => {
+  await open();
+  await says("Listening to you");
+  click("Mute");
+  act(() => {
+    on.link("away");
+  });
+  await says("Reconnecting…");
+  act(() => {
+    on.link("lost");
+  });
+  await says("The connection is lost");
+  act(() => {
+    on.link("here");
+  });
+  await says("Muted");
+  act(() => {
+    on.ended(true);
+  });
+  await seen("The connection was lost.");
+});
+
+// docs/talk-to-me.md §7.2.
+test("her English stands under the pinyin, and is not sent for it", async () => {
+  await open();
+  await says("Listening to you");
+  const opener = await openerOf(2);
+  turn("agent", `${opener.hanzi}(Hi!)`);
+  await seen(opener.pinyin);
+  expect(api.pinyinOf).not.toHaveBeenCalled();
+  turn("agent", "喝茶吗？(Tea?)");
+  turn("user", "好(OK)");
+  expect(lines().slice(1)).toEqual(["小雅: 喝茶吗？Tea?", "You: 好(OK)"]);
+  await vi.waitFor(() => {
+    expect(vi.mocked(api.pinyinOf).mock.calls.map(([, zh]) => zh)).toContain(
+      "喝茶吗？",
+    );
+  });
+  expect(screen.getByText(opener.hanzi)).toBeDefined();
 });

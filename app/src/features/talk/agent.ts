@@ -3,6 +3,7 @@
 
 import type { Routes } from "../../lib/api-types";
 import { hasHanzi } from "../../lib/pinyin";
+import { watchLink, type Link, type Room } from "./link";
 
 // A correction 小雅 shows for something the learner said.
 export interface Tip {
@@ -36,6 +37,7 @@ export interface CallEvents {
   speaking: (speaking: boolean) => void;
   tip: (tip: Tip) => void;
   help: (help: Help) => void;
+  link: (link: Link) => void;
   // The call is over, by 小雅's end, ours, or a fault.
   ended: (fault: boolean) => void;
 }
@@ -43,12 +45,6 @@ export interface CallEvents {
 // Why LiveKit's room closed when the service closed it on purpose: its numbers
 // for PARTICIPANT_REMOVED, ROOM_DELETED and ROOM_CLOSED.
 const CLOSED_ON_PURPOSE: ReadonlySet<number> = new Set([4, 5, 10]);
-
-// The SDK tells a room closed on purpose from a lost one only in what the room
-// itself says (its own report of both is "connection_state_changed").
-interface Room {
-  on: (event: "disconnected", heard: (why?: number) => void) => void;
-}
 
 // Its file is not stored with the app (sw/build.ts).
 export const loadSdk = () => import("./elevenLabsSdk");
@@ -76,6 +72,11 @@ export async function startCall(
 ) {
   const { Conversation } = await loadSdk();
   let closed: number | undefined;
+  let unwatch: () => void = () => undefined;
+  // It may end while it is still being set up.
+  let over = false;
+  // Read through a function: it changes while the session starts.
+  const isOver = () => over;
   const call = await Conversation.startSession({
     conversationToken: connection.conversationToken,
     connectionType: "webrtc",
@@ -138,6 +139,8 @@ export async function startCall(
       on.speaking(mode === "speaking");
     },
     onDisconnect: (details) => {
+      over = true;
+      unwatch();
       // Out of time, and a room closed on purpose, are a talk's normal end.
       const normal =
         (details.reason === "error" &&
@@ -147,29 +150,51 @@ export async function startCall(
     },
   });
   // The SDK shows its room to no caller. The room speaks before the SDK has
-  // cleared up and reported, so the reason is here by then.
-  const { connection: link } = call as unknown as {
+  // cleared up and reported, so the reason is here by then: it alone tells a
+  // room closed on purpose from a lost one (the SDK's report of both is
+  // "connection_state_changed").
+  const { connection: made } = call as unknown as {
     connection?: { getRoom?: () => Room };
   };
-  link?.getRoom?.().on("disconnected", (why) => {
-    closed = why;
+  const room = made?.getRoom?.();
+  room?.on("disconnected", (why) => {
+    closed = why as number | undefined;
   });
+  const hangUp = () => {
+    unwatch();
+    return call.endSession().catch(() => undefined);
+  };
+  // What is sent over a link that is not there is lost, though the SDK takes it.
+  let link: Link = "here";
+  const open = () => link === "here" && call.isOpen();
+  if (!isOver())
+    unwatch = watchLink(
+      room,
+      (now) => {
+        link = now;
+        on.link(now);
+      },
+      () => {
+        on.ended(true);
+      },
+    );
   return {
     id: call.getId(),
     mute: (muted: boolean) => {
       call.setMicMuted(muted);
     },
-    // Whether it went: the SDK drops what is sent with the room not connected.
+    // Whether it went: the SDK drops what is sent with the room not connected,
+    // and a room that has not noticed a cut loses it too.
     askHelp: () => {
-      if (!call.isOpen()) return false;
+      if (!open()) return false;
       call.sendUserMessage(STUCK);
       return true;
     },
     askStarter: (question: string) => {
-      if (!call.isOpen()) return false;
+      if (!open()) return false;
       call.sendUserMessage(PICKED + question);
       return true;
     },
-    hangUp: () => call.endSession().catch(() => undefined),
+    hangUp,
   };
 }

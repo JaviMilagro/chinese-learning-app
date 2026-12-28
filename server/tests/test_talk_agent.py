@@ -49,6 +49,12 @@ def test_the_agent_limits_what_a_call_and_a_day_can_cost() -> None:
     }
 
 
+def test_the_service_keeps_saying_it_is_there() -> None:
+    # docs/talk-to-me.md §8: the app takes 20 s without a word from the service for a lost talk. In a quiet talk only
+    # its pings come (app/src/features/talk/link.ts).
+    assert "ping" in AGENT["conversation_config"]["conversation"]["client_events"]
+
+
 def test_the_agent_uses_one_model_and_takes_speech_and_text_only() -> None:
     conversation = AGENT["conversation_config"]
     prompt = conversation["agent"]["prompt"]
