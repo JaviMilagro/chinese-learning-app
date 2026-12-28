@@ -7,6 +7,7 @@
 import { useState, type ReactNode } from "react";
 import { plural } from "../lib/format";
 import { answerTone, toneVariables } from "../lib/theme";
+import { Unsaved } from "../lib/unsaved";
 import { Button } from "./Button";
 import styles from "./ConversationFeedback.module.css";
 import { Disclosure } from "./Disclosure";
@@ -72,8 +73,9 @@ function Words({
       () => {
         setSaving("done");
       },
-      () => {
-        setSaving("failed");
+      (error: unknown) => {
+        // The app has said a change that could not be saved: no second message.
+        setSaving(error instanceof Unsaved ? "no" : "failed");
       },
     );
   };

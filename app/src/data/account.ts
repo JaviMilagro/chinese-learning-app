@@ -7,11 +7,16 @@ import { isVisible } from "../lib/profile";
 import {
   currentClient,
   currentLearner,
+  currentNoStorage,
+  currentUnsaved,
   currentUserId,
   currentView,
+  dismissUnsaved,
   forgetLearner,
   subscribeView,
 } from "./learner";
+
+export { dismissUnsaved };
 import { bearer } from "./remote";
 import { PROFILE_COLUMNS, type ProfileRow, type QueuedFn } from "./rows";
 import { storedSession, storedUserId, tokenFor } from "./supabase";
@@ -262,6 +267,14 @@ export async function codeFailed(address: string): Promise<boolean> {
   await currentClient().auth.initialize();
   return storedUserId() === null;
 }
+
+// Whether a change could be saved neither on the device nor on the server.
+export const useUnsaved = () =>
+  useSyncExternalStore(subscribeView, currentUnsaved);
+
+// Whether the browser refuses the app its storage.
+export const useNoStorage = () =>
+  useSyncExternalStore(subscribeView, currentNoStorage);
 
 // How many changes signing out would lose: those not sent yet, and those the
 // server refused that the learner has not dismissed.

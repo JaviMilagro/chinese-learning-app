@@ -7,6 +7,7 @@ import { signIn } from "../../data/fake-supabase";
 import { setLevel } from "../../data/functions";
 import { currentLearner } from "../../data/learner";
 import { onboarded, setUpShell } from "../../data/test-shell";
+import { Unsaved } from "../../lib/unsaved";
 import { standInForDialog } from "../../ui/test-dialog";
 import { profileRoutes } from "./profileRoutes";
 import { button, click, connection } from "./testing";
@@ -167,12 +168,29 @@ test("with no connection the switch shows at once and is sent later", async () =
 test("a switch that cannot be kept says so", async () => {
   await picker(2);
   const { outbox } = await currentLearner();
-  vi.spyOn(outbox, "add").mockRejectedValueOnce(new Error("broken"));
+  vi.spyOn(outbox, "addOrSend").mockRejectedValueOnce(new Error("broken"));
   press("HSK 1");
   click("Switch to HSK 1");
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "That did not work",
   );
+  expect(row("HSK 2")).toHaveTextContent("Current");
+});
+
+// The app says that one over the screen (App.tsx).
+test("a switch that could not be saved anywhere is not said twice", async () => {
+  await picker(2);
+  const { outbox } = await currentLearner();
+  vi.spyOn(outbox, "addOrSend").mockRejectedValueOnce(new Unsaved());
+  press("HSK 1");
+  await act(async () => {
+    click("Switch to HSK 1");
+    await Promise.resolve();
+  });
+  await act(async () => {
+    await currentLearner();
+  });
+  expect(screen.queryByRole("alert")).toBeNull();
   expect(row("HSK 2")).toHaveTextContent("Current");
 });
 
@@ -419,7 +437,7 @@ test("what was said about a switch goes with the next press", async () => {
   await picker(2);
   const { outbox } = await currentLearner();
   const add = vi
-    .spyOn(outbox, "add")
+    .spyOn(outbox, "addOrSend")
     .mockRejectedValueOnce(new Error("broken"));
   press("HSK 1");
   click("Switch to HSK 1");

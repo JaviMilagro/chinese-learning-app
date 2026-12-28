@@ -1,7 +1,15 @@
 // The word card: docs/vocabulary.md 5.2, docs/srs.md (Vocabulary Learn).
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import { currentLearner } from "../../data/learner";
+import { Unsaved } from "../../lib/unsaved";
 import { wordsOfLevel, type Card } from "../../lib/words";
 import { blank, click, open, shell } from "./testing";
 import { WordCard } from "./WordCard";
@@ -54,6 +62,21 @@ test("a word already known is rated Easy", async () => {
       ease: 2.65,
       last_rating: "easy",
     });
+  });
+});
+
+test("no toast says a word was added where it was not saved", async () => {
+  await open(1, "/vocabulary/learn");
+  const known = { name: /^Already know/ };
+  await screen.findByRole("button", known);
+  const { outbox } = await currentLearner();
+  vi.spyOn(outbox, "addOrSend").mockRejectedValue(new Unsaved());
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", known));
+    await currentLearner();
+  });
+  await vi.waitFor(() => {
+    expect(screen.queryByText(/marked known/)).not.toBeInTheDocument();
   });
 });
 

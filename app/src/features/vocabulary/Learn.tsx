@@ -172,9 +172,12 @@ function Deck({
   const add = (known: boolean) => {
     const now = new Date();
     const next = decide(state, known, now);
-    void putReviews([
+    // Nothing goes on saying "added" of a word that was not saved.
+    putReviews([
       { ...next, kind: "word", itemKey: card.id, level: card.level },
-    ]);
+    ]).catch(() => {
+      say(null);
+    });
     setAnswers([...answers, { known, next }]);
     // The last one is answered by the summary.
     if (answers.length < total - 1)

@@ -85,15 +85,15 @@ export function useRouting() {
     const vocabulary = to("vocabulary");
     const ids = vocabulary.map((item) => mine(item.itemId));
     mark(ids, true);
-    await addToRetest(to("retest").map((item) => item.itemId));
-    await saveCharacters(
-      to("writing").flatMap(({ review }) => {
-        const card = characters.find((c) => c.char === review.targetChar);
-        return card ? [{ itemKey: card.char, level: card.level }] : [];
-      }),
-      "test",
-    );
     try {
+      await addToRetest(to("retest").map((item) => item.itemId));
+      await saveCharacters(
+        to("writing").flatMap(({ review }) => {
+          const card = characters.find((c) => c.char === review.targetChar);
+          return card ? [{ itemKey: card.char, level: card.level }] : [];
+        }),
+        "test",
+      );
       await saveWords(
         await Promise.all(
           vocabulary.flatMap(({ level, review: { vocabWordId } }) =>

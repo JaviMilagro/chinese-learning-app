@@ -34,7 +34,7 @@ import { writeServiceWorker } from "../sw/build";
 import { fits } from "./fits";
 import { scaleText } from "./text";
 import { builtApp } from "./built";
-import { signedIn } from "./learner";
+import { keptMock, signedIn } from "./learner";
 import { write } from "./pen";
 import { keepReviews } from "./reviews";
 
@@ -1031,6 +1031,81 @@ const DUE_ROWS = (
     last_reviewed_at: null,
     due_at: "2026-03-05T00:00:00+00:00",
   }));
+
+// The same, with something to lose: a mock under way and reviews not yet sent.
+test("a mock under way and unsent reviews pass to a newer version", async () => {
+  const context = await open(profile());
+  const server = await keepReviews(context);
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await home(tab);
+  await stored(tab);
+
+  server.offline = true;
+  await tab.goto("/vocabulary/learn");
+  const known = tab.getByRole("button", { name: /^Already know/ });
+  for (let i = 0; i < 5; i++) await known.click();
+  await expect(
+    tab.getByRole("heading", { name: "New words learned" }),
+  ).toBeVisible();
+  await tab.goto("/test/mock/mini");
+  await tab.getByRole("button", { name: "Begin Listening" }).click(SLOW);
+  const clock = tab.getByText(/^第 \d+ \/ \d+ 题$/);
+  await expect(clock).toBeVisible();
+  const choice = tab.locator("main button[aria-pressed]").first();
+  await choice.click();
+  await expect(choice).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => keptMock(tab)).toMatch(/"answers":\{"/);
+  // Which mock it is, and what was answered in it.
+  const mine = async (page: Page) => {
+    const { formId, resultId, answers } = JSON.parse(
+      await keptMock(page),
+    ) as Record<string, unknown>;
+    return { formId, resultId, answers };
+  };
+  const before = await mine(tab);
+  expect(server.sent).toEqual([]);
+
+  root = V2;
+  await tab.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration();
+    await registration?.update();
+  });
+  await expect
+    .poll(
+      () =>
+        tab.evaluate(async () => {
+          const registration = await navigator.serviceWorker.getRegistration();
+          return registration?.waiting?.state;
+        }),
+      SLOW,
+    )
+    .toBe("installed");
+
+  const blank = await context.newPage();
+  await tab.close();
+  await expect(async () => {
+    const next = await context.newPage();
+    try {
+      await next.goto("/test/mock/mini");
+      expect(await scriptOf(next)).toBe("/assets/index-newer.js");
+      // The mock goes on: its questions, not the screen that begins one.
+      await expect(next.getByText(/^第 \d+ \/ \d+ 题$/)).toBeVisible();
+      expect(await mine(next)).toEqual(before);
+    } finally {
+      await next.close();
+    }
+  }).toPass(SLOW);
+  expect(server.sent).toEqual([]);
+
+  server.offline = false;
+  const again = await context.newPage();
+  await again.goto("/");
+  await expect.poll(() => server.sent.length, SLOW).toBe(5);
+  expect(new Set(server.sent.map((row) => row.item_key)).size).toBe(5);
+  await blank.close();
+  await context.close();
+});
 
 // docs/contracts/app.md, Recorded audio: a session fetches its clips as it
 // starts, so one never played before plays with no connection.

@@ -11,6 +11,7 @@ import type { MockRequest } from "../../lib/api-types";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { addToReview, NEW_STATE } from "../../lib/srs";
 import { wordsOfLevel } from "../../lib/words";
+import { Unsaved } from "../../lib/unsaved";
 import { standInForDialog } from "../../ui/test-dialog";
 import { profileRoutes } from "./profileRoutes";
 import { button, click, connection, later } from "./testing";
@@ -255,7 +256,7 @@ test("Take mock leads to the mock choice", async () => {
   expect(level()).not.toHaveTextContent("switches");
   const { outbox } = await currentLearner();
   // What the press queues, which is queued before the screen moves on.
-  const queued = vi.spyOn(outbox, "add");
+  const queued = vi.spyOn(outbox, "addOrSend");
   expect(button("Take HSK 2 mock")).not.toHaveAttribute("aria-describedby");
   click("Take HSK 2 mock");
   await screen.findByRole("heading", { name: "Test Me" });
@@ -282,11 +283,25 @@ test("moved down, it says it switches, and does so once", async () => {
 test("a switch that cannot be kept says so, and can be tried again", async () => {
   await open({ hsk_level: 1, highest_unlocked_level: 2 });
   const { outbox } = await currentLearner();
-  vi.spyOn(outbox, "add").mockRejectedValueOnce(new Error("full"));
+  vi.spyOn(outbox, "addOrSend").mockRejectedValueOnce(new Error("full"));
   click("Take HSK 2 mock");
   await screen.findByText("That did not work. Please try again.");
   click("Take HSK 2 mock");
   await screen.findByRole("heading", { name: "Test Me" });
+});
+
+test("a switch that could not be saved anywhere is not said twice", async () => {
+  await open({ hsk_level: 1, highest_unlocked_level: 2 });
+  const { outbox } = await currentLearner();
+  vi.spyOn(outbox, "addOrSend").mockRejectedValueOnce(new Unsaved());
+  await act(async () => {
+    click("Take HSK 2 mock");
+    await Promise.resolve();
+  });
+  await act(async () => {
+    await currentLearner();
+  });
+  expect(screen.queryByText("That did not work. Please try again.")).toBeNull();
 });
 
 const RESULT = "00000000-0000-4000-8000-000000000001";
@@ -301,7 +316,7 @@ test.each([
     await keepSession({ formId, resultId: RESULT });
     expect(level()).not.toHaveTextContent(/switches|Take HSK/);
     const { outbox } = await currentLearner();
-    const queued = vi.spyOn(outbox, "add");
+    const queued = vi.spyOn(outbox, "addOrSend");
     // The second click of a double click opens nothing.
     fireEvent.click(button(name), { detail: 2 });
     expect(location.pathname).toBe("/profile");

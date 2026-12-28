@@ -11,7 +11,7 @@ import {
 } from "@playwright/test";
 import type { MockRequest } from "../src/data/functions";
 import { fits as whole } from "./fits";
-import { signedIn } from "./learner";
+import { keptMock, signedIn } from "./learner";
 import { write } from "./pen";
 import { settle } from "./settle";
 import { doubleText } from "./text";
@@ -96,29 +96,6 @@ for (const [width, height] of [
     await settle(page);
     await button(page, "Leave").last().click();
     await expect(page).toHaveURL(/\/test\?tab=mock$/);
-  });
-
-// The mock the device holds, as text.
-const keptMock = (page: Page) =>
-  page.evaluate(async () => {
-    const done = <T>(request: IDBRequest<T>) =>
-      new Promise<T>((resolve, reject) => {
-        request.onsuccess = () => {
-          resolve(request.result);
-        };
-        request.onerror = () => {
-          reject(new Error("not read"));
-        };
-      });
-    for (const { name = "" } of await indexedDB.databases()) {
-      if (!name.startsWith("learner:")) continue;
-      const database = await done(indexedDB.open(name));
-      const profile = database.transaction("profile").objectStore("profile");
-      const kept = await done(profile.get("exam") as IDBRequest<string>);
-      database.close();
-      return kept;
-    }
-    return "";
   });
 
 test("only the tab that opened the mock last has it", async ({

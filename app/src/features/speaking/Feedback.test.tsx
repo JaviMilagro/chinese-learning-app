@@ -13,6 +13,7 @@ import { Pattern } from "../../ui/Pattern";
 import { secondTap } from "./fake-microphone";
 import { Feedback } from "./Feedback";
 import type { Attempt } from "./Session";
+import { Unsaved } from "../../lib/unsaved";
 
 const ATTEMPT: Attempt = {
   level: 3,
@@ -151,6 +152,16 @@ test("words that cannot be saved are said, and can be saved again", async () => 
   await tap("Save 3 words to Vocabulary");
   await act(() => Promise.resolve());
   expect(says("The words could not be saved.")).toBe(true);
+  expect(button("Save 3 words to Vocabulary")).toBeDefined();
+});
+
+// The app says that one over the screen (App.tsx).
+test("words that could not be saved anywhere are not said twice", async () => {
+  vi.spyOn(data, "saveSuggestedWords").mockRejectedValue(new Unsaved());
+  await open();
+  await tap("Save 3 words to Vocabulary");
+  await act(() => Promise.resolve());
+  expect(says("The words could not be saved.")).toBe(false);
   expect(button("Save 3 words to Vocabulary")).toBeDefined();
 });
 

@@ -1,7 +1,7 @@
 // A signed-in learner for the browser tests: a session kept on the device, and
 // the stand-in project's answers about them.
 
-import type { BrowserContext } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 
 const USER = "00000000-0000-4000-8000-000000000001";
 const encode = (value: object) =>
@@ -35,3 +35,26 @@ export async function signedIn(context: BrowserContext, name = "Ana") {
     }),
   );
 }
+
+// The mock the device holds, as text.
+export const keptMock = (page: Page) =>
+  page.evaluate(async () => {
+    const done = <T>(request: IDBRequest<T>) =>
+      new Promise<T>((resolve, reject) => {
+        request.onsuccess = () => {
+          resolve(request.result);
+        };
+        request.onerror = () => {
+          reject(new Error("not read"));
+        };
+      });
+    for (const { name = "" } of await indexedDB.databases()) {
+      if (!name.startsWith("learner:")) continue;
+      const database = await done(indexedDB.open(name));
+      const profile = database.transaction("profile").objectStore("profile");
+      const kept = await done(profile.get("exam") as IDBRequest<string>);
+      database.close();
+      return kept;
+    }
+    return "";
+  });

@@ -7,6 +7,7 @@ import { downloadMedia, MediaError } from "../../lib/media";
 import { Button } from "../../ui/Button";
 import { Chips } from "../../ui/Chips";
 import { ScreenHeader } from "../../ui/ScreenHeader";
+import { useOnline } from "../../ui/useOnline";
 import styles from "./mock.module.css";
 import { mediaOf, MOCK_NAMES, type Paper, SECTION_NAMES } from "./paper";
 import type { Session } from "./session";
@@ -129,6 +130,7 @@ export function Intro({
   onBack: () => void;
 }) {
   const [download, again] = useDownload(paper);
+  const online = useOnline();
   const { level, length } = paper.form;
   const [delivery, setDelivery] = useState<Session["delivery"]>("paper");
   const { head, rows } = outline(paper, delivery);
@@ -139,8 +141,9 @@ export function Intro({
     ready: "Ready. You can take it without a connection. Turn your sound on.",
     "cannot-keep":
       "The recordings are not saved on this device yet. Stay connected while you sit the mock. Turn your sound on.",
-    "not-fetched":
-      "The mock could not be downloaded. Try again, or come back later.",
+    "not-fetched": online
+      ? "The mock could not be downloaded. Try again, or come back later."
+      : "You need a connection to download this mock. Connect to the internet, then try again.",
   }[download.at];
   const begin = (clicks: number) => {
     // Not the second tap of what led here.

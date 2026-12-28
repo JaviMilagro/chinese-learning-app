@@ -1033,3 +1033,89 @@ test("the retry's time changes nothing under a send that is out", async () => {
   await pass(FIRST_RETRY_MS);
   expect(mocksSent()).toEqual(["a", "b", "a", "a"]);
 });
+
+test("the retry holds every write that failed, not only the first", async () => {
+  fakeTimers();
+  send.mockResolvedValue({ outcome: "retry" });
+  const box = await outbox();
+  for (const name of ["a", "b", "c"]) {
+    await box.add(aMock(name));
+    await idle();
+  }
+  expect(mocksSent()).toEqual(["a", "b", "c"]);
+});
+
+// A device that will not take the next write into its queue, and takes the rest.
+function refuseNext() {
+  const spy = vi
+    .spyOn(IDBObjectStore.prototype, "add")
+    .mockImplementationOnce(function (this: IDBObjectStore, value) {
+      spy.mockRestore();
+      const request = this.add(value);
+      this.transaction.abort();
+      return request;
+    });
+}
+const levelTo = (level: number): Write => ({
+  fn: "set_level",
+  args: { p_level: level },
+});
+
+test("a write the device cannot keep goes before the ones made after it", async () => {
+  const answer = held();
+  const box = await outbox();
+  await box.add(aMock("m"));
+  await until(() => sends() === 1);
+  refuseNext();
+  const first = box.addOrSend(levelTo(3));
+  const second = box.addOrSend(levelTo(1));
+  await expect(second).resolves.toBe(true);
+  for (let i = 0; i < 3; i++) {
+    await until(() => sends() === i + 1);
+    answer[i]?.({ outcome: "sent" });
+  }
+  await expect(first).resolves.toBe(false);
+  expect(send.mock.calls.map(([one]) => one.args.p_level)).toEqual([
+    undefined,
+    3,
+    1,
+  ]);
+});
+
+test("a write built on a state the server did not take is not sent at once either", async () => {
+  const review = (based_on: string | null, last_reviewed_at: string) => ({
+    fn: "put_reviews",
+    args: {
+      p_items: [{ kind: "word", item_key: "a", based_on, last_reviewed_at }],
+    },
+  });
+  const day = (n: number) => `2026-03-0${String(n)}T00:00:00Z`;
+  send.mockResolvedValue({
+    outcome: "sent",
+    lost: [`word a ${String(Date.parse(day(1)))}`],
+  });
+  const box = await outbox();
+  refuseNext();
+  await box.addOrSend(review(null, day(1)));
+  refuseNext();
+  await box.addOrSend(review(day(1), day(2)));
+  expect(sends()).toBe(1);
+});
+
+// Another tab's wipe may ask the moment the database is open, and is missed by a
+// connection that is not listening yet: nothing is read before it listens.
+test("the outbox listens for a wipe before it first reads", async () => {
+  let listening: boolean | undefined;
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- called with the database
+  const real = IDBDatabase.prototype.transaction;
+  vi.spyOn(IDBDatabase.prototype, "transaction").mockImplementation(function (
+    this: IDBDatabase,
+    ...args
+  ) {
+    listening ??= Boolean(this.onversionchange);
+    return real.apply(this, args);
+  });
+  await outbox();
+  await idle();
+  expect(listening).toBe(true);
+});

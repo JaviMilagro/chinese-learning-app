@@ -178,6 +178,19 @@ test("leaving asks first, takes no stray press, and empties the device", async (
   expect(location.pathname + location.search).toBe("/test?tab=mock");
 });
 
+test("a copy that will not go does not hold the learner who leaves", async () => {
+  vi.useFakeTimers();
+  held.set({ kept: over, stuck: true });
+  await open();
+  fireEvent.click(button("Leave the mock"));
+  await act(() => vi.advanceTimersByTimeAsync(SETTLE_MS));
+  await act(async () => {
+    fireEvent.click(button("Leave"));
+    await vi.advanceTimersByTimeAsync(0);
+  });
+  expect(location.pathname + location.search).toBe("/test?tab=mock");
+});
+
 test("the paper sat less often is the next one", async () => {
   held.set({ sat: ["hsk3-full-1"] });
   await open();
