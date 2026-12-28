@@ -344,7 +344,7 @@ test("offline, neither way in is offered", async () => {
 test("the line under the buttons says the approved words", () => {
   open();
   expect(button("Privacy details").parentElement?.textContent).toBe(
-    "We keep only your name, email, HSK level and study progress. Privacy details",
+    "We keep your name, email, HSK level, study progress and answers, and how much you use the AI features. Privacy details",
   );
 });
 
@@ -358,7 +358,7 @@ test("the privacy sheet says what is kept, and by whom", () => {
     "name and picture Google sends",
     "never stores microphone audio",
     "deleted after 7 days",
-    "Anthropic keeps requests to its AI model for 30 days",
+    "Anthropic keeps requests to its AI model for 30 days, or up to 2 years if its safety checks flag them.",
     "ElevenLabs",
     "on this device",
     "from our database",

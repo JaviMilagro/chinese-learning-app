@@ -8,6 +8,7 @@ import type { Routes } from "../../lib/api-types";
 import { refusal, type MicTrouble } from "../../lib/microphone";
 import { loadSdk, startCall, type Help, type Tip, type Turn } from "./agent";
 import type { Link } from "./link";
+import { watchSilence } from "./silence";
 import type { Finished } from "./Feedback";
 import { finishKept, finishTalk, holdTalk } from "./finish";
 
@@ -73,6 +74,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const pick = useRef<(question: string) => boolean>(() => false);
   // Whether the time booked is about to run out.
   const [ending, setEnding] = useState(false);
+  // Whether it is about to end for the learner's silence.
+  const [quiet, setQuiet] = useState(false);
   // When the server says a day's limit ends.
   const [resetsAt, setResetsAt] = useState<string>();
   // A starter was asked of 小雅.
@@ -193,11 +196,15 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     const show = () => {
       setTurns([...said]);
     };
+    const silence = watchSilence(setQuiet, () => {
+      toFeedback();
+    });
     // Once, and after the call is over: the server counts its length.
     const finish = async () => {
       if (finished) return;
       finished = true;
       settleHelp();
+      silence.stop();
       window.clearTimeout(limit);
       window.clearTimeout(warning);
       const call = await dialled?.catch(() => undefined);
@@ -260,6 +267,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
           // The learner has replied: what was offered is behind them.
           setUnsent(false);
           if (speaker === "user") {
+            silence.heard();
             settleHelp();
             setHelp({ open: false });
           }
@@ -277,7 +285,10 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
           else said.splice(at, 1);
           show();
         },
-        speaking: setSpeaking,
+        speaking: (now) => {
+          setSpeaking(now);
+          silence.speaking(now);
+        },
         link: setLink,
         help: (found) => {
           // One that arrives after the reply is for nothing on the screen.
@@ -330,6 +341,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       setPhase((now) => (now === "connecting" ? "live" : now));
       // Over already: left, or ended while it connected.
       if (finished) return;
+      silence.start();
       // At the time booked, counted from when it connected. The agent's own
       // limit is the second guard.
       limit = window.setTimeout(toFeedback, maxSeconds * 1000);
@@ -374,6 +386,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     link,
     session,
     ending,
+    quiet,
     resetsAt,
     // Ends the talk and leaves the screen on it.
     end: () => {

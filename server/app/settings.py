@@ -54,14 +54,14 @@ class Settings(BaseSettings):
     speaking_open: bool = False
 
     # Per learner and day (docs/contracts/api.md, Caps). Named cap_<the feature in ai_usage>.
-    cap_talk_seconds: Cap = 600
-    cap_talk_starts: Cap = 12
+    cap_talk_seconds: Cap = 300
+    cap_talk_starts: Cap = 3
     cap_writing_check: Cap = 20
     cap_mock_marking: Cap = 2
     cap_speaking_feedback: Cap = 3
     cap_speaking_transcripts: Cap = 60
     cap_tts_characters: Cap = 1000
-    cap_talk_feedback: Cap = 20
+    cap_talk_feedback: Cap = 3
 
     # For the whole app and day, beside each learner's (docs/contracts/api.md, Caps): all learners together, and not
     # freed by deleting an account. Named app_cap_<the feature in ai_usage_app>.

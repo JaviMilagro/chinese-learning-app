@@ -212,7 +212,8 @@ def test_no_talk_starts_when_the_app_has_no_feedback_left_today(
 def test_the_apps_day_held_by_another_learner_promises_no_time(
     app: FastAPI, api: TestClient, address: str, state: str, told_when: bool
 ) -> None:
-    app.state.settings = settings(app_cap_talk_seconds=300)
+    # The learner has room of their own: it is the app's day that is held.
+    app.state.settings = settings(app_cap_talk_seconds=300, cap_talk_seconds=600)
     with psycopg.connect(address) as admin:
         admin.execute("delete from public.talk_sessions")
     other = uuid4()

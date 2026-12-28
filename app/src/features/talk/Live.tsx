@@ -113,6 +113,7 @@ function Talk({
     link,
     session,
     ending,
+    quiet,
     resetsAt,
     end,
     feedback,
@@ -171,7 +172,22 @@ function Talk({
     const last = turns.at(-1)?.id ?? 0;
     if (last > newest.current || atEnd.current) follow();
     newest.current = Math.max(newest.current, last);
-  }, [turns, shown, pinyin.answers, help, offering, ending, unsent, follow]);
+  }, [
+    turns,
+    shown,
+    pinyin.answers,
+    help,
+    offering,
+    ending,
+    quiet,
+    unsent,
+    follow,
+  ]);
+  // What the talk says of its own end. Its time running out is said first:
+  // speaking would not put that off.
+  const soon = ending
+    ? " · ends soon"
+    : quiet && " · ends in 30 seconds unless you speak";
   // Muted is said over who speaks: it is what the learner can change.
   // A starter that has the focus goes out of sight with the link: the focus
   // moves to the conversation, as when one is taken.
@@ -254,9 +270,7 @@ function Talk({
                 : SAYS[phase]}
           </span>
           {/* Read once: it is apart from who speaks, which changes. */}
-          <span aria-live="polite">
-            {phase === "live" && ending && " · ends soon"}
-          </span>
+          <span aria-live="polite">{phase === "live" && soon}</span>
         </p>
         {isMic(phase) && (
           <p className={styles.privacy}>No microphone audio is stored.</p>

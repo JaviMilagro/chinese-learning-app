@@ -216,12 +216,12 @@ Decided by the product owner; the rest of this spec follows them.
 5. **Placement test:** after v1. When it is built, at most once every 3 days.
 6. **Unlocking:** only a full mock unlocks the next level, never a mini mock.
 7. **Word lists** ship with the app; progress and unlocks are enforced on the server.
-8. **The privacy text** (approved on 26 Dec 2026; the owner approved the sentence of the name's step and "HSK Speaking" under AI services on 27 Dec 2026). These are the exact words; a change to them is a change of a promise and is the owner's decision.
-   - Under the sign-in buttons: "We keep only your name, email, HSK level and study progress."
+8. **The privacy text** (approved on 26 Dec 2026; the owner approved the sentence of the name's step and "HSK Speaking" under AI services on 27 Dec 2026, and the sentence under the sign-in buttons and the 2 years on 28 Dec 2026). These are the exact words; a change to them is a change of a promise and is the owner's decision.
+   - Under the sign-in buttons: "We keep your name, email, HSK level, study progress and answers, and how much you use the AI features."
    - First steps, under the name: "We use this to greet you. In Talk To Me, your tutor uses it too, so it goes to our voice service."
    - Behind **Privacy details**, and in the profile's sheet:
      - **Account:** Your display name, HSK level and study progress. Our sign-in provider, Supabase, keeps your email address and, if you use Google, the name and picture Google sends. Google and email links with the same verified email share one account.
      - **Voice:** The app never stores microphone audio. Talk To Me transcripts and their feedback are deleted after 7 days.
-     - **AI services:** When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Anthropic keeps requests to its AI model for 30 days. ElevenLabs, which provides the voice, also keeps a copy for a while.
+     - **AI services:** When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Anthropic keeps requests to its AI model for 30 days, or up to 2 years if its safety checks flag them. ElevenLabs, which provides the voice, also keeps a copy for a while.
      - **This device:** A copy of your progress is kept on this device and removed when you sign out.
      - **Delete:** Delete account in your profile permanently removes your account and learning data from our database. AI services delete their copies on their own schedule.

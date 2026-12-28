@@ -1591,14 +1591,110 @@ test("in its last 30 s a talk says that it ends soon", async () => {
   await dialling();
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   await connect();
+  // 小雅 talks all through: a silent learner would have ended it long before.
+  speaks(true);
   // Waiting for the call to connect has already taken a moment of these.
   wait(269_000);
   expect(ends()).toBeNull();
   wait(1000);
   expect(ends()).not.toBeNull();
+  speaks(false);
   // Apart from who speaks, so that it is read once.
   expect(screen.getByRole("status")).toHaveTextContent(/^Listening to you$/u);
   expect(ends()?.getAttribute("aria-live")).toBe("polite");
+});
+
+// docs/talk-to-me.md §8, "The learner says nothing".
+const unless = "· ends in 30 seconds unless you speak";
+const warned = () => screen.queryByText(unless, { exact: false });
+
+// A talk that connected on the fake clock, so that its silence counts on it.
+async function silentTalk(maxSeconds = 300) {
+  vi.mocked(api.startTalk).mockResolvedValue({ ...started, maxSeconds });
+  const connect = heldCall();
+  await open();
+  await dialling();
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+  await connect();
+}
+// The feedback stands in the talk's place.
+const over = () => screen.queryByRole("button", { name: "End" }) === null;
+
+test("a learner silent for 90 s is warned, and at 2 minutes the talk ends as any does", async () => {
+  await silentTalk();
+  wait(89_000);
+  expect(warned()).toBeNull();
+  wait(1000);
+  expect(warned()?.getAttribute("aria-live")).toBe("polite");
+  wait(29_000);
+  expect(over()).toBe(false);
+  wait(1000);
+  vi.useRealTimers();
+  await seen("Chat was too short for feedback.");
+  expect(finished()?.conversationId).toBe("conv_1");
+  expect(screen.queryByText("The connection was lost.")).toBeNull();
+});
+
+test("the learner's words take the warning away and start the 2 minutes again", async () => {
+  await silentTalk();
+  wait(100_000);
+  turn("user", "我很忙");
+  expect(warned()).toBeNull();
+  wait(89_000);
+  expect(warned()).toBeNull();
+  wait(1000);
+  expect(warned()).not.toBeNull();
+  wait(29_000);
+  expect(over()).toBe(false);
+  vi.useRealTimers();
+});
+
+test("muted, a learner says nothing: the talk ends all the same", async () => {
+  await silentTalk();
+  click("Mute");
+  wait(120_000);
+  expect(over()).toBe(true);
+  vi.useRealTimers();
+});
+
+test("the time 小雅 speaks is not the learner's silence, and her words do not start it again", async () => {
+  await silentTalk();
+  wait(60_000);
+  speaks(true);
+  turn("agent", "你好！");
+  wait(100_000);
+  expect(warned()).toBeNull();
+  speaks(false);
+  wait(29_000);
+  expect(warned()).toBeNull();
+  wait(1000);
+  expect(warned()).not.toBeNull();
+  wait(29_000);
+  expect(over()).toBe(false);
+  wait(1000);
+  expect(over()).toBe(true);
+  vi.useRealTimers();
+});
+
+test("in the talk's last 30 s it says only that it ends soon", async () => {
+  await silentTalk(110);
+  wait(79_000);
+  expect(ends()).toBeNull();
+  wait(1000);
+  expect(ends()).not.toBeNull();
+  wait(10_000);
+  expect(warned()).toBeNull();
+  expect(ends()).not.toBeNull();
+  vi.useRealTimers();
+});
+
+test("left, a talk counts no silence", async () => {
+  await silentTalk();
+  const timers = vi.getTimerCount();
+  click("Back to Talk To Me");
+  // The warning's, the end's, and the two of the time booked.
+  expect(vi.getTimerCount()).toBeLessThanOrEqual(timers - 4);
+  vi.useRealTimers();
 });
 
 test("while the browser asks for the microphone the screen says to allow it", async () => {
@@ -2074,14 +2170,14 @@ test("a tap with the room not open says so, and clears nothing", async () => {
     "The question did not reach 小雅. Tap it to try again.",
   );
   // It stays, whole, past its turn.
-  wait(60_000);
+  wait(40_000);
   expect(starter()?.textContent).toBe(whole);
   // The message goes with the starter, and comes back with it.
   speaks(true);
   expect(screen.queryByRole("alert")).toBeNull();
   speaks(false);
   expect(screen.getByRole("alert")).toBeDefined();
-  wait(60_000);
+  wait(40_000);
   expect(starter()?.textContent).toBe(whole);
   vi.useRealTimers();
   click("I'm stuck");
@@ -2184,6 +2280,8 @@ test.each(["a tap not sent", "the last 30 s"])(
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     await connect();
     const scrolledTo = laidOut();
+    // 小雅 talks all through: a silent learner would end it before its time.
+    if (what === "the last 30 s") speaks(true);
     turn("agent", "你好！");
     const list = scrolledTo(500);
     // At the end, as the list stood before the line took its room.
