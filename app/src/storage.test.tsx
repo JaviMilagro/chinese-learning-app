@@ -189,12 +189,30 @@ test("a mock under way that cannot be kept is said once", async () => {
 test("a setting of a talk that cannot be kept is said", async () => {
   const shown = await open();
   fill();
+  const learner = await currentLearner();
+  for (const set of [
+    () => learner.setTalkPinyin("on"),
+    () => learner.setTalkHelp("english"),
+  ]) {
+    await act(async () => {
+      await expect(set()).rejects.toThrow();
+    });
+    expect(shown.current.unsaved).toBe("setting");
+    act(dismissUnsaved);
+  }
+});
+
+test("a change that was lost is not covered by a lesser loss", async () => {
+  const shown = await open();
+  fill();
+  shell.server.state.offline = true;
   await act(async () => {
-    await expect(
-      (await currentLearner()).setTalkPinyin("on"),
-    ).rejects.toThrow();
+    await expect(putReviews([review])).rejects.toThrow();
   });
-  expect(shown.current.unsaved).toBe("setting");
+  await act(async () => {
+    await expect(shown.current.exam[1]({ answer: "A" })).rejects.toThrow();
+  });
+  expect(shown.current.unsaved).toBe("change");
 });
 
 test("what only this device keeps is said without covering the screen", async () => {
