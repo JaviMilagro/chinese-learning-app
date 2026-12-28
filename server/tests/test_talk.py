@@ -174,7 +174,7 @@ def test_a_start_reserves_a_call_and_says_how_to_connect(
     assert (answer["sessionId"], answer["maxSeconds"]) == (str(session), 300)
     connection = answer["connection"]
     assert connection["conversationToken"] == "tok_1"
-    assert (connection["firstMessage"], connection["speed"]) == ("你好！你今天忙吗？", 0.8)
+    assert (connection["firstMessage"], connection["speed"]) == ("你好！你今天忙吗？(Hi! Are you busy today?)", 0.8)
     variables = connection["dynamicVariables"]
     grammar = variables.pop("target_grammar_ids").split(", ")
     assert len(set(grammar)) == 3 and set(grammar) <= {p["id"] for p in GRAMMAR if p["level"] == 1}
@@ -195,6 +195,13 @@ def test_a_start_reserves_a_call_and_says_how_to_connect(
     assert rows(address, session) == [(300, None, ["conv_1"], None, None)]
     with psycopg.connect(address) as db:
         assert "tok_1" not in str(db.execute("select * from talk_sessions where id=%s", (session,)).fetchall())
+
+
+# docs/talk-to-me.md §7.2: the free-chat opener is sent with its English in Guided alone.
+@pytest.mark.parametrize("mode", ["stuck", "none"])
+def test_without_guided_help_the_opening_is_in_chinese_alone(api: TestClient, mode: str) -> None:
+    body = {"id": str(uuid4()), "level": 1, "topicId": None, "englishHelp": mode}
+    assert api.post("/talk/sessions", json=body).json()["connection"]["firstMessage"] == "你好！你今天忙吗？"
 
 
 def test_a_topic_gives_its_own_opening_and_grammar(api: TestClient) -> None:
@@ -1031,6 +1038,31 @@ def test_a_request_that_fails_is_tried_again(
     waits.clear()
     monkeypatch.setattr(talk, "pause", recovers)
     # Sent again: the talk is settled, and this asks only for the deletion.
+    assert finish(api, session).status_code == 200
+    assert waits == list(talk.LATER[:2]) and voice.held == {}
+
+
+def test_a_talk_that_cannot_be_read_once_is_still_waited_for(
+    api: TestClient, app: FastAPI, address: str, voice: Voice, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = uuid4()
+    start(api, session)
+    voice.held["conv_1"] = ("processing", 30)
+    select = app.state.supabase.select
+    waits: list[float] = []
+
+    def unreadable(table: str, **params: str) -> Any:
+        monkeypatch.setattr(app.state.supabase, "select", select)
+        raise httpx2.ConnectError("down")
+
+    def pause(seconds: float) -> None:
+        waits.append(seconds)
+        if len(waits) == 1:
+            monkeypatch.setattr(app.state.supabase, "select", unreadable)
+        else:
+            voice.held["conv_1"] = ("done", 30)
+
+    monkeypatch.setattr(talk, "pause", pause)
     assert finish(api, session).status_code == 200
     assert waits == list(talk.LATER[:2]) and voice.held == {}
 

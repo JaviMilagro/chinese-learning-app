@@ -38,10 +38,14 @@ import {
   type Line,
   type Starter,
 } from "./topics";
+import { splitTurn } from "./splitLine";
 import { usePinyin } from "./usePinyin";
 import { useNoNetwork } from "./useNoNetwork";
 import { useElapsed } from "./useElapsed";
 import { useTalk, type Phase, type TalkStart } from "./useTalk";
+
+// Said over everything else: nothing below is true of a talk that is cut off.
+const CUT_OFF = { away: "Reconnecting…", lost: "The connection is lost" };
 
 // What the line under the orb says once it is not a matter of who speaks.
 const SAYS: Record<Exclude<Phase, "live" | "ended" | "lost">, string> = {
@@ -105,6 +109,7 @@ function Talk({
     turns,
     speaking,
     muted,
+    link,
     session,
     ending,
     resetsAt,
@@ -168,8 +173,10 @@ function Talk({
   }, [turns, shown, pinyin.answers, help, offering, ending, unsent, follow]);
   // Muted is said over who speaks: it is what the learner can change.
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
-  const who = muted ? "Muted" : listening;
-  const tone = speaking ? "agent" : muted ? "muted" : "user";
+  const inTalk = muted ? "Muted" : listening;
+  const who = link === "here" ? inTalk : CUT_OFF[link];
+  const heard = speaking ? "agent" : muted ? "muted" : "user";
+  const tone = link === "here" ? heard : "sleeping";
   // Whether a talk is under way, or about to be.
   const starting = phase === "asking" || phase === "connecting";
   const running = starting || phase === "live";
@@ -263,40 +270,47 @@ function Talk({
           tabIndex={-1}
           className={styles.turns}
         >
-          {turns.map((turn) => (
-            <Fragment key={turn.id}>
-              <li className={styles.turn} data-speaker={turn.speaker}>
-                <span className={styles.name}>
-                  {turn.speaker === "agent" ? "小雅: " : "You: "}
-                </span>
-                <span lang="zh-CN">{turn.zh}</span>
-                {pinyin.of(turn.zh) && (
-                  <span lang="zh-Latn" className={styles.pinyin}>
-                    {pinyin.of(turn.zh)}
+          {turns.map((turn) => {
+            const line = splitTurn(turn);
+            const reading = pinyin.of(turn);
+            return (
+              <Fragment key={turn.id}>
+                <li className={styles.turn} data-speaker={turn.speaker}>
+                  <span className={styles.name}>
+                    {turn.speaker === "agent" ? "小雅: " : "You: "}
                   </span>
-                )}
-              </li>
-              {turn.tip && (
-                <li key={turn.tip.id} className={styles.tip} ref={reveals}>
-                  <Disclosure
-                    label={
-                      <>
-                        Tip: <span lang="zh-CN">{turn.tip.zh}</span>
-                        {turn.tip.pinyin && (
-                          <>
-                            {" "}
-                            <span lang="zh-Latn">({turn.tip.pinyin})</span>
-                          </>
-                        )}
-                      </>
-                    }
-                  >
-                    <p className={styles.note}>{turn.tip.note}</p>
-                  </Disclosure>
+                  <span lang="zh-CN">{line.zh}</span>
+                  {reading && (
+                    <span lang="zh-Latn" className={styles.pinyin}>
+                      {reading}
+                    </span>
+                  )}
+                  {line.english && (
+                    <span className={styles.gloss}>{line.english}</span>
+                  )}
                 </li>
-              )}
-            </Fragment>
-          ))}
+                {turn.tip && (
+                  <li key={turn.tip.id} className={styles.tip} ref={reveals}>
+                    <Disclosure
+                      label={
+                        <>
+                          Tip: <span lang="zh-CN">{turn.tip.zh}</span>
+                          {turn.tip.pinyin && (
+                            <>
+                              {" "}
+                              <span lang="zh-Latn">({turn.tip.pinyin})</span>
+                            </>
+                          )}
+                        </>
+                      }
+                    >
+                      <p className={styles.note}>{turn.tip.note}</p>
+                    </Disclosure>
+                  </li>
+                )}
+              </Fragment>
+            );
+          })}
         </ol>
         {offersHelp && help.open && <Help id={helpId} found={help.found} />}
         {offering && (

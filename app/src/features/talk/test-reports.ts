@@ -8,5 +8,6 @@ export const reports = () => ({
   speaking: vi.fn(),
   tip: vi.fn(),
   help: vi.fn(),
+  link: vi.fn(),
   ended: vi.fn(),
 });
