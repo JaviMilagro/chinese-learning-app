@@ -76,8 +76,8 @@ export function Session({
         {!able ? (
           <>
             <Notice className={styles.notice}>
-              This browser cannot record for HSK Speaking. An iPhone needs iOS
-              18.4 or later.
+              This browser cannot record for HSK Speaking. Try another browser.
+              An iPhone needs iOS 18.4 or later.
             </Notice>
             <Button onClick={once(leave)}>Back to Test Me</Button>
           </>

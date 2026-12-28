@@ -177,6 +177,8 @@ function Talk({
   const who = link === "here" ? inTalk : CUT_OFF[link];
   const heard = speaking ? "agent" : muted ? "muted" : "user";
   const tone = link === "here" ? heard : "sleeping";
+  // Nothing tapped gets through then. What invites a tap keeps its room.
+  const away = link === "here" ? "" : String(styles.away);
   // Whether a talk is under way, or about to be.
   const starting = phase === "asking" || phase === "connecting";
   const running = starting || phase === "live";
@@ -315,6 +317,7 @@ function Talk({
         {offersHelp && help.open && <Help id={helpId} found={help.found} />}
         {offering && (
           <Starters
+            className={away}
             starters={starters}
             at={at}
             onNext={nextStarter}
@@ -327,12 +330,12 @@ function Talk({
         )}
       </div>
       {unsent && offering && (
-        <p role="alert" className={styles.privacy}>
+        <p role="alert" className={`${String(styles.privacy)} ${away}`}>
           The question did not reach 小雅. Tap it to try again.
         </p>
       )}
       {help.unanswered && (
-        <p role="alert" className={styles.privacy}>
+        <p role="alert" className={`${String(styles.privacy)} ${away}`}>
           小雅 did not answer. Tap “I'm stuck” to try again.
         </p>
       )}
@@ -352,8 +355,10 @@ function Talk({
                 disabled={phase !== "live"}
                 expanded={help.open}
                 controls={help.open ? helpId : undefined}
+                // Hiding it asks nothing of 小雅.
+                unavailable={Boolean(away) && !help.open}
                 onClick={(clicks) => {
-                  if (clicks <= 1) toggleHelp();
+                  if (clicks <= 1 && (!away || help.open)) toggleHelp();
                 }}
               >
                 {help.open ? "Hide help" : "I'm stuck"}

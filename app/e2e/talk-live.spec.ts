@@ -10,6 +10,7 @@ import {
 } from "@playwright/test";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { boxes } from "./boxes";
 import { builtApp } from "./built";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
@@ -572,6 +573,40 @@ for (const [width, height, large] of [
     }
     expect(seen.size).toBe(7);
     if (!large) await expect(button(page, "End")).toBeInViewport({ ratio: 1 });
+  });
+
+for (const [width, height] of [
+  [390, 844],
+  [320, 568],
+] as const)
+  test(`nothing moves while the link is away at ${String(width)}px`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await standIns(context, 1);
+    await start(page);
+    const starter = page.getByRole("button", { name: /^Talk about:/ });
+    await expect(starter).toBeVisible();
+    const around = () =>
+      boxes(
+        page.getByRole("log", { name: "Live conversation" }),
+        button(page, "I'm stuck"),
+        button(page, "End"),
+      );
+    await settle(page);
+    const before = await around();
+    await context.setOffline(true);
+    await expect(page.getByRole("status")).toHaveText("Reconnecting…");
+    await expect(starter).toBeHidden();
+    await expect(page.getByText("Or talk about…")).toBeHidden();
+    await expect(button(page, "I'm stuck")).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(await around()).toEqual(before);
+    await context.setOffline(false);
+    await expect(starter).toBeVisible();
   });
 
 for (const width of [390, 375, 320])

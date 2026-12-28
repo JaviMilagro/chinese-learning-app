@@ -67,9 +67,8 @@ function news(
   if (!online) return "Writing can be marked when you're back online.";
   if (marking === "asked" || marking === "marking")
     return "Writing is being marked…";
-  if (marking === "failed") return "Writing could not be marked yet.";
-  if (marking === "closed")
-    return "Writing could not be marked yet. Marking is not available now.";
+  if (marking === "failed" || marking === "closed")
+    return "Writing could not be marked yet.";
   if (marking === "free") return "Writing can be marked now.";
   const again = resetsAt
     ? `from ${new Date(resetsAt).toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" })}`
@@ -186,6 +185,12 @@ export function Report({
   const which = found ?? unsent;
   const line = useRef<HTMLParagraphElement>(null);
   const marked = found !== null && found.total !== null;
+  // The card says it then, so the line above is only read out.
+  const stuck =
+    found !== null &&
+    !marked &&
+    online &&
+    (marking === "failed" || marking === "closed");
   // A score that arrives on a screen that was waiting for it takes the focus.
   const card = useRef<HTMLElement>(null);
   const waited = useRef(false);
@@ -222,7 +227,7 @@ export function Report({
         ref={line}
         role="status"
         tabIndex={-1}
-        className={marked || !result ? styles.unseen : styles.news}
+        className={marked || !result || stuck ? styles.unseen : styles.news}
       >
         {news(result, marking, online, resetsAt)}
       </p>
@@ -237,9 +242,11 @@ export function Report({
             {found.total === null ? (
               <>
                 <p>
-                  {online && marking === "marking"
-                    ? "You can leave this screen. Your result will be here."
-                    : "Your total and result appear once Writing is marked."}
+                  {stuck
+                    ? "Writing could not be marked yet. Your total and result appear once it is marked."
+                    : online && marking === "marking"
+                      ? "You can leave this screen. Your result will be here."
+                      : "Your total and result appear once Writing is marked."}
                 </p>
                 {online &&
                   !["asked", "marking", "capped", "closed"].includes(

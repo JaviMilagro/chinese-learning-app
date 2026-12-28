@@ -346,16 +346,42 @@ test("the way on is docked, and the way back stays at the end of the page", asyn
   expect(docked("Back to Test Me")).toBeFalsy();
 });
 
-test("feedback that is not to be had now is said, with no retry", async () => {
+const EARLY = "HSK Speaking is not available now, so the practice ended early.";
+const NO_FEEDBACK =
+  "The feedback could not be made. It is not available now. These answers will not be reviewed.";
+const back = () => screen.getByText("Back to Test Me", { selector: "button" });
+
+test("closed to the practice and to its feedback is said once", async () => {
   ask.mockRejectedValue(new ApiError("not_available"));
   await open({ ...ATTEMPT, capped: "closed" });
-  expect(
-    says("HSK Speaking is not available now, so the practice ended early."),
-  ).toBe(true);
-  expect(
-    says(
-      "The feedback could not be made. It is not available now. These answers will not be reviewed.",
-    ),
-  ).toBe(true);
+  expect(says(`${EARLY} These answers will not be reviewed.`)).toBe(true);
+  expect(document.body.textContent.match(/not available now/g)).toHaveLength(1);
+  expect(back().className).toContain("primary");
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});
+
+test.each([
+  ["no limit", undefined, null],
+  [
+    "the day's limit",
+    true,
+    "Today's limit for HSK Speaking is used up, so the practice ended early.",
+  ],
+])(
+  "feedback that is not to be had now, after %s",
+  async (_, capped, before) => {
+    ask.mockRejectedValue(new ApiError("not_available"));
+    await open({ ...ATTEMPT, ...(capped && { capped }) });
+    expect(says(NO_FEEDBACK)).toBe(true);
+    if (before) expect(says(before)).toBe(true);
+    expect(back().className).toContain("primary");
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  },
+);
+
+test("a practice closed early still says so when the feedback only fails", async () => {
+  ask.mockRejectedValue(new ApiError("provider_unavailable"));
+  await open({ ...ATTEMPT, capped: "closed" });
+  expect(says(EARLY)).toBe(true);
+  expect(button("Try again")).toBeDefined();
 });

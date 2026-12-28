@@ -95,7 +95,9 @@ test("a marking that fails can be asked for again", async ({ page }) => {
   await stored(page, marking);
   await page.clock.install();
   await page.goto(ADDRESS);
-  const failed = page.getByText("Writing could not be marked yet.");
+  const failed = page.getByText(
+    "Writing could not be marked yet. Your total and result appear once it is marked.",
+  );
   // The server says it twice, 5 s apart.
   await expect(async () => {
     await page.clock.runFor(5_000);

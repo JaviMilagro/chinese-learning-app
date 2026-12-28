@@ -192,6 +192,28 @@ test("a used-up cap says when, and offers no button", () => {
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
 });
 
+test.each(["failed", "closed"] as const)(
+  "a marking that %s is said once on the screen, in the card",
+  (state) => {
+    show({ result: marking, marking: state });
+    expect(
+      screen.getByText(
+        "Writing could not be marked yet. Your total and result appear once it is marked.",
+      ),
+    ).toBeTruthy();
+    // The line above is only read out.
+    expect(screen.getByRole("status").className).toContain("unseen");
+  },
+);
+
+test("offline, a failed marking says when it can be made", () => {
+  show({ result: marking, marking: "failed", online: false });
+  expect(screen.getByRole("status").className).not.toContain("unseen");
+  expect(main()).toContain(
+    "Your total and result appear once Writing is marked.",
+  );
+});
+
 test("Try again leaves the focus on the line that says what happens", () => {
   show({ result: marking, marking: "failed" });
   fireEvent.click(screen.getByRole("button", { name: "Try again" }), {

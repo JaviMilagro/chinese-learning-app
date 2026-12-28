@@ -382,10 +382,16 @@ test("with storage refused the app says so, and signing out works", async () => 
   };
   // It says what signing out takes with it, and can be taken back.
   press("Sign out");
+  // The heading asks, and no longer says what brought the learner here.
+  screen.getByRole("heading", { name: "Sign out?" });
+  expect(
+    screen.queryByRole("heading", { name: "Storage is blocked." }),
+  ).toBeNull();
   expect(screen.getByRole("alert")).toHaveTextContent(
     "Changes not sent yet will be deleted from this device.",
   );
   press("Cancel");
+  screen.getByRole("heading", { name: "Storage is blocked." });
   screen.getByRole("button", { name: "Reload" });
   press("Sign out");
   press("Sign out and delete");

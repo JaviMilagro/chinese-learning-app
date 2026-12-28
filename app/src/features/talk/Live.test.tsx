@@ -2264,6 +2264,47 @@ test("a cut connection is said over who speaks, and ends the talk as lost", asyn
   await seen("The connection was lost.");
 });
 
+test.each(["away", "lost"] as const)(
+  "with the link %s no starter is shown and I'm stuck is not available",
+  async (link) => {
+    await open();
+    await says("Listening to you");
+    turn("agent", "你好！");
+    // The stylesheet hides what has this class, which jsdom does not apply.
+    const hidden = () => starter()?.closest('[class*="away"]');
+    expect(hidden()).toBeNull();
+    act(() => {
+      on.link(link);
+    });
+    // Out of sight and of reach, and still holding its room.
+    expect(hidden()).not.toBeNull();
+    const stuck = screen.getByRole("button", { name: "I'm stuck" });
+    expect(stuck).toHaveAttribute("aria-disabled", "true");
+    click("I'm stuck");
+    expect(call.askHelp).not.toHaveBeenCalled();
+    act(() => {
+      on.link("here");
+    });
+    expect(hidden()).toBeNull();
+    expect(stuck).not.toHaveAttribute("aria-disabled");
+    click("I'm stuck");
+    expect(call.askHelp).toHaveBeenCalledTimes(1);
+  },
+);
+
+test("an open drawer can be hidden while the link is away", async () => {
+  await open();
+  await says("Listening to you");
+  click("I'm stuck");
+  act(() => {
+    on.link("away");
+  });
+  const hide = screen.getByRole("button", { name: "Hide help" });
+  expect(hide).not.toHaveAttribute("aria-disabled");
+  click("Hide help");
+  expect(drawer()).toBeNull();
+});
+
 // docs/talk-to-me.md §7.2.
 test("her English stands under the pinyin, and is not sent for it", async () => {
   await open();

@@ -167,7 +167,7 @@ test.each([
     open();
     expect(
       says(
-        "This browser cannot record for HSK Speaking. An iPhone needs iOS 18.4 or later.",
+        "This browser cannot record for HSK Speaking. Try another browser. An iPhone needs iOS 18.4 or later.",
       ),
     ).toBe(true);
     expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
