@@ -164,23 +164,34 @@ export async function startCall(
     unwatch();
     return call.endSession().catch(() => undefined);
   };
+  // What is sent over a link that is not there is lost, though the SDK takes it.
+  let link: Link = "here";
+  const open = () => link === "here" && call.isOpen();
   if (!isOver())
-    unwatch = watchLink(room, on.link, () => {
-      on.ended(true);
-    });
+    unwatch = watchLink(
+      room,
+      (now) => {
+        link = now;
+        on.link(now);
+      },
+      () => {
+        on.ended(true);
+      },
+    );
   return {
     id: call.getId(),
     mute: (muted: boolean) => {
       call.setMicMuted(muted);
     },
-    // Whether it went: the SDK drops what is sent with the room not connected.
+    // Whether it went: the SDK drops what is sent with the room not connected,
+    // and a room that has not noticed a cut loses it too.
     askHelp: () => {
-      if (!call.isOpen()) return false;
+      if (!open()) return false;
       call.sendUserMessage(STUCK);
       return true;
     },
     askStarter: (question: string) => {
-      if (!call.isOpen()) return false;
+      if (!open()) return false;
       call.sendUserMessage(PICKED + question);
       return true;
     },

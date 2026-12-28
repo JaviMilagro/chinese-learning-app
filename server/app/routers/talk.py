@@ -1,6 +1,5 @@
 """The routes of Talk To Me under /talk/sessions (docs/contracts/api.md)."""
 
-import re
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -18,8 +17,6 @@ from app.settings import AppSettings
 from app.text import Text
 
 router = APIRouter()
-# The English she adds in brackets: it is in the line already, so not under it again. Brackets with Chinese stay.
-GLOSS = re.compile(r"\s*[(（](?=[^)）]*[A-Za-z])[^)）\u4e00-\u9fff]*[)）]")
 
 EnglishHelp = Literal["none", "stuck", "guided"]
 
@@ -116,4 +113,4 @@ def finish_talk(
 @router.post("/talk/sessions/{id}/pinyin")
 def pinyin_of_turn(id: UUID, body: PinyinAsked, user: UserId, db: Database) -> Pinyin:
     talk.under_way(db, user, id)
-    return Pinyin(pinyin=pinyin.of(GLOSS.sub("", body.text)))
+    return Pinyin(pinyin=pinyin.of(body.text))

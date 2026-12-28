@@ -282,8 +282,9 @@ test("a taken starter is sent as the prompt names it, and is no turn", async () 
   expect(on.turn).not.toHaveBeenCalled();
 });
 
+// The link's rules are those of docs/talk-to-me.md §8, "Connection lost".
 // A call in a room that says what the test tells it to.
-async function inLivekit() {
+async function inLivekit(session: object = {}) {
   const heard = new Map<string, () => void>();
   const room = {
     on: (event: string, listener: () => void) => {
@@ -295,6 +296,7 @@ async function inLivekit() {
     getId: () => "conv_1",
     connection: { getRoom: () => room },
     endSession,
+    ...session,
   });
   vi.useFakeTimers();
   const on = reports();
@@ -390,3 +392,39 @@ test.each(["hung up", "ended"])(
     expect(on.ended).not.toHaveBeenCalled();
   },
 );
+
+test("nothing is sent while the link is not there", async () => {
+  const sendUserMessage = vi.fn();
+  const { hear, handle } = await inLivekit({
+    sendUserMessage,
+    isOpen: () => true,
+  });
+  hear("reconnecting");
+  expect(handle.askHelp()).toBe(false);
+  expect(handle.askStarter("你呢？")).toBe(false);
+  expect(sendUserMessage).not.toHaveBeenCalled();
+  hear("reconnected");
+  expect(handle.askStarter("你呢？")).toBe(true);
+});
+
+test("a call hung up while its link is away tells and ends nothing", async () => {
+  const { on, hear, told, handle } = await inLivekit();
+  hear("reconnecting");
+  await handle.hangUp();
+  await wait(30);
+  expect(told()).toEqual(["away"]);
+  expect(on.ended).not.toHaveBeenCalled();
+});
+
+test("a call over before it is set up is never watched", async () => {
+  sdk.startSession.mockReset().mockImplementation((options: Options) => {
+    options.onDisconnect({ reason: "agent" });
+    return Promise.resolve({ getId: () => "conv_1" });
+  });
+  vi.useFakeTimers();
+  const on = await dialled();
+  dispatchEvent(new Event("offline"));
+  await wait(30);
+  expect(on.link).not.toHaveBeenCalled();
+  expect(on.ended.mock.calls).toEqual([[false]]);
+});

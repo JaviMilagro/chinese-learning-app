@@ -1,6 +1,8 @@
-// Whether the call still reaches 小雅. The service sends something every 2 s or
-// so, a silent talk included (27 Dec 2026), so what stops arriving tells a cut
-// that neither the browser nor LiveKit has noticed yet.
+// Whether the call still reaches 小雅 (docs/talk-to-me.md §8). ElevenLabs sends
+// a "ping" (client_events in server/talk_agent/agent.json) every 1.7 s or so, so
+// what stops arriving tells a cut that neither the browser nor LiveKit has
+// noticed yet. Seen in a quiet talk of 30 s, from her first line on (27 Dec
+// 2026); not looked at while muted or before her first words.
 
 // "away": nothing gets through, for the moment. "lost": not for a while.
 export type Link = "here" | "away" | "lost";

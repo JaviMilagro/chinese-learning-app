@@ -2,9 +2,10 @@
 // content has its own; any other is asked of the server, and until it answers,
 // or where it cannot, the characters stand alone.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../../data/api";
 import { hasHanzi } from "../../lib/pinyin";
+import { splitLine } from "./splitLine";
 import type { Turn } from "./agent";
 import type { Line } from "./topics";
 
@@ -25,20 +26,15 @@ export function usePinyin(
   // How often each text got no answer. One answered, on its way or never to
   // be answered counts as done.
   const failed = useRef(new Map<string, number>());
-  // A line of the content, also with the English her opening has in Guided.
-  const written = useCallback(
-    (zh: string) =>
-      content.find(({ hanzi }) => zh === hanzi || zh.startsWith(`${hanzi}(`)),
-    [content],
-  );
   useEffect(() => {
     if (!shown || !id) return;
     let again = AGAIN_AT_ONCE;
     // The newest first: they are the ones in view.
-    for (const { zh } of [...turns].reverse()) {
+    for (const turn of [...turns].reverse()) {
+      const { zh } = splitLine(turn.zh);
       const times = failed.current.get(zh);
       if (times !== undefined && (times >= TRIES || again === 0)) continue;
-      if (!hasHanzi(zh) || written(zh)) continue;
+      if (!hasHanzi(zh) || content.some((line) => line.hanzi === zh)) continue;
       if (times !== undefined) again--;
       failed.current.set(zh, TRIES);
       api.pinyinOf(id, zh).then(
@@ -53,9 +49,12 @@ export function usePinyin(
         },
       );
     }
-  }, [id, turns, shown, written]);
-  const of = (zh: string) =>
-    shown ? (written(zh)?.pinyin ?? answers.get(zh)) : undefined;
+  }, [id, turns, shown, content]);
+  const of = (said: string) => {
+    if (!shown) return undefined;
+    const { zh } = splitLine(said);
+    return content.find((line) => line.hanzi === zh)?.pinyin ?? answers.get(zh);
+  };
   // `answers` changes as they arrive, for what follows the height of the list.
   return { of, answers };
 }

@@ -38,6 +38,7 @@ import {
   type Line,
   type Starter,
 } from "./topics";
+import { splitLine } from "./splitLine";
 import { usePinyin } from "./usePinyin";
 import { useNoNetwork } from "./useNoNetwork";
 import { useElapsed } from "./useElapsed";
@@ -262,40 +263,47 @@ function Talk({
           tabIndex={-1}
           className={styles.turns}
         >
-          {turns.map((turn) => (
-            <Fragment key={turn.id}>
-              <li className={styles.turn} data-speaker={turn.speaker}>
-                <span className={styles.name}>
-                  {turn.speaker === "agent" ? "小雅: " : "You: "}
-                </span>
-                <span lang="zh-CN">{turn.zh}</span>
-                {pinyin.of(turn.zh) && (
-                  <span lang="zh-Latn" className={styles.pinyin}>
-                    {pinyin.of(turn.zh)}
+          {turns.map((turn) => {
+            const line =
+              turn.speaker === "agent" ? splitLine(turn.zh) : { zh: turn.zh };
+            return (
+              <Fragment key={turn.id}>
+                <li className={styles.turn} data-speaker={turn.speaker}>
+                  <span className={styles.name}>
+                    {turn.speaker === "agent" ? "小雅: " : "You: "}
                   </span>
-                )}
-              </li>
-              {turn.tip && (
-                <li key={turn.tip.id} className={styles.tip} ref={reveals}>
-                  <Disclosure
-                    label={
-                      <>
-                        Tip: <span lang="zh-CN">{turn.tip.zh}</span>
-                        {turn.tip.pinyin && (
-                          <>
-                            {" "}
-                            <span lang="zh-Latn">({turn.tip.pinyin})</span>
-                          </>
-                        )}
-                      </>
-                    }
-                  >
-                    <p className={styles.note}>{turn.tip.note}</p>
-                  </Disclosure>
+                  <span lang="zh-CN">{line.zh}</span>
+                  {pinyin.of(turn.zh) && (
+                    <span lang="zh-Latn" className={styles.pinyin}>
+                      {pinyin.of(turn.zh)}
+                    </span>
+                  )}
+                  {line.english && (
+                    <span className={styles.gloss}>{line.english}</span>
+                  )}
                 </li>
-              )}
-            </Fragment>
-          ))}
+                {turn.tip && (
+                  <li key={turn.tip.id} className={styles.tip} ref={reveals}>
+                    <Disclosure
+                      label={
+                        <>
+                          Tip: <span lang="zh-CN">{turn.tip.zh}</span>
+                          {turn.tip.pinyin && (
+                            <>
+                              {" "}
+                              <span lang="zh-Latn">({turn.tip.pinyin})</span>
+                            </>
+                          )}
+                        </>
+                      }
+                    >
+                      <p className={styles.note}>{turn.tip.note}</p>
+                    </Disclosure>
+                  </li>
+                )}
+              </Fragment>
+            );
+          })}
         </ol>
         {offersHelp && help.open && <Help id={helpId} found={help.found} />}
         {offering && (

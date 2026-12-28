@@ -2190,6 +2190,7 @@ test("starters stand aside for the help drawer", async () => {
   expect(starter()).not.toBeNull();
 });
 
+// docs/talk-to-me.md §8, "Connection lost".
 test("a cut connection is said over who speaks, and ends the talk as lost", async () => {
   await open();
   await says("Listening to you");
@@ -2212,11 +2213,21 @@ test("a cut connection is said over who speaks, and ends the talk as lost", asyn
   await seen("The connection was lost.");
 });
 
-test("the opening keeps the content's pinyin with its English on", async () => {
+// docs/talk-to-me.md §7.2.
+test("her English stands under the pinyin, and is not sent for it", async () => {
   await open();
   await says("Listening to you");
   const opener = await openerOf(2);
   turn("agent", `${opener.hanzi}(Hi!)`);
   await seen(opener.pinyin);
   expect(api.pinyinOf).not.toHaveBeenCalled();
+  turn("agent", "喝茶吗？(Tea?)");
+  turn("user", "好(OK)");
+  expect(lines().slice(1)).toEqual(["小雅: 喝茶吗？Tea?", "You: 好(OK)"]);
+  await vi.waitFor(() => {
+    expect(vi.mocked(api.pinyinOf).mock.calls.map(([, zh]) => zh)).toContain(
+      "喝茶吗？",
+    );
+  });
+  expect(screen.getByText(opener.hanzi)).toBeDefined();
 });

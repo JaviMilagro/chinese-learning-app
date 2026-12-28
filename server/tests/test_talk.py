@@ -197,6 +197,7 @@ def test_a_start_reserves_a_call_and_says_how_to_connect(
         assert "tok_1" not in str(db.execute("select * from talk_sessions where id=%s", (session,)).fetchall())
 
 
+# docs/talk-to-me.md §7.2: the free-chat opener is sent with its English in Guided alone.
 @pytest.mark.parametrize("mode", ["stuck", "none"])
 def test_without_guided_help_the_opening_is_in_chinese_alone(api: TestClient, mode: str) -> None:
     body = {"id": str(uuid4()), "level": 1, "topicId": None, "englishHelp": mode}

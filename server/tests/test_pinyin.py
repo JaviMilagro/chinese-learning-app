@@ -193,9 +193,3 @@ def test_who_asked_long_ago_is_forgotten(api: TestClient, user: UUID, monkeypatc
     talk._asked[other] = deque([now - 60])
     ask(api, started(api))
     assert list(talk._asked) == [user]
-
-
-def test_her_english_is_not_repeated_under_the_line(api: TestClient) -> None:  # noqa: F811
-    session = started(api)
-    text = "你好！(Hi!) 可爱（真的）"
-    assert ask(api, session, text) == (200, "Nǐ hǎo! Kě'ài (zhēn de)")
