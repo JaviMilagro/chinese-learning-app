@@ -289,7 +289,9 @@ export async function openOutbox(userId: string, send: Send) {
       ...lostHere,
     ]);
   const keepLost = (transaction: IDBTransaction, lost: Set<string>) => {
-    if (lost.size) transaction.objectStore("profile").put([...lost], "lost");
+    // A full device would take no longer list, and the round would end here.
+    const kept = [...lost].filter((state) => !lostHere.has(state));
+    if (kept.length) transaction.objectStore("profile").put(kept, "lost");
   };
 
   // Takes out of the queue what was built on a state the server did not take,

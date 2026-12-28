@@ -11,6 +11,7 @@ import {
   type Send,
   type Write,
 } from "./outbox";
+import type { ResultRow } from "./results";
 
 const network = new EventTarget();
 let user = 0;
@@ -1100,6 +1101,50 @@ test("a write built on a state the server did not take is not sent at once eithe
   refuseNext();
   await box.addOrSend(review(day(1), day(2)));
   expect(sends()).toBe(1);
+});
+
+test("a full device still sends what waits, after a state was lost", async () => {
+  let state: "retry" | "sent" = "retry";
+  send.mockImplementation((one) =>
+    Promise.resolve(
+      one.args.p === "two"
+        ? { outcome: "sent", lost: ["word a 1"] }
+        : { outcome: state },
+    ),
+  );
+  const box = await outbox();
+  await box.add(aMock("one"));
+  await idle();
+  // Nothing is added or written from here on.
+  for (const method of ["add", "put"] as const)
+    vi.spyOn(IDBObjectStore.prototype, method).mockImplementation(() => {
+      throw new Error("full");
+    });
+  await box.addOrSend(aMock("two"));
+  state = "sent";
+  await box.flush();
+  expect(await box.unsent()).toEqual([]);
+});
+
+test("marks kept later are not hidden by those a device would not keep", async () => {
+  const box = await outbox();
+  const marked = (band: number) => ({
+    id: "m",
+    status: "final" as const,
+    band,
+  });
+  await box.replace(() =>
+    Promise.resolve({ ...nothing, results: [marked(0)] }),
+  );
+  const full = vi
+    .spyOn(IDBObjectStore.prototype, "put")
+    .mockImplementation(() => {
+      throw new Error("full");
+    });
+  await box.keepMock(marked(1) as unknown as ResultRow, undefined);
+  full.mockRestore();
+  await box.keepMock(marked(2) as unknown as ResultRow, undefined);
+  expect((await box.snapshot()).results).toEqual([marked(2)]);
 });
 
 // Another tab's wipe may ask the moment the database is open, and is missed by a
