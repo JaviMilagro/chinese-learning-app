@@ -66,11 +66,13 @@ export function subscribeFarewell(listener: () => void): () => void {
   return () => hearing.delete(listener);
 }
 
-// What is wrong with the device's storage, for the app to say: a change that
-// could not be saved anywhere, until the learner has seen it, or a browser that
-// will not let the app keep anything.
-let unsaved = false;
-let noStorage = false;
+// What is wrong with the device's storage, for the app to say: what could not be
+// saved, until the learner has seen it, or why the app can keep nothing at all.
+// "change" is one that should have reached the server; the others are kept on
+// the device alone.
+type Unkept = "change" | "mock" | "setting";
+let unsaved: Unkept | null = null;
+let noStorage: "blocked" | "full" | null = null;
 export const currentUnsaved = () => unsaved;
 export const currentNoStorage = () => noStorage;
 
@@ -112,15 +114,16 @@ async function start(client: Client, id: string) {
       // Closed meanwhile, by a change of user: it is stored.
       if (!outbox.closed) throw error;
     });
-  // Says so when a change could not be saved, on whichever screen it was made.
-  const tell = () => {
-    if (userId !== id || outbox.closed) return;
-    unsaved = true;
+  // Says so when something could not be saved, on whichever screen it was done.
+  // A change that is lost is not put aside for a lesser one.
+  const tell = (what: Unkept | null) => {
+    if (userId !== id || outbox.closed || unsaved === "change") return;
+    unsaved = what;
     show(view);
   };
-  const saving = (work: Promise<void>) => {
+  const saving = (work: Promise<void>, what: Unkept) => {
     const told = work.catch((error: unknown) => {
-      tell();
+      tell(what);
       throw error;
     });
     // Most screens do not wait for it: the app has said it.
@@ -128,14 +131,10 @@ async function start(client: Client, id: string) {
     return told;
   };
   // Kept on the device, or sent at once where the device cannot keep it.
-  const add = (write: Write) =>
-    saving(
-      outbox.add(write).catch(async (error: unknown) => {
-        if (outbox.closed) throw error;
-        await outbox.sendNow(write);
-        await shown();
-      }),
-    );
+  const addOrSend = async (write: Write) => {
+    if (!(await outbox.addOrSend(write))) await shown();
+  };
+  const add = (write: Write) => saving(addOrSend(write), "change");
   // A mock under way is stored at every answer: it is said once.
   let examLost = false;
   // Closing the outbox makes a reload that is under way fail; nothing is lost.
@@ -192,9 +191,10 @@ async function start(client: Client, id: string) {
     },
     refresh,
     add,
+    // For the mock handed in, whose screen says it for itself where it fails.
     // Shown before this resolves, so that the next screen reads it.
     async addShown(write: Write) {
-      await add(write);
+      await addOrSend(write);
       await shown();
     },
     // A marked mock, shown with its marks before this resolves. Marks that
@@ -224,19 +224,20 @@ async function start(client: Client, id: string) {
         await outbox.setExam(exam);
       } catch (error) {
         // One that will not go is no change the learner loses.
-        if (exam !== null && !examLost) tell();
+        if (exam !== null && !examLost) tell("mock");
         examLost = exam !== null;
         throw error;
       }
       examLost = false;
+      if (unsaved === "mock") tell(null);
       await shown();
     },
     async setTalkHelp(help: string) {
-      await saving(outbox.setTalkHelp(help));
+      await saving(outbox.setTalkHelp(help), "setting");
       await shown();
     },
     async setTalkPinyin(pinyin: "on" | "off") {
-      await saving(outbox.setTalkPinyin(pinyin));
+      await saving(outbox.setTalkPinyin(pinyin), "setting");
       await shown();
     },
     openTalks: outbox.openTalks,
@@ -273,14 +274,15 @@ function follow(next: string | null) {
   // Whoever signs in is not told what became of somebody else's account.
   if (next !== null) sayFarewell(null);
   userId = next;
-  unsaved = false;
-  noStorage = false;
+  unsaved = null;
+  noStorage = null;
   const starting = next === null ? null : start(currentClient(), next);
   learner = starting;
-  // With storage refused nothing can be opened: waiting would not help.
-  starting?.catch(() => {
+  // Where nothing can be opened, waiting would not help.
+  starting?.catch((error: unknown) => {
     if (learner !== starting) return;
-    noStorage = true;
+    const full = (error as Error | null)?.name === "QuotaExceededError";
+    noStorage = full ? "full" : "blocked";
     show(EMPTY_VIEW);
   });
   show(EMPTY_VIEW);
@@ -364,7 +366,7 @@ export function currentLearner() {
 }
 
 export function dismissUnsaved() {
-  unsaved = false;
+  unsaved = null;
   show(view);
 }
 

@@ -18,19 +18,19 @@ function Screens() {
     // one learner's state for the next.
     <main key={useUserId()}>
       {stale && <Reload>A part of the app could not be loaded.</Reload>}
+      <NotSaved />
       {problems.length > 0 ? (
         <p role="alert">
           {problems.join(". ")}. Set this in app/.env, as app/.env.example
           shows.
         </p>
       ) : noStorage ? (
-        <NoStorage />
+        <NoStorage why={noStorage} />
       ) : (
         screen
       )}
       <AudioNotice />
       <DeletionNotice />
-      <NotSaved />
     </main>
   );
 }
