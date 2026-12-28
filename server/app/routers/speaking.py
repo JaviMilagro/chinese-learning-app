@@ -3,7 +3,7 @@
 The recording is the body itself, held in memory and nowhere else: a multipart upload would be spooled to disk.
 """
 
-from typing import Annotated, NamedTuple
+from typing import Annotated
 
 import anyio
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
@@ -35,21 +35,16 @@ RECORDING_BYTES = 1_000_000
 # The longest answer a part asks for is 90 s (docs/test-me-speaking.md), with a little room for a recorder that stops
 # late. The transcription is paid by the second.
 RECORDING_SECONDS = 95
-# What a browser's recorder makes.
-RECORDING_TYPES = ("audio/webm", "audio/mp4", "audio/ogg")
+# What the app records, in every browser that can.
+RECORDING_TYPE = "audio/webm"
 # The most recordings measured at once. Each is measured on a thread, so that no other request waits for it.
 MEASURING = anyio.CapacityLimiter(2)
 
 
-class Recording(NamedTuple):
-    audio: bytes
-    media_type: str
-
-
-async def recording(request: Request) -> Recording:
+async def recording(request: Request) -> bytes:
     """The body, read no further than the limit, so that a big one is never held whole."""
     media_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
-    if media_type not in RECORDING_TYPES:
+    if media_type != RECORDING_TYPE:
         raise ApiError(Code.INVALID)
     audio = bytearray()
     try:
@@ -61,12 +56,12 @@ async def recording(request: Request) -> Recording:
         # The line was lost in the middle of sending: nothing went wrong here, and nobody reads the answer.
         raise ApiError(Code.INVALID) from None
     try:
-        length = await anyio.to_thread.run_sync(recordings.seconds, bytes(audio), media_type, limiter=MEASURING)
+        length = await anyio.to_thread.run_sync(recordings.seconds, bytes(audio), limiter=MEASURING)
     except ValueError:
         raise ApiError(Code.INVALID) from None
     if length > RECORDING_SECONDS:
         raise ApiError(Code.INVALID)
-    return Recording(bytes(audio), media_type)
+    return bytes(audio)
 
 
 class Transcription(BaseModel):
@@ -81,15 +76,12 @@ class Transcription(BaseModel):
     openapi_extra={
         "requestBody": {
             "required": True,
-            "content": {
-                media_type: {"schema": {"type": "string", "contentMediaType": "application/octet-stream"}}
-                for media_type in RECORDING_TYPES
-            },
+            "content": {RECORDING_TYPE: {"schema": {"type": "string", "contentMediaType": "application/octet-stream"}}},
         }
     },
 )
 def transcribe(
-    body: Annotated[Recording, Depends(recording)],
+    audio: Annotated[bytes, Depends(recording)],
     user: UserId,
     db: Database,
     settings: AppSettings,
@@ -104,7 +96,7 @@ def transcribe(
     if claude is not None:
         claude.check()
     with reserved(db, settings, user, Feature.SPEAKING_TRANSCRIPTS, 1):
-        heard = scribe.transcribe(body.audio, body.media_type)
+        heard = scribe.transcribe(audio)
     # After the reply, so that the learner does not wait for it.
     afterwards.add_task(scribe.forget, heard.transcription_id)
     # The database and the model take no NUL character, and the app sends this text back for feedback.

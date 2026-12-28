@@ -18,7 +18,7 @@ import { HeldContext, StepsContext } from "./steps";
 import { once } from "../../lib/once";
 import { useAskBeforeLeaving } from "./useAskBeforeLeaving";
 import type { Answer, Early } from "./useAnswers";
-import type { Send } from "./useRecording";
+import { canRecord, type Send } from "./useRecording";
 
 const HUB = "/test?tab=speaking";
 
@@ -45,6 +45,8 @@ export function Session({
   const [part, setPart] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [ended, setEnded] = useState<{ capped: Early }>();
+  // Said before the learner begins, not after the first answer.
+  const [able] = useState(canRecord);
   const leave = useLeave(HUB);
   const leaving = useAskBeforeLeaving(part > 0 && !ended, HUB);
   const { label, exam } = byId(set.level);
@@ -71,12 +73,20 @@ export function Session({
   if (!part || ended)
     return (
       <Frame title={title} onBack={leave}>
-        {ended ? (
+        {!able ? (
+          <>
+            <Notice className={styles.notice}>
+              This browser cannot record for HSK Speaking. An iPhone needs iOS
+              18.4 or later.
+            </Notice>
+            <Button onClick={once(leave)}>Back to Test Me</Button>
+          </>
+        ) : ended ? (
           <Notice className={styles.notice}>
             {ended.capped === "closed"
               ? "HSK Speaking is not available now, and no answer was recorded."
               : ended.capped
-                ? "Today's limit for recordings is used up, and no answer was recorded."
+                ? "Today's limit for HSK Speaking is used up, and no answer was recorded."
                 : "No answer was recorded, so there is nothing to give feedback on."}
           </Notice>
         ) : (

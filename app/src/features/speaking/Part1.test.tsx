@@ -90,7 +90,7 @@ test("each sentence is heard once, said again, and sent as text", async () => {
   expect(mic.open).toBe(0);
   expect(send.mock.lastCall?.[0]).toMatchObject({
     size: 100,
-    type: "audio/webm",
+    type: "audio/webm;codecs=opus",
   });
   expect(document.activeElement).toBe(button("Next sentence"));
   await tap("Next sentence");
@@ -183,7 +183,7 @@ test("at the day's limit the part ends, with what was answered", async () => {
   await say();
   // Europe/Madrid, as the tests run.
   expect(alerted()).toBe(
-    "Today's limit for recordings is used up. It opens again at 01:00. The practice ends here.",
+    "Today's limit for HSK Speaking is used up. It opens again at 01:00. The practice ends here.",
   );
   expect(screen.queryByRole("button", { name: /again|Skip/ })).toBeNull();
   await secondTap("Finish practice");

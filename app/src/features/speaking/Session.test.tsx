@@ -158,8 +158,30 @@ test("skipped and unsent answers do not stop it; nothing gives no feedback", asy
 });
 
 test.each([
+  ["has no recorder", undefined],
+  ["records no WebM, as Safari before 18.4", { isTypeSupported: () => false }],
+])(
+  "a browser that %s is told so before it starts, with a way back",
+  async (_, recorder) => {
+    vi.stubGlobal("MediaRecorder", recorder);
+    open();
+    expect(
+      says(
+        "This browser cannot record for HSK Speaking. An iPhone needs iOS 18.4 or later.",
+      ),
+    ).toBe(true);
+    expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
+    expect(media.played).toEqual([]);
+    // The button under the words, beside the header's arrow.
+    fireEvent.click(screen.getByText("Back to Test Me"));
+    await wait(0.1);
+    expect(says("Left")).toBe(true);
+  },
+);
+
+test.each([
   [1, "Feedback on 1"],
-  [0, "Today's limit for recordings is used up, and no answer was recorded."],
+  [0, "Today's limit for HSK Speaking is used up, and no answer was recorded."],
 ])(
   "the day's limit after %i answers ends the practice with them",
   async (before, then) => {

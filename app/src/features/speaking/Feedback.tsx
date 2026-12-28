@@ -43,7 +43,7 @@ export function Feedback({
     <p className={styles.quiet}>
       {sent.capped === "closed"
         ? "HSK Speaking is not available now"
-        : "Today's limit for recordings is used up"}
+        : "Today's limit for HSK Speaking is used up"}
       , so the practice ended early.
     </p>
   );

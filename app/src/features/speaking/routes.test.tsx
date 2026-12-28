@@ -79,6 +79,7 @@ test("where the app has no set, tab and screen say it comes later", () => {
 });
 
 test("with a set the tab leads to the practice", async () => {
+  startFakes();
   sets.has = true;
   sets.read = SET;
   open();

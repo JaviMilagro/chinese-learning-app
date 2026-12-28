@@ -321,7 +321,7 @@ test("a practice the day's limit ended says so, and names no day", async () => {
   await open({ ...ATTEMPT, capped: true });
   expect(
     says(
-      "Today's limit for recordings is used up, so the practice ended early.",
+      "Today's limit for HSK Speaking is used up, so the practice ended early.",
     ),
   ).toBe(true);
   expect(document.body.textContent).not.toContain("tomorrow");

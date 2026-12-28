@@ -21,7 +21,7 @@ from app.services.claude import ClaudeClient
 from app.services.elevenlabs import ElevenLabs
 from app.services.supabase import Supabase
 from app.settings import Settings
-from tests.audio import mp4, ogg, webm
+from tests.audio import webm
 from tests.claude import Claude
 from tests.conftest import KEY, URL
 from tests.test_caps import data_api, learner, today, usage
@@ -146,7 +146,7 @@ def test_a_recording_that_could_not_be_reviewed_is_not_paid_for(
 def test_a_recording_is_measured_beside_the_other_requests(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     measured: list[int] = []
 
-    def seconds(audio: bytes, media_type: str) -> float:
+    def seconds(audio: bytes) -> float:
         # On the event loop, where every other request would wait, a loop is running.
         with pytest.raises(RuntimeError):
             asyncio.get_running_loop()
@@ -232,12 +232,9 @@ def test_unsure_words_that_stand_together_are_one(api: TestClient, scribe: Scrib
     assert send(api).json() == {"text": "我把雨伞", "uncertain": ["我", "雨伞", "放", "吗"]}
 
 
-@pytest.mark.parametrize(
-    "audio, media_type",
-    [(mp4(), "audio/mp4"), (ogg(), "AUDIO/OGG; codecs=opus"), (ogg(), "audio/ogg ; codecs=opus")],
-)
-def test_what_a_recorder_makes_is_taken(api: TestClient, audio: bytes, media_type: str) -> None:
-    assert send(api, audio, media_type).status_code == 200
+@pytest.mark.parametrize("media_type", ["audio/webm", "AUDIO/WEBM; codecs=opus", "audio/webm ; codecs=opus"])
+def test_what_a_recorder_makes_is_taken(api: TestClient, media_type: str) -> None:
+    assert send(api, AUDIO, media_type).status_code == 200
 
 
 @pytest.mark.parametrize(
@@ -246,6 +243,8 @@ def test_what_a_recorder_makes_is_taken(api: TestClient, audio: bytes, media_typ
         (AUDIO, "application/json"),
         (AUDIO, "multipart/form-data; boundary=x"),
         (AUDIO, ""),
+        (AUDIO, "audio/mp4"),
+        (AUDIO, "audio/ogg"),
         (b"", "audio/webm"),
         (bytes(RECORDING_BYTES + 1), "audio/webm"),
     ],
@@ -413,13 +412,10 @@ def test_while_the_section_is_closed_its_routes_are_too(
     assert (scribe.sent, used(address, user)) == ([], 0)
 
 
-@pytest.mark.parametrize(
-    "audio, media_type", [(webm(96), "audio/webm"), (ogg(96), "audio/ogg"), (mp4(96, claimed=1), "audio/mp4")]
-)
 def test_a_recording_longer_than_the_longest_answer_is_refused_unpaid(
-    api: TestClient, scribe: Scribe, address: str, user: UUID, audio: bytes, media_type: str
+    api: TestClient, scribe: Scribe, address: str, user: UUID
 ) -> None:
-    response = send(api, audio, media_type)
+    response = send(api, webm(96))
     assert (response.status_code, response.json()["error"]["code"]) == (422, "invalid")
     assert (scribe.sent, used(address, user)) == ([], 0)
 

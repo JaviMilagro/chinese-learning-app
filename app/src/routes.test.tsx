@@ -1,11 +1,16 @@
 // Joining the features' routes (docs/contracts/app.md, Routes).
 
 import { act, render, screen } from "@testing-library/react";
-import { expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { App } from "./App";
 import { signIn } from "./data/fake-supabase";
 import { onboarded, pressReload, setUpShell } from "./data/test-shell";
 import { SLOW_MS } from "./ui/Loading";
+
+// jsdom records nothing, and HSK Speaking says so before it starts.
+beforeEach(() => {
+  vi.stubGlobal("MediaRecorder", { isTypeSupported: () => true });
+});
 
 // A section whose screens never arrive.
 vi.mock(

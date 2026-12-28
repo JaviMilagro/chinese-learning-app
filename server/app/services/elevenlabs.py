@@ -94,16 +94,15 @@ class ElevenLabs:
         """False when there was no such call to delete."""
         return self._send("DELETE", _path(conversation_id), missing=True).status_code != 404
 
-    def transcribe(self, audio: bytes, media_type: str) -> Transcript:
+    def transcribe(self, audio: bytes) -> Transcript:
         """What was said. ProviderError when no work was surely done; a request whose answer never came, or one that
         cannot be read, may have been paid for, and is provider_unavailable but not that (api.md, rule 4).
 
         The audio is sent from memory and nothing of it or of the answer is logged.
         """
-        name = f"answer.{media_type.partition('/')[2]}"
         try:
             response = self.client.post(
-                SPEECH_TO_TEXT, data=TRANSCRIPTION, files={"file": (name, audio, media_type)}, timeout=90
+                SPEECH_TO_TEXT, data=TRANSCRIPTION, files={"file": ("answer.webm", audio, "audio/webm")}, timeout=90
             )
         # None is chained: an error may quote the answer, which holds what was said.
         except NEVER_SENT:

@@ -25,7 +25,7 @@ from migrate import local_database
 from tests.claude import Claude
 from tests.conftest import KEY, URL
 from tests.test_caps import data_api, learner, usage
-from tests.test_talk import Voice, code, install, start
+from tests.test_talk import Voice, code, install, over, start
 
 MIGRATIONS = Path(__file__).parents[2] / "supabase" / "migrations"
 
@@ -207,9 +207,10 @@ def test_no_talk_starts_when_the_app_has_no_feedback_left_today(
     assert usage(address, user) == {} and claude.checked == []
 
 
-@pytest.mark.parametrize("finished, told_when", [(False, False), (True, True)])
+# The other talk is under way, finished, or unfinished and so old that no token of it works any more.
+@pytest.mark.parametrize("state, told_when", [("under way", False), ("finished", True), ("old", True)])
 def test_the_apps_day_held_by_another_learner_promises_no_time(
-    app: FastAPI, api: TestClient, address: str, finished: bool, told_when: bool
+    app: FastAPI, api: TestClient, address: str, state: str, told_when: bool
 ) -> None:
     app.state.settings = settings(app_cap_talk_seconds=300)
     with psycopg.connect(address) as admin:
@@ -219,8 +220,10 @@ def test_the_apps_day_held_by_another_learner_promises_no_time(
     with psycopg.connect(address) as admin:
         admin.execute("set role migrator")
         admin.execute("update public.talk_sessions set user_id=%s where id=%s", (learner(address, 3), other))
-        if finished:
+        if state == "finished":
             admin.execute("update public.talk_sessions set duration_seconds=300 where id=%s", (other,))
+    if state == "old":
+        over(address, other)
     response = start(api, uuid4())
     assert code(response) == (429, "cap_reached")
     assert ("resetsAt" in response.json()["error"]) is told_when
