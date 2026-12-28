@@ -2,6 +2,12 @@
   composes: list from "../../../ui/Dock.module.css";
 }
 
+.estimated {
+  margin: 0;
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
 .sentence {
   composes: card from "../../../ui/shared.module.css";
 }

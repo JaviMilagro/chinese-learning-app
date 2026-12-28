@@ -135,7 +135,7 @@ test("a finished practice shows its feedback on a narrow screen", async ({
   await answer(page, "Finish part 3");
   await press("Finish part 3");
 
-  await expect(page.getByText("Estimated")).toBeVisible();
+  await expect(page.getByText("Practice feedback")).toBeVisible();
   await expect(page.getByText("3 of 3 parts done")).toBeVisible();
   await fits(page);
   await page.getByRole("button", { name: "Part-by-part breakdown" }).click();
