@@ -2211,3 +2211,12 @@ test("a cut connection is said over who speaks, and ends the talk as lost", asyn
   });
   await seen("The connection was lost.");
 });
+
+test("the opening keeps the content's pinyin with its English on", async () => {
+  await open();
+  await says("Listening to you");
+  const opener = await openerOf(2);
+  turn("agent", `${opener.hanzi}(Hi!)`);
+  await seen(opener.pinyin);
+  expect(api.pinyinOf).not.toHaveBeenCalled();
+});

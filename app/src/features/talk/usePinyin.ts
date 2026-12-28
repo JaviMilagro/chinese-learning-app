@@ -2,7 +2,7 @@
 // content has its own; any other is asked of the server, and until it answers,
 // or where it cannot, the characters stand alone.
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../../data/api";
 import { hasHanzi } from "../../lib/pinyin";
 import type { Turn } from "./agent";
@@ -25,6 +25,12 @@ export function usePinyin(
   // How often each text got no answer. One answered, on its way or never to
   // be answered counts as done.
   const failed = useRef(new Map<string, number>());
+  // A line of the content, also with the English her opening has in Guided.
+  const written = useCallback(
+    (zh: string) =>
+      content.find(({ hanzi }) => zh === hanzi || zh.startsWith(`${hanzi}(`)),
+    [content],
+  );
   useEffect(() => {
     if (!shown || !id) return;
     let again = AGAIN_AT_ONCE;
@@ -32,7 +38,7 @@ export function usePinyin(
     for (const { zh } of [...turns].reverse()) {
       const times = failed.current.get(zh);
       if (times !== undefined && (times >= TRIES || again === 0)) continue;
-      if (!hasHanzi(zh) || content.some((line) => line.hanzi === zh)) continue;
+      if (!hasHanzi(zh) || written(zh)) continue;
       if (times !== undefined) again--;
       failed.current.set(zh, TRIES);
       api.pinyinOf(id, zh).then(
@@ -47,11 +53,9 @@ export function usePinyin(
         },
       );
     }
-  }, [id, turns, shown, content]);
+  }, [id, turns, shown, written]);
   const of = (zh: string) =>
-    shown
-      ? (content.find((line) => line.hanzi === zh)?.pinyin ?? answers.get(zh))
-      : undefined;
+    shown ? (written(zh)?.pinyin ?? answers.get(zh)) : undefined;
   // `answers` changes as they arrive, for what follows the height of the list.
   return { of, answers };
 }

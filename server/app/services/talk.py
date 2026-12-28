@@ -115,10 +115,13 @@ def start(
         raise ApiError(Code.INVALID)
 
     def connection(token: str) -> dict[str, Any]:
+        line = topic["firstMessage"] if topic else content["opener"]
+        # With its English where every reply has it: left out, her first ones followed it and had none.
+        opening = f"{line['hanzi']}({line['english']})" if help_mode == "guided" else line["hanzi"]
         return {
             "conversationToken": token,
             "dynamicVariables": _variables(db, user, session, level, topic, help_mode),
-            "firstMessage": (topic["firstMessage"] if topic else content["opener"])["hanzi"],
+            "firstMessage": opening,
             "speed": ADAPTATION[level][0],
         }
 

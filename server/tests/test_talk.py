@@ -174,7 +174,7 @@ def test_a_start_reserves_a_call_and_says_how_to_connect(
     assert (answer["sessionId"], answer["maxSeconds"]) == (str(session), 300)
     connection = answer["connection"]
     assert connection["conversationToken"] == "tok_1"
-    assert (connection["firstMessage"], connection["speed"]) == ("你好！你今天忙吗？", 0.8)
+    assert (connection["firstMessage"], connection["speed"]) == ("你好！你今天忙吗？(Hi! Are you busy today?)", 0.8)
     variables = connection["dynamicVariables"]
     grammar = variables.pop("target_grammar_ids").split(", ")
     assert len(set(grammar)) == 3 and set(grammar) <= {p["id"] for p in GRAMMAR if p["level"] == 1}
@@ -195,6 +195,12 @@ def test_a_start_reserves_a_call_and_says_how_to_connect(
     assert rows(address, session) == [(300, None, ["conv_1"], None, None)]
     with psycopg.connect(address) as db:
         assert "tok_1" not in str(db.execute("select * from talk_sessions where id=%s", (session,)).fetchall())
+
+
+@pytest.mark.parametrize("mode", ["stuck", "none"])
+def test_without_guided_help_the_opening_is_in_chinese_alone(api: TestClient, mode: str) -> None:
+    body = {"id": str(uuid4()), "level": 1, "topicId": None, "englishHelp": mode}
+    assert api.post("/talk/sessions", json=body).json()["connection"]["firstMessage"] == "你好！你今天忙吗？"
 
 
 def test_a_topic_gives_its_own_opening_and_grammar(api: TestClient) -> None:

@@ -203,7 +203,7 @@ another, and it says nothing into a learner's silence: what the real service sho
 
 ### 7.2 First Message Templates
 
-The free-chat opener of HSK 1–3 and the `firstMessage` of every topic are in `data/content/talk/hsk1.json` to `hsk3.json` (`opener` and `topics[].firstMessage`), which are the reviewed copies.
+The free-chat opener of HSK 1–3 and the `firstMessage` of every topic are in `data/content/talk/hsk1.json` to `hsk3.json` (`opener` and `topics[].firstMessage`), which are the reviewed copies. In **Guided** the server sends the line with its English in brackets, as each of her replies has it (her first replies followed an opening without it and had none, 27 Dec 2026).
 
 ### 7.3 Post-Session Evaluation Payload (S3)
 
