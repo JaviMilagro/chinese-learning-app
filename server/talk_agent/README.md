@@ -94,10 +94,20 @@ and without `voices_read` it cannot list the voices; nothing in the app needs ei
 **What she did.**
 
 - **Level.** At HSK 3 she mostly kept to 30 or 40 characters and words of the level. At HSK 1 her lines were 6 to 15
-  characters where 4 to 8 are asked, and the English in brackets came with 3 of 5 replies.
+  characters where 4 to 8 are asked, and the English in brackets came with 3 of 5 replies (the two without followed an
+  opening sent without it; the server now sends it with its English in Guided).
+- **HSK 1 length**, measured on 28 Dec 2026 on her model with this prompt and typed turns (85 replies each way): the
+  middle line is 7 or 8 characters; 8 in 10 are within 8 with Guided help and half without it; about 9 in 10 are within
+  12. Stricter wordings shortened her at the cost of correction tips, of a habit (好， before every line) or of her
+  counting written into the reply, so the prompt is as it was. **Proposed:** a ceiling of 4 to 12 characters for HSK 1,
+  which is a reaction and a short question. HSK 2 kept within 16 in 87% with Guided and 69% without; HSK 3 within 30 in
+  all and 93%.
 - She used the learner's name, kept to a topic, and answered starters, tips and "I'm stuck". Not every mistake got a tip.
 - **Pinyin.** 5 of 163 sentences had a wrong reading; the three causes are fixed and in `tests/test_pinyin.py`.
 - **Wait.** About 2 s from the end of speech to her voice, and under 1 s after a typed message.
+- **A learner who walks away** is heard by nobody and pays the whole 5 minutes of their day; a silent half minute cost
+  12 credits. **Proposed, not built:** end after 2 minutes with nothing from the learner (no word, no tap), saying so 30 s
+  before. Her silence alone does not end a talk, as a learner may think for long.
 - **Silence** brings nothing back. **Speaking over her** stops her line where it was.
 - **A lost connection** left the app on "Listening to you" while it tried to get back, for longer than 50 s. The app
   now watches what arrives (`app/src/features/talk/link.ts`): in a try on 28 Dec 2026 (made in the browser, not on a
