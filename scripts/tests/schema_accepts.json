@@ -896,6 +896,14 @@
  "sentences: *.orders.*.*": [
   "zero"
  ],
+ "sentences: *.spoken": [
+  "empty",
+  "first only",
+  "first repeated"
+ ],
+ "sentences: *.spoken.*.*": [
+  "zero"
+ ],
  "sentences: *.tiles": [
   "first repeated",
   "one more"

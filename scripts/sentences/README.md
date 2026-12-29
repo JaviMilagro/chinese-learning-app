@@ -1,0 +1,43 @@
+# The cuts of Build the sentence
+
+`hsk<N>.txt` is written by hand, `hsk<N>.read.json` by `scripts/sentences_read.py`, and
+`data/content/games/sentences/hsk<N>.json` by `scripts/sentences_build.py`. Change a cut, then run
+the reader (it asks only about what changed), then the build.
+
+## A line
+
+```
+011 不 = Who:我 When:今天 Can:不想 Does:上班 % want-first | 1023
+239 生病 = Who:小明 Does:生病了 // When:今天 Not:没有 Does:来上课 % le-end@Why, not-before@So
+035 现在 drop: only two parts
+```
+
+- The number is the sentence's id (`hsk1-s-011`). It is never reused or given to another sentence.
+- The word is the card whose recorded example is cut (`@<itemId>` for an `order_words` quiz item).
+- Tiles are `Role:text`, in the order of the sentence; they spell it, without punctuation. Pinyin is
+  taken from the sentence's own pinyin. Roles: the keys of `ROLES` in `sentences_build.py`.
+- `//` separates two clauses. After `%` comes one why-line of `rules.json` per clause, with
+  `@label` when there are two.
+- Each `| 1023` is one more neutral order, as tile indexes from 0.
+- `| no 两个包子: <reason>` says that this part is odd in front as the topic (see below).
+- A sentence is dropped when it has fewer than three parts.
+- `released.json` keeps the word and the text of every id that was written: no id may change its
+  sentence, so a changed example takes a new number.
+
+## Right orders
+
+`orders` in the content are the neutral written sentences a teacher would offer: listed here and
+called neutral by the second reader too. The reader first lists orders without seeing these, then
+judges every one-tile move and swap. `python scripts/sentences_build.py --variants N` prints where
+the two differ: settle each, by adding the order here if it is right.
+
+`spoken` orders are not written by hand. The build makes them, the same way for every sentence, from
+the right ones: one part goes to the front of its clause (after a greeting or a link) as the topic.
+The part is
+
+- a place said before the verb, where another part stands behind the verb; or
+- the thing the action is done to, unless the verb is 有 or 是, the part is a question, or it would
+  be cut off from the word saying whose, which or how many.
+
+A clause takes one topic, and nothing said before the verb goes behind it. Where the result is odd
+in its sentence, the cut says so with `| no <part>: <reason>`. Every other order is wrong.

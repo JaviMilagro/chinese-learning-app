@@ -20,6 +20,11 @@ export type ClipFile = ClipDocument[];
  */
 export type SentenceRuleFile = SentenceRule[];
 /**
+ * @minItems 3
+ * @maxItems 10
+ */
+export type Order = number[];
+/**
  * Sentences of the game Build the sentence, one file per level
  *
  * @minItems 1
@@ -528,19 +533,27 @@ export interface GameSentence {
       | "把 + thing"
       | "被 + who"
       | "Than"
-      | "Ending";
+      | "Ending"
+      | "Call"
+      | "To whom"
+      | "Whose"
+      | "Which";
     /**
      * Index into clauses
      */
     clause: number;
   }[];
   /**
-   * Every right order as indexes of tiles, the recorded or main one first
+   * The neutral written orders as indexes of tiles, the recorded or main one first. Shown as right
    *
    * @minItems 1
    * @maxItems 6
    */
-  orders: number[][];
+  orders: Order[];
+  /**
+   * A right order with a place or the object put in front as the topic: not marked wrong, never shown as right
+   */
+  spoken: Order[];
   /**
    * @minItems 1
    * @maxItems 2

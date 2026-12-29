@@ -100,12 +100,13 @@ The files of `talk/` are reviewed by hand, converted once from the prototypes. I
 `docs/vocabulary.md` §5.7 says how they are played and how the orders are checked.
 
 - `games/tones.json` is a list of `{ wordId, tones, note }`. `tones` is the spoken tone of each syllable, one or two numbers from 1 to 4. `note` is `null`, `"bu"`, `"yi"` or `"low3"`. The partner offered after a miss is worked out by the app.
-- `games/sentences/rules.json` is a list of `{ id, line }`: about 20 reviewed English lines that say why, such as `{ "id": "when-where-first", "line": "When and where go before the action." }`.
-- `games/sentences/hskN.json` is a list of `{ id, level, step, wordId, english, tiles, orders, clauses, audio }`. `wordId` is a word card or `null`. `audio` is a path under `assets/audio/`, or `null`.
+- `games/sentences/rules.json` is a list of `{ id, line }`: reviewed English lines that say why, such as `{ "id": "when-where-first", "line": "When and where go before the action." }`.
+- `games/sentences/hskN.json` is a list of `{ id, level, step, wordId, english, tiles, orders, spoken, clauses, audio }`. `wordId` is a word card or `null`. `audio` is a path under `assets/audio/`, or `null`.
   - `tiles[]` are `{ hanzi, pinyin, role, clause }`, with `clause` 0 or 1. No two tiles of a sentence have the same text.
-  - `orders[]` are arrays of 0-based tile indexes, every right order, the recorded or main one first.
+  - `orders[]` are arrays of 0-based tile indexes: the neutral written sentences a teacher would offer, the recorded or main one first. They are shown as right and as "Also right".
+  - `spoken[]`, in the same shape and possibly empty: a right order with one part put in front as the topic, either a place or the thing the action is done to, where that is natural in the sentence. A learner who builds one is not marked wrong and is shown `orders[0]`; it is never offered as "Also right". An order in neither list is wrong, so is anything moved behind its verb or to the end.
   - `clauses[]` has one `{ label, ruleId }` for each clause. `label` names the block when there are two ("Although", "But") and is `null` when there is one.
-  - `role` is one of: Who, When, Where, With whom, How, Does, Goes, Happens, Is, Not, Want/can, What, Where to, How long, How often, How much, Link, Still, Also, 把 + thing, 被 + who, Than, Ending. The list is tried on the first batch and fixed before the rest.
+  - `role` is one of: Who, When, Where, With whom, How, Does, Goes, Happens, Is, Not, Want/can, What, Where to, How long, How often, How much, Link, Still, Also, 把 + thing, 被 + who, Than, Ending, Call (a greeting, or who is spoken to), To whom, Whose, Which (words with 的 that pick out which one). `Who` is a person or an animal: a thing is `What`, a day or time `When`, a place `Where`.
 - A sentence cut from a card's example takes its pinyin from that card, and its tiles rebuild the recorded text.
 
 ## Quiz and exam items

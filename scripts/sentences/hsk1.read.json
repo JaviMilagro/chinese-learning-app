@@ -1,0 +1,7645 @@
+{
+"一个星期 有 七天 | There are seven days in a week.": {
+"judged": {
+"一个星期 七天 有": "wrong",
+"七天 一个星期 有": "wrong",
+"七天 有 一个星期": "wrong",
+"有 一个星期 七天": "wrong",
+"有 七天 一个星期": "spoken"
+},
+"listed": {
+"一个星期 有 七天": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"下午 我 要 去 商店 | I'm going to the shop this afternoon.": {
+"judged": {
+"下午 去 商店 我 要": "wrong",
+"下午 去 商店 要 我": "wrong",
+"下午 去 我 要 商店": "wrong",
+"下午 去 要 商店 我": "wrong",
+"下午 去 要 我 商店": "wrong",
+"下午 商店 去 我 要": "wrong",
+"下午 商店 去 要 我": "wrong",
+"下午 商店 我 去 要": "wrong",
+"下午 商店 我 要 去": "spoken",
+"下午 商店 要 去 我": "wrong",
+"下午 商店 要 我 去": "wrong",
+"下午 我 去 商店 要": "wrong",
+"下午 我 去 要 商店": "wrong",
+"下午 我 商店 去 要": "wrong",
+"下午 我 商店 要 去": "wrong",
+"下午 我 要 商店 去": "wrong",
+"下午 要 去 商店 我": "spoken",
+"下午 要 去 我 商店": "wrong",
+"下午 要 商店 去 我": "wrong",
+"下午 要 商店 我 去": "wrong",
+"下午 要 我 去 商店": "wrong",
+"下午 要 我 商店 去": "wrong",
+"去 下午 商店 我 要": "wrong",
+"去 下午 我 要 商店": "wrong",
+"去 下午 要 商店 我": "wrong",
+"去 下午 要 我 商店": "wrong",
+"去 商店 下午 我 要": "wrong",
+"去 商店 我 下午 要": "wrong",
+"去 商店 我 要 下午": "wrong",
+"去 商店 要 我 下午": "wrong",
+"去 我 下午 要 商店": "wrong",
+"去 我 要 下午 商店": "wrong",
+"去 我 要 商店 下午": "wrong",
+"去 要 下午 商店 我": "wrong",
+"去 要 下午 我 商店": "wrong",
+"去 要 商店 我 下午": "wrong",
+"去 要 我 商店 下午": "wrong",
+"商店 下午 去 我 要": "wrong",
+"商店 下午 去 要 我": "wrong",
+"商店 下午 我 去 要": "wrong",
+"商店 下午 我 要 去": "spoken",
+"商店 下午 要 去 我": "wrong",
+"商店 下午 要 我 去": "wrong",
+"商店 去 下午 我 要": "wrong",
+"商店 去 下午 要 我": "wrong",
+"商店 去 我 下午 要": "wrong",
+"商店 去 我 要 下午": "wrong",
+"商店 去 要 下午 我": "wrong",
+"商店 去 要 我 下午": "wrong",
+"商店 我 下午 去 要": "wrong",
+"商店 我 下午 要 去": "spoken",
+"商店 我 去 下午 要": "wrong",
+"商店 我 去 要 下午": "wrong",
+"商店 我 要 下午 去": "spoken",
+"商店 我 要 去 下午": "wrong",
+"商店 要 下午 去 我": "wrong",
+"商店 要 下午 我 去": "wrong",
+"商店 要 去 下午 我": "wrong",
+"商店 要 去 我 下午": "wrong",
+"商店 要 我 下午 去": "wrong",
+"我 下午 去 商店 要": "wrong",
+"我 下午 去 要 商店": "wrong",
+"我 下午 商店 去 要": "wrong",
+"我 下午 商店 要 去": "wrong",
+"我 下午 要 商店 去": "wrong",
+"我 去 下午 要 商店": "wrong",
+"我 去 商店 下午 要": "wrong",
+"我 去 商店 要 下午": "wrong",
+"我 去 要 下午 商店": "wrong",
+"我 去 要 商店 下午": "wrong",
+"我 商店 下午 去 要": "wrong",
+"我 商店 下午 要 去": "wrong",
+"我 商店 去 要 下午": "wrong",
+"我 商店 要 下午 去": "wrong",
+"我 商店 要 去 下午": "wrong",
+"我 要 下午 去 商店": "spoken",
+"我 要 下午 商店 去": "wrong",
+"我 要 去 下午 商店": "wrong",
+"我 要 商店 下午 去": "wrong",
+"我 要 商店 去 下午": "wrong",
+"要 下午 去 商店 我": "wrong",
+"要 下午 去 我 商店": "wrong",
+"要 下午 商店 我 去": "wrong",
+"要 下午 我 去 商店": "wrong",
+"要 下午 我 商店 去": "wrong",
+"要 去 下午 商店 我": "wrong",
+"要 去 下午 我 商店": "wrong",
+"要 去 商店 下午 我": "wrong",
+"要 去 商店 我 下午": "spoken",
+"要 去 我 下午 商店": "wrong",
+"要 去 我 商店 下午": "wrong",
+"要 商店 下午 我 去": "wrong",
+"要 商店 去 我 下午": "wrong",
+"要 商店 我 下午 去": "wrong",
+"要 商店 我 去 下午": "wrong",
+"要 我 下午 去 商店": "wrong",
+"要 我 下午 商店 去": "wrong",
+"要 我 去 商店 下午": "wrong",
+"要 我 商店 下午 去": "wrong",
+"要 我 商店 去 下午": "wrong"
+},
+"listed": {
+"下午 我 要 去 商店": "neutral",
+"我 下午 要 去 商店": "neutral",
+"我 要 去 商店 下午": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"下午 我们 没有 课 | We don't have class this afternoon.": {
+"judged": {
+"下午 我们 课 没有": "wrong",
+"下午 没有 我们 课": "wrong",
+"下午 课 我们 没有": "wrong",
+"下午 课 没有 我们": "wrong",
+"我们 下午 课 没有": "wrong",
+"我们 没有 下午 课": "wrong",
+"我们 课 下午 没有": "wrong",
+"我们 课 没有 下午": "wrong",
+"没有 下午 我们 课": "wrong",
+"没有 下午 课 我们": "wrong",
+"没有 我们 下午 课": "wrong",
+"没有 我们 课 下午": "wrong",
+"没有 课 下午 我们": "wrong",
+"没有 课 我们 下午": "spoken",
+"课 下午 我们 没有": "wrong",
+"课 下午 没有 我们": "wrong",
+"课 我们 下午 没有": "wrong",
+"课 我们 没有 下午": "wrong",
+"课 没有 下午 我们": "wrong",
+"课 没有 我们 下午": "wrong"
+},
+"listed": {
+"下午 我们 没有 课": "neutral",
+"下午 没有 课 我们": "spoken",
+"我们 下午 没有 课": "neutral",
+"我们 没有 课 下午": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"下星期 我 很忙 | I'm very busy next week.": {
+"judged": {
+"下星期 很忙 我": "spoken",
+"很忙 下星期 我": "wrong",
+"很忙 我 下星期": "spoken"
+},
+"listed": {
+"下星期 我 很忙": "neutral",
+"我 下星期 很忙": "neutral",
+"我 很忙 下星期": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"下课了 我们 去玩 吧 | Class is over, let's go and play!": {
+"judged": {
+"下课了 去玩 我们 吧": "wrong",
+"下课了 吧 去玩 我们": "wrong",
+"下课了 吧 我们 去玩": "wrong",
+"下课了 我们 吧 去玩": "wrong",
+"去玩 下课了 吧 我们": "wrong",
+"去玩 下课了 我们 吧": "wrong",
+"去玩 吧 下课了 我们": "wrong",
+"去玩 吧 我们 下课了": "spoken",
+"去玩 我们 下课了 吧": "wrong",
+"去玩 我们 吧 下课了": "wrong",
+"吧 下课了 去玩 我们": "wrong",
+"吧 下课了 我们 去玩": "wrong",
+"吧 去玩 下课了 我们": "wrong",
+"吧 去玩 我们 下课了": "wrong",
+"吧 我们 下课了 去玩": "wrong",
+"吧 我们 去玩 下课了": "wrong",
+"我们 下课了 吧 去玩": "wrong",
+"我们 去玩 下课了 吧": "wrong",
+"我们 吧 下课了 去玩": "wrong",
+"我们 吧 去玩 下课了": "wrong"
+},
+"listed": {
+"下课了 去玩 吧 我们": "spoken",
+"下课了 我们 去玩 吧": "neutral",
+"我们 下课了 去玩 吧": "neutral",
+"我们 去玩 吧 下课了": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"下课后 我 去 书店 | After class I'm going to the bookstore.": {
+"judged": {
+"下课后 书店 去 我": "wrong",
+"下课后 书店 我 去": "wrong",
+"下课后 去 书店 我": "wrong",
+"下课后 去 我 书店": "wrong",
+"下课后 我 书店 去": "wrong",
+"书店 下课后 去 我": "wrong",
+"书店 下课后 我 去": "wrong",
+"书店 去 我 下课后": "wrong",
+"书店 我 下课后 去": "wrong",
+"书店 我 去 下课后": "wrong",
+"去 下课后 我 书店": "wrong",
+"去 书店 下课后 我": "wrong",
+"去 书店 我 下课后": "wrong",
+"去 我 下课后 书店": "wrong",
+"去 我 书店 下课后": "wrong",
+"我 下课后 书店 去": "wrong",
+"我 书店 下课后 去": "wrong",
+"我 书店 去 下课后": "wrong",
+"我 去 下课后 书店": "wrong"
+},
+"listed": {
+"下课后 我 去 书店": "neutral",
+"我 下课后 去 书店": "neutral",
+"我 去 书店 下课后": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"不客气 大家 都 是 朋友 | You're welcome, we're all friends.": {
+"judged": {
+"不客气 大家 是 朋友 都": "wrong",
+"不客气 大家 是 都 朋友": "wrong",
+"不客气 大家 朋友 是 都": "wrong",
+"不客气 大家 朋友 都 是": "wrong",
+"不客气 大家 都 朋友 是": "wrong",
+"不客气 是 大家 都 朋友": "wrong",
+"不客气 是 都 大家 朋友": "wrong",
+"不客气 朋友 大家 都 是": "wrong",
+"不客气 朋友 都 是 大家": "wrong",
+"不客气 都 大家 是 朋友": "wrong",
+"不客气 都 是 大家 朋友": "wrong",
+"不客气 都 是 朋友 大家": "wrong",
+"大家 不客气 是 朋友 都": "wrong",
+"大家 不客气 都 是 朋友": "wrong",
+"大家 是 朋友 不客气 都": "wrong",
+"大家 是 朋友 都 不客气": "wrong",
+"大家 是 都 朋友 不客气": "wrong",
+"大家 朋友 是 都 不客气": "wrong",
+"大家 朋友 都 是 不客气": "wrong",
+"大家 都 不客气 是 朋友": "wrong",
+"大家 都 不客气 朋友 是": "wrong",
+"大家 都 是 不客气 朋友": "wrong",
+"大家 都 朋友 不客气 是": "wrong",
+"大家 都 朋友 是 不客气": "wrong",
+"是 不客气 大家 都 朋友": "wrong",
+"是 大家 都 不客气 朋友": "wrong",
+"是 大家 都 朋友 不客气": "wrong",
+"是 都 大家 朋友 不客气": "wrong",
+"朋友 不客气 大家 都 是": "wrong",
+"朋友 大家 都 是 不客气": "wrong",
+"朋友 都 是 大家 不客气": "wrong",
+"都 不客气 大家 是 朋友": "wrong",
+"都 大家 不客气 是 朋友": "wrong",
+"都 大家 是 朋友 不客气": "wrong",
+"都 是 大家 朋友 不客气": "wrong",
+"都 是 朋友 不客气 大家": "wrong",
+"都 是 朋友 大家 不客气": "wrong"
+},
+"listed": {
+"不客气 大家 都 是 朋友": "neutral",
+"大家 都 是 朋友 不客气": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"中午 我 不 回家 | I don't go home at noon.": {
+"judged": {
+"不 中午 回家 我": "wrong",
+"不 中午 我 回家": "wrong",
+"不 回家 中午 我": "wrong",
+"不 回家 我 中午": "spoken",
+"不 我 中午 回家": "wrong",
+"不 我 回家 中午": "wrong",
+"中午 不 回家 我": "spoken",
+"中午 不 我 回家": "wrong",
+"中午 回家 不 我": "wrong",
+"中午 回家 我 不": "wrong",
+"中午 我 回家 不": "wrong",
+"回家 不 中午 我": "wrong",
+"回家 不 我 中午": "wrong",
+"回家 中午 不 我": "wrong",
+"回家 中午 我 不": "wrong",
+"回家 我 不 中午": "wrong",
+"回家 我 中午 不": "wrong",
+"我 不 中午 回家": "wrong",
+"我 中午 回家 不": "wrong",
+"我 回家 不 中午": "wrong",
+"我 回家 中午 不": "wrong"
+},
+"listed": {
+"中午 我 不 回家": "neutral",
+"我 不 回家 中午": "spoken",
+"我 中午 不 回家": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"中午 我 想 吃面条儿 | I'd like to have noodles for lunch.": {
+"judged": {
+"中午 吃面条儿 想 我": "wrong",
+"中午 吃面条儿 我 想": "wrong",
+"中午 想 吃面条儿 我": "wrong",
+"中午 想 我 吃面条儿": "wrong",
+"中午 我 吃面条儿 想": "wrong",
+"吃面条儿 中午 想 我": "wrong",
+"吃面条儿 中午 我 想": "wrong",
+"吃面条儿 想 中午 我": "wrong",
+"吃面条儿 想 我 中午": "wrong",
+"吃面条儿 我 中午 想": "wrong",
+"吃面条儿 我 想 中午": "wrong",
+"想 中午 吃面条儿 我": "wrong",
+"想 中午 我 吃面条儿": "wrong",
+"想 吃面条儿 中午 我": "wrong",
+"想 吃面条儿 我 中午": "wrong",
+"想 我 中午 吃面条儿": "wrong",
+"想 我 吃面条儿 中午": "wrong",
+"我 中午 吃面条儿 想": "wrong",
+"我 吃面条儿 中午 想": "wrong",
+"我 吃面条儿 想 中午": "wrong",
+"我 想 中午 吃面条儿": "neutral"
+},
+"listed": {
+"中午 我 想 吃面条儿": "neutral",
+"我 中午 想 吃面条儿": "neutral",
+"我 想 吃面条儿 中午": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"中午 我们 在学校 吃午饭 | At noon we have lunch at school.": {
+"judged": {
+"中午 吃午饭 在学校 我们": "wrong",
+"中午 吃午饭 我们 在学校": "wrong",
+"中午 在学校 吃午饭 我们": "wrong",
+"吃午饭 中午 在学校 我们": "wrong",
+"吃午饭 中午 我们 在学校": "wrong",
+"吃午饭 在学校 中午 我们": "wrong",
+"吃午饭 在学校 我们 中午": "wrong",
+"吃午饭 我们 中午 在学校": "wrong",
+"吃午饭 我们 在学校 中午": "wrong",
+"在学校 中午 吃午饭 我们": "wrong",
+"在学校 吃午饭 中午 我们": "wrong",
+"在学校 吃午饭 我们 中午": "wrong",
+"我们 吃午饭 在学校 中午": "wrong",
+"我们 在学校 中午 吃午饭": "wrong"
+},
+"listed": {
+"中午 在学校 我们 吃午饭": "neutral",
+"中午 我们 吃午饭 在学校": "spoken",
+"中午 我们 在学校 吃午饭": "neutral",
+"在学校 中午 我们 吃午饭": "spoken",
+"在学校 我们 中午 吃午饭": "neutral",
+"在学校 我们 吃午饭 中午": "spoken",
+"我们 中午 吃午饭 在学校": "spoken",
+"我们 中午 在学校 吃午饭": "neutral",
+"我们 吃午饭 中午 在学校": "spoken",
+"我们 在学校 吃午饭 中午": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"中国的 饺子 很好吃 | Chinese dumplings are delicious.": {
+"judged": {
+"中国的 很好吃 饺子": "wrong",
+"很好吃 饺子 中国的": "wrong",
+"饺子 中国的 很好吃": "spoken",
+"饺子 很好吃 中国的": "spoken"
+},
+"listed": {
+"中国的 饺子 很好吃": "neutral",
+"很好吃 中国的 饺子": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"书店里 有 很多学生 | There are a lot of students in the bookstore.": {
+"judged": {
+"书店里 很多学生 有": "wrong",
+"很多学生 书店里 有": "wrong",
+"很多学生 有 书店里": "wrong",
+"有 书店里 很多学生": "wrong"
+},
+"listed": {
+"书店里 有 很多学生": "neutral",
+"有 很多学生 书店里": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"今天 商店里 人 很少 | There are very few people in the shop today.": {
+"judged": {
+"人 今天 商店里 很少": "wrong",
+"人 今天 很少 商店里": "wrong",
+"人 商店里 今天 很少": "wrong",
+"人 商店里 很少 今天": "wrong",
+"人 很少 今天 商店里": "spoken",
+"人 很少 商店里 今天": "spoken",
+"今天 人 商店里 很少": "wrong",
+"今天 商店里 很少 人": "wrong",
+"今天 很少 人 商店里": "wrong",
+"今天 很少 商店里 人": "wrong",
+"商店里 人 今天 很少": "wrong",
+"商店里 今天 很少 人": "wrong",
+"商店里 很少 人 今天": "wrong",
+"商店里 很少 今天 人": "wrong",
+"很少 人 今天 商店里": "wrong",
+"很少 人 商店里 今天": "wrong",
+"很少 今天 人 商店里": "wrong",
+"很少 今天 商店里 人": "wrong",
+"很少 商店里 人 今天": "wrong",
+"很少 商店里 今天 人": "wrong"
+},
+"listed": {
+"今天 人 很少 商店里": "spoken",
+"今天 商店里 人 很少": "neutral",
+"商店里 人 很少 今天": "spoken",
+"商店里 今天 人 很少": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"今天 外边 很冷 | It's very cold outside today.": {
+"judged": {
+"很冷 今天 外边": "spoken",
+"很冷 外边 今天": "spoken"
+},
+"listed": {
+"今天 外边 很冷": "neutral",
+"今天 很冷 外边": "spoken",
+"外边 今天 很冷": "neutral",
+"外边 很冷 今天": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"今天 很冷 你 多 穿 一点儿 | It's cold today, wear a bit more.": {
+"judged": {
+"一点儿 今天 你 多 穿 很冷": "wrong",
+"一点儿 今天 多 穿 你 很冷": "wrong",
+"一点儿 今天 很冷 你 多 穿": "wrong",
+"一点儿 今天 很冷 多 穿 你": "wrong",
+"一点儿 你 今天 多 穿 很冷": "wrong",
+"一点儿 你 多 穿 今天 很冷": "wrong",
+"一点儿 你 多 穿 很冷 今天": "wrong",
+"一点儿 多 穿 你 今天 很冷": "wrong",
+"一点儿 多 穿 你 很冷 今天": "wrong",
+"一点儿 很冷 今天 你 多 穿": "wrong",
+"一点儿 很冷 你 今天 多 穿": "wrong",
+"一点儿 很冷 你 多 穿 今天": "wrong",
+"一点儿 很冷 多 穿 今天 你": "wrong",
+"今天 一点儿 你 多 穿 很冷": "wrong",
+"今天 一点儿 多 穿 你 很冷": "wrong",
+"今天 一点儿 多 穿 很冷 你": "wrong",
+"今天 一点儿 很冷 你 多 穿": "wrong",
+"今天 一点儿 很冷 多 穿 你": "wrong",
+"今天 你 一点儿 多 穿 很冷": "wrong",
+"今天 你 一点儿 穿 多 很冷": "wrong",
+"今天 你 多 一点儿 很冷 穿": "wrong",
+"今天 你 多 一点儿 穿 很冷": "wrong",
+"今天 你 多 很冷 一点儿 穿": "wrong",
+"今天 你 多 很冷 穿 一点儿": "wrong",
+"今天 你 多 穿 一点儿 很冷": "spoken",
+"今天 你 多 穿 很冷 一点儿": "wrong",
+"今天 你 很冷 多 穿 一点儿": "wrong",
+"今天 你 很冷 穿 一点儿 多": "wrong",
+"今天 你 穿 一点儿 多 很冷": "wrong",
+"今天 你 穿 一点儿 很冷 多": "wrong",
+"今天 你 穿 多 一点儿 很冷": "wrong",
+"今天 多 你 很冷 穿 一点儿": "wrong",
+"今天 多 你 穿 一点儿 很冷": "wrong",
+"今天 多 很冷 你 穿 一点儿": "wrong",
+"今天 多 很冷 穿 一点儿 你": "wrong",
+"今天 多 穿 一点儿 你 很冷": "wrong",
+"今天 多 穿 一点儿 很冷 你": "wrong",
+"今天 多 穿 你 一点儿 很冷": "wrong",
+"今天 多 穿 很冷 一点儿 你": "wrong",
+"今天 很冷 一点儿 你 多 穿": "wrong",
+"今天 很冷 一点儿 多 穿 你": "wrong",
+"今天 很冷 一点儿 穿 多 你": "wrong",
+"今天 很冷 你 一点儿 多 穿": "wrong",
+"今天 很冷 你 一点儿 穿 多": "wrong",
+"今天 很冷 你 多 一点儿 穿": "wrong",
+"今天 很冷 你 穿 一点儿 多": "wrong",
+"今天 很冷 你 穿 多 一点儿": "wrong",
+"今天 很冷 多 一点儿 你 穿": "wrong",
+"今天 很冷 多 一点儿 穿 你": "wrong",
+"今天 很冷 多 你 一点儿 穿": "wrong",
+"今天 很冷 多 你 穿 一点儿": "wrong",
+"今天 很冷 多 穿 一点儿 你": "spoken",
+"今天 很冷 多 穿 你 一点儿": "wrong",
+"今天 很冷 穿 一点儿 你 多": "wrong",
+"今天 很冷 穿 一点儿 多 你": "wrong",
+"今天 很冷 穿 你 多 一点儿": "wrong",
+"今天 很冷 穿 多 一点儿 你": "wrong",
+"今天 很冷 穿 多 你 一点儿": "wrong",
+"今天 穿 你 多 一点儿 很冷": "wrong",
+"今天 穿 你 多 很冷 一点儿": "wrong",
+"今天 穿 多 你 一点儿 很冷": "wrong",
+"今天 穿 多 很冷 一点儿 你": "wrong",
+"今天 穿 很冷 你 多 一点儿": "wrong",
+"今天 穿 很冷 多 一点儿 你": "wrong",
+"你 一点儿 今天 多 穿 很冷": "wrong",
+"你 一点儿 多 穿 今天 很冷": "wrong",
+"你 一点儿 多 穿 很冷 今天": "wrong",
+"你 一点儿 穿 多 今天 很冷": "wrong",
+"你 一点儿 穿 多 很冷 今天": "wrong",
+"你 今天 一点儿 多 穿 很冷": "wrong",
+"你 今天 一点儿 穿 多 很冷": "wrong",
+"你 今天 多 一点儿 很冷 穿": "wrong",
+"你 今天 多 一点儿 穿 很冷": "wrong",
+"你 今天 多 很冷 一点儿 穿": "wrong",
+"你 今天 多 很冷 穿 一点儿": "wrong",
+"你 今天 多 穿 一点儿 很冷": "spoken",
+"你 今天 多 穿 很冷 一点儿": "wrong",
+"你 今天 很冷 多 穿 一点儿": "wrong",
+"你 今天 很冷 穿 一点儿 多": "wrong",
+"你 今天 穿 一点儿 多 很冷": "wrong",
+"你 今天 穿 一点儿 很冷 多": "wrong",
+"你 今天 穿 多 一点儿 很冷": "wrong",
+"你 多 一点儿 今天 很冷 穿": "wrong",
+"你 多 一点儿 今天 穿 很冷": "wrong",
+"你 多 一点儿 很冷 今天 穿": "wrong",
+"你 多 一点儿 很冷 穿 今天": "wrong",
+"你 多 一点儿 穿 今天 很冷": "wrong",
+"你 多 一点儿 穿 很冷 今天": "wrong",
+"你 多 今天 一点儿 很冷 穿": "wrong",
+"你 多 今天 一点儿 穿 很冷": "wrong",
+"你 多 今天 穿 一点儿 很冷": "wrong",
+"你 多 很冷 一点儿 今天 穿": "wrong",
+"你 多 很冷 一点儿 穿 今天": "wrong",
+"你 多 很冷 穿 一点儿 今天": "wrong",
+"你 多 穿 一点儿 很冷 今天": "spoken",
+"你 多 穿 今天 一点儿 很冷": "wrong",
+"你 多 穿 今天 很冷 一点儿": "wrong",
+"你 多 穿 很冷 一点儿 今天": "wrong",
+"你 多 穿 很冷 今天 一点儿": "wrong",
+"你 很冷 今天 多 穿 一点儿": "wrong",
+"你 很冷 多 穿 一点儿 今天": "wrong",
+"你 很冷 穿 一点儿 今天 多": "wrong",
+"你 很冷 穿 一点儿 多 今天": "wrong",
+"你 穿 一点儿 今天 多 很冷": "wrong",
+"你 穿 一点儿 今天 很冷 多": "wrong",
+"你 穿 一点儿 多 今天 很冷": "wrong",
+"你 穿 一点儿 多 很冷 今天": "wrong",
+"你 穿 一点儿 很冷 今天 多": "wrong",
+"你 穿 一点儿 很冷 多 今天": "wrong",
+"你 穿 今天 多 一点儿 很冷": "wrong",
+"你 穿 多 一点儿 今天 很冷": "wrong",
+"你 穿 多 一点儿 很冷 今天": "wrong",
+"你 穿 多 今天 一点儿 很冷": "wrong",
+"多 今天 你 很冷 穿 一点儿": "wrong",
+"多 今天 你 穿 一点儿 很冷": "wrong",
+"多 今天 很冷 你 穿 一点儿": "wrong",
+"多 今天 很冷 穿 一点儿 你": "wrong",
+"多 你 今天 很冷 穿 一点儿": "wrong",
+"多 你 今天 穿 一点儿 很冷": "wrong",
+"多 你 很冷 穿 一点儿 今天": "wrong",
+"多 你 穿 一点儿 今天 很冷": "wrong",
+"多 你 穿 一点儿 很冷 今天": "wrong",
+"多 很冷 今天 你 穿 一点儿": "wrong",
+"多 很冷 今天 穿 一点儿 你": "wrong",
+"多 很冷 你 今天 穿 一点儿": "wrong",
+"多 很冷 你 穿 一点儿 今天": "wrong",
+"多 穿 一点儿 今天 你 很冷": "wrong",
+"多 穿 一点儿 今天 很冷 你": "wrong",
+"多 穿 一点儿 你 今天 很冷": "wrong",
+"多 穿 一点儿 你 很冷 今天": "wrong",
+"多 穿 一点儿 很冷 今天 你": "wrong",
+"多 穿 一点儿 很冷 你 今天": "wrong",
+"多 穿 你 一点儿 今天 很冷": "wrong",
+"多 穿 你 一点儿 很冷 今天": "wrong",
+"很冷 一点儿 今天 你 多 穿": "wrong",
+"很冷 一点儿 今天 多 穿 你": "wrong",
+"很冷 一点儿 你 今天 多 穿": "wrong",
+"很冷 一点儿 你 多 穿 今天": "wrong",
+"很冷 一点儿 多 穿 你 今天": "wrong",
+"很冷 今天 一点儿 你 多 穿": "wrong",
+"很冷 今天 一点儿 多 穿 你": "wrong",
+"很冷 今天 你 一点儿 多 穿": "wrong",
+"很冷 今天 你 一点儿 穿 多": "wrong",
+"很冷 今天 你 多 一点儿 穿": "wrong",
+"很冷 今天 你 多 穿 一点儿": "spoken",
+"很冷 今天 你 穿 一点儿 多": "wrong",
+"很冷 今天 你 穿 多 一点儿": "wrong",
+"很冷 今天 多 你 穿 一点儿": "wrong",
+"很冷 今天 多 穿 一点儿 你": "wrong",
+"很冷 今天 多 穿 你 一点儿": "wrong",
+"很冷 今天 穿 你 多 一点儿": "wrong",
+"很冷 今天 穿 多 你 一点儿": "wrong",
+"很冷 你 一点儿 今天 多 穿": "wrong",
+"很冷 你 一点儿 多 穿 今天": "wrong",
+"很冷 你 一点儿 穿 多 今天": "wrong",
+"很冷 你 今天 一点儿 多 穿": "wrong",
+"很冷 你 今天 一点儿 穿 多": "wrong",
+"很冷 你 今天 多 一点儿 穿": "wrong",
+"很冷 你 今天 多 穿 一点儿": "spoken",
+"很冷 你 今天 穿 一点儿 多": "wrong",
+"很冷 你 今天 穿 多 一点儿": "wrong",
+"很冷 你 多 一点儿 今天 穿": "wrong",
+"很冷 你 多 一点儿 穿 今天": "wrong",
+"很冷 你 多 今天 一点儿 穿": "wrong",
+"很冷 你 多 今天 穿 一点儿": "wrong",
+"很冷 你 多 穿 一点儿 今天": "spoken",
+"很冷 你 多 穿 今天 一点儿": "wrong",
+"很冷 你 穿 一点儿 今天 多": "wrong",
+"很冷 你 穿 一点儿 多 今天": "wrong",
+"很冷 你 穿 今天 多 一点儿": "wrong",
+"很冷 你 穿 多 一点儿 今天": "wrong",
+"很冷 你 穿 多 今天 一点儿": "wrong",
+"很冷 多 今天 你 穿 一点儿": "wrong",
+"很冷 多 今天 穿 一点儿 你": "wrong",
+"很冷 多 你 今天 穿 一点儿": "wrong",
+"很冷 多 你 穿 一点儿 今天": "wrong",
+"很冷 多 穿 一点儿 今天 你": "wrong",
+"很冷 多 穿 一点儿 你 今天": "wrong",
+"很冷 多 穿 今天 一点儿 你": "wrong",
+"很冷 多 穿 你 一点儿 今天": "wrong",
+"很冷 穿 今天 你 多 一点儿": "wrong",
+"很冷 穿 今天 多 你 一点儿": "wrong",
+"很冷 穿 你 今天 多 一点儿": "wrong",
+"很冷 穿 你 多 一点儿 今天": "wrong",
+"很冷 穿 你 多 今天 一点儿": "wrong",
+"很冷 穿 多 你 一点儿 今天": "wrong",
+"穿 今天 你 多 一点儿 很冷": "wrong",
+"穿 今天 你 多 很冷 一点儿": "wrong",
+"穿 今天 多 你 一点儿 很冷": "wrong",
+"穿 今天 很冷 你 多 一点儿": "wrong",
+"穿 今天 很冷 多 一点儿 你": "wrong",
+"穿 你 今天 多 一点儿 很冷": "wrong",
+"穿 你 今天 多 很冷 一点儿": "wrong",
+"穿 你 多 一点儿 今天 很冷": "wrong",
+"穿 你 多 一点儿 很冷 今天": "wrong",
+"穿 你 多 今天 一点儿 很冷": "wrong",
+"穿 你 多 很冷 一点儿 今天": "wrong",
+"穿 多 你 一点儿 今天 很冷": "wrong",
+"穿 多 你 一点儿 很冷 今天": "wrong",
+"穿 很冷 今天 你 多 一点儿": "wrong",
+"穿 很冷 你 今天 多 一点儿": "wrong",
+"穿 很冷 你 多 一点儿 今天": "wrong",
+"穿 很冷 你 多 今天 一点儿": "wrong",
+"穿 很冷 多 今天 一点儿 你": "wrong"
+},
+"listed": {
+"今天 很冷 你 多 穿 一点儿": "neutral",
+"你 多 穿 一点儿 今天 很冷": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"今天 是 几月几号 | What's the date today?": {
+"judged": {
+"今天 几月几号 是": "wrong",
+"几月几号 今天 是": "wrong",
+"几月几号 是 今天": "wrong",
+"是 今天 几月几号": "wrong",
+"是 几月几号 今天": "spoken"
+},
+"listed": {
+"今天 是 几月几号": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"今天 是 我上班的第一天 | Today is my first day at work.": {
+"judged": {
+"今天 我上班的第一天 是": "wrong",
+"我上班的第一天 今天 是": "wrong",
+"我上班的第一天 是 今天": "wrong",
+"是 今天 我上班的第一天": "wrong",
+"是 我上班的第一天 今天": "spoken"
+},
+"listed": {
+"今天 是 我上班的第一天": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"今天 是 星期五 | Today is Friday.": {
+"judged": {
+"今天 星期五 是": "wrong",
+"星期五 今天 是": "wrong",
+"星期五 是 今天": "wrong",
+"是 今天 星期五": "wrong",
+"是 星期五 今天": "spoken"
+},
+"listed": {
+"今天 是 星期五": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"今天 晚饭 我来做 | I'll make dinner today.": {
+"judged": {
+"我来做 今天 晚饭": "spoken"
+},
+"listed": {
+"今天 我来做 晚饭": "neutral",
+"今天 晚饭 我来做": "neutral",
+"我来做 晚饭 今天": "spoken",
+"晚饭 今天 我来做": "spoken",
+"晚饭 我来做 今天": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"今天的 天气 很好 | Today's weather is very nice.": {
+"judged": {
+"今天的 很好 天气": "wrong",
+"天气 今天的 很好": "spoken",
+"天气 很好 今天的": "spoken",
+"很好 天气 今天的": "wrong"
+},
+"listed": {
+"今天的 天气 很好": "neutral",
+"很好 今天的 天气": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"今天的 雨 太大了 | The rain is so heavy today!": {
+"judged": {
+"今天的 太大了 雨": "wrong",
+"太大了 雨 今天的": "wrong",
+"雨 今天的 太大了": "spoken",
+"雨 太大了 今天的": "spoken"
+},
+"listed": {
+"今天的 雨 太大了": "neutral",
+"太大了 今天的 雨": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"他 一个人 住 | He lives on his own.": {
+"judged": {
+"一个人 他 住": "wrong",
+"一个人 住 他": "spoken",
+"他 住 一个人": "wrong",
+"住 一个人 他": "wrong",
+"住 他 一个人": "wrong"
+},
+"listed": {
+"他 一个人 住": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"他 会 说 一点儿汉语 | He can speak a little Chinese.": {
+"judged": {
+"一点儿汉语 他 会 说": "wrong",
+"一点儿汉语 他 说 会": "wrong",
+"一点儿汉语 会 他 说": "wrong",
+"一点儿汉语 会 说 他": "wrong",
+"一点儿汉语 说 他 会": "wrong",
+"一点儿汉语 说 会 他": "wrong",
+"他 一点儿汉语 会 说": "wrong",
+"他 一点儿汉语 说 会": "wrong",
+"他 会 一点儿汉语 说": "wrong",
+"他 说 一点儿汉语 会": "wrong",
+"他 说 会 一点儿汉语": "wrong",
+"会 一点儿汉语 他 说": "wrong",
+"会 一点儿汉语 说 他": "wrong",
+"会 他 一点儿汉语 说": "wrong",
+"会 他 说 一点儿汉语": "wrong",
+"会 说 一点儿汉语 他": "spoken",
+"会 说 他 一点儿汉语": "wrong",
+"说 一点儿汉语 他 会": "spoken",
+"说 一点儿汉语 会 他": "wrong",
+"说 他 一点儿汉语 会": "wrong",
+"说 他 会 一点儿汉语": "wrong",
+"说 会 一点儿汉语 他": "wrong",
+"说 会 他 一点儿汉语": "wrong"
+},
+"listed": {
+"他 会 说 一点儿汉语": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"他 是 一个很好的人 | He is a very good person.": {
+"judged": {
+"一个很好的人 他 是": "wrong",
+"一个很好的人 是 他": "wrong",
+"他 一个很好的人 是": "wrong",
+"是 一个很好的人 他": "spoken",
+"是 他 一个很好的人": "wrong"
+},
+"listed": {
+"他 是 一个很好的人": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"他 是 中学老师 | He is a middle school teacher.": {
+"judged": {
+"中学老师 他 是": "wrong",
+"中学老师 是 他": "wrong",
+"他 中学老师 是": "wrong",
+"是 他 中学老师": "wrong"
+},
+"listed": {
+"他 是 中学老师": "neutral",
+"是 中学老师 他": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"他 是 我的同学 | He is my classmate.": {
+"judged": {
+"他 我的同学 是": "wrong",
+"我的同学 他 是": "wrong",
+"我的同学 是 他": "wrong",
+"是 他 我的同学": "wrong",
+"是 我的同学 他": "spoken"
+},
+"listed": {
+"他 是 我的同学": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"他 是 我的好朋友 | He is my good friend.": {
+"judged": {
+"他 我的好朋友 是": "wrong",
+"我的好朋友 他 是": "wrong",
+"我的好朋友 是 他": "wrong",
+"是 他 我的好朋友": "wrong",
+"是 我的好朋友 他": "spoken"
+},
+"listed": {
+"他 是 我的好朋友": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"他 生病了 今天 去看病 | He's ill, so he's going to see a doctor today.": {
+"judged": {
+"今天 他 生病了 去看病": "wrong",
+"今天 去看病 他 生病了": "wrong",
+"今天 去看病 生病了 他": "wrong",
+"今天 生病了 他 去看病": "wrong",
+"今天 生病了 去看病 他": "wrong",
+"他 今天 生病了 去看病": "wrong",
+"他 去看病 今天 生病了": "wrong",
+"他 去看病 生病了 今天": "wrong",
+"去看病 今天 他 生病了": "wrong",
+"去看病 他 今天 生病了": "wrong",
+"去看病 他 生病了 今天": "wrong",
+"去看病 生病了 今天 他": "wrong",
+"去看病 生病了 他 今天": "wrong",
+"生病了 今天 去看病 他": "wrong",
+"生病了 他 去看病 今天": "wrong",
+"生病了 去看病 今天 他": "wrong",
+"生病了 去看病 他 今天": "wrong"
+},
+"listed": {
+"今天 他 去看病 生病了": "spoken",
+"他 今天 去看病 生病了": "spoken",
+"他 生病了 今天 去看病": "neutral",
+"他 生病了 去看病 今天": "spoken",
+"生病了 今天 他 去看病": "spoken",
+"生病了 他 今天 去看病": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"他 病了 两天了 | He has been sick for two days.": {
+"judged": {
+"两天了 他 病了": "spoken",
+"两天了 病了 他": "wrong",
+"他 两天了 病了": "wrong",
+"病了 两天了 他": "spoken",
+"病了 他 两天了": "wrong"
+},
+"listed": {
+"他 病了 两天了": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"他 还 在睡觉 | He is still sleeping.": {
+"judged": {
+"他 在睡觉 还": "wrong",
+"在睡觉 他 还": "wrong",
+"在睡觉 还 他": "wrong",
+"还 他 在睡觉": "wrong",
+"还 在睡觉 他": "spoken"
+},
+"listed": {
+"他 还 在睡觉": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"他们 在饭店 吃 午饭 | They're having lunch at the restaurant.": {
+"judged": {
+"他们 午饭 吃 在饭店": "wrong",
+"他们 午饭 在饭店 吃": "spoken",
+"他们 吃 在饭店 午饭": "wrong",
+"他们 在饭店 午饭 吃": "wrong",
+"午饭 他们 吃 在饭店": "wrong",
+"午饭 吃 他们 在饭店": "wrong",
+"午饭 吃 在饭店 他们": "wrong",
+"午饭 在饭店 他们 吃": "wrong",
+"午饭 在饭店 吃 他们": "wrong",
+"吃 他们 午饭 在饭店": "wrong",
+"吃 他们 在饭店 午饭": "wrong",
+"吃 午饭 他们 在饭店": "spoken",
+"吃 午饭 在饭店 他们": "wrong",
+"吃 在饭店 他们 午饭": "wrong",
+"吃 在饭店 午饭 他们": "wrong",
+"在饭店 他们 午饭 吃": "wrong",
+"在饭店 他们 吃 午饭": "neutral",
+"在饭店 午饭 他们 吃": "wrong",
+"在饭店 午饭 吃 他们": "wrong",
+"在饭店 吃 他们 午饭": "wrong",
+"在饭店 吃 午饭 他们": "spoken"
+},
+"listed": {
+"他们 吃 午饭 在饭店": "spoken",
+"他们 在饭店 吃 午饭": "neutral",
+"午饭 他们 在饭店 吃": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"他们 正在 上课 | They're in class right now.": {
+"judged": {
+"上课 他们 正在": "wrong",
+"上课 正在 他们": "wrong",
+"他们 上课 正在": "wrong",
+"正在 上课 他们": "spoken",
+"正在 他们 上课": "wrong"
+},
+"listed": {
+"他们 正在 上课": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"他们 都 是 大学生 | They are all university students.": {
+"judged": {
+"他们 大学生 是 都": "wrong",
+"他们 大学生 都 是": "wrong",
+"他们 是 大学生 都": "wrong",
+"他们 是 都 大学生": "wrong",
+"他们 都 大学生 是": "wrong",
+"大学生 他们 是 都": "wrong",
+"大学生 他们 都 是": "spoken",
+"大学生 是 他们 都": "wrong",
+"大学生 是 都 他们": "wrong",
+"大学生 都 他们 是": "wrong",
+"大学生 都 是 他们": "wrong",
+"是 他们 都 大学生": "wrong",
+"是 大学生 他们 都": "wrong",
+"是 大学生 都 他们": "wrong",
+"是 都 他们 大学生": "wrong",
+"是 都 大学生 他们": "wrong",
+"都 他们 大学生 是": "wrong",
+"都 他们 是 大学生": "wrong",
+"都 大学生 他们 是": "wrong",
+"都 大学生 是 他们": "wrong",
+"都 是 他们 大学生": "wrong"
+},
+"listed": {
+"他们 都 是 大学生": "neutral",
+"都 是 大学生 他们": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"他们家 有 三个孩子 | They have three children.": {
+"judged": {
+"三个孩子 他们家 有": "wrong",
+"三个孩子 有 他们家": "wrong",
+"他们家 三个孩子 有": "wrong",
+"有 三个孩子 他们家": "spoken",
+"有 他们家 三个孩子": "wrong"
+},
+"listed": {
+"他们家 有 三个孩子": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"他儿子 今年 五岁 | His son is five this year.": {
+"judged": {
+"五岁 今年 他儿子": "wrong",
+"五岁 他儿子 今年": "spoken"
+},
+"listed": {
+"今年 五岁 他儿子": "spoken",
+"今年 他儿子 五岁": "neutral",
+"他儿子 五岁 今年": "spoken",
+"他儿子 今年 五岁": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"他女儿 是 大学生 | His daughter is a university student.": {
+"judged": {
+"他女儿 大学生 是": "wrong",
+"大学生 他女儿 是": "wrong",
+"大学生 是 他女儿": "wrong",
+"是 他女儿 大学生": "wrong",
+"是 大学生 他女儿": "spoken"
+},
+"listed": {
+"他女儿 是 大学生": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"他女朋友 是 医生 | His girlfriend is a doctor.": {
+"judged": {
+"他女朋友 医生 是": "wrong",
+"医生 他女朋友 是": "wrong",
+"医生 是 他女朋友": "wrong",
+"是 他女朋友 医生": "wrong",
+"是 医生 他女朋友": "spoken"
+},
+"listed": {
+"他女朋友 是 医生": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"他的 书 真多 | He has so many books!": {
+"judged": {
+"书 他的 真多": "spoken",
+"书 真多 他的": "spoken",
+"他的 真多 书": "wrong",
+"真多 书 他的": "wrong"
+},
+"listed": {
+"他的 书 真多": "neutral",
+"真多 他的 书": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 什么时候 回家 | When are you going home?": {
+"judged": {
+"什么时候 你 回家": "spoken",
+"你 回家 什么时候": "spoken",
+"回家 什么时候 你": "wrong",
+"回家 你 什么时候": "wrong"
+},
+"listed": {
+"什么时候 回家 你": "spoken",
+"你 什么时候 回家": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"你 住在 哪儿 | Where do you live?": {
+"judged": {
+"住在 你 哪儿": "wrong",
+"你 哪儿 住在": "wrong",
+"哪儿 住在 你": "wrong",
+"哪儿 你 住在": "wrong"
+},
+"listed": {
+"住在 哪儿 你": "spoken",
+"你 住在 哪儿": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"你 几点 去 上学 | What time do you go to school?": {
+"judged": {
+"上学 你 几点 去": "spoken",
+"上学 你 去 几点": "wrong",
+"上学 几点 你 去": "wrong",
+"上学 几点 去 你": "wrong",
+"上学 去 你 几点": "wrong",
+"上学 去 几点 你": "wrong",
+"你 上学 几点 去": "spoken",
+"你 上学 去 几点": "wrong",
+"你 几点 上学 去": "spoken",
+"你 去 上学 几点": "wrong",
+"你 去 几点 上学": "wrong",
+"几点 上学 你 去": "wrong",
+"几点 上学 去 你": "spoken",
+"几点 你 上学 去": "wrong",
+"几点 你 去 上学": "spoken",
+"几点 去 你 上学": "wrong",
+"去 上学 你 几点": "wrong",
+"去 上学 几点 你": "wrong",
+"去 你 上学 几点": "wrong",
+"去 你 几点 上学": "wrong",
+"去 几点 上学 你": "wrong",
+"去 几点 你 上学": "wrong"
+},
+"listed": {
+"你 几点 去 上学": "neutral",
+"几点 去 上学 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 去 问老师 吧 | Go and ask the teacher.": {
+"judged": {
+"你 去 吧 问老师": "spoken",
+"你 吧 去 问老师": "wrong",
+"你 吧 问老师 去": "wrong",
+"你 问老师 吧 去": "wrong",
+"去 你 吧 问老师": "wrong",
+"去 你 问老师 吧": "wrong",
+"去 吧 你 问老师": "spoken",
+"去 吧 问老师 你": "wrong",
+"去 问老师 你 吧": "wrong",
+"吧 你 去 问老师": "wrong",
+"吧 你 问老师 去": "wrong",
+"吧 去 你 问老师": "wrong",
+"吧 去 问老师 你": "wrong",
+"吧 问老师 你 去": "wrong",
+"吧 问老师 去 你": "wrong",
+"问老师 你 去 吧": "spoken",
+"问老师 你 吧 去": "wrong",
+"问老师 去 你 吧": "wrong",
+"问老师 吧 你 去": "wrong",
+"问老师 吧 去 你": "wrong"
+},
+"listed": {
+"你 去 问老师 吧": "neutral",
+"你 问老师 去 吧": "spoken",
+"去 问老师 吧 你": "spoken",
+"问老师 去 吧 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 去那儿 做 什么 | What are you going there for?": {
+"judged": {
+"什么 你 做 去那儿": "wrong",
+"什么 你 去那儿 做": "wrong",
+"什么 做 你 去那儿": "wrong",
+"什么 做 去那儿 你": "wrong",
+"什么 去那儿 你 做": "wrong",
+"什么 去那儿 做 你": "wrong",
+"你 什么 做 去那儿": "wrong",
+"你 什么 去那儿 做": "wrong",
+"你 做 什么 去那儿": "spoken",
+"你 做 去那儿 什么": "wrong",
+"你 去那儿 什么 做": "wrong",
+"做 什么 你 去那儿": "spoken",
+"做 什么 去那儿 你": "wrong",
+"做 你 什么 去那儿": "wrong",
+"做 你 去那儿 什么": "wrong",
+"做 去那儿 什么 你": "wrong",
+"做 去那儿 你 什么": "wrong",
+"去那儿 什么 你 做": "wrong",
+"去那儿 什么 做 你": "wrong",
+"去那儿 你 什么 做": "wrong",
+"去那儿 你 做 什么": "spoken",
+"去那儿 做 你 什么": "wrong"
+},
+"listed": {
+"你 去那儿 做 什么": "neutral",
+"去那儿 做 什么 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 叫 什么名字 | What's your name?": {
+"judged": {
+"什么名字 你 叫": "wrong",
+"什么名字 叫 你": "wrong",
+"你 什么名字 叫": "wrong",
+"叫 你 什么名字": "wrong"
+},
+"listed": {
+"你 叫 什么名字": "neutral",
+"叫 什么名字 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 可以 开一下 电视 吗 | Could you turn on the TV?": {
+"judged": {
+"你 可以 吗 开一下 电视": "wrong",
+"你 可以 吗 电视 开一下": "wrong",
+"你 可以 开一下 吗 电视": "spoken",
+"你 可以 电视 吗 开一下": "wrong",
+"你 可以 电视 开一下 吗": "wrong",
+"你 吗 可以 开一下 电视": "wrong",
+"你 吗 开一下 可以 电视": "wrong",
+"你 吗 开一下 电视 可以": "wrong",
+"你 吗 电视 可以 开一下": "wrong",
+"你 吗 电视 开一下 可以": "wrong",
+"你 开一下 可以 吗 电视": "wrong",
+"你 开一下 可以 电视 吗": "wrong",
+"你 开一下 吗 可以 电视": "wrong",
+"你 开一下 吗 电视 可以": "wrong",
+"你 开一下 电视 可以 吗": "neutral",
+"你 开一下 电视 吗 可以": "wrong",
+"你 电视 可以 吗 开一下": "wrong",
+"你 电视 可以 开一下 吗": "spoken",
+"你 电视 吗 可以 开一下": "wrong",
+"你 电视 吗 开一下 可以": "wrong",
+"你 电视 开一下 可以 吗": "spoken",
+"你 电视 开一下 吗 可以": "wrong",
+"可以 你 开一下 吗 电视": "wrong",
+"可以 你 开一下 电视 吗": "wrong",
+"可以 你 电视 开一下 吗": "wrong",
+"可以 开一下 你 吗 电视": "wrong",
+"可以 开一下 你 电视 吗": "wrong",
+"可以 开一下 吗 你 电视": "wrong",
+"可以 开一下 吗 电视 你": "wrong",
+"可以 开一下 电视 你 吗": "wrong",
+"可以 开一下 电视 吗 你": "wrong",
+"可以 电视 你 开一下 吗": "wrong",
+"可以 电视 开一下 你 吗": "wrong",
+"吗 你 可以 开一下 电视": "wrong",
+"吗 你 开一下 可以 电视": "wrong",
+"吗 你 开一下 电视 可以": "wrong",
+"吗 你 电视 可以 开一下": "wrong",
+"吗 你 电视 开一下 可以": "wrong",
+"吗 可以 开一下 你 电视": "wrong",
+"吗 可以 开一下 电视 你": "wrong",
+"吗 开一下 你 可以 电视": "wrong",
+"吗 开一下 电视 你 可以": "wrong",
+"吗 开一下 电视 可以 你": "wrong",
+"吗 电视 你 可以 开一下": "wrong",
+"吗 电视 你 开一下 可以": "wrong",
+"吗 电视 可以 开一下 你": "wrong",
+"吗 电视 开一下 你 可以": "wrong",
+"吗 电视 开一下 可以 你": "wrong",
+"开一下 你 可以 吗 电视": "wrong",
+"开一下 你 可以 电视 吗": "wrong",
+"开一下 你 电视 可以 吗": "wrong",
+"开一下 可以 你 吗 电视": "wrong",
+"开一下 可以 你 电视 吗": "wrong",
+"开一下 可以 电视 你 吗": "wrong",
+"开一下 吗 你 可以 电视": "wrong",
+"开一下 吗 电视 你 可以": "wrong",
+"开一下 电视 你 可以 吗": "spoken",
+"开一下 电视 你 吗 可以": "wrong",
+"开一下 电视 可以 你 吗": "wrong",
+"开一下 电视 可以 吗 你": "wrong",
+"开一下 电视 吗 你 可以": "wrong",
+"开一下 电视 吗 可以 你": "wrong",
+"电视 你 可以 吗 开一下": "wrong",
+"电视 你 吗 可以 开一下": "wrong",
+"电视 你 吗 开一下 可以": "wrong",
+"电视 你 开一下 可以 吗": "spoken",
+"电视 你 开一下 吗 可以": "wrong",
+"电视 可以 你 开一下 吗": "wrong",
+"电视 可以 开一下 你 吗": "wrong",
+"电视 可以 开一下 吗 你": "wrong",
+"电视 吗 你 可以 开一下": "wrong",
+"电视 吗 你 开一下 可以": "wrong",
+"电视 吗 可以 开一下 你": "wrong",
+"电视 吗 开一下 你 可以": "wrong",
+"电视 吗 开一下 可以 你": "wrong",
+"电视 开一下 你 可以 吗": "spoken",
+"电视 开一下 你 吗 可以": "wrong",
+"电视 开一下 可以 你 吗": "wrong",
+"电视 开一下 可以 吗 你": "wrong",
+"电视 开一下 吗 你 可以": "wrong",
+"电视 开一下 吗 可以 你": "wrong"
+},
+"listed": {
+"你 可以 开一下 电视 吗": "neutral",
+"电视 你 可以 开一下 吗": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 吃 早饭 了吗 | Have you had breakfast?": {
+"judged": {
+"了吗 你 吃 早饭": "wrong",
+"了吗 你 早饭 吃": "wrong",
+"了吗 吃 你 早饭": "wrong",
+"了吗 吃 早饭 你": "wrong",
+"了吗 早饭 你 吃": "wrong",
+"了吗 早饭 吃 你": "wrong",
+"你 了吗 吃 早饭": "wrong",
+"你 了吗 早饭 吃": "wrong",
+"你 吃 了吗 早饭": "spoken",
+"你 早饭 了吗 吃": "wrong",
+"吃 了吗 你 早饭": "wrong",
+"吃 了吗 早饭 你": "wrong",
+"吃 你 了吗 早饭": "wrong",
+"吃 你 早饭 了吗": "wrong",
+"吃 早饭 你 了吗": "wrong",
+"早饭 了吗 你 吃": "wrong",
+"早饭 了吗 吃 你": "wrong",
+"早饭 你 了吗 吃": "wrong",
+"早饭 吃 你 了吗": "wrong"
+},
+"listed": {
+"你 吃 早饭 了吗": "neutral",
+"你 早饭 吃 了吗": "spoken",
+"吃 早饭 了吗 你": "spoken",
+"早饭 你 吃 了吗": "spoken",
+"早饭 吃 了吗 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 听 外边 下雨了 | Listen, it's raining outside.": {
+"judged": {
+"下雨了 你 听 外边": "wrong",
+"下雨了 你 外边 听": "wrong",
+"下雨了 听 你 外边": "wrong",
+"下雨了 听 外边 你": "wrong",
+"下雨了 外边 你 听": "spoken",
+"下雨了 外边 听 你": "wrong",
+"你 下雨了 听 外边": "wrong",
+"你 下雨了 外边 听": "wrong",
+"你 外边 下雨了 听": "wrong",
+"你 外边 听 下雨了": "wrong",
+"听 下雨了 你 外边": "wrong",
+"听 下雨了 外边 你": "wrong",
+"听 你 下雨了 外边": "wrong",
+"听 你 外边 下雨了": "wrong",
+"听 外边 下雨了 你": "wrong",
+"听 外边 你 下雨了": "wrong",
+"外边 下雨了 听 你": "wrong",
+"外边 你 下雨了 听": "wrong",
+"外边 你 听 下雨了": "wrong",
+"外边 听 下雨了 你": "wrong",
+"外边 听 你 下雨了": "wrong"
+},
+"listed": {
+"你 听 下雨了 外边": "spoken",
+"你 听 外边 下雨了": "neutral",
+"外边 下雨了 你 听": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"你 喜欢吃 米饭 吗 | Do you like eating rice?": {
+"judged": {
+"你 吗 喜欢吃 米饭": "wrong",
+"你 吗 米饭 喜欢吃": "wrong",
+"你 喜欢吃 吗 米饭": "spoken",
+"你 米饭 吗 喜欢吃": "wrong",
+"你 米饭 喜欢吃 吗": "spoken",
+"吗 你 喜欢吃 米饭": "wrong",
+"吗 你 米饭 喜欢吃": "wrong",
+"吗 喜欢吃 你 米饭": "wrong",
+"吗 喜欢吃 米饭 你": "wrong",
+"吗 米饭 你 喜欢吃": "wrong",
+"吗 米饭 喜欢吃 你": "wrong",
+"喜欢吃 你 吗 米饭": "wrong",
+"喜欢吃 你 米饭 吗": "wrong",
+"喜欢吃 吗 你 米饭": "wrong",
+"喜欢吃 吗 米饭 你": "wrong",
+"喜欢吃 米饭 你 吗": "wrong",
+"米饭 你 吗 喜欢吃": "wrong",
+"米饭 吗 你 喜欢吃": "wrong",
+"米饭 吗 喜欢吃 你": "wrong",
+"米饭 喜欢吃 你 吗": "wrong",
+"米饭 喜欢吃 吗 你": "spoken"
+},
+"listed": {
+"你 喜欢吃 米饭 吗": "neutral",
+"喜欢吃 米饭 吗 你": "spoken",
+"米饭 你 喜欢吃 吗": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 多 喝些水 | Drink some more water.": {
+"judged": {
+"你 喝些水 多": "wrong",
+"喝些水 你 多": "wrong",
+"喝些水 多 你": "wrong",
+"多 你 喝些水": "wrong",
+"多 喝些水 你": "spoken"
+},
+"listed": {
+"你 多 喝些水": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"你 妹妹 真漂亮 | Your younger sister is really pretty!": {
+"judged": {
+"你 真漂亮 妹妹": "wrong",
+"妹妹 你 真漂亮": "wrong",
+"妹妹 真漂亮 你": "wrong",
+"真漂亮 妹妹 你": "wrong"
+},
+"listed": {
+"你 妹妹 真漂亮": "neutral",
+"真漂亮 你 妹妹": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 学了 几年 汉语 | How many years have you studied Chinese?": {
+"judged": {
+"你 几年 学了 汉语": "wrong",
+"你 几年 汉语 学了": "wrong",
+"你 学了 汉语 几年": "wrong",
+"你 汉语 几年 学了": "wrong",
+"几年 你 学了 汉语": "wrong",
+"几年 你 汉语 学了": "wrong",
+"几年 学了 你 汉语": "wrong",
+"几年 学了 汉语 你": "wrong",
+"几年 汉语 你 学了": "wrong",
+"几年 汉语 学了 你": "wrong",
+"学了 你 几年 汉语": "wrong",
+"学了 你 汉语 几年": "wrong",
+"学了 几年 你 汉语": "wrong",
+"学了 汉语 你 几年": "wrong",
+"学了 汉语 几年 你": "wrong",
+"汉语 你 几年 学了": "wrong",
+"汉语 几年 你 学了": "wrong",
+"汉语 几年 学了 你": "wrong",
+"汉语 学了 你 几年": "wrong"
+},
+"listed": {
+"你 学了 几年 汉语": "neutral",
+"你 汉语 学了 几年": "spoken",
+"学了 几年 汉语 你": "spoken",
+"汉语 你 学了 几年": "spoken",
+"汉语 学了 几年 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 想 买哪个 | Which one do you want to buy?": {
+"judged": {
+"买哪个 你 想": "wrong",
+"买哪个 想 你": "wrong",
+"你 买哪个 想": "wrong",
+"想 你 买哪个": "wrong"
+},
+"listed": {
+"你 想 买哪个": "neutral",
+"想 买哪个 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 想 喝 什么 | What would you like to drink?": {
+"judged": {
+"什么 你 想 喝": "wrong",
+"什么 喝 想 你": "wrong",
+"什么 想 喝 你": "wrong",
+"你 什么 喝 想": "wrong",
+"你 什么 想 喝": "wrong",
+"你 喝 什么 想": "wrong",
+"你 喝 想 什么": "wrong",
+"你 想 什么 喝": "wrong",
+"喝 什么 你 想": "wrong",
+"喝 什么 想 你": "wrong",
+"喝 你 想 什么": "wrong",
+"喝 想 什么 你": "wrong",
+"喝 想 你 什么": "wrong",
+"想 什么 你 喝": "wrong",
+"想 什么 喝 你": "wrong",
+"想 你 什么 喝": "wrong",
+"想 你 喝 什么": "wrong",
+"想 喝 你 什么": "wrong"
+},
+"listed": {
+"你 想 喝 什么": "neutral",
+"想 喝 什么 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 明天 能 来 吗 | Can you come tomorrow?": {
+"judged": {
+"你 吗 明天 来 能": "wrong",
+"你 吗 明天 能 来": "wrong",
+"你 吗 来 能 明天": "wrong",
+"你 吗 能 明天 来": "wrong",
+"你 吗 能 来 明天": "wrong",
+"你 明天 吗 来 能": "wrong",
+"你 明天 吗 能 来": "wrong",
+"你 明天 来 吗 能": "wrong",
+"你 明天 来 能 吗": "wrong",
+"你 明天 能 吗 来": "wrong",
+"你 来 吗 明天 能": "wrong",
+"你 来 吗 能 明天": "wrong",
+"你 来 明天 能 吗": "wrong",
+"你 来 能 吗 明天": "wrong",
+"你 来 能 明天 吗": "wrong",
+"你 能 吗 明天 来": "wrong",
+"你 能 吗 来 明天": "wrong",
+"你 能 明天 吗 来": "wrong",
+"你 能 来 明天 吗": "wrong",
+"吗 你 明天 能 来": "wrong",
+"吗 你 能 明天 来": "wrong",
+"吗 你 能 来 明天": "wrong",
+"吗 明天 你 能 来": "wrong",
+"吗 明天 来 能 你": "wrong",
+"吗 明天 能 来 你": "wrong",
+"吗 来 能 你 明天": "wrong",
+"吗 能 明天 来 你": "wrong",
+"吗 能 来 你 明天": "wrong",
+"吗 能 来 明天 你": "wrong",
+"明天 你 吗 来 能": "wrong",
+"明天 你 吗 能 来": "wrong",
+"明天 你 来 吗 能": "wrong",
+"明天 你 来 能 吗": "wrong",
+"明天 你 能 吗 来": "wrong",
+"明天 吗 你 能 来": "wrong",
+"明天 吗 来 能 你": "wrong",
+"明天 吗 能 来 你": "wrong",
+"明天 来 你 能 吗": "wrong",
+"明天 来 吗 你 能": "wrong",
+"明天 来 吗 能 你": "wrong",
+"明天 来 能 你 吗": "wrong",
+"明天 来 能 吗 你": "wrong",
+"明天 能 你 吗 来": "wrong",
+"明天 能 你 来 吗": "wrong",
+"明天 能 吗 你 来": "wrong",
+"明天 能 吗 来 你": "wrong",
+"明天 能 来 你 吗": "wrong",
+"来 你 明天 能 吗": "wrong",
+"来 你 能 吗 明天": "wrong",
+"来 你 能 明天 吗": "wrong",
+"来 吗 你 明天 能": "wrong",
+"来 吗 你 能 明天": "wrong",
+"来 吗 能 你 明天": "wrong",
+"来 明天 你 能 吗": "wrong",
+"来 明天 能 你 吗": "wrong",
+"来 明天 能 吗 你": "wrong",
+"来 能 你 吗 明天": "wrong",
+"来 能 吗 你 明天": "wrong",
+"来 能 明天 你 吗": "wrong",
+"来 能 明天 吗 你": "wrong",
+"能 你 吗 来 明天": "wrong",
+"能 你 明天 来 吗": "wrong",
+"能 你 来 吗 明天": "wrong",
+"能 吗 你 明天 来": "wrong",
+"能 吗 你 来 明天": "wrong",
+"能 吗 明天 来 你": "wrong",
+"能 吗 来 你 明天": "wrong",
+"能 吗 来 明天 你": "wrong",
+"能 明天 你 吗 来": "wrong",
+"能 明天 你 来 吗": "wrong",
+"能 明天 吗 你 来": "wrong",
+"能 明天 吗 来 你": "wrong",
+"能 明天 来 你 吗": "wrong",
+"能 明天 来 吗 你": "spoken",
+"能 来 你 吗 明天": "wrong",
+"能 来 你 明天 吗": "wrong",
+"能 来 吗 你 明天": "spoken",
+"能 来 吗 明天 你": "wrong",
+"能 来 明天 你 吗": "wrong",
+"能 来 明天 吗 你": "wrong"
+},
+"listed": {
+"你 明天 能 来 吗": "neutral",
+"你 能 明天 来 吗": "spoken",
+"你 能 来 吗 明天": "spoken",
+"明天 你 能 来 吗": "neutral",
+"明天 能 来 吗 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 昨天 买了 哪些东西 | What things did you buy yesterday?": {
+"judged": {
+"买了 你 哪些东西 昨天": "wrong",
+"买了 你 昨天 哪些东西": "wrong",
+"买了 哪些东西 你 昨天": "spoken",
+"买了 哪些东西 昨天 你": "wrong",
+"买了 昨天 你 哪些东西": "wrong",
+"买了 昨天 哪些东西 你": "wrong",
+"你 买了 昨天 哪些东西": "wrong",
+"你 哪些东西 买了 昨天": "wrong",
+"你 哪些东西 昨天 买了": "wrong",
+"你 昨天 哪些东西 买了": "wrong",
+"哪些东西 买了 你 昨天": "wrong",
+"哪些东西 买了 昨天 你": "wrong",
+"哪些东西 你 买了 昨天": "wrong",
+"哪些东西 你 昨天 买了": "wrong",
+"哪些东西 昨天 买了 你": "wrong",
+"哪些东西 昨天 你 买了": "wrong",
+"昨天 买了 你 哪些东西": "wrong",
+"昨天 你 哪些东西 买了": "wrong",
+"昨天 哪些东西 买了 你": "wrong",
+"昨天 哪些东西 你 买了": "wrong"
+},
+"listed": {
+"你 买了 哪些东西 昨天": "spoken",
+"你 昨天 买了 哪些东西": "neutral",
+"昨天 买了 哪些东西 你": "spoken",
+"昨天 你 买了 哪些东西": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"你 是 哪国人 | Which country are you from?": {
+"judged": {
+"你 哪国人 是": "wrong",
+"哪国人 你 是": "wrong",
+"哪国人 是 你": "wrong",
+"是 你 哪国人": "wrong",
+"是 哪国人 你": "spoken"
+},
+"listed": {
+"你 是 哪国人": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"你 晚饭 想 吃 什么 | What do you want for dinner?": {
+"judged": {
+"什么 你 想 吃 晚饭": "wrong",
+"什么 你 想 晚饭 吃": "wrong",
+"什么 你 晚饭 想 吃": "wrong",
+"什么 吃 想 你 晚饭": "wrong",
+"什么 吃 想 晚饭 你": "wrong",
+"什么 想 吃 你 晚饭": "wrong",
+"什么 想 吃 晚饭 你": "wrong",
+"什么 想 晚饭 吃 你": "wrong",
+"什么 晚饭 你 想 吃": "wrong",
+"什么 晚饭 想 吃 你": "wrong",
+"你 什么 吃 想 晚饭": "wrong",
+"你 什么 想 吃 晚饭": "wrong",
+"你 什么 想 晚饭 吃": "wrong",
+"你 什么 晚饭 吃 想": "wrong",
+"你 什么 晚饭 想 吃": "wrong",
+"你 吃 什么 想 晚饭": "wrong",
+"你 吃 什么 晚饭 想": "wrong",
+"你 吃 想 什么 晚饭": "wrong",
+"你 吃 想 晚饭 什么": "wrong",
+"你 吃 晚饭 想 什么": "wrong",
+"你 想 什么 吃 晚饭": "wrong",
+"你 想 什么 晚饭 吃": "wrong",
+"你 想 吃 晚饭 什么": "wrong",
+"你 想 晚饭 什么 吃": "wrong",
+"你 晚饭 什么 吃 想": "wrong",
+"你 晚饭 什么 想 吃": "wrong",
+"你 晚饭 吃 什么 想": "wrong",
+"你 晚饭 吃 想 什么": "wrong",
+"你 晚饭 想 什么 吃": "wrong",
+"吃 什么 你 想 晚饭": "wrong",
+"吃 什么 你 晚饭 想": "wrong",
+"吃 什么 想 你 晚饭": "wrong",
+"吃 什么 想 晚饭 你": "wrong",
+"吃 什么 晚饭 你 想": "wrong",
+"吃 什么 晚饭 想 你": "wrong",
+"吃 你 想 什么 晚饭": "wrong",
+"吃 你 想 晚饭 什么": "wrong",
+"吃 你 晚饭 想 什么": "wrong",
+"吃 想 什么 你 晚饭": "wrong",
+"吃 想 什么 晚饭 你": "wrong",
+"吃 想 你 什么 晚饭": "wrong",
+"吃 想 晚饭 什么 你": "wrong",
+"吃 想 晚饭 你 什么": "wrong",
+"吃 晚饭 你 想 什么": "wrong",
+"吃 晚饭 想 什么 你": "wrong",
+"吃 晚饭 想 你 什么": "wrong",
+"想 什么 你 吃 晚饭": "wrong",
+"想 什么 你 晚饭 吃": "wrong",
+"想 什么 吃 你 晚饭": "wrong",
+"想 什么 吃 晚饭 你": "wrong",
+"想 什么 晚饭 你 吃": "wrong",
+"想 什么 晚饭 吃 你": "wrong",
+"想 你 什么 吃 晚饭": "wrong",
+"想 你 什么 晚饭 吃": "wrong",
+"想 你 吃 什么 晚饭": "wrong",
+"想 你 晚饭 吃 什么": "wrong",
+"想 吃 什么 你 晚饭": "spoken",
+"想 吃 什么 晚饭 你": "spoken",
+"想 吃 你 什么 晚饭": "wrong",
+"想 吃 你 晚饭 什么": "wrong",
+"想 吃 晚饭 什么 你": "wrong",
+"想 吃 晚饭 你 什么": "wrong",
+"想 晚饭 什么 你 吃": "wrong",
+"想 晚饭 什么 吃 你": "wrong",
+"想 晚饭 你 吃 什么": "wrong",
+"想 晚饭 吃 什么 你": "wrong",
+"想 晚饭 吃 你 什么": "wrong",
+"晚饭 什么 你 想 吃": "wrong",
+"晚饭 什么 吃 想 你": "wrong",
+"晚饭 什么 想 吃 你": "wrong",
+"晚饭 你 什么 吃 想": "wrong",
+"晚饭 你 什么 想 吃": "wrong",
+"晚饭 你 吃 什么 想": "wrong",
+"晚饭 你 吃 想 什么": "wrong",
+"晚饭 你 想 什么 吃": "wrong",
+"晚饭 吃 什么 你 想": "wrong",
+"晚饭 吃 什么 想 你": "wrong",
+"晚饭 吃 你 想 什么": "wrong",
+"晚饭 吃 想 什么 你": "wrong",
+"晚饭 吃 想 你 什么": "wrong",
+"晚饭 想 什么 你 吃": "wrong",
+"晚饭 想 什么 吃 你": "wrong",
+"晚饭 想 你 什么 吃": "wrong",
+"晚饭 想 你 吃 什么": "wrong",
+"晚饭 想 吃 你 什么": "wrong"
+},
+"listed": {
+"你 想 吃 什么 晚饭": "spoken",
+"你 想 晚饭 吃 什么": "spoken",
+"你 晚饭 想 吃 什么": "neutral",
+"晚饭 你 想 吃 什么": "neutral",
+"晚饭 想 吃 什么 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 有 几个孩子 | How many children do you have?": {
+"judged": {
+"你 几个孩子 有": "wrong",
+"几个孩子 你 有": "wrong",
+"几个孩子 有 你": "wrong",
+"有 你 几个孩子": "wrong"
+},
+"listed": {
+"你 有 几个孩子": "neutral",
+"有 几个孩子 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 有 几本汉语书 | How many Chinese books do you have?": {
+"judged": {
+"你 几本汉语书 有": "wrong",
+"几本汉语书 你 有": "wrong",
+"几本汉语书 有 你": "wrong",
+"有 你 几本汉语书": "wrong"
+},
+"listed": {
+"你 有 几本汉语书": "neutral",
+"有 几本汉语书 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 现在 在 哪儿 | Where are you now?": {
+"judged": {
+"你 哪儿 在 现在": "wrong",
+"你 哪儿 现在 在": "wrong",
+"你 在 现在 哪儿": "wrong",
+"你 现在 哪儿 在": "wrong",
+"哪儿 你 在 现在": "wrong",
+"哪儿 你 现在 在": "wrong",
+"哪儿 在 你 现在": "wrong",
+"哪儿 在 现在 你": "wrong",
+"哪儿 现在 你 在": "wrong",
+"哪儿 现在 在 你": "wrong",
+"在 你 哪儿 现在": "wrong",
+"在 你 现在 哪儿": "wrong",
+"在 哪儿 你 现在": "spoken",
+"在 哪儿 现在 你": "wrong",
+"在 现在 你 哪儿": "wrong",
+"在 现在 哪儿 你": "wrong",
+"现在 你 哪儿 在": "wrong",
+"现在 哪儿 你 在": "wrong",
+"现在 哪儿 在 你": "wrong",
+"现在 在 你 哪儿": "wrong"
+},
+"listed": {
+"你 在 哪儿 现在": "spoken",
+"你 现在 在 哪儿": "neutral",
+"现在 你 在 哪儿": "neutral",
+"现在 在 哪儿 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 病了 不要 去上班 了 | You're sick, don't go to work.": {
+"judged": {
+"不要 了 你 去上班 病了": "wrong",
+"不要 了 你 病了 去上班": "wrong",
+"不要 了 去上班 你 病了": "wrong",
+"不要 你 了 去上班 病了": "wrong",
+"不要 你 去上班 了 病了": "wrong",
+"不要 你 病了 去上班 了": "wrong",
+"不要 去上班 了 病了 你": "wrong",
+"不要 去上班 你 了 病了": "wrong",
+"不要 去上班 你 病了 了": "wrong",
+"不要 去上班 病了 了 你": "wrong",
+"不要 去上班 病了 你 了": "wrong",
+"不要 病了 了 你 去上班": "wrong",
+"不要 病了 你 去上班 了": "wrong",
+"不要 病了 去上班 了 你": "wrong",
+"了 不要 去上班 你 病了": "wrong",
+"了 你 不要 去上班 病了": "wrong",
+"了 你 病了 不要 去上班": "wrong",
+"了 去上班 不要 你 病了": "wrong",
+"了 病了 不要 去上班 你": "wrong",
+"了 病了 你 不要 去上班": "wrong",
+"你 不要 了 去上班 病了": "wrong",
+"你 不要 了 病了 去上班": "wrong",
+"你 不要 去上班 了 病了": "spoken",
+"你 不要 去上班 病了 了": "wrong",
+"你 不要 病了 了 去上班": "wrong",
+"你 不要 病了 去上班 了": "wrong",
+"你 了 不要 去上班 病了": "wrong",
+"你 了 去上班 不要 病了": "wrong",
+"你 了 病了 不要 去上班": "wrong",
+"你 去上班 不要 了 病了": "wrong",
+"你 去上班 不要 病了 了": "wrong",
+"你 去上班 了 不要 病了": "wrong",
+"你 去上班 了 病了 不要": "wrong",
+"你 去上班 病了 不要 了": "wrong",
+"你 病了 不要 了 去上班": "wrong",
+"你 病了 了 不要 去上班": "wrong",
+"你 病了 了 去上班 不要": "wrong",
+"你 病了 去上班 不要 了": "wrong",
+"你 病了 去上班 了 不要": "wrong",
+"去上班 不要 了 你 病了": "wrong",
+"去上班 不要 你 了 病了": "wrong",
+"去上班 了 不要 你 病了": "wrong",
+"去上班 了 你 不要 病了": "wrong",
+"去上班 了 你 病了 不要": "wrong",
+"去上班 你 不要 了 病了": "wrong",
+"去上班 你 不要 病了 了": "wrong",
+"去上班 你 病了 不要 了": "wrong",
+"去上班 病了 不要 你 了": "wrong",
+"去上班 病了 你 不要 了": "wrong",
+"病了 不要 你 去上班 了": "wrong",
+"病了 不要 去上班 了 你": "wrong",
+"病了 不要 去上班 你 了": "wrong",
+"病了 了 不要 去上班 你": "wrong",
+"病了 了 你 不要 去上班": "wrong",
+"病了 你 不要 了 去上班": "wrong",
+"病了 你 不要 去上班 了": "spoken",
+"病了 你 了 不要 去上班": "wrong",
+"病了 你 了 去上班 不要": "wrong",
+"病了 你 去上班 不要 了": "wrong",
+"病了 你 去上班 了 不要": "wrong",
+"病了 去上班 不要 你 了": "wrong",
+"病了 去上班 了 你 不要": "wrong",
+"病了 去上班 你 不要 了": "wrong"
+},
+"listed": {
+"不要 去上班 了 你 病了": "neutral",
+"你 病了 不要 去上班 了": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"你 看见 我的手机 了吗 | Have you seen my phone?": {
+"judged": {
+"了吗 你 我的手机 看见": "wrong",
+"了吗 你 看见 我的手机": "wrong",
+"了吗 我的手机 你 看见": "wrong",
+"了吗 我的手机 看见 你": "wrong",
+"了吗 看见 你 我的手机": "wrong",
+"了吗 看见 我的手机 你": "wrong",
+"你 了吗 我的手机 看见": "wrong",
+"你 了吗 看见 我的手机": "wrong",
+"你 我的手机 了吗 看见": "wrong",
+"你 我的手机 看见 了吗": "spoken",
+"你 看见 了吗 我的手机": "spoken",
+"我的手机 了吗 你 看见": "wrong",
+"我的手机 了吗 看见 你": "wrong",
+"我的手机 你 了吗 看见": "wrong",
+"我的手机 看见 了吗 你": "spoken",
+"我的手机 看见 你 了吗": "wrong",
+"看见 了吗 你 我的手机": "wrong",
+"看见 了吗 我的手机 你": "wrong",
+"看见 你 了吗 我的手机": "wrong",
+"看见 你 我的手机 了吗": "wrong",
+"看见 我的手机 你 了吗": "wrong"
+},
+"listed": {
+"你 看见 我的手机 了吗": "neutral",
+"我的手机 你 看见 了吗": "spoken",
+"看见 我的手机 了吗 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 要 喝 牛奶 吗 | Would you like some milk?": {
+"judged": {
+"你 吗 喝 牛奶 要": "wrong",
+"你 吗 喝 要 牛奶": "wrong",
+"你 吗 牛奶 喝 要": "wrong",
+"你 吗 牛奶 要 喝": "wrong",
+"你 吗 要 喝 牛奶": "wrong",
+"你 吗 要 牛奶 喝": "wrong",
+"你 喝 吗 牛奶 要": "wrong",
+"你 喝 吗 要 牛奶": "wrong",
+"你 喝 牛奶 吗 要": "wrong",
+"你 喝 牛奶 要 吗": "wrong",
+"你 喝 要 吗 牛奶": "wrong",
+"你 喝 要 牛奶 吗": "wrong",
+"你 牛奶 吗 喝 要": "wrong",
+"你 牛奶 吗 要 喝": "wrong",
+"你 牛奶 喝 吗 要": "wrong",
+"你 牛奶 喝 要 吗": "wrong",
+"你 牛奶 要 吗 喝": "wrong",
+"你 要 吗 喝 牛奶": "wrong",
+"你 要 吗 牛奶 喝": "wrong",
+"你 要 喝 吗 牛奶": "spoken",
+"你 要 牛奶 吗 喝": "wrong",
+"你 要 牛奶 喝 吗": "spoken",
+"吗 你 牛奶 要 喝": "wrong",
+"吗 你 要 喝 牛奶": "wrong",
+"吗 你 要 牛奶 喝": "wrong",
+"吗 喝 牛奶 要 你": "wrong",
+"吗 牛奶 你 要 喝": "wrong",
+"吗 牛奶 要 喝 你": "wrong",
+"吗 要 喝 你 牛奶": "wrong",
+"吗 要 喝 牛奶 你": "wrong",
+"吗 要 牛奶 喝 你": "wrong",
+"喝 你 牛奶 要 吗": "wrong",
+"喝 你 要 吗 牛奶": "wrong",
+"喝 你 要 牛奶 吗": "wrong",
+"喝 牛奶 你 要 吗": "wrong",
+"喝 牛奶 吗 你 要": "wrong",
+"喝 牛奶 吗 要 你": "wrong",
+"喝 牛奶 要 你 吗": "wrong",
+"喝 牛奶 要 吗 你": "wrong",
+"喝 要 你 吗 牛奶": "wrong",
+"喝 要 你 牛奶 吗": "wrong",
+"喝 要 牛奶 你 吗": "wrong",
+"喝 要 牛奶 吗 你": "wrong",
+"牛奶 你 吗 喝 要": "wrong",
+"牛奶 你 吗 要 喝": "wrong",
+"牛奶 你 喝 吗 要": "wrong",
+"牛奶 你 喝 要 吗": "wrong",
+"牛奶 你 要 吗 喝": "wrong",
+"牛奶 吗 你 要 喝": "wrong",
+"牛奶 吗 要 喝 你": "wrong",
+"牛奶 喝 你 要 吗": "wrong",
+"牛奶 喝 要 你 吗": "wrong",
+"牛奶 喝 要 吗 你": "wrong",
+"牛奶 要 你 喝 吗": "wrong",
+"牛奶 要 喝 你 吗": "wrong",
+"牛奶 要 喝 吗 你": "wrong",
+"要 你 喝 吗 牛奶": "wrong",
+"要 你 喝 牛奶 吗": "wrong",
+"要 你 牛奶 吗 喝": "wrong",
+"要 你 牛奶 喝 吗": "wrong",
+"要 吗 喝 牛奶 你": "wrong",
+"要 吗 牛奶 喝 你": "wrong",
+"要 喝 你 吗 牛奶": "wrong",
+"要 喝 你 牛奶 吗": "wrong",
+"要 喝 吗 你 牛奶": "wrong",
+"要 喝 吗 牛奶 你": "wrong",
+"要 喝 牛奶 你 吗": "wrong",
+"要 牛奶 你 喝 吗": "wrong",
+"要 牛奶 吗 你 喝": "wrong",
+"要 牛奶 吗 喝 你": "wrong",
+"要 牛奶 喝 你 吗": "wrong",
+"要 牛奶 喝 吗 你": "wrong"
+},
+"listed": {
+"你 牛奶 要 喝 吗": "spoken",
+"你 要 喝 牛奶 吗": "neutral",
+"牛奶 你 要 喝 吗": "spoken",
+"要 喝 牛奶 吗 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你 觉得 这件衣服 怎么样 | What do you think of this piece of clothing?": {
+"judged": {
+"你 怎么样 觉得 这件衣服": "wrong",
+"你 怎么样 这件衣服 觉得": "wrong",
+"你 觉得 怎么样 这件衣服": "spoken",
+"你 这件衣服 怎么样 觉得": "wrong",
+"你 这件衣服 觉得 怎么样": "spoken",
+"怎么样 你 觉得 这件衣服": "wrong",
+"怎么样 你 这件衣服 觉得": "wrong",
+"怎么样 觉得 你 这件衣服": "wrong",
+"怎么样 觉得 这件衣服 你": "wrong",
+"怎么样 这件衣服 你 觉得": "wrong",
+"怎么样 这件衣服 觉得 你": "wrong",
+"觉得 你 怎么样 这件衣服": "wrong",
+"觉得 你 这件衣服 怎么样": "wrong",
+"觉得 怎么样 你 这件衣服": "wrong",
+"觉得 怎么样 这件衣服 你": "wrong",
+"觉得 这件衣服 你 怎么样": "wrong",
+"觉得 这件衣服 怎么样 你": "wrong",
+"这件衣服 你 怎么样 觉得": "wrong",
+"这件衣服 怎么样 觉得 你": "wrong",
+"这件衣服 觉得 你 怎么样": "wrong",
+"这件衣服 觉得 怎么样 你": "wrong"
+},
+"listed": {
+"你 觉得 这件衣服 怎么样": "neutral",
+"这件衣服 你 觉得 怎么样": "neutral",
+"这件衣服 怎么样 你 觉得": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你们 几点 下课 | What time do you get out of class?": {
+"judged": {
+"下课 你们 几点": "spoken",
+"下课 几点 你们": "wrong",
+"你们 下课 几点": "spoken",
+"几点 你们 下课": "spoken"
+},
+"listed": {
+"你们 几点 下课": "neutral",
+"几点 下课 你们": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你们学校 有 多少学生 | How many students does your school have?": {
+"judged": {
+"你们学校 多少学生 有": "wrong",
+"多少学生 你们学校 有": "wrong",
+"多少学生 有 你们学校": "wrong",
+"有 你们学校 多少学生": "wrong"
+},
+"listed": {
+"你们学校 有 多少学生": "neutral",
+"有 多少学生 你们学校": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你女儿 几岁 了 | How old is your daughter?": {
+"judged": {
+"了 你女儿 几岁": "wrong",
+"了 几岁 你女儿": "wrong",
+"你女儿 了 几岁": "wrong",
+"几岁 你女儿 了": "wrong"
+},
+"listed": {
+"你女儿 几岁 了": "neutral",
+"几岁 了 你女儿": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你好 我 叫 大卫 | Hello, my name is David.": {
+"judged": {
+"你好 叫 大卫 我": "spoken",
+"你好 叫 我 大卫": "wrong",
+"你好 大卫 叫 我": "wrong",
+"你好 大卫 我 叫": "wrong",
+"你好 我 大卫 叫": "wrong",
+"叫 你好 大卫 我": "wrong",
+"叫 你好 我 大卫": "wrong",
+"叫 大卫 你好 我": "wrong",
+"叫 大卫 我 你好": "wrong",
+"叫 我 你好 大卫": "wrong",
+"叫 我 大卫 你好": "wrong",
+"大卫 你好 叫 我": "wrong",
+"大卫 你好 我 叫": "wrong",
+"大卫 叫 你好 我": "wrong",
+"大卫 叫 我 你好": "wrong",
+"大卫 我 叫 你好": "wrong",
+"我 你好 叫 大卫": "wrong",
+"我 你好 大卫 叫": "wrong",
+"我 叫 你好 大卫": "wrong",
+"我 大卫 你好 叫": "wrong",
+"我 大卫 叫 你好": "wrong"
+},
+"listed": {
+"你好 我 叫 大卫": "neutral",
+"我 叫 大卫 你好": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"你家 在 哪里 | Where is your home?": {
+"judged": {
+"你家 哪里 在": "wrong",
+"哪里 你家 在": "wrong",
+"哪里 在 你家": "wrong",
+"在 你家 哪里": "wrong"
+},
+"listed": {
+"你家 在 哪里": "neutral",
+"在 哪里 你家": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你家 有 几口人 | How many people are there in your family?": {
+"judged": {
+"你家 几口人 有": "wrong",
+"几口人 你家 有": "wrong",
+"几口人 有 你家": "wrong",
+"有 你家 几口人": "wrong"
+},
+"listed": {
+"你家 有 几口人": "neutral",
+"有 几口人 你家": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你家的 狗 真大 | Your dog is really big!": {
+"judged": {
+"你家的 真大 狗": "wrong",
+"狗 你家的 真大": "spoken",
+"狗 真大 你家的": "spoken",
+"真大 狗 你家的": "wrong"
+},
+"listed": {
+"你家的 狗 真大": "neutral",
+"真大 你家的 狗": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你的 中文 很好 | Your Chinese is very good!": {
+"judged": {
+"中文 你的 很好": "spoken",
+"中文 很好 你的": "spoken",
+"你的 很好 中文": "wrong",
+"很好 中文 你的": "wrong"
+},
+"listed": {
+"你的 中文 很好": "neutral",
+"很好 你的 中文": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你的 名字 真好听 | Your name sounds lovely!": {
+"judged": {
+"你的 真好听 名字": "wrong",
+"名字 你的 真好听": "spoken",
+"名字 真好听 你的": "spoken",
+"真好听 名字 你的": "wrong"
+},
+"listed": {
+"你的 名字 真好听": "neutral",
+"真好听 你的 名字": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你的 房间 真漂亮 | Your room is really nice!": {
+"judged": {
+"你的 真漂亮 房间": "wrong",
+"房间 你的 真漂亮": "wrong",
+"房间 真漂亮 你的": "wrong",
+"真漂亮 房间 你的": "wrong"
+},
+"listed": {
+"你的 房间 真漂亮": "neutral",
+"真漂亮 你的 房间": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你的 手机 真好看 | Your phone looks really nice!": {
+"judged": {
+"你的 真好看 手机": "spoken",
+"手机 你的 真好看": "spoken",
+"手机 真好看 你的": "spoken",
+"真好看 手机 你的": "wrong"
+},
+"listed": {
+"你的 手机 真好看": "neutral",
+"真好看 你的 手机": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你的东西 都 在 这里 吗 | Are all your things here?": {
+"judged": {
+"你的东西 吗 在 这里 都": "wrong",
+"你的东西 吗 在 都 这里": "wrong",
+"你的东西 吗 都 在 这里": "wrong",
+"你的东西 在 吗 这里 都": "wrong",
+"你的东西 在 吗 都 这里": "wrong",
+"你的东西 在 这里 吗 都": "wrong",
+"你的东西 在 这里 都 吗": "wrong",
+"你的东西 在 都 吗 这里": "wrong",
+"你的东西 在 都 这里 吗": "wrong",
+"你的东西 这里 在 吗 都": "wrong",
+"你的东西 这里 在 都 吗": "wrong",
+"你的东西 这里 都 在 吗": "wrong",
+"你的东西 都 吗 在 这里": "wrong",
+"你的东西 都 吗 这里 在": "wrong",
+"你的东西 都 在 吗 这里": "spoken",
+"你的东西 都 这里 吗 在": "wrong",
+"你的东西 都 这里 在 吗": "wrong",
+"吗 你的东西 都 在 这里": "wrong",
+"吗 在 这里 都 你的东西": "wrong",
+"吗 这里 你的东西 都 在": "wrong",
+"吗 都 在 你的东西 这里": "wrong",
+"吗 都 在 这里 你的东西": "wrong",
+"在 你的东西 都 吗 这里": "wrong",
+"在 你的东西 都 这里 吗": "wrong",
+"在 这里 你的东西 都 吗": "wrong",
+"在 这里 吗 你的东西 都": "wrong",
+"在 这里 吗 都 你的东西": "wrong",
+"在 这里 都 吗 你的东西": "wrong",
+"在 都 你的东西 吗 这里": "wrong",
+"在 都 你的东西 这里 吗": "wrong",
+"在 都 这里 吗 你的东西": "wrong",
+"这里 你的东西 吗 在 都": "wrong",
+"这里 你的东西 吗 都 在": "wrong",
+"这里 你的东西 在 吗 都": "wrong",
+"这里 你的东西 在 都 吗": "wrong",
+"这里 你的东西 都 吗 在": "wrong",
+"这里 你的东西 都 在 吗": "spoken",
+"这里 吗 你的东西 都 在": "wrong",
+"这里 吗 都 在 你的东西": "wrong",
+"这里 在 你的东西 都 吗": "wrong",
+"这里 在 都 你的东西 吗": "wrong",
+"这里 在 都 吗 你的东西": "wrong",
+"这里 都 你的东西 在 吗": "wrong",
+"这里 都 在 你的东西 吗": "wrong",
+"这里 都 在 吗 你的东西": "wrong",
+"都 你的东西 在 吗 这里": "wrong",
+"都 你的东西 在 这里 吗": "wrong",
+"都 你的东西 这里 吗 在": "wrong",
+"都 你的东西 这里 在 吗": "wrong",
+"都 吗 在 这里 你的东西": "wrong",
+"都 吗 这里 在 你的东西": "wrong",
+"都 在 你的东西 吗 这里": "wrong",
+"都 在 你的东西 这里 吗": "wrong",
+"都 在 吗 你的东西 这里": "wrong",
+"都 在 吗 这里 你的东西": "wrong",
+"都 在 这里 你的东西 吗": "wrong",
+"都 这里 你的东西 在 吗": "wrong",
+"都 这里 吗 你的东西 在": "wrong",
+"都 这里 吗 在 你的东西": "wrong",
+"都 这里 在 吗 你的东西": "wrong"
+},
+"listed": {
+"你的东西 都 在 这里 吗": "neutral",
+"都 在 这里 吗 你的东西": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你的书 在 椅子上 | Your book is on the chair.": {
+"judged": {
+"你的书 椅子上 在": "wrong",
+"在 你的书 椅子上": "wrong",
+"椅子上 你的书 在": "wrong",
+"椅子上 在 你的书": "wrong"
+},
+"listed": {
+"你的书 在 椅子上": "neutral",
+"在 椅子上 你的书": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"你的车 在 哪儿 | Where is your car?": {
+"judged": {
+"你的车 哪儿 在": "wrong",
+"哪儿 你的车 在": "wrong",
+"哪儿 在 你的车": "wrong",
+"在 你的车 哪儿": "wrong"
+},
+"listed": {
+"你的车 在 哪儿": "neutral",
+"在 哪儿 你的车": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"先生 您 要 喝 什么 | Sir, what would you like to drink?": {
+"judged": {
+"什么 先生 您 要 喝": "wrong",
+"什么 先生 要 喝 您": "wrong",
+"什么 您 要 喝 先生": "wrong",
+"什么 要 喝 先生 您": "wrong",
+"什么 要 喝 您 先生": "wrong",
+"先生 什么 喝 要 您": "wrong",
+"先生 什么 您 要 喝": "wrong",
+"先生 什么 要 喝 您": "wrong",
+"先生 喝 什么 您 要": "wrong",
+"先生 喝 什么 要 您": "wrong",
+"先生 喝 您 要 什么": "wrong",
+"先生 喝 要 什么 您": "wrong",
+"先生 喝 要 您 什么": "wrong",
+"先生 您 什么 喝 要": "wrong",
+"先生 您 什么 要 喝": "wrong",
+"先生 您 喝 什么 要": "wrong",
+"先生 您 喝 要 什么": "wrong",
+"先生 您 要 什么 喝": "wrong",
+"先生 要 什么 喝 您": "wrong",
+"先生 要 什么 您 喝": "wrong",
+"先生 要 喝 什么 您": "spoken",
+"先生 要 喝 您 什么": "wrong",
+"先生 要 您 什么 喝": "wrong",
+"先生 要 您 喝 什么": "wrong",
+"喝 先生 您 要 什么": "wrong",
+"喝 先生 要 什么 您": "wrong",
+"喝 您 要 什么 先生": "wrong",
+"喝 您 要 先生 什么": "wrong",
+"喝 要 先生 什么 您": "wrong",
+"喝 要 您 什么 先生": "wrong",
+"您 什么 喝 要 先生": "wrong",
+"您 什么 要 喝 先生": "wrong",
+"您 先生 喝 什么 要": "wrong",
+"您 先生 要 喝 什么": "wrong",
+"您 喝 什么 先生 要": "wrong",
+"您 喝 什么 要 先生": "wrong",
+"您 喝 要 什么 先生": "wrong",
+"您 要 什么 先生 喝": "wrong",
+"您 要 什么 喝 先生": "wrong",
+"您 要 先生 什么 喝": "wrong",
+"您 要 先生 喝 什么": "wrong",
+"您 要 喝 先生 什么": "wrong",
+"要 先生 喝 什么 您": "wrong",
+"要 先生 您 喝 什么": "wrong",
+"要 喝 什么 先生 您": "wrong",
+"要 喝 什么 您 先生": "wrong",
+"要 喝 先生 什么 您": "wrong",
+"要 喝 您 什么 先生": "wrong",
+"要 您 先生 喝 什么": "wrong",
+"要 您 喝 什么 先生": "wrong"
+},
+"listed": {
+"先生 您 要 喝 什么": "neutral",
+"您 要 喝 什么 先生": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"医生 说 我 要 多休息 | The doctor says I need to rest more.": {
+"judged": {
+"医生 多休息 我 要 说": "wrong",
+"医生 多休息 要 我 说": "wrong",
+"医生 多休息 说 我 要": "wrong",
+"医生 多休息 说 要 我": "wrong",
+"医生 我 多休息 要 说": "wrong",
+"医生 我 要 多休息 说": "wrong",
+"医生 我 要 说 多休息": "wrong",
+"医生 我 说 要 多休息": "wrong",
+"医生 要 多休息 我 说": "wrong",
+"医生 要 我 多休息 说": "wrong",
+"医生 要 我 说 多休息": "wrong",
+"医生 要 说 我 多休息": "wrong",
+"医生 说 多休息 我 要": "wrong",
+"医生 说 多休息 要 我": "wrong",
+"医生 说 我 多休息 要": "wrong",
+"医生 说 要 多休息 我": "wrong",
+"医生 说 要 我 多休息": "spoken",
+"多休息 医生 说 我 要": "wrong",
+"多休息 医生 说 要 我": "wrong",
+"多休息 我 医生 说 要": "wrong",
+"多休息 我 要 医生 说": "wrong",
+"多休息 我 要 说 医生": "wrong",
+"多休息 要 我 医生 说": "wrong",
+"多休息 说 我 要 医生": "wrong",
+"多休息 说 要 我 医生": "wrong",
+"我 医生 多休息 要 说": "wrong",
+"我 医生 多休息 说 要": "wrong",
+"我 医生 要 多休息 说": "wrong",
+"我 医生 要 说 多休息": "wrong",
+"我 医生 说 多休息 要": "wrong",
+"我 医生 说 要 多休息": "spoken",
+"我 多休息 医生 要 说": "wrong",
+"我 多休息 医生 说 要": "wrong",
+"我 多休息 要 医生 说": "wrong",
+"我 多休息 说 要 医生": "wrong",
+"我 要 医生 多休息 说": "wrong",
+"我 要 医生 说 多休息": "wrong",
+"我 要 多休息 医生 说": "spoken",
+"我 要 多休息 说 医生": "wrong",
+"我 要 说 医生 多休息": "wrong",
+"我 要 说 多休息 医生": "wrong",
+"我 说 医生 要 多休息": "wrong",
+"我 说 多休息 医生 要": "wrong",
+"我 说 要 医生 多休息": "wrong",
+"我 说 要 多休息 医生": "wrong",
+"要 医生 多休息 我 说": "wrong",
+"要 医生 我 多休息 说": "wrong",
+"要 医生 说 我 多休息": "wrong",
+"要 多休息 医生 我 说": "wrong",
+"要 多休息 医生 说 我": "wrong",
+"要 多休息 我 医生 说": "wrong",
+"要 我 医生 多休息 说": "wrong",
+"要 我 医生 说 多休息": "wrong",
+"要 我 多休息 医生 说": "spoken",
+"要 我 多休息 说 医生": "wrong",
+"要 我 说 医生 多休息": "wrong",
+"要 我 说 多休息 医生": "wrong",
+"要 说 医生 我 多休息": "wrong",
+"要 说 多休息 医生 我": "wrong",
+"要 说 我 医生 多休息": "wrong",
+"要 说 我 多休息 医生": "wrong",
+"说 医生 我 要 多休息": "wrong",
+"说 医生 要 多休息 我": "wrong",
+"说 医生 要 我 多休息": "wrong",
+"说 多休息 我 要 医生": "wrong",
+"说 多休息 要 我 医生": "wrong",
+"说 我 医生 多休息 要": "wrong",
+"说 我 医生 要 多休息": "wrong",
+"说 我 多休息 医生 要": "wrong",
+"说 我 多休息 要 医生": "wrong",
+"说 我 要 医生 多休息": "wrong",
+"说 我 要 多休息 医生": "spoken",
+"说 要 医生 我 多休息": "wrong",
+"说 要 多休息 医生 我": "wrong",
+"说 要 多休息 我 医生": "wrong",
+"说 要 我 医生 多休息": "wrong",
+"说 要 我 多休息 医生": "wrong"
+},
+"listed": {
+"医生 说 我 要 多休息": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"医生 说 要 多吃 水果 | The doctor says you should eat more fruit.": {
+"judged": {
+"医生 多吃 水果 要 说": "wrong",
+"医生 多吃 要 说 水果": "wrong",
+"医生 多吃 说 水果 要": "wrong",
+"医生 多吃 说 要 水果": "wrong",
+"医生 水果 要 多吃 说": "wrong",
+"医生 水果 要 说 多吃": "wrong",
+"医生 水果 说 要 多吃": "wrong",
+"医生 要 多吃 水果 说": "wrong",
+"医生 要 多吃 说 水果": "wrong",
+"医生 要 水果 说 多吃": "wrong",
+"医生 要 说 多吃 水果": "wrong",
+"医生 要 说 水果 多吃": "wrong",
+"医生 说 多吃 水果 要": "wrong",
+"医生 说 多吃 要 水果": "wrong",
+"医生 说 水果 多吃 要": "wrong",
+"医生 说 要 水果 多吃": "wrong",
+"多吃 医生 说 水果 要": "wrong",
+"多吃 医生 说 要 水果": "wrong",
+"多吃 水果 医生 要 说": "wrong",
+"多吃 水果 医生 说 要": "wrong",
+"多吃 水果 要 医生 说": "wrong",
+"多吃 要 水果 医生 说": "wrong",
+"多吃 说 水果 要 医生": "wrong",
+"多吃 说 要 医生 水果": "wrong",
+"水果 医生 多吃 要 说": "wrong",
+"水果 医生 多吃 说 要": "wrong",
+"水果 医生 要 多吃 说": "wrong",
+"水果 医生 要 说 多吃": "wrong",
+"水果 医生 说 多吃 要": "wrong",
+"水果 多吃 医生 要 说": "wrong",
+"水果 多吃 医生 说 要": "wrong",
+"水果 多吃 要 医生 说": "wrong",
+"水果 多吃 说 要 医生": "wrong",
+"水果 要 医生 多吃 说": "wrong",
+"水果 要 医生 说 多吃": "wrong",
+"水果 要 多吃 说 医生": "wrong",
+"水果 要 说 医生 多吃": "wrong",
+"水果 要 说 多吃 医生": "wrong",
+"水果 说 医生 要 多吃": "wrong",
+"水果 说 多吃 医生 要": "wrong",
+"水果 说 要 医生 多吃": "wrong",
+"水果 说 要 多吃 医生": "wrong",
+"要 医生 多吃 水果 说": "wrong",
+"要 医生 水果 多吃 说": "wrong",
+"要 医生 说 多吃 水果": "wrong",
+"要 医生 说 水果 多吃": "wrong",
+"要 多吃 医生 水果 说": "wrong",
+"要 多吃 医生 说 水果": "wrong",
+"要 多吃 水果 说 医生": "wrong",
+"要 多吃 说 医生 水果": "wrong",
+"要 多吃 说 水果 医生": "wrong",
+"要 水果 医生 多吃 说": "wrong",
+"要 水果 医生 说 多吃": "wrong",
+"要 水果 多吃 医生 说": "wrong",
+"要 说 医生 多吃 水果": "wrong",
+"要 说 多吃 水果 医生": "wrong",
+"要 说 水果 医生 多吃": "wrong",
+"说 医生 水果 要 多吃": "wrong",
+"说 医生 要 多吃 水果": "wrong",
+"说 多吃 水果 医生 要": "wrong",
+"说 水果 医生 要 多吃": "wrong",
+"说 水果 要 医生 多吃": "wrong",
+"说 水果 要 多吃 医生": "wrong",
+"说 要 医生 多吃 水果": "wrong",
+"说 要 多吃 医生 水果": "wrong",
+"说 要 多吃 水果 医生": "wrong"
+},
+"listed": {
+"医生 说 水果 要 多吃": "spoken",
+"医生 说 要 多吃 水果": "neutral",
+"水果 医生 说 要 多吃": "spoken",
+"水果 要 多吃 医生 说": "spoken",
+"要 多吃 水果 医生 说": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"去年 我 在中国 工作 | Last year I worked in China.": {
+"judged": {
+"去年 在中国 工作 我": "spoken",
+"去年 在中国 我 工作": "wrong",
+"去年 工作 在中国 我": "wrong",
+"去年 工作 我 在中国": "wrong",
+"去年 我 工作 在中国": "wrong",
+"在中国 去年 工作 我": "wrong",
+"在中国 去年 我 工作": "wrong",
+"在中国 工作 去年 我": "wrong",
+"在中国 工作 我 去年": "spoken",
+"在中国 我 去年 工作": "wrong",
+"在中国 我 工作 去年": "wrong",
+"工作 去年 在中国 我": "wrong",
+"工作 去年 我 在中国": "wrong",
+"工作 在中国 去年 我": "wrong",
+"工作 在中国 我 去年": "wrong",
+"工作 我 去年 在中国": "wrong",
+"工作 我 在中国 去年": "wrong",
+"我 去年 工作 在中国": "wrong",
+"我 在中国 去年 工作": "wrong",
+"我 工作 去年 在中国": "wrong",
+"我 工作 在中国 去年": "wrong"
+},
+"listed": {
+"去年 我 在中国 工作": "neutral",
+"我 去年 在中国 工作": "neutral",
+"我 在中国 工作 去年": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"哥哥 在房间里 看书 | My older brother is reading in his room.": {
+"judged": {
+"哥哥 看书 在房间里": "spoken",
+"在房间里 哥哥 看书": "wrong",
+"在房间里 看书 哥哥": "spoken",
+"看书 哥哥 在房间里": "wrong",
+"看书 在房间里 哥哥": "wrong"
+},
+"listed": {
+"哥哥 在房间里 看书": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"喂 你好 我 是 小王 | Hello? Hi, this is Xiao Wang.": {
+"judged": {
+"你好 喂 我 是 小王": "wrong",
+"你好 喂 是 我 小王": "wrong",
+"你好 我 喂 是 小王": "wrong",
+"你好 我 是 喂 小王": "wrong",
+"你好 我 是 小王 喂": "wrong",
+"你好 是 喂 我 小王": "wrong",
+"你好 是 我 喂 小王": "wrong",
+"你好 是 我 小王 喂": "wrong",
+"喂 你好 小王 我 是": "wrong",
+"喂 你好 小王 是 我": "wrong",
+"喂 你好 我 小王 是": "wrong",
+"喂 你好 是 小王 我": "wrong",
+"喂 你好 是 我 小王": "spoken",
+"喂 小王 你好 我 是": "wrong",
+"喂 小王 你好 是 我": "wrong",
+"喂 小王 我 是 你好": "wrong",
+"喂 小王 是 我 你好": "wrong",
+"喂 我 你好 小王 是": "wrong",
+"喂 我 你好 是 小王": "wrong",
+"喂 我 小王 你好 是": "wrong",
+"喂 我 小王 是 你好": "wrong",
+"喂 我 是 你好 小王": "wrong",
+"喂 是 你好 小王 我": "wrong",
+"喂 是 你好 我 小王": "wrong",
+"喂 是 小王 你好 我": "wrong",
+"喂 是 小王 我 你好": "wrong",
+"喂 是 我 你好 小王": "wrong",
+"喂 是 我 小王 你好": "spoken",
+"小王 你好 我 是 喂": "wrong",
+"小王 你好 是 我 喂": "wrong",
+"小王 喂 你好 我 是": "wrong",
+"小王 喂 你好 是 我": "wrong",
+"小王 喂 我 是 你好": "wrong",
+"小王 喂 是 我 你好": "wrong",
+"小王 我 是 喂 你好": "wrong",
+"小王 是 我 喂 你好": "wrong",
+"我 你好 喂 是 小王": "wrong",
+"我 你好 是 喂 小王": "wrong",
+"我 喂 你好 是 小王": "wrong",
+"我 喂 是 小王 你好": "wrong",
+"我 是 喂 小王 你好": "wrong",
+"我 是 小王 你好 喂": "wrong",
+"我 是 小王 喂 你好": "wrong",
+"是 你好 喂 我 小王": "wrong",
+"是 你好 我 喂 小王": "wrong",
+"是 喂 你好 我 小王": "wrong",
+"是 喂 我 小王 你好": "wrong",
+"是 我 喂 小王 你好": "wrong",
+"是 我 小王 你好 喂": "wrong",
+"是 我 小王 喂 你好": "wrong"
+},
+"listed": {
+"喂 你好 我 是 小王": "neutral",
+"喂 我 是 小王 你好": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"外边 有 人 找你 | There's someone outside looking for you.": {
+"judged": {
+"人 外边 有 找你": "wrong",
+"人 找你 外边 有": "wrong",
+"人 找你 有 外边": "wrong",
+"人 有 外边 找你": "wrong",
+"人 有 找你 外边": "wrong",
+"外边 人 找你 有": "wrong",
+"外边 人 有 找你": "wrong",
+"外边 找你 人 有": "wrong",
+"外边 找你 有 人": "wrong",
+"外边 有 找你 人": "wrong",
+"找你 人 有 外边": "wrong",
+"找你 外边 有 人": "wrong",
+"找你 有 人 外边": "wrong",
+"有 人 外边 找你": "wrong",
+"有 外边 人 找你": "wrong",
+"有 外边 找你 人": "wrong",
+"有 找你 人 外边": "wrong",
+"有 找你 外边 人": "wrong"
+},
+"listed": {
+"外边 有 人 找你": "neutral",
+"有 人 找你 外边": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"外边 都 是 雪 | There's snow everywhere outside.": {
+"judged": {
+"外边 是 都 雪": "wrong",
+"外边 是 雪 都": "wrong",
+"外边 都 雪 是": "wrong",
+"外边 雪 是 都": "wrong",
+"外边 雪 都 是": "wrong",
+"是 外边 都 雪": "wrong",
+"是 都 外边 雪": "wrong",
+"是 都 雪 外边": "wrong",
+"是 雪 外边 都": "wrong",
+"是 雪 都 外边": "wrong",
+"都 外边 是 雪": "wrong",
+"都 外边 雪 是": "wrong",
+"都 是 外边 雪": "wrong",
+"都 雪 外边 是": "wrong",
+"都 雪 是 外边": "wrong",
+"雪 外边 是 都": "wrong",
+"雪 外边 都 是": "spoken",
+"雪 是 外边 都": "wrong",
+"雪 是 都 外边": "wrong",
+"雪 都 外边 是": "wrong",
+"雪 都 是 外边": "wrong"
+},
+"listed": {
+"外边 都 是 雪": "neutral",
+"都 是 雪 外边": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"大卫 住在 学校外边 | David lives outside the school.": {
+"judged": {
+"住在 大卫 学校外边": "wrong",
+"住在 学校外边 大卫": "spoken",
+"大卫 学校外边 住在": "wrong",
+"学校外边 住在 大卫": "wrong",
+"学校外边 大卫 住在": "wrong"
+},
+"listed": {
+"大卫 住在 学校外边": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"大家 都 坐在 椅子上 | Everyone is sitting on chairs.": {
+"judged": {
+"坐在 大家 都 椅子上": "wrong",
+"坐在 椅子上 大家 都": "wrong",
+"坐在 椅子上 都 大家": "wrong",
+"坐在 都 大家 椅子上": "wrong",
+"坐在 都 椅子上 大家": "wrong",
+"大家 坐在 椅子上 都": "wrong",
+"大家 坐在 都 椅子上": "wrong",
+"大家 椅子上 坐在 都": "wrong",
+"大家 椅子上 都 坐在": "wrong",
+"大家 都 椅子上 坐在": "wrong",
+"椅子上 坐在 都 大家": "wrong",
+"椅子上 大家 都 坐在": "wrong",
+"椅子上 都 坐在 大家": "wrong",
+"都 坐在 大家 椅子上": "wrong",
+"都 坐在 椅子上 大家": "spoken",
+"都 大家 坐在 椅子上": "wrong",
+"都 大家 椅子上 坐在": "wrong",
+"都 椅子上 坐在 大家": "wrong",
+"都 椅子上 大家 坐在": "wrong"
+},
+"listed": {
+"大家 都 坐在 椅子上": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"太晚了 我 要 睡了 | It's too late, I'm going to sleep.": {
+"judged": {
+"太晚了 我 睡了 要": "wrong",
+"太晚了 睡了 我 要": "wrong",
+"太晚了 睡了 要 我": "wrong",
+"太晚了 要 我 睡了": "wrong",
+"太晚了 要 睡了 我": "spoken",
+"我 太晚了 睡了 要": "wrong",
+"我 太晚了 要 睡了": "wrong",
+"我 睡了 太晚了 要": "wrong",
+"我 睡了 要 太晚了": "wrong",
+"我 要 太晚了 睡了": "wrong",
+"睡了 太晚了 我 要": "wrong",
+"睡了 太晚了 要 我": "wrong",
+"睡了 我 要 太晚了": "wrong",
+"睡了 要 太晚了 我": "wrong",
+"睡了 要 我 太晚了": "wrong",
+"要 太晚了 我 睡了": "wrong",
+"要 太晚了 睡了 我": "wrong",
+"要 我 太晚了 睡了": "wrong",
+"要 我 睡了 太晚了": "wrong",
+"要 睡了 太晚了 我": "wrong",
+"要 睡了 我 太晚了": "wrong"
+},
+"listed": {
+"太晚了 我 要 睡了": "neutral",
+"我 要 睡了 太晚了": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"她 很喜欢 唱歌 | She really likes singing.": {
+"judged": {
+"唱歌 很喜欢 她": "wrong",
+"她 唱歌 很喜欢": "wrong",
+"很喜欢 唱歌 她": "spoken",
+"很喜欢 她 唱歌": "wrong"
+},
+"listed": {
+"唱歌 她 很喜欢": "spoken",
+"她 很喜欢 唱歌": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"她 是 我的 汉语老师 | She is my Chinese teacher.": {
+"judged": {
+"她 我的 是 汉语老师": "wrong",
+"她 我的 汉语老师 是": "wrong",
+"她 是 汉语老师 我的": "wrong",
+"她 汉语老师 我的 是": "wrong",
+"她 汉语老师 是 我的": "wrong",
+"我的 她 是 汉语老师": "wrong",
+"我的 是 她 汉语老师": "wrong",
+"我的 是 汉语老师 她": "wrong",
+"我的 汉语老师 她 是": "wrong",
+"我的 汉语老师 是 她": "wrong",
+"是 她 我的 汉语老师": "wrong",
+"是 她 汉语老师 我的": "wrong",
+"是 我的 她 汉语老师": "wrong",
+"是 汉语老师 她 我的": "wrong",
+"是 汉语老师 我的 她": "wrong",
+"汉语老师 她 是 我的": "wrong",
+"汉语老师 我的 是 她": "wrong",
+"汉语老师 是 我的 她": "wrong"
+},
+"listed": {
+"她 是 我的 汉语老师": "neutral",
+"是 我的 汉语老师 她": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"她们 在商店 买 衣服 | They are buying clothes in the shop.": {
+"judged": {
+"买 在商店 她们 衣服": "wrong",
+"买 在商店 衣服 她们": "wrong",
+"买 她们 在商店 衣服": "wrong",
+"买 她们 衣服 在商店": "wrong",
+"买 衣服 在商店 她们": "wrong",
+"买 衣服 她们 在商店": "wrong",
+"在商店 买 她们 衣服": "wrong",
+"在商店 买 衣服 她们": "spoken",
+"在商店 她们 买 衣服": "wrong",
+"在商店 她们 衣服 买": "wrong",
+"在商店 衣服 买 她们": "wrong",
+"在商店 衣服 她们 买": "wrong",
+"她们 买 在商店 衣服": "wrong",
+"她们 买 衣服 在商店": "spoken",
+"她们 在商店 衣服 买": "wrong",
+"她们 衣服 买 在商店": "wrong",
+"她们 衣服 在商店 买": "wrong",
+"衣服 买 在商店 她们": "wrong",
+"衣服 买 她们 在商店": "wrong",
+"衣服 在商店 买 她们": "wrong",
+"衣服 她们 买 在商店": "wrong",
+"衣服 她们 在商店 买": "wrong"
+},
+"listed": {
+"她们 在商店 买 衣服": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"她唱的 歌 很好听 | The songs she sings sound lovely.": {
+"judged": {
+"她唱的 很好听 歌": "wrong",
+"很好听 歌 她唱的": "wrong",
+"歌 她唱的 很好听": "spoken",
+"歌 很好听 她唱的": "spoken"
+},
+"listed": {
+"她唱的 歌 很好听": "neutral",
+"很好听 她唱的 歌": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"妈妈 做了 很多 米饭 | Mom made a lot of rice.": {
+"judged": {
+"做了 妈妈 很多 米饭": "wrong",
+"做了 妈妈 米饭 很多": "wrong",
+"做了 很多 妈妈 米饭": "wrong",
+"做了 米饭 妈妈 很多": "wrong",
+"做了 米饭 很多 妈妈": "wrong",
+"妈妈 做了 米饭 很多": "spoken",
+"妈妈 很多 做了 米饭": "wrong",
+"妈妈 很多 米饭 做了": "wrong",
+"妈妈 米饭 很多 做了": "wrong",
+"很多 做了 妈妈 米饭": "wrong",
+"很多 做了 米饭 妈妈": "wrong",
+"很多 妈妈 做了 米饭": "wrong",
+"很多 妈妈 米饭 做了": "wrong",
+"很多 米饭 做了 妈妈": "wrong",
+"很多 米饭 妈妈 做了": "wrong",
+"米饭 做了 妈妈 很多": "wrong",
+"米饭 做了 很多 妈妈": "wrong",
+"米饭 妈妈 很多 做了": "wrong",
+"米饭 很多 做了 妈妈": "wrong",
+"米饭 很多 妈妈 做了": "wrong"
+},
+"listed": {
+"做了 很多 米饭 妈妈": "spoken",
+"妈妈 做了 很多 米饭": "neutral",
+"妈妈 米饭 做了 很多": "spoken",
+"米饭 妈妈 做了 很多": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"妈妈 去超市 买菜 了 | Mom went to the supermarket to buy groceries.": {
+"judged": {
+"买菜 了 去超市 妈妈": "wrong",
+"买菜 了 妈妈 去超市": "wrong",
+"买菜 去超市 了 妈妈": "wrong",
+"买菜 去超市 妈妈 了": "wrong",
+"买菜 妈妈 去超市 了": "wrong",
+"了 买菜 去超市 妈妈": "wrong",
+"了 去超市 买菜 妈妈": "wrong",
+"了 去超市 妈妈 买菜": "wrong",
+"了 妈妈 去超市 买菜": "wrong",
+"去超市 买菜 了 妈妈": "spoken",
+"去超市 买菜 妈妈 了": "wrong",
+"去超市 了 买菜 妈妈": "wrong",
+"去超市 了 妈妈 买菜": "wrong",
+"去超市 妈妈 买菜 了": "wrong",
+"去超市 妈妈 了 买菜": "wrong",
+"妈妈 买菜 了 去超市": "wrong",
+"妈妈 买菜 去超市 了": "wrong",
+"妈妈 了 买菜 去超市": "wrong",
+"妈妈 了 去超市 买菜": "wrong",
+"妈妈 去超市 了 买菜": "spoken"
+},
+"listed": {
+"妈妈 去超市 买菜 了": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"妈妈做的 饭 很好吃 | The food Mom makes is delicious.": {
+"judged": {
+"妈妈做的 很好吃 饭": "wrong",
+"很好吃 饭 妈妈做的": "wrong",
+"饭 妈妈做的 很好吃": "spoken",
+"饭 很好吃 妈妈做的": "spoken"
+},
+"listed": {
+"妈妈做的 饭 很好吃": "neutral",
+"很好吃 妈妈做的 饭": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"学校外 有 很多饭店 | There are lots of restaurants outside the school.": {
+"judged": {
+"学校外 很多饭店 有": "wrong",
+"很多饭店 学校外 有": "wrong",
+"很多饭店 有 学校外": "wrong",
+"有 学校外 很多饭店": "wrong"
+},
+"listed": {
+"学校外 有 很多饭店": "neutral",
+"有 很多饭店 学校外": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"孩子们 在外边 玩 | The children are playing outside.": {
+"judged": {
+"在外边 孩子们 玩": "wrong",
+"在外边 玩 孩子们": "spoken",
+"孩子们 玩 在外边": "wrong",
+"玩 在外边 孩子们": "wrong",
+"玩 孩子们 在外边": "wrong"
+},
+"listed": {
+"孩子们 在外边 玩": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"安娜 有 男朋友 吗 | Does Anna have a boyfriend?": {
+"judged": {
+"吗 安娜 有 男朋友": "wrong",
+"吗 安娜 男朋友 有": "wrong",
+"吗 有 安娜 男朋友": "wrong",
+"吗 有 男朋友 安娜": "wrong",
+"吗 男朋友 安娜 有": "wrong",
+"吗 男朋友 有 安娜": "wrong",
+"安娜 吗 有 男朋友": "wrong",
+"安娜 吗 男朋友 有": "wrong",
+"安娜 有 吗 男朋友": "spoken",
+"安娜 男朋友 吗 有": "wrong",
+"安娜 男朋友 有 吗": "spoken",
+"有 吗 安娜 男朋友": "wrong",
+"有 吗 男朋友 安娜": "wrong",
+"有 安娜 吗 男朋友": "wrong",
+"有 安娜 男朋友 吗": "wrong",
+"有 男朋友 安娜 吗": "wrong",
+"男朋友 吗 安娜 有": "wrong",
+"男朋友 吗 有 安娜": "wrong",
+"男朋友 安娜 吗 有": "wrong",
+"男朋友 有 吗 安娜": "spoken",
+"男朋友 有 安娜 吗": "wrong"
+},
+"listed": {
+"安娜 有 男朋友 吗": "neutral",
+"有 男朋友 吗 安娜": "spoken",
+"男朋友 安娜 有 吗": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"家里 没有牛奶 了 | There's no milk left at home.": {
+"judged": {
+"了 家里 没有牛奶": "wrong",
+"了 没有牛奶 家里": "wrong",
+"家里 了 没有牛奶": "wrong",
+"没有牛奶 家里 了": "wrong"
+},
+"listed": {
+"家里 没有牛奶 了": "neutral",
+"没有牛奶 了 家里": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"对不起 我 不知道 你在这儿 | Sorry, I didn't know you were here.": {
+"judged": {
+"不知道 你在这儿 对不起 我": "wrong",
+"不知道 你在这儿 我 对不起": "wrong",
+"不知道 对不起 你在这儿 我": "wrong",
+"不知道 对不起 我 你在这儿": "wrong",
+"不知道 我 你在这儿 对不起": "wrong",
+"不知道 我 对不起 你在这儿": "wrong",
+"你在这儿 不知道 对不起 我": "wrong",
+"你在这儿 不知道 我 对不起": "wrong",
+"你在这儿 对不起 不知道 我": "wrong",
+"你在这儿 对不起 我 不知道": "wrong",
+"你在这儿 我 不知道 对不起": "spoken",
+"你在这儿 我 对不起 不知道": "wrong",
+"对不起 不知道 你在这儿 我": "spoken",
+"对不起 不知道 我 你在这儿": "wrong",
+"对不起 你在这儿 不知道 我": "wrong",
+"对不起 你在这儿 我 不知道": "spoken",
+"对不起 我 你在这儿 不知道": "wrong",
+"我 不知道 对不起 你在这儿": "wrong",
+"我 你在这儿 不知道 对不起": "wrong",
+"我 你在这儿 对不起 不知道": "wrong",
+"我 对不起 不知道 你在这儿": "wrong",
+"我 对不起 你在这儿 不知道": "wrong"
+},
+"listed": {
+"对不起 我 不知道 你在这儿": "neutral",
+"我 不知道 你在这儿 对不起": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"对不起 我 来晚了 | Sorry, I'm late.": {
+"judged": {
+"对不起 来晚了 我": "spoken",
+"我 对不起 来晚了": "wrong",
+"来晚了 对不起 我": "wrong",
+"来晚了 我 对不起": "wrong"
+},
+"listed": {
+"对不起 我 来晚了": "neutral",
+"我 来晚了 对不起": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"小朋友 你 今年 几岁了 | Little one, how old are you?": {
+"judged": {
+"今年 你 小朋友 几岁了": "wrong",
+"今年 几岁了 你 小朋友": "wrong",
+"今年 几岁了 小朋友 你": "wrong",
+"今年 小朋友 你 几岁了": "wrong",
+"今年 小朋友 几岁了 你": "wrong",
+"你 今年 小朋友 几岁了": "wrong",
+"你 几岁了 今年 小朋友": "wrong",
+"你 几岁了 小朋友 今年": "wrong",
+"你 小朋友 今年 几岁了": "wrong",
+"你 小朋友 几岁了 今年": "wrong",
+"几岁了 今年 你 小朋友": "wrong",
+"几岁了 今年 小朋友 你": "wrong",
+"几岁了 你 今年 小朋友": "wrong",
+"几岁了 你 小朋友 今年": "wrong",
+"几岁了 小朋友 今年 你": "wrong",
+"几岁了 小朋友 你 今年": "wrong",
+"小朋友 几岁了 今年 你": "wrong",
+"小朋友 几岁了 你 今年": "wrong"
+},
+"listed": {
+"今年 你 几岁了 小朋友": "spoken",
+"你 今年 几岁了 小朋友": "spoken",
+"小朋友 今年 你 几岁了": "neutral",
+"小朋友 今年 几岁了 你": "spoken",
+"小朋友 你 今年 几岁了": "neutral",
+"小朋友 你 几岁了 今年": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"小狗 在吃 东西 | The puppy is eating.": {
+"judged": {
+"东西 在吃 小狗": "wrong",
+"东西 小狗 在吃": "wrong",
+"在吃 东西 小狗": "spoken",
+"在吃 小狗 东西": "wrong",
+"小狗 东西 在吃": "wrong"
+},
+"listed": {
+"小狗 在吃 东西": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"小王 今天 不 来上班 | Xiao Wang isn't coming to work today.": {
+"judged": {
+"不 今天 小王 来上班": "wrong",
+"不 今天 来上班 小王": "wrong",
+"不 小王 今天 来上班": "wrong",
+"不 小王 来上班 今天": "wrong",
+"不 来上班 今天 小王": "wrong",
+"不 来上班 小王 今天": "spoken",
+"今天 不 小王 来上班": "wrong",
+"今天 小王 来上班 不": "wrong",
+"今天 来上班 不 小王": "wrong",
+"今天 来上班 小王 不": "wrong",
+"小王 不 今天 来上班": "wrong",
+"小王 今天 来上班 不": "wrong",
+"小王 来上班 不 今天": "wrong",
+"小王 来上班 今天 不": "wrong",
+"来上班 不 今天 小王": "wrong",
+"来上班 不 小王 今天": "wrong",
+"来上班 今天 不 小王": "wrong",
+"来上班 今天 小王 不": "wrong",
+"来上班 小王 不 今天": "wrong",
+"来上班 小王 今天 不": "wrong"
+},
+"listed": {
+"今天 不 来上班 小王": "spoken",
+"今天 小王 不 来上班": "neutral",
+"小王 不 来上班 今天": "spoken",
+"小王 今天 不 来上班": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"小王 你 来 一下 | Xiao Wang, come here for a moment.": {
+"judged": {
+"一下 你 小王 来": "wrong",
+"一下 你 来 小王": "wrong",
+"一下 小王 你 来": "wrong",
+"一下 小王 来 你": "wrong",
+"一下 来 你 小王": "wrong",
+"一下 来 小王 你": "wrong",
+"你 一下 小王 来": "wrong",
+"你 一下 来 小王": "wrong",
+"你 小王 一下 来": "wrong",
+"你 小王 来 一下": "spoken",
+"你 来 小王 一下": "wrong",
+"小王 一下 你 来": "wrong",
+"小王 一下 来 你": "wrong",
+"小王 你 一下 来": "wrong",
+"小王 来 一下 你": "spoken",
+"小王 来 你 一下": "wrong",
+"来 一下 你 小王": "spoken",
+"来 一下 小王 你": "spoken",
+"来 你 一下 小王": "wrong",
+"来 你 小王 一下": "wrong",
+"来 小王 一下 你": "wrong",
+"来 小王 你 一下": "wrong"
+},
+"listed": {
+"你 来 一下 小王": "spoken",
+"小王 你 来 一下": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"小王 在 学校 吗 | Is Xiao Wang at school?": {
+"judged": {
+"吗 在 学校 小王": "wrong",
+"吗 学校 在 小王": "wrong",
+"吗 小王 在 学校": "wrong",
+"在 吗 学校 小王": "wrong",
+"在 吗 小王 学校": "wrong",
+"在 学校 小王 吗": "wrong",
+"在 小王 吗 学校": "wrong",
+"在 小王 学校 吗": "wrong",
+"学校 吗 在 小王": "wrong",
+"学校 吗 小王 在": "wrong",
+"学校 在 吗 小王": "wrong",
+"学校 在 小王 吗": "wrong",
+"学校 小王 在 吗": "wrong",
+"小王 吗 在 学校": "wrong",
+"小王 吗 学校 在": "wrong",
+"小王 在 吗 学校": "wrong",
+"小王 学校 吗 在": "wrong",
+"小王 学校 在 吗": "wrong"
+},
+"listed": {
+"在 学校 吗 小王": "spoken",
+"小王 在 学校 吗": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"小王 很喜欢 狗 | Xiao Wang really likes dogs.": {
+"judged": {
+"小王 狗 很喜欢": "wrong",
+"很喜欢 小王 狗": "wrong",
+"很喜欢 狗 小王": "spoken",
+"狗 很喜欢 小王": "wrong"
+},
+"listed": {
+"小王 很喜欢 狗": "neutral",
+"狗 小王 很喜欢": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"小王的 病 好了 吗 | Has Xiao Wang recovered from his illness?": {
+"judged": {
+"吗 好了 小王的 病": "wrong",
+"吗 好了 病 小王的": "wrong",
+"吗 小王的 好了 病": "wrong",
+"吗 小王的 病 好了": "wrong",
+"吗 病 好了 小王的": "wrong",
+"好了 吗 病 小王的": "wrong",
+"好了 小王的 吗 病": "wrong",
+"好了 小王的 病 吗": "wrong",
+"好了 病 吗 小王的": "wrong",
+"好了 病 小王的 吗": "wrong",
+"小王的 吗 好了 病": "wrong",
+"小王的 吗 病 好了": "wrong",
+"小王的 好了 吗 病": "wrong",
+"小王的 好了 病 吗": "wrong",
+"小王的 病 吗 好了": "wrong",
+"病 吗 好了 小王的": "wrong",
+"病 吗 小王的 好了": "wrong",
+"病 好了 吗 小王的": "spoken",
+"病 好了 小王的 吗": "wrong",
+"病 小王的 吗 好了": "wrong",
+"病 小王的 好了 吗": "wrong"
+},
+"listed": {
+"好了 吗 小王的 病": "spoken",
+"小王的 病 好了 吗": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"很多中学生 都 有 手机 | Many middle school students have mobile phones.": {
+"judged": {
+"很多中学生 手机 有 都": "wrong",
+"很多中学生 手机 都 有": "spoken",
+"很多中学生 有 手机 都": "wrong",
+"很多中学生 有 都 手机": "wrong",
+"很多中学生 都 手机 有": "wrong",
+"手机 很多中学生 有 都": "wrong",
+"手机 有 很多中学生 都": "wrong",
+"手机 有 都 很多中学生": "wrong",
+"手机 都 很多中学生 有": "wrong",
+"手机 都 有 很多中学生": "wrong",
+"有 很多中学生 手机 都": "wrong",
+"有 很多中学生 都 手机": "wrong",
+"有 手机 很多中学生 都": "wrong",
+"有 手机 都 很多中学生": "wrong",
+"有 都 很多中学生 手机": "wrong",
+"有 都 手机 很多中学生": "wrong",
+"都 很多中学生 手机 有": "wrong",
+"都 很多中学生 有 手机": "wrong",
+"都 手机 很多中学生 有": "wrong",
+"都 手机 有 很多中学生": "wrong",
+"都 有 很多中学生 手机": "wrong"
+},
+"listed": {
+"很多中学生 都 有 手机": "neutral",
+"手机 很多中学生 都 有": "spoken",
+"都 有 手机 很多中学生": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我 上午 去医院 看病 | I'm going to see a doctor this morning.": {
+"judged": {
+"上午 去医院 我 看病": "wrong",
+"上午 去医院 看病 我": "spoken",
+"上午 我 看病 去医院": "wrong",
+"上午 看病 去医院 我": "wrong",
+"上午 看病 我 去医院": "wrong",
+"去医院 上午 我 看病": "wrong",
+"去医院 上午 看病 我": "wrong",
+"去医院 我 上午 看病": "wrong",
+"去医院 我 看病 上午": "wrong",
+"去医院 看病 上午 我": "wrong",
+"去医院 看病 我 上午": "spoken",
+"我 上午 看病 去医院": "wrong",
+"我 去医院 上午 看病": "wrong",
+"我 看病 上午 去医院": "wrong",
+"我 看病 去医院 上午": "wrong",
+"看病 上午 去医院 我": "wrong",
+"看病 上午 我 去医院": "wrong",
+"看病 去医院 上午 我": "wrong",
+"看病 去医院 我 上午": "wrong",
+"看病 我 上午 去医院": "wrong",
+"看病 我 去医院 上午": "wrong"
+},
+"listed": {
+"上午 我 去医院 看病": "neutral",
+"我 上午 去医院 看病": "neutral",
+"我 去医院 看病 上午": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我 下个月 去中国 | I'm going to China next month.": {
+"judged": {
+"下个月 去中国 我": "spoken",
+"去中国 下个月 我": "wrong",
+"去中国 我 下个月": "spoken"
+},
+"listed": {
+"下个月 我 去中国": "neutral",
+"我 下个月 去中国": "neutral",
+"我 去中国 下个月": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我 不知道 他的名字 | I don't know his name.": {
+"judged": {
+"不知道 他的名字 我": "spoken",
+"不知道 我 他的名字": "wrong",
+"他的名字 不知道 我": "wrong",
+"我 他的名字 不知道": "spoken"
+},
+"listed": {
+"他的名字 我 不知道": "spoken",
+"我 不知道 他的名字": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 买了 一些水果 | I bought some fruit.": {
+"judged": {
+"一些水果 买了 我": "wrong",
+"一些水果 我 买了": "wrong",
+"买了 一些水果 我": "spoken",
+"买了 我 一些水果": "wrong",
+"我 一些水果 买了": "wrong"
+},
+"listed": {
+"我 买了 一些水果": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 买了 一本中文书 | I bought a Chinese book.": {
+"judged": {
+"一本中文书 买了 我": "wrong",
+"一本中文书 我 买了": "wrong",
+"买了 一本中文书 我": "wrong",
+"买了 我 一本中文书": "wrong",
+"我 一本中文书 买了": "wrong"
+},
+"listed": {
+"我 买了 一本中文书": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 今天 不想 上班 | I don't want to go to work today.": {
+"judged": {
+"上班 不想 今天 我": "wrong",
+"上班 不想 我 今天": "wrong",
+"上班 今天 不想 我": "wrong",
+"上班 今天 我 不想": "wrong",
+"上班 我 不想 今天": "wrong",
+"上班 我 今天 不想": "wrong",
+"不想 上班 今天 我": "wrong",
+"不想 上班 我 今天": "spoken",
+"不想 今天 上班 我": "spoken",
+"不想 今天 我 上班": "wrong",
+"不想 我 上班 今天": "wrong",
+"不想 我 今天 上班": "wrong",
+"今天 上班 不想 我": "wrong",
+"今天 上班 我 不想": "wrong",
+"今天 不想 上班 我": "spoken",
+"今天 不想 我 上班": "wrong",
+"今天 我 上班 不想": "wrong",
+"我 上班 不想 今天": "wrong",
+"我 上班 今天 不想": "wrong",
+"我 不想 今天 上班": "spoken",
+"我 今天 上班 不想": "wrong"
+},
+"listed": {
+"今天 我 不想 上班": "neutral",
+"我 不想 上班 今天": "spoken",
+"我 今天 不想 上班": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 今天 买了 两件衣服 | I bought two pieces of clothing today.": {
+"judged": {
+"两件衣服 买了 今天 我": "wrong",
+"两件衣服 买了 我 今天": "wrong",
+"两件衣服 今天 买了 我": "wrong",
+"两件衣服 今天 我 买了": "wrong",
+"两件衣服 我 买了 今天": "wrong",
+"两件衣服 我 今天 买了": "wrong",
+"买了 两件衣服 今天 我": "wrong",
+"买了 两件衣服 我 今天": "spoken",
+"买了 今天 两件衣服 我": "wrong",
+"买了 今天 我 两件衣服": "wrong",
+"买了 我 两件衣服 今天": "wrong",
+"买了 我 今天 两件衣服": "wrong",
+"今天 两件衣服 买了 我": "wrong",
+"今天 两件衣服 我 买了": "wrong",
+"今天 买了 两件衣服 我": "spoken",
+"今天 买了 我 两件衣服": "wrong",
+"今天 我 两件衣服 买了": "wrong",
+"我 两件衣服 买了 今天": "wrong",
+"我 两件衣服 今天 买了": "wrong",
+"我 买了 今天 两件衣服": "wrong",
+"我 今天 两件衣服 买了": "wrong"
+},
+"listed": {
+"今天 我 买了 两件衣服": "neutral",
+"我 买了 两件衣服 今天": "spoken",
+"我 今天 买了 两件衣服": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 今天 学了 十个汉字 | Today I learned ten Chinese characters.": {
+"judged": {
+"今天 十个汉字 学了 我": "wrong",
+"今天 十个汉字 我 学了": "wrong",
+"今天 学了 十个汉字 我": "spoken",
+"今天 学了 我 十个汉字": "wrong",
+"今天 我 十个汉字 学了": "wrong",
+"十个汉字 今天 学了 我": "wrong",
+"十个汉字 今天 我 学了": "wrong",
+"十个汉字 学了 今天 我": "wrong",
+"十个汉字 学了 我 今天": "wrong",
+"十个汉字 我 今天 学了": "wrong",
+"十个汉字 我 学了 今天": "wrong",
+"学了 今天 十个汉字 我": "wrong",
+"学了 今天 我 十个汉字": "wrong",
+"学了 十个汉字 今天 我": "wrong",
+"学了 十个汉字 我 今天": "spoken",
+"学了 我 今天 十个汉字": "wrong",
+"学了 我 十个汉字 今天": "wrong",
+"我 今天 十个汉字 学了": "wrong",
+"我 十个汉字 今天 学了": "wrong",
+"我 十个汉字 学了 今天": "wrong",
+"我 学了 今天 十个汉字": "wrong"
+},
+"listed": {
+"今天 我 学了 十个汉字": "neutral",
+"我 今天 学了 十个汉字": "neutral",
+"我 学了 十个汉字 今天": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我 今天 非常忙 | I'm extremely busy today.": {
+"judged": {
+"今天 非常忙 我": "spoken",
+"非常忙 今天 我": "wrong",
+"非常忙 我 今天": "spoken"
+},
+"listed": {
+"今天 我 非常忙": "neutral",
+"我 今天 非常忙": "neutral",
+"我 非常忙 今天": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我 今天下午 有事 | I have something on this afternoon.": {
+"judged": {
+"今天下午 有事 我": "spoken",
+"有事 今天下午 我": "wrong",
+"有事 我 今天下午": "spoken"
+},
+"listed": {
+"今天下午 我 有事": "neutral",
+"我 今天下午 有事": "neutral",
+"我 有事 今天下午": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我 今年 十八岁 | I'm eighteen this year.": {
+"judged": {
+"今年 十八岁 我": "spoken",
+"十八岁 今年 我": "wrong",
+"十八岁 我 今年": "spoken"
+},
+"listed": {
+"今年 我 十八岁": "neutral",
+"我 今年 十八岁": "neutral",
+"我 十八岁 今年": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我 可以 坐这里 吗 | May I sit here?": {
+"judged": {
+"可以 吗 坐这里 我": "wrong",
+"可以 吗 我 坐这里": "spoken",
+"可以 坐这里 吗 我": "spoken",
+"可以 坐这里 我 吗": "wrong",
+"可以 我 吗 坐这里": "wrong",
+"可以 我 坐这里 吗": "wrong",
+"吗 可以 坐这里 我": "wrong",
+"吗 可以 我 坐这里": "wrong",
+"吗 坐这里 可以 我": "wrong",
+"吗 坐这里 我 可以": "wrong",
+"吗 我 可以 坐这里": "wrong",
+"吗 我 坐这里 可以": "wrong",
+"坐这里 可以 吗 我": "spoken",
+"坐这里 可以 我 吗": "wrong",
+"坐这里 吗 可以 我": "wrong",
+"坐这里 吗 我 可以": "wrong",
+"坐这里 我 可以 吗": "spoken",
+"坐这里 我 吗 可以": "wrong",
+"我 可以 吗 坐这里": "spoken",
+"我 吗 可以 坐这里": "wrong",
+"我 吗 坐这里 可以": "wrong",
+"我 坐这里 可以 吗": "neutral",
+"我 坐这里 吗 可以": "wrong"
+},
+"listed": {
+"我 可以 坐这里 吗": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 吃了 两个苹果 | I ate two apples.": {
+"judged": {
+"两个苹果 吃了 我": "wrong",
+"两个苹果 我 吃了": "spoken",
+"吃了 两个苹果 我": "spoken",
+"吃了 我 两个苹果": "wrong",
+"我 两个苹果 吃了": "wrong"
+},
+"listed": {
+"我 吃了 两个苹果": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 和同学 在学校 吃午饭 | I have lunch with my classmates at school.": {
+"judged": {
+"吃午饭 和同学 在学校 我": "wrong",
+"吃午饭 和同学 我 在学校": "wrong",
+"吃午饭 在学校 和同学 我": "wrong",
+"吃午饭 在学校 我 和同学": "wrong",
+"吃午饭 我 和同学 在学校": "wrong",
+"吃午饭 我 在学校 和同学": "wrong",
+"和同学 吃午饭 在学校 我": "wrong",
+"和同学 吃午饭 我 在学校": "wrong",
+"和同学 在学校 吃午饭 我": "wrong",
+"和同学 在学校 我 吃午饭": "wrong",
+"和同学 我 吃午饭 在学校": "wrong",
+"和同学 我 在学校 吃午饭": "wrong",
+"在学校 吃午饭 和同学 我": "wrong",
+"在学校 吃午饭 我 和同学": "wrong",
+"在学校 和同学 吃午饭 我": "wrong",
+"在学校 和同学 我 吃午饭": "wrong",
+"我 吃午饭 和同学 在学校": "wrong",
+"我 吃午饭 在学校 和同学": "wrong"
+},
+"listed": {
+"在学校 我 吃午饭 和同学": "spoken",
+"在学校 我 和同学 吃午饭": "neutral",
+"我 和同学 吃午饭 在学校": "spoken",
+"我 和同学 在学校 吃午饭": "neutral",
+"我 在学校 吃午饭 和同学": "spoken",
+"我 在学校 和同学 吃午饭": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 和家人 住在 中国 | I live in China with my family.": {
+"judged": {
+"中国 住在 和家人 我": "wrong",
+"中国 住在 我 和家人": "wrong",
+"中国 和家人 住在 我": "wrong",
+"中国 我 住在 和家人": "wrong",
+"中国 我 和家人 住在": "wrong",
+"住在 中国 和家人 我": "wrong",
+"住在 中国 我 和家人": "spoken",
+"住在 和家人 中国 我": "wrong",
+"住在 和家人 我 中国": "wrong",
+"住在 我 中国 和家人": "wrong",
+"住在 我 和家人 中国": "wrong",
+"和家人 中国 住在 我": "wrong",
+"和家人 中国 我 住在": "wrong",
+"和家人 住在 中国 我": "spoken",
+"和家人 住在 我 中国": "wrong",
+"和家人 我 中国 住在": "wrong",
+"和家人 我 住在 中国": "wrong",
+"我 中国 住在 和家人": "wrong",
+"我 中国 和家人 住在": "wrong",
+"我 住在 和家人 中国": "wrong",
+"我 和家人 中国 住在": "wrong"
+},
+"listed": {
+"我 住在 中国 和家人": "spoken",
+"我 和家人 住在 中国": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 在中国 住了 两年 | I lived in China for two years.": {
+"judged": {
+"两年 住了 在中国 我": "wrong",
+"两年 住了 我 在中国": "wrong",
+"两年 在中国 住了 我": "wrong",
+"两年 在中国 我 住了": "wrong",
+"两年 我 住了 在中国": "wrong",
+"两年 我 在中国 住了": "wrong",
+"住了 两年 在中国 我": "wrong",
+"住了 两年 我 在中国": "spoken",
+"住了 在中国 两年 我": "wrong",
+"住了 在中国 我 两年": "wrong",
+"住了 我 两年 在中国": "wrong",
+"住了 我 在中国 两年": "wrong",
+"在中国 两年 住了 我": "wrong",
+"在中国 两年 我 住了": "wrong",
+"在中国 住了 两年 我": "spoken",
+"在中国 住了 我 两年": "wrong",
+"在中国 我 两年 住了": "wrong",
+"我 两年 住了 在中国": "wrong",
+"我 两年 在中国 住了": "wrong",
+"我 住了 在中国 两年": "wrong",
+"我 在中国 两年 住了": "wrong"
+},
+"listed": {
+"在中国 我 住了 两年": "neutral",
+"我 住了 两年 在中国": "spoken",
+"我 在中国 住了 两年": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 在学校 学习 汉语 | I study Chinese at school.": {
+"judged": {
+"在学校 学习 我 汉语": "wrong",
+"在学校 学习 汉语 我": "wrong",
+"在学校 我 汉语 学习": "wrong",
+"在学校 汉语 学习 我": "wrong",
+"在学校 汉语 我 学习": "wrong",
+"学习 在学校 我 汉语": "wrong",
+"学习 我 在学校 汉语": "wrong",
+"学习 我 汉语 在学校": "wrong",
+"学习 汉语 在学校 我": "wrong",
+"学习 汉语 我 在学校": "wrong",
+"我 在学校 汉语 学习": "wrong",
+"我 学习 在学校 汉语": "wrong",
+"我 汉语 在学校 学习": "wrong",
+"我 汉语 学习 在学校": "wrong",
+"汉语 在学校 学习 我": "wrong",
+"汉语 在学校 我 学习": "wrong",
+"汉语 学习 在学校 我": "wrong",
+"汉语 学习 我 在学校": "wrong",
+"汉语 我 学习 在学校": "wrong"
+},
+"listed": {
+"在学校 我 学习 汉语": "neutral",
+"我 在学校 学习 汉语": "neutral",
+"我 学习 汉语 在学校": "spoken",
+"汉语 我 在学校 学习": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我 在找 我的 手机 | I'm looking for my phone.": {
+"judged": {
+"在找 我 我的 手机": "wrong",
+"在找 我 手机 我的": "wrong",
+"在找 我的 我 手机": "wrong",
+"在找 我的 手机 我": "spoken",
+"在找 手机 我 我的": "wrong",
+"在找 手机 我的 我": "wrong",
+"我 在找 手机 我的": "spoken",
+"我 我的 在找 手机": "wrong",
+"我 我的 手机 在找": "wrong",
+"我 手机 在找 我的": "wrong",
+"我 手机 我的 在找": "wrong",
+"我的 在找 我 手机": "wrong",
+"我的 在找 手机 我": "wrong",
+"我的 我 在找 手机": "wrong",
+"我的 我 手机 在找": "wrong",
+"我的 手机 在找 我": "wrong",
+"我的 手机 我 在找": "spoken",
+"手机 在找 我 我的": "wrong",
+"手机 在找 我的 我": "wrong",
+"手机 我 在找 我的": "wrong",
+"手机 我 我的 在找": "wrong",
+"手机 我的 在找 我": "wrong",
+"手机 我的 我 在找": "wrong"
+},
+"listed": {
+"我 在找 我的 手机": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 在这儿 住了 两年 | I've lived here for two years.": {
+"judged": {
+"两年 住了 在这儿 我": "wrong",
+"两年 住了 我 在这儿": "wrong",
+"两年 在这儿 住了 我": "wrong",
+"两年 在这儿 我 住了": "wrong",
+"两年 我 住了 在这儿": "wrong",
+"两年 我 在这儿 住了": "wrong",
+"住了 两年 在这儿 我": "wrong",
+"住了 两年 我 在这儿": "spoken",
+"住了 在这儿 两年 我": "wrong",
+"住了 在这儿 我 两年": "wrong",
+"住了 我 两年 在这儿": "wrong",
+"住了 我 在这儿 两年": "wrong",
+"在这儿 两年 住了 我": "wrong",
+"在这儿 两年 我 住了": "wrong",
+"在这儿 住了 两年 我": "spoken",
+"在这儿 住了 我 两年": "wrong",
+"在这儿 我 两年 住了": "wrong",
+"我 两年 住了 在这儿": "wrong",
+"我 两年 在这儿 住了": "wrong",
+"我 住了 在这儿 两年": "wrong",
+"我 在这儿 两年 住了": "wrong"
+},
+"listed": {
+"在这儿 我 住了 两年": "neutral",
+"我 住了 两年 在这儿": "spoken",
+"我 在这儿 住了 两年": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 很喜欢 中国电影 | I really like Chinese films.": {
+"judged": {
+"中国电影 很喜欢 我": "wrong",
+"很喜欢 中国电影 我": "spoken",
+"很喜欢 我 中国电影": "wrong",
+"我 中国电影 很喜欢": "spoken"
+},
+"listed": {
+"中国电影 我 很喜欢": "spoken",
+"我 很喜欢 中国电影": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 很喜欢 喝牛奶 | I really like drinking milk.": {
+"judged": {
+"喝牛奶 很喜欢 我": "wrong",
+"很喜欢 喝牛奶 我": "spoken",
+"很喜欢 我 喝牛奶": "wrong",
+"我 喝牛奶 很喜欢": "wrong"
+},
+"listed": {
+"喝牛奶 我 很喜欢": "spoken",
+"我 很喜欢 喝牛奶": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 很喜欢吃 饺子 | I really like eating dumplings.": {
+"judged": {
+"很喜欢吃 我 饺子": "wrong",
+"很喜欢吃 饺子 我": "spoken",
+"我 饺子 很喜欢吃": "spoken",
+"饺子 很喜欢吃 我": "wrong"
+},
+"listed": {
+"我 很喜欢吃 饺子": "neutral",
+"饺子 我 很喜欢吃": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我 很好 你 呢 | I'm fine, and you?": {
+"judged": {
+"你 呢 很好 我": "wrong",
+"你 呢 我 很好": "wrong",
+"你 很好 呢 我": "wrong",
+"你 很好 我 呢": "wrong",
+"你 我 很好 呢": "wrong",
+"呢 你 我 很好": "wrong",
+"呢 很好 你 我": "wrong",
+"呢 很好 我 你": "wrong",
+"呢 我 你 很好": "wrong",
+"呢 我 很好 你": "wrong",
+"很好 你 呢 我": "wrong",
+"很好 你 我 呢": "wrong",
+"很好 呢 你 我": "wrong",
+"很好 呢 我 你": "wrong",
+"很好 我 你 呢": "spoken",
+"很好 我 呢 你": "wrong",
+"我 你 呢 很好": "wrong",
+"我 你 很好 呢": "wrong",
+"我 呢 你 很好": "wrong",
+"我 呢 很好 你": "wrong",
+"我 很好 呢 你": "spoken"
+},
+"listed": {
+"我 很好 你 呢": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 想 买 两个苹果 | I want to buy two apples.": {
+"judged": {
+"两个苹果 买 想 我": "wrong",
+"两个苹果 买 我 想": "wrong",
+"两个苹果 想 买 我": "wrong",
+"两个苹果 想 我 买": "wrong",
+"两个苹果 我 买 想": "wrong",
+"两个苹果 我 想 买": "wrong",
+"买 两个苹果 我 想": "wrong",
+"买 想 我 两个苹果": "wrong",
+"买 我 想 两个苹果": "wrong",
+"想 两个苹果 我 买": "wrong",
+"想 买 两个苹果 我": "wrong",
+"想 买 我 两个苹果": "wrong",
+"想 我 两个苹果 买": "wrong",
+"想 我 买 两个苹果": "wrong",
+"我 两个苹果 买 想": "wrong",
+"我 两个苹果 想 买": "wrong",
+"我 买 两个苹果 想": "wrong",
+"我 买 想 两个苹果": "wrong",
+"我 想 两个苹果 买": "wrong"
+},
+"listed": {
+"我 想 买 两个苹果": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 想 买新衣服 | I want to buy new clothes.": {
+"judged": {
+"买新衣服 想 我": "wrong",
+"买新衣服 我 想": "wrong",
+"想 买新衣服 我": "spoken",
+"想 我 买新衣服": "wrong",
+"我 买新衣服 想": "wrong"
+},
+"listed": {
+"我 想 买新衣服": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 想 再 吃 一个包子 | I want to eat one more steamed bun.": {
+"judged": {
+"一个包子 再 吃 想 我": "wrong",
+"一个包子 想 再 吃 我": "wrong",
+"一个包子 我 想 再 吃": "wrong",
+"再 吃 一个包子 想 我": "wrong",
+"再 吃 一个包子 我 想": "wrong",
+"再 吃 想 一个包子 我": "wrong",
+"再 想 吃 一个包子 我": "wrong",
+"再 想 我 吃 一个包子": "wrong",
+"再 我 想 吃 一个包子": "wrong",
+"吃 再 想 一个包子 我": "wrong",
+"吃 想 再 一个包子 我": "wrong",
+"吃 想 再 我 一个包子": "wrong",
+"吃 我 想 再 一个包子": "wrong",
+"想 一个包子 再 吃 我": "wrong",
+"想 一个包子 吃 再 我": "wrong",
+"想 再 一个包子 吃 我": "wrong",
+"想 再 一个包子 我 吃": "wrong",
+"想 再 吃 一个包子 我": "spoken",
+"想 再 吃 我 一个包子": "wrong",
+"想 再 我 一个包子 吃": "wrong",
+"想 再 我 吃 一个包子": "wrong",
+"想 吃 一个包子 再 我": "wrong",
+"想 吃 一个包子 我 再": "wrong",
+"想 吃 再 一个包子 我": "wrong",
+"想 我 再 吃 一个包子": "wrong",
+"想 我 吃 一个包子 再": "wrong",
+"我 一个包子 再 吃 想": "wrong",
+"我 一个包子 想 再 吃": "wrong",
+"我 再 吃 一个包子 想": "wrong",
+"我 再 吃 想 一个包子": "wrong",
+"我 再 想 吃 一个包子": "wrong",
+"我 吃 再 想 一个包子": "wrong",
+"我 吃 想 再 一个包子": "wrong",
+"我 想 一个包子 再 吃": "wrong",
+"我 想 一个包子 吃 再": "wrong",
+"我 想 再 一个包子 吃": "wrong",
+"我 想 吃 一个包子 再": "wrong",
+"我 想 吃 再 一个包子": "wrong"
+},
+"listed": {
+"我 想 再 吃 一个包子": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 想 喝 一点儿水 | I want to drink a little water.": {
+"judged": {
+"一点儿水 喝 想 我": "wrong",
+"一点儿水 想 喝 我": "wrong",
+"一点儿水 我 想 喝": "wrong",
+"喝 一点儿水 想 我": "wrong",
+"喝 一点儿水 我 想": "wrong",
+"喝 想 一点儿水 我": "wrong",
+"喝 想 我 一点儿水": "wrong",
+"喝 我 想 一点儿水": "wrong",
+"想 一点儿水 喝 我": "wrong",
+"想 一点儿水 我 喝": "wrong",
+"想 喝 一点儿水 我": "spoken",
+"想 喝 我 一点儿水": "wrong",
+"想 我 一点儿水 喝": "wrong",
+"想 我 喝 一点儿水": "wrong",
+"我 一点儿水 喝 想": "wrong",
+"我 一点儿水 想 喝": "wrong",
+"我 喝 一点儿水 想": "wrong",
+"我 喝 想 一点儿水": "wrong",
+"我 想 一点儿水 喝": "wrong"
+},
+"listed": {
+"我 想 喝 一点儿水": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 想 学 做饭 | I want to learn to cook.": {
+"judged": {
+"做饭 学 想 我": "wrong",
+"做饭 学 我 想": "wrong",
+"做饭 想 学 我": "wrong",
+"做饭 想 我 学": "wrong",
+"做饭 我 学 想": "wrong",
+"学 做饭 我 想": "wrong",
+"学 想 我 做饭": "wrong",
+"学 我 想 做饭": "wrong",
+"想 做饭 我 学": "wrong",
+"想 学 做饭 我": "wrong",
+"想 学 我 做饭": "wrong",
+"想 我 做饭 学": "wrong",
+"想 我 学 做饭": "wrong",
+"我 做饭 学 想": "wrong",
+"我 做饭 想 学": "wrong",
+"我 学 做饭 想": "wrong",
+"我 学 想 做饭": "wrong",
+"我 想 做饭 学": "wrong"
+},
+"listed": {
+"做饭 我 想 学": "spoken",
+"我 想 学 做饭": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 想 学习 中文 | I want to learn Chinese.": {
+"judged": {
+"中文 学习 想 我": "wrong",
+"中文 学习 我 想": "wrong",
+"中文 想 学习 我": "wrong",
+"中文 想 我 学习": "wrong",
+"中文 我 学习 想": "wrong",
+"学习 中文 想 我": "wrong",
+"学习 中文 我 想": "wrong",
+"学习 想 中文 我": "wrong",
+"学习 想 我 中文": "wrong",
+"学习 我 想 中文": "wrong",
+"想 中文 学习 我": "wrong",
+"想 中文 我 学习": "wrong",
+"想 学习 中文 我": "spoken",
+"想 学习 我 中文": "wrong",
+"想 我 中文 学习": "wrong",
+"想 我 学习 中文": "wrong",
+"我 中文 学习 想": "wrong",
+"我 中文 想 学习": "wrong",
+"我 学习 中文 想": "wrong",
+"我 学习 想 中文": "wrong",
+"我 想 中文 学习": "wrong"
+},
+"listed": {
+"中文 我 想 学习": "spoken",
+"我 想 学习 中文": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 早上七点 起床 | I get up at seven in the morning.": {
+"judged": {
+"我 起床 早上七点": "spoken",
+"早上七点 起床 我": "spoken",
+"起床 我 早上七点": "spoken",
+"起床 早上七点 我": "wrong"
+},
+"listed": {
+"我 早上七点 起床": "neutral",
+"早上七点 我 起床": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 早上九点 上班 | I start work at nine in the morning.": {
+"judged": {
+"上班 我 早上九点": "wrong",
+"上班 早上九点 我": "wrong",
+"我 上班 早上九点": "spoken",
+"早上九点 上班 我": "spoken"
+},
+"listed": {
+"我 早上九点 上班": "neutral",
+"早上九点 我 上班": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 早饭 吃了 一个鸡蛋 | I had an egg for breakfast.": {
+"judged": {
+"一个鸡蛋 吃了 我 早饭": "wrong",
+"一个鸡蛋 我 吃了 早饭": "wrong",
+"一个鸡蛋 我 早饭 吃了": "wrong",
+"一个鸡蛋 早饭 吃了 我": "wrong",
+"一个鸡蛋 早饭 我 吃了": "wrong",
+"吃了 一个鸡蛋 我 早饭": "wrong",
+"吃了 一个鸡蛋 早饭 我": "wrong",
+"吃了 我 一个鸡蛋 早饭": "wrong",
+"吃了 我 早饭 一个鸡蛋": "wrong",
+"吃了 早饭 我 一个鸡蛋": "wrong",
+"我 一个鸡蛋 吃了 早饭": "wrong",
+"我 一个鸡蛋 早饭 吃了": "wrong",
+"我 吃了 早饭 一个鸡蛋": "wrong",
+"我 早饭 一个鸡蛋 吃了": "wrong",
+"早饭 一个鸡蛋 吃了 我": "wrong",
+"早饭 一个鸡蛋 我 吃了": "wrong",
+"早饭 吃了 一个鸡蛋 我": "wrong",
+"早饭 吃了 我 一个鸡蛋": "wrong",
+"早饭 我 一个鸡蛋 吃了": "wrong"
+},
+"listed": {
+"我 吃了 一个鸡蛋 早饭": "spoken",
+"我 早饭 吃了 一个鸡蛋": "neutral",
+"早饭 我 吃了 一个鸡蛋": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 昨天 睡了 八个小时 | I slept for eight hours yesterday.": {
+"judged": {
+"八个小时 我 昨天 睡了": "wrong",
+"八个小时 我 睡了 昨天": "wrong",
+"八个小时 昨天 我 睡了": "wrong",
+"八个小时 昨天 睡了 我": "wrong",
+"八个小时 睡了 我 昨天": "wrong",
+"八个小时 睡了 昨天 我": "wrong",
+"我 八个小时 昨天 睡了": "wrong",
+"我 八个小时 睡了 昨天": "wrong",
+"我 昨天 八个小时 睡了": "wrong",
+"我 睡了 昨天 八个小时": "wrong",
+"昨天 八个小时 我 睡了": "wrong",
+"昨天 八个小时 睡了 我": "wrong",
+"昨天 我 八个小时 睡了": "wrong",
+"昨天 睡了 八个小时 我": "spoken",
+"昨天 睡了 我 八个小时": "wrong",
+"睡了 八个小时 我 昨天": "spoken",
+"睡了 八个小时 昨天 我": "wrong",
+"睡了 我 八个小时 昨天": "wrong",
+"睡了 我 昨天 八个小时": "wrong",
+"睡了 昨天 八个小时 我": "wrong",
+"睡了 昨天 我 八个小时": "wrong"
+},
+"listed": {
+"我 昨天 睡了 八个小时": "neutral",
+"我 睡了 八个小时 昨天": "spoken",
+"昨天 我 睡了 八个小时": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 是 这个学校的 学生 | I'm a student at this school.": {
+"judged": {
+"学生 我 是 这个学校的": "wrong",
+"学生 是 我 这个学校的": "wrong",
+"学生 是 这个学校的 我": "wrong",
+"我 学生 是 这个学校的": "wrong",
+"我 学生 这个学校的 是": "wrong",
+"我 这个学校的 学生 是": "wrong",
+"我 这个学校的 是 学生": "wrong",
+"是 学生 我 这个学校的": "wrong",
+"是 学生 这个学校的 我": "wrong",
+"是 我 学生 这个学校的": "wrong",
+"是 我 这个学校的 学生": "wrong",
+"是 这个学校的 学生 我": "wrong",
+"是 这个学校的 我 学生": "wrong",
+"这个学校的 我 是 学生": "wrong",
+"这个学校的 是 学生 我": "wrong",
+"这个学校的 是 我 学生": "wrong"
+},
+"listed": {
+"我 是 学生 这个学校的": "spoken",
+"我 是 这个学校的 学生": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 晚上八点 去 看电影 | I am going to see a film at eight this evening.": {
+"judged": {
+"去 我 晚上八点 看电影": "wrong",
+"去 我 看电影 晚上八点": "wrong",
+"去 晚上八点 我 看电影": "wrong",
+"去 晚上八点 看电影 我": "wrong",
+"去 看电影 我 晚上八点": "spoken",
+"去 看电影 晚上八点 我": "wrong",
+"我 去 晚上八点 看电影": "wrong",
+"我 晚上八点 看电影 去": "spoken",
+"我 看电影 去 晚上八点": "spoken",
+"我 看电影 晚上八点 去": "wrong",
+"晚上八点 去 我 看电影": "wrong",
+"晚上八点 去 看电影 我": "spoken",
+"晚上八点 我 看电影 去": "spoken",
+"晚上八点 看电影 去 我": "spoken",
+"晚上八点 看电影 我 去": "wrong",
+"看电影 去 我 晚上八点": "spoken",
+"看电影 去 晚上八点 我": "wrong",
+"看电影 我 去 晚上八点": "wrong",
+"看电影 我 晚上八点 去": "spoken",
+"看电影 晚上八点 去 我": "wrong",
+"看电影 晚上八点 我 去": "wrong"
+},
+"listed": {
+"我 去 看电影 晚上八点": "spoken",
+"我 晚上八点 去 看电影": "neutral",
+"晚上八点 我 去 看电影": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 晚上六点 回家 | I go home at six in the evening.": {
+"judged": {
+"回家 我 晚上六点": "wrong",
+"回家 晚上六点 我": "wrong",
+"我 回家 晚上六点": "spoken",
+"晚上六点 回家 我": "spoken"
+},
+"listed": {
+"我 晚上六点 回家": "neutral",
+"晚上六点 我 回家": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 晚上十点 睡觉 | I go to bed at 10 p.m.": {
+"judged": {
+"我 睡觉 晚上十点": "wrong",
+"晚上十点 睡觉 我": "spoken",
+"睡觉 我 晚上十点": "wrong",
+"睡觉 晚上十点 我": "wrong"
+},
+"listed": {
+"我 晚上十点 睡觉": "neutral",
+"晚上十点 我 睡觉": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 有 一个哥哥 | I have an older brother.": {
+"judged": {
+"一个哥哥 我 有": "wrong",
+"一个哥哥 有 我": "wrong",
+"我 一个哥哥 有": "wrong",
+"有 一个哥哥 我": "spoken",
+"有 我 一个哥哥": "wrong"
+},
+"listed": {
+"我 有 一个哥哥": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 有 一个妹妹 | I have a younger sister.": {
+"judged": {
+"一个妹妹 我 有": "wrong",
+"一个妹妹 有 我": "wrong",
+"我 一个妹妹 有": "wrong",
+"有 一个妹妹 我": "spoken",
+"有 我 一个妹妹": "wrong"
+},
+"listed": {
+"我 有 一个妹妹": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 有 一个姐姐 和 一个弟弟 | I have an older sister and a younger brother.": {
+"judged": {
+"一个姐姐 一个弟弟 和 有 我": "wrong",
+"一个姐姐 和 一个弟弟 我 有": "wrong",
+"一个姐姐 和 一个弟弟 有 我": "wrong",
+"一个姐姐 和 有 一个弟弟 我": "wrong",
+"一个姐姐 我 有 一个弟弟 和": "wrong",
+"一个姐姐 我 有 和 一个弟弟": "wrong",
+"一个姐姐 有 一个弟弟 和 我": "wrong",
+"一个姐姐 有 和 一个弟弟 我": "wrong",
+"一个姐姐 有 我 和 一个弟弟": "wrong",
+"一个弟弟 一个姐姐 和 有 我": "wrong",
+"一个弟弟 和 一个姐姐 我 有": "wrong",
+"一个弟弟 和 一个姐姐 有 我": "wrong",
+"一个弟弟 和 有 一个姐姐 我": "wrong",
+"一个弟弟 我 有 一个姐姐 和": "wrong",
+"一个弟弟 我 有 和 一个姐姐": "wrong",
+"一个弟弟 有 一个姐姐 和 我": "wrong",
+"一个弟弟 有 和 一个姐姐 我": "wrong",
+"一个弟弟 有 我 和 一个姐姐": "wrong",
+"和 一个姐姐 有 一个弟弟 我": "wrong",
+"和 一个弟弟 有 一个姐姐 我": "wrong",
+"和 我 有 一个姐姐 一个弟弟": "wrong",
+"和 我 有 一个弟弟 一个姐姐": "wrong",
+"和 有 一个姐姐 一个弟弟 我": "wrong",
+"和 有 一个姐姐 我 一个弟弟": "wrong",
+"和 有 一个弟弟 一个姐姐 我": "wrong",
+"和 有 一个弟弟 我 一个姐姐": "wrong",
+"我 一个姐姐 一个弟弟 和 有": "wrong",
+"我 一个姐姐 和 一个弟弟 有": "wrong",
+"我 一个姐姐 和 有 一个弟弟": "wrong",
+"我 一个姐姐 有 一个弟弟 和": "wrong",
+"我 一个姐姐 有 和 一个弟弟": "wrong",
+"我 一个弟弟 一个姐姐 和 有": "wrong",
+"我 一个弟弟 和 一个姐姐 有": "wrong",
+"我 一个弟弟 和 有 一个姐姐": "wrong",
+"我 一个弟弟 有 一个姐姐 和": "wrong",
+"我 一个弟弟 有 和 一个姐姐": "wrong",
+"我 和 一个姐姐 有 一个弟弟": "wrong",
+"我 和 一个弟弟 有 一个姐姐": "wrong",
+"我 和 有 一个姐姐 一个弟弟": "wrong",
+"我 和 有 一个弟弟 一个姐姐": "wrong",
+"我 有 一个姐姐 一个弟弟 和": "wrong",
+"我 有 一个弟弟 一个姐姐 和": "wrong",
+"我 有 和 一个姐姐 一个弟弟": "wrong",
+"我 有 和 一个弟弟 一个姐姐": "wrong",
+"有 一个姐姐 一个弟弟 和 我": "wrong",
+"有 一个姐姐 一个弟弟 我 和": "wrong",
+"有 一个姐姐 和 一个弟弟 我": "spoken",
+"有 一个姐姐 和 我 一个弟弟": "wrong",
+"有 一个姐姐 我 一个弟弟 和": "wrong",
+"有 一个姐姐 我 和 一个弟弟": "wrong",
+"有 一个弟弟 一个姐姐 和 我": "wrong",
+"有 一个弟弟 一个姐姐 我 和": "wrong",
+"有 一个弟弟 和 一个姐姐 我": "spoken",
+"有 一个弟弟 和 我 一个姐姐": "wrong",
+"有 一个弟弟 我 一个姐姐 和": "wrong",
+"有 一个弟弟 我 和 一个姐姐": "wrong",
+"有 和 一个姐姐 一个弟弟 我": "wrong",
+"有 和 一个姐姐 我 一个弟弟": "wrong",
+"有 和 一个弟弟 一个姐姐 我": "wrong",
+"有 和 一个弟弟 我 一个姐姐": "wrong",
+"有 我 一个姐姐 和 一个弟弟": "wrong",
+"有 我 一个弟弟 和 一个姐姐": "wrong",
+"有 我 和 一个姐姐 一个弟弟": "wrong",
+"有 我 和 一个弟弟 一个姐姐": "wrong"
+},
+"listed": {
+"我 有 一个姐姐 和 一个弟弟": "neutral",
+"我 有 一个弟弟 和 一个姐姐": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 有 二十块钱 | I have twenty yuan.": {
+"judged": {
+"二十块钱 我 有": "spoken",
+"二十块钱 有 我": "wrong",
+"我 二十块钱 有": "wrong",
+"有 二十块钱 我": "spoken",
+"有 我 二十块钱": "wrong"
+},
+"listed": {
+"我 有 二十块钱": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 没事 谢谢你 | I'm fine, thank you.": {
+"judged": {
+"我 谢谢你 没事": "wrong",
+"没事 我 谢谢你": "spoken",
+"没事 谢谢你 我": "wrong",
+"谢谢你 没事 我": "spoken"
+},
+"listed": {
+"我 没事 谢谢你": "neutral",
+"谢谢你 我 没事": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 没有 去学校 | I did not go to school.": {
+"judged": {
+"去学校 我 没有": "spoken",
+"去学校 没有 我": "wrong",
+"我 去学校 没有": "wrong",
+"没有 去学校 我": "spoken",
+"没有 我 去学校": "wrong"
+},
+"listed": {
+"我 没有 去学校": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 没有 听见 你说什么 | I didn't hear what you said.": {
+"judged": {
+"你说什么 听见 我 没有": "wrong",
+"你说什么 听见 没有 我": "wrong",
+"你说什么 我 听见 没有": "wrong",
+"你说什么 没有 听见 我": "wrong",
+"你说什么 没有 我 听见": "wrong",
+"听见 你说什么 我 没有": "wrong",
+"听见 我 没有 你说什么": "wrong",
+"听见 没有 我 你说什么": "wrong",
+"我 你说什么 听见 没有": "wrong",
+"我 你说什么 没有 听见": "wrong",
+"我 听见 你说什么 没有": "wrong",
+"我 听见 没有 你说什么": "wrong",
+"我 没有 你说什么 听见": "wrong",
+"没有 你说什么 我 听见": "wrong",
+"没有 听见 你说什么 我": "wrong",
+"没有 听见 我 你说什么": "wrong",
+"没有 我 你说什么 听见": "wrong",
+"没有 我 听见 你说什么": "wrong"
+},
+"listed": {
+"你说什么 我 没有 听见": "spoken",
+"我 没有 听见 你说什么": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 爱 我的家人 | I love my family.": {
+"judged": {
+"我 我的家人 爱": "wrong",
+"我的家人 我 爱": "spoken",
+"我的家人 爱 我": "wrong",
+"爱 我 我的家人": "wrong",
+"爱 我的家人 我": "spoken"
+},
+"listed": {
+"我 爱 我的家人": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 要 两个包子 | I'd like two steamed buns.": {
+"judged": {
+"两个包子 我 要": "wrong",
+"两个包子 要 我": "wrong",
+"我 两个包子 要": "wrong",
+"要 两个包子 我": "spoken",
+"要 我 两个包子": "wrong"
+},
+"listed": {
+"我 要 两个包子": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我 认识 他的 女朋友 | I know his girlfriend.": {
+"judged": {
+"他的 女朋友 认识 我": "wrong",
+"他的 我 女朋友 认识": "wrong",
+"他的 我 认识 女朋友": "wrong",
+"他的 认识 女朋友 我": "wrong",
+"他的 认识 我 女朋友": "wrong",
+"女朋友 他的 我 认识": "wrong",
+"女朋友 他的 认识 我": "wrong",
+"女朋友 我 他的 认识": "wrong",
+"女朋友 我 认识 他的": "wrong",
+"女朋友 认识 他的 我": "wrong",
+"我 他的 女朋友 认识": "wrong",
+"我 他的 认识 女朋友": "wrong",
+"我 女朋友 他的 认识": "wrong",
+"我 女朋友 认识 他的": "wrong",
+"我 认识 女朋友 他的": "wrong",
+"认识 他的 女朋友 我": "spoken",
+"认识 他的 我 女朋友": "wrong",
+"认识 女朋友 他的 我": "wrong",
+"认识 女朋友 我 他的": "wrong",
+"认识 我 他的 女朋友": "wrong",
+"认识 我 女朋友 他的": "wrong"
+},
+"listed": {
+"他的 女朋友 我 认识": "spoken",
+"我 认识 他的 女朋友": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我们 上午八点 上课 | We start class at eight in the morning.": {
+"judged": {
+"上课 上午八点 我们": "wrong",
+"上课 我们 上午八点": "wrong"
+},
+"listed": {
+"上午八点 上课 我们": "spoken",
+"上午八点 我们 上课": "neutral",
+"我们 上午八点 上课": "neutral",
+"我们 上课 上午八点": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我们 下午 去商店 买东西 | We're going to the store this afternoon to buy some things.": {
+"judged": {
+"下午 买东西 去商店 我们": "wrong",
+"下午 买东西 我们 去商店": "wrong",
+"下午 去商店 买东西 我们": "spoken",
+"下午 去商店 我们 买东西": "wrong",
+"下午 我们 买东西 去商店": "wrong",
+"买东西 下午 去商店 我们": "wrong",
+"买东西 下午 我们 去商店": "wrong",
+"买东西 去商店 下午 我们": "wrong",
+"买东西 去商店 我们 下午": "wrong",
+"买东西 我们 下午 去商店": "wrong",
+"买东西 我们 去商店 下午": "wrong",
+"去商店 下午 买东西 我们": "wrong",
+"去商店 下午 我们 买东西": "wrong",
+"去商店 买东西 下午 我们": "wrong",
+"去商店 买东西 我们 下午": "spoken",
+"去商店 我们 下午 买东西": "wrong",
+"去商店 我们 买东西 下午": "wrong",
+"我们 下午 买东西 去商店": "wrong",
+"我们 买东西 下午 去商店": "wrong",
+"我们 买东西 去商店 下午": "wrong",
+"我们 去商店 下午 买东西": "wrong"
+},
+"listed": {
+"下午 我们 去商店 买东西": "neutral",
+"我们 下午 去商店 买东西": "neutral",
+"我们 去商店 买东西 下午": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我们 几点 回 学校 | What time are we going back to school?": {
+"judged": {
+"几点 回 我们 学校": "wrong",
+"几点 学校 回 我们": "wrong",
+"几点 学校 我们 回": "wrong",
+"几点 我们 回 学校": "spoken",
+"几点 我们 学校 回": "wrong",
+"回 几点 学校 我们": "wrong",
+"回 几点 我们 学校": "wrong",
+"回 学校 几点 我们": "wrong",
+"回 学校 我们 几点": "wrong",
+"回 我们 几点 学校": "wrong",
+"回 我们 学校 几点": "wrong",
+"学校 几点 回 我们": "wrong",
+"学校 几点 我们 回": "wrong",
+"学校 回 几点 我们": "wrong",
+"学校 回 我们 几点": "wrong",
+"学校 我们 几点 回": "spoken",
+"学校 我们 回 几点": "wrong",
+"我们 几点 学校 回": "wrong",
+"我们 回 几点 学校": "wrong",
+"我们 回 学校 几点": "spoken",
+"我们 学校 几点 回": "wrong",
+"我们 学校 回 几点": "wrong"
+},
+"listed": {
+"几点 回 学校 我们": "spoken",
+"我们 几点 回 学校": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我们 去超市 买水果 吧 | Let's go to the supermarket to buy some fruit.": {
+"judged": {
+"买水果 去超市 吧 我们": "wrong",
+"买水果 去超市 我们 吧": "wrong",
+"买水果 吧 去超市 我们": "wrong",
+"买水果 吧 我们 去超市": "wrong",
+"买水果 我们 吧 去超市": "wrong",
+"去超市 买水果 我们 吧": "wrong",
+"去超市 吧 买水果 我们": "wrong",
+"去超市 吧 我们 买水果": "wrong",
+"去超市 我们 买水果 吧": "wrong",
+"去超市 我们 吧 买水果": "wrong",
+"吧 买水果 去超市 我们": "wrong",
+"吧 买水果 我们 去超市": "wrong",
+"吧 去超市 买水果 我们": "wrong",
+"吧 去超市 我们 买水果": "wrong",
+"吧 我们 买水果 去超市": "wrong",
+"吧 我们 去超市 买水果": "wrong",
+"我们 买水果 去超市 吧": "spoken",
+"我们 买水果 吧 去超市": "spoken",
+"我们 吧 买水果 去超市": "wrong",
+"我们 吧 去超市 买水果": "wrong"
+},
+"listed": {
+"买水果 我们 去超市 吧": "spoken",
+"去超市 买水果 吧 我们": "spoken",
+"我们 去超市 买水果 吧": "neutral",
+"我们 去超市 吧 买水果": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我们 坐了 十个小时的 飞机 | We were on the plane for ten hours.": {
+"judged": {
+"十个小时的 坐了 我们 飞机": "wrong",
+"十个小时的 坐了 飞机 我们": "wrong",
+"十个小时的 我们 坐了 飞机": "wrong",
+"十个小时的 飞机 坐了 我们": "wrong",
+"十个小时的 飞机 我们 坐了": "wrong",
+"坐了 十个小时的 我们 飞机": "wrong",
+"坐了 十个小时的 飞机 我们": "spoken",
+"坐了 我们 十个小时的 飞机": "wrong",
+"坐了 我们 飞机 十个小时的": "wrong",
+"坐了 飞机 十个小时的 我们": "wrong",
+"坐了 飞机 我们 十个小时的": "wrong",
+"我们 十个小时的 坐了 飞机": "wrong",
+"我们 十个小时的 飞机 坐了": "wrong",
+"我们 坐了 飞机 十个小时的": "wrong",
+"我们 飞机 十个小时的 坐了": "wrong",
+"我们 飞机 坐了 十个小时的": "wrong",
+"飞机 十个小时的 坐了 我们": "wrong",
+"飞机 坐了 十个小时的 我们": "wrong",
+"飞机 我们 坐了 十个小时的": "wrong"
+},
+"listed": {
+"我们 坐了 十个小时的 飞机": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我们 坐出租车 去医院 吧 | Let's take a taxi to the hospital.": {
+"judged": {
+"去医院 吧 坐出租车 我们": "wrong",
+"去医院 吧 我们 坐出租车": "wrong",
+"去医院 坐出租车 吧 我们": "wrong",
+"去医院 坐出租车 我们 吧": "wrong",
+"去医院 我们 吧 坐出租车": "wrong",
+"吧 去医院 坐出租车 我们": "wrong",
+"吧 去医院 我们 坐出租车": "wrong",
+"吧 坐出租车 去医院 我们": "wrong",
+"吧 坐出租车 我们 去医院": "wrong",
+"吧 我们 去医院 坐出租车": "wrong",
+"吧 我们 坐出租车 去医院": "wrong",
+"坐出租车 去医院 我们 吧": "wrong",
+"坐出租车 吧 去医院 我们": "wrong",
+"坐出租车 吧 我们 去医院": "wrong",
+"坐出租车 我们 去医院 吧": "wrong",
+"坐出租车 我们 吧 去医院": "wrong",
+"我们 去医院 吧 坐出租车": "spoken",
+"我们 吧 去医院 坐出租车": "wrong",
+"我们 吧 坐出租车 去医院": "wrong",
+"我们 坐出租车 吧 去医院": "spoken"
+},
+"listed": {
+"去医院 我们 坐出租车 吧": "spoken",
+"坐出租车 去医院 吧 我们": "spoken",
+"我们 去医院 坐出租车 吧": "spoken",
+"我们 坐出租车 去医院 吧": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我们 坐飞机 去 中国 | We're flying to China.": {
+"judged": {
+"中国 去 坐飞机 我们": "wrong",
+"中国 去 我们 坐飞机": "wrong",
+"中国 坐飞机 去 我们": "wrong",
+"中国 坐飞机 我们 去": "wrong",
+"中国 我们 去 坐飞机": "wrong",
+"中国 我们 坐飞机 去": "spoken",
+"去 中国 坐飞机 我们": "wrong",
+"去 中国 我们 坐飞机": "spoken",
+"去 坐飞机 中国 我们": "wrong",
+"去 坐飞机 我们 中国": "wrong",
+"去 我们 中国 坐飞机": "wrong",
+"去 我们 坐飞机 中国": "wrong",
+"坐飞机 中国 去 我们": "wrong",
+"坐飞机 中国 我们 去": "wrong",
+"坐飞机 去 中国 我们": "spoken",
+"坐飞机 去 我们 中国": "wrong",
+"坐飞机 我们 中国 去": "wrong",
+"坐飞机 我们 去 中国": "wrong",
+"我们 中国 去 坐飞机": "wrong",
+"我们 中国 坐飞机 去": "wrong",
+"我们 去 坐飞机 中国": "wrong",
+"我们 坐飞机 中国 去": "wrong"
+},
+"listed": {
+"我们 去 中国 坐飞机": "spoken",
+"我们 坐飞机 去 中国": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我们 明天下午 三点 见 | Let's meet at three tomorrow afternoon.": {
+"judged": {
+"三点 我们 明天下午 见": "wrong",
+"三点 我们 见 明天下午": "wrong",
+"三点 明天下午 我们 见": "wrong",
+"三点 明天下午 见 我们": "wrong",
+"三点 见 我们 明天下午": "wrong",
+"三点 见 明天下午 我们": "wrong",
+"我们 三点 明天下午 见": "wrong",
+"我们 三点 见 明天下午": "spoken",
+"我们 明天下午 见 三点": "spoken",
+"我们 见 三点 明天下午": "wrong",
+"我们 见 明天下午 三点": "wrong",
+"明天下午 三点 见 我们": "spoken",
+"明天下午 我们 见 三点": "spoken",
+"明天下午 见 三点 我们": "wrong",
+"明天下午 见 我们 三点": "wrong",
+"见 三点 我们 明天下午": "wrong",
+"见 三点 明天下午 我们": "wrong",
+"见 我们 三点 明天下午": "wrong",
+"见 我们 明天下午 三点": "wrong",
+"见 明天下午 三点 我们": "wrong",
+"见 明天下午 我们 三点": "wrong"
+},
+"listed": {
+"我们 明天下午 三点 见": "neutral",
+"明天下午 三点 我们 见": "neutral",
+"明天下午 我们 三点 见": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我们 明天八点 见 吧 | Let's meet at eight tomorrow.": {
+"judged": {
+"吧 我们 明天八点 见": "wrong",
+"吧 我们 见 明天八点": "wrong",
+"吧 明天八点 我们 见": "wrong",
+"吧 明天八点 见 我们": "wrong",
+"吧 见 我们 明天八点": "wrong",
+"吧 见 明天八点 我们": "wrong",
+"我们 吧 明天八点 见": "wrong",
+"我们 吧 见 明天八点": "wrong",
+"我们 明天八点 吧 见": "wrong",
+"我们 见 吧 明天八点": "spoken",
+"我们 见 明天八点 吧": "wrong",
+"明天八点 吧 我们 见": "wrong",
+"明天八点 吧 见 我们": "wrong",
+"明天八点 我们 吧 见": "wrong",
+"明天八点 见 吧 我们": "spoken",
+"明天八点 见 我们 吧": "wrong",
+"见 吧 我们 明天八点": "wrong",
+"见 吧 明天八点 我们": "wrong",
+"见 我们 吧 明天八点": "wrong",
+"见 我们 明天八点 吧": "wrong",
+"见 明天八点 吧 我们": "wrong",
+"见 明天八点 我们 吧": "wrong"
+},
+"listed": {
+"我们 明天八点 见 吧": "neutral",
+"明天八点 我们 见 吧": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我们 都 是 中国人 | We are all Chinese.": {
+"judged": {
+"中国人 我们 都 是": "wrong",
+"中国人 是 都 我们": "wrong",
+"中国人 都 是 我们": "wrong",
+"我们 中国人 是 都": "wrong",
+"我们 中国人 都 是": "wrong",
+"我们 是 中国人 都": "wrong",
+"我们 是 都 中国人": "wrong",
+"我们 都 中国人 是": "wrong",
+"是 中国人 我们 都": "wrong",
+"是 中国人 都 我们": "wrong",
+"是 我们 都 中国人": "wrong",
+"是 都 中国人 我们": "wrong",
+"是 都 我们 中国人": "wrong",
+"都 中国人 我们 是": "wrong",
+"都 中国人 是 我们": "wrong",
+"都 我们 中国人 是": "wrong",
+"都 我们 是 中国人": "wrong",
+"都 是 中国人 我们": "spoken",
+"都 是 我们 中国人": "wrong"
+},
+"listed": {
+"我们 都 是 中国人": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我们学校 有 两千个 学生 | Our school has two thousand students.": {
+"judged": {
+"两千个 学生 我们学校 有": "wrong",
+"两千个 学生 有 我们学校": "wrong",
+"两千个 我们学校 学生 有": "wrong",
+"两千个 我们学校 有 学生": "wrong",
+"两千个 有 学生 我们学校": "wrong",
+"两千个 有 我们学校 学生": "wrong",
+"学生 两千个 我们学校 有": "wrong",
+"学生 两千个 有 我们学校": "wrong",
+"学生 我们学校 两千个 有": "wrong",
+"学生 我们学校 有 两千个": "spoken",
+"学生 有 两千个 我们学校": "spoken",
+"学生 有 我们学校 两千个": "wrong",
+"我们学校 两千个 学生 有": "wrong",
+"我们学校 两千个 有 学生": "wrong",
+"我们学校 学生 两千个 有": "wrong",
+"我们学校 学生 有 两千个": "spoken",
+"我们学校 有 学生 两千个": "wrong",
+"有 两千个 学生 我们学校": "spoken",
+"有 两千个 我们学校 学生": "wrong",
+"有 学生 两千个 我们学校": "wrong",
+"有 学生 我们学校 两千个": "wrong",
+"有 我们学校 两千个 学生": "wrong",
+"有 我们学校 学生 两千个": "wrong"
+},
+"listed": {
+"我们学校 有 两千个 学生": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我们家的 电视 是新的 | Our TV is new.": {
+"judged": {
+"我们家的 是新的 电视": "spoken",
+"是新的 电视 我们家的": "wrong",
+"电视 我们家的 是新的": "spoken",
+"电视 是新的 我们家的": "spoken"
+},
+"listed": {
+"我们家的 电视 是新的": "neutral",
+"是新的 我们家的 电视": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我们的 时间 不多了 | We don't have much time left.": {
+"judged": {
+"不多了 时间 我们的": "wrong",
+"我们的 不多了 时间": "wrong",
+"时间 不多了 我们的": "spoken",
+"时间 我们的 不多了": "spoken"
+},
+"listed": {
+"不多了 我们的 时间": "spoken",
+"我们的 时间 不多了": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我儿子 是 小学生 | My son is a primary school pupil.": {
+"judged": {
+"小学生 我儿子 是": "wrong",
+"小学生 是 我儿子": "wrong",
+"我儿子 小学生 是": "wrong",
+"是 我儿子 小学生": "wrong"
+},
+"listed": {
+"我儿子 是 小学生": "neutral",
+"是 小学生 我儿子": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我和妹妹 都 喜欢 猫 | My younger sister and I both like cats.": {
+"judged": {
+"喜欢 我和妹妹 都 猫": "wrong",
+"喜欢 猫 我和妹妹 都": "wrong",
+"喜欢 猫 都 我和妹妹": "wrong",
+"喜欢 都 我和妹妹 猫": "wrong",
+"喜欢 都 猫 我和妹妹": "wrong",
+"我和妹妹 喜欢 猫 都": "wrong",
+"我和妹妹 喜欢 都 猫": "wrong",
+"我和妹妹 猫 喜欢 都": "wrong",
+"我和妹妹 猫 都 喜欢": "wrong",
+"我和妹妹 都 猫 喜欢": "wrong",
+"猫 喜欢 我和妹妹 都": "wrong",
+"猫 喜欢 都 我和妹妹": "wrong",
+"猫 我和妹妹 喜欢 都": "wrong",
+"猫 都 喜欢 我和妹妹": "wrong",
+"猫 都 我和妹妹 喜欢": "wrong",
+"都 喜欢 我和妹妹 猫": "wrong",
+"都 喜欢 猫 我和妹妹": "spoken",
+"都 我和妹妹 喜欢 猫": "wrong",
+"都 我和妹妹 猫 喜欢": "wrong",
+"都 猫 喜欢 我和妹妹": "wrong",
+"都 猫 我和妹妹 喜欢": "wrong"
+},
+"listed": {
+"我和妹妹 都 喜欢 猫": "neutral",
+"猫 我和妹妹 都 喜欢": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我和弟弟 都 喜欢 狗 | My younger brother and I both like dogs.": {
+"judged": {
+"喜欢 我和弟弟 都 狗": "wrong",
+"喜欢 狗 我和弟弟 都": "wrong",
+"喜欢 狗 都 我和弟弟": "wrong",
+"喜欢 都 我和弟弟 狗": "wrong",
+"喜欢 都 狗 我和弟弟": "wrong",
+"我和弟弟 喜欢 狗 都": "wrong",
+"我和弟弟 喜欢 都 狗": "wrong",
+"我和弟弟 狗 喜欢 都": "wrong",
+"我和弟弟 狗 都 喜欢": "wrong",
+"我和弟弟 都 狗 喜欢": "wrong",
+"狗 喜欢 我和弟弟 都": "wrong",
+"狗 喜欢 都 我和弟弟": "wrong",
+"狗 我和弟弟 喜欢 都": "wrong",
+"狗 都 喜欢 我和弟弟": "wrong",
+"狗 都 我和弟弟 喜欢": "wrong",
+"都 喜欢 我和弟弟 狗": "wrong",
+"都 喜欢 狗 我和弟弟": "spoken",
+"都 我和弟弟 喜欢 狗": "wrong",
+"都 我和弟弟 狗 喜欢": "wrong",
+"都 狗 喜欢 我和弟弟": "wrong",
+"都 狗 我和弟弟 喜欢": "wrong"
+},
+"listed": {
+"我和弟弟 都 喜欢 狗": "neutral",
+"狗 我和弟弟 都 喜欢": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我哥哥 是 大学老师 | My older brother is a university teacher.": {
+"judged": {
+"大学老师 我哥哥 是": "wrong",
+"大学老师 是 我哥哥": "wrong",
+"我哥哥 大学老师 是": "wrong",
+"是 我哥哥 大学老师": "wrong"
+},
+"listed": {
+"我哥哥 是 大学老师": "neutral",
+"是 大学老师 我哥哥": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我女儿 在大学 读书 | My daughter studies at university.": {
+"judged": {
+"在大学 我女儿 读书": "wrong",
+"我女儿 读书 在大学": "wrong",
+"读书 在大学 我女儿": "wrong",
+"读书 我女儿 在大学": "wrong"
+},
+"listed": {
+"在大学 读书 我女儿": "spoken",
+"我女儿 在大学 读书": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我妈妈 也 喜欢 喝茶 | My mom likes drinking tea too.": {
+"judged": {
+"也 喜欢 喝茶 我妈妈": "spoken",
+"也 喜欢 我妈妈 喝茶": "wrong",
+"也 喝茶 喜欢 我妈妈": "wrong",
+"也 喝茶 我妈妈 喜欢": "wrong",
+"也 我妈妈 喜欢 喝茶": "wrong",
+"也 我妈妈 喝茶 喜欢": "wrong",
+"喜欢 也 喝茶 我妈妈": "wrong",
+"喜欢 也 我妈妈 喝茶": "wrong",
+"喜欢 喝茶 也 我妈妈": "wrong",
+"喜欢 喝茶 我妈妈 也": "wrong",
+"喜欢 我妈妈 也 喝茶": "wrong",
+"喜欢 我妈妈 喝茶 也": "wrong",
+"喝茶 也 喜欢 我妈妈": "wrong",
+"喝茶 也 我妈妈 喜欢": "wrong",
+"喝茶 喜欢 也 我妈妈": "wrong",
+"喝茶 喜欢 我妈妈 也": "wrong",
+"喝茶 我妈妈 喜欢 也": "wrong",
+"我妈妈 也 喝茶 喜欢": "wrong",
+"我妈妈 喜欢 也 喝茶": "wrong",
+"我妈妈 喜欢 喝茶 也": "wrong",
+"我妈妈 喝茶 也 喜欢": "spoken",
+"我妈妈 喝茶 喜欢 也": "wrong"
+},
+"listed": {
+"喝茶 我妈妈 也 喜欢": "spoken",
+"我妈妈 也 喜欢 喝茶": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我妈妈 在医院 工作 | My mom works at a hospital.": {
+"judged": {
+"在医院 工作 我妈妈": "spoken",
+"在医院 我妈妈 工作": "wrong",
+"工作 在医院 我妈妈": "wrong",
+"工作 我妈妈 在医院": "spoken",
+"我妈妈 工作 在医院": "spoken"
+},
+"listed": {
+"我妈妈 在医院 工作": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我妈妈 开车 去上班 | My mom drives to work.": {
+"judged": {
+"去上班 开车 我妈妈": "wrong",
+"开车 我妈妈 去上班": "wrong",
+"我妈妈 去上班 开车": "wrong"
+},
+"listed": {
+"去上班 我妈妈 开车": "spoken",
+"开车 去上班 我妈妈": "spoken",
+"我妈妈 开车 去上班": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我妈妈 想 去 医院 | My mother wants to go to the hospital.": {
+"judged": {
+"医院 去 想 我妈妈": "wrong",
+"医院 去 我妈妈 想": "wrong",
+"医院 想 去 我妈妈": "wrong",
+"医院 想 我妈妈 去": "wrong",
+"医院 我妈妈 去 想": "wrong",
+"医院 我妈妈 想 去": "spoken",
+"去 医院 想 我妈妈": "wrong",
+"去 医院 我妈妈 想": "wrong",
+"去 想 医院 我妈妈": "wrong",
+"去 想 我妈妈 医院": "wrong",
+"去 我妈妈 想 医院": "wrong",
+"想 医院 去 我妈妈": "wrong",
+"想 医院 我妈妈 去": "wrong",
+"想 去 我妈妈 医院": "wrong",
+"想 我妈妈 医院 去": "wrong",
+"想 我妈妈 去 医院": "wrong",
+"我妈妈 医院 去 想": "wrong",
+"我妈妈 医院 想 去": "wrong",
+"我妈妈 去 医院 想": "wrong",
+"我妈妈 去 想 医院": "wrong",
+"我妈妈 想 医院 去": "wrong"
+},
+"listed": {
+"想 去 医院 我妈妈": "spoken",
+"我妈妈 想 去 医院": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我妹妹 今年 七岁了 | My younger sister is seven this year.": {
+"judged": {
+"七岁了 今年 我妹妹": "wrong",
+"七岁了 我妹妹 今年": "spoken"
+},
+"listed": {
+"今年 七岁了 我妹妹": "spoken",
+"今年 我妹妹 七岁了": "neutral",
+"我妹妹 七岁了 今年": "spoken",
+"我妹妹 今年 七岁了": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我妹妹 会 做饭 | My younger sister can cook.": {
+"judged": {
+"会 做饭 我妹妹": "spoken",
+"会 我妹妹 做饭": "wrong",
+"做饭 会 我妹妹": "wrong",
+"我妹妹 做饭 会": "wrong"
+},
+"listed": {
+"做饭 我妹妹 会": "spoken",
+"我妹妹 会 做饭": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我妹妹 明年 上小学 | My younger sister starts primary school next year.": {
+"judged": {
+"上小学 我妹妹 明年": "spoken",
+"上小学 明年 我妹妹": "wrong",
+"明年 上小学 我妹妹": "spoken"
+},
+"listed": {
+"我妹妹 上小学 明年": "spoken",
+"我妹妹 明年 上小学": "neutral",
+"明年 我妹妹 上小学": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我家 有 两只狗 | My family has two dogs.": {
+"judged": {
+"两只狗 我家 有": "wrong",
+"两只狗 有 我家": "wrong",
+"我家 两只狗 有": "wrong",
+"有 两只狗 我家": "spoken",
+"有 我家 两只狗": "wrong"
+},
+"listed": {
+"我家 有 两只狗": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我家 有 两只猫 | We have two cats at home.": {
+"judged": {
+"两只猫 我家 有": "wrong",
+"两只猫 有 我家": "wrong",
+"我家 两只猫 有": "wrong",
+"有 我家 两只猫": "wrong"
+},
+"listed": {
+"我家 有 两只猫": "neutral",
+"有 两只猫 我家": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我家 有 两只猫 它们 都 很漂亮 | We have two cats at home, and they're both beautiful.": {
+"judged": {
+"两只猫 我家 它们 有 都 很漂亮": "wrong",
+"两只猫 我家 它们 都 很漂亮 有": "wrong",
+"两只猫 我家 它们 都 有 很漂亮": "wrong",
+"两只猫 我家 有 它们 都 很漂亮": "wrong",
+"两只猫 我家 有 都 很漂亮 它们": "wrong",
+"两只猫 有 我家 它们 都 很漂亮": "wrong",
+"两只猫 有 我家 都 很漂亮 它们": "wrong",
+"它们 两只猫 我家 有 都 很漂亮": "wrong",
+"它们 我家 有 两只猫 都 很漂亮": "wrong",
+"它们 有 两只猫 我家 都 很漂亮": "wrong",
+"它们 有 两只猫 都 很漂亮 我家": "wrong",
+"它们 都 很漂亮 我家 有 两只猫": "wrong",
+"它们 都 很漂亮 有 两只猫 我家": "wrong",
+"很漂亮 两只猫 我家 它们 都 有": "wrong",
+"很漂亮 我家 有 两只猫 它们 都": "wrong",
+"很漂亮 我家 有 两只猫 都 它们": "wrong",
+"很漂亮 有 两只猫 它们 都 我家": "wrong",
+"很漂亮 有 两只猫 我家 它们 都": "wrong",
+"很漂亮 有 两只猫 都 我家 它们": "wrong",
+"我家 两只猫 它们 有 都 很漂亮": "wrong",
+"我家 两只猫 它们 都 很漂亮 有": "wrong",
+"我家 两只猫 它们 都 有 很漂亮": "wrong",
+"我家 两只猫 有 它们 都 很漂亮": "wrong",
+"我家 两只猫 有 都 很漂亮 它们": "wrong",
+"我家 两只猫 都 很漂亮 它们 有": "wrong",
+"我家 两只猫 都 很漂亮 有 它们": "wrong",
+"我家 两只猫 都 有 很漂亮 它们": "wrong",
+"我家 它们 两只猫 有 都 很漂亮": "wrong",
+"我家 它们 两只猫 都 很漂亮 有": "wrong",
+"我家 它们 有 两只猫 都 很漂亮": "wrong",
+"我家 很漂亮 两只猫 它们 都 有": "wrong",
+"我家 很漂亮 两只猫 都 有 它们": "wrong",
+"我家 很漂亮 有 两只猫 它们 都": "wrong",
+"我家 很漂亮 有 两只猫 都 它们": "wrong",
+"我家 有 两只猫 它们 很漂亮 都": "wrong",
+"我家 有 两只猫 很漂亮 它们 都": "wrong",
+"我家 有 两只猫 很漂亮 都 它们": "wrong",
+"我家 有 两只猫 都 它们 很漂亮": "wrong",
+"我家 有 两只猫 都 很漂亮 它们": "spoken",
+"我家 有 它们 两只猫 都 很漂亮": "wrong",
+"我家 有 它们 都 两只猫 很漂亮": "wrong",
+"我家 有 它们 都 很漂亮 两只猫": "wrong",
+"我家 有 很漂亮 两只猫 它们 都": "wrong",
+"我家 有 很漂亮 两只猫 都 它们": "wrong",
+"我家 有 很漂亮 它们 都 两只猫": "wrong",
+"我家 有 很漂亮 都 两只猫 它们": "wrong",
+"我家 有 都 两只猫 它们 很漂亮": "wrong",
+"我家 有 都 两只猫 很漂亮 它们": "wrong",
+"我家 有 都 它们 两只猫 很漂亮": "wrong",
+"我家 有 都 很漂亮 两只猫 它们": "wrong",
+"我家 有 都 很漂亮 它们 两只猫": "wrong",
+"我家 都 两只猫 它们 有 很漂亮": "wrong",
+"我家 都 两只猫 有 很漂亮 它们": "wrong",
+"我家 都 有 两只猫 它们 很漂亮": "wrong",
+"我家 都 有 两只猫 很漂亮 它们": "wrong",
+"有 两只猫 它们 我家 都 很漂亮": "wrong",
+"有 两只猫 它们 都 很漂亮 我家": "wrong",
+"有 两只猫 它们 都 我家 很漂亮": "wrong",
+"有 两只猫 很漂亮 它们 都 我家": "wrong",
+"有 两只猫 很漂亮 我家 它们 都": "wrong",
+"有 两只猫 我家 它们 很漂亮 都": "wrong",
+"有 两只猫 我家 它们 都 很漂亮": "spoken",
+"有 两只猫 我家 很漂亮 它们 都": "wrong",
+"有 两只猫 我家 很漂亮 都 它们": "wrong",
+"有 两只猫 我家 都 它们 很漂亮": "wrong",
+"有 两只猫 我家 都 很漂亮 它们": "wrong",
+"有 两只猫 都 它们 我家 很漂亮": "wrong",
+"有 两只猫 都 很漂亮 它们 我家": "wrong",
+"有 两只猫 都 很漂亮 我家 它们": "wrong",
+"有 两只猫 都 我家 它们 很漂亮": "wrong",
+"有 两只猫 都 我家 很漂亮 它们": "wrong",
+"有 它们 两只猫 我家 都 很漂亮": "wrong",
+"有 它们 我家 两只猫 都 很漂亮": "wrong",
+"有 很漂亮 两只猫 我家 它们 都": "wrong",
+"有 很漂亮 我家 它们 都 两只猫": "wrong",
+"有 我家 两只猫 它们 都 很漂亮": "wrong",
+"有 我家 两只猫 都 很漂亮 它们": "wrong",
+"有 我家 它们 两只猫 都 很漂亮": "wrong",
+"有 我家 它们 都 两只猫 很漂亮": "wrong",
+"有 我家 它们 都 很漂亮 两只猫": "wrong",
+"有 都 两只猫 我家 它们 很漂亮": "wrong",
+"有 都 我家 它们 两只猫 很漂亮": "wrong",
+"都 两只猫 我家 它们 有 很漂亮": "wrong",
+"都 很漂亮 它们 我家 有 两只猫": "wrong",
+"都 我家 有 两只猫 它们 很漂亮": "wrong",
+"都 我家 有 两只猫 很漂亮 它们": "wrong",
+"都 有 两只猫 它们 我家 很漂亮": "wrong",
+"都 有 两只猫 我家 它们 很漂亮": "wrong",
+"都 有 两只猫 我家 很漂亮 它们": "wrong"
+},
+"listed": {
+"我家 有 两只猫 它们 都 很漂亮": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我家 有 四口人 | There are four people in my family.": {
+"judged": {
+"四口人 我家 有": "wrong",
+"四口人 有 我家": "wrong",
+"我家 四口人 有": "wrong",
+"有 四口人 我家": "spoken",
+"有 我家 四口人": "wrong"
+},
+"listed": {
+"我家 有 四口人": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我弟弟 今年 上小学 | My younger brother starts primary school this year.": {
+"judged": {
+"上小学 今年 我弟弟": "wrong",
+"上小学 我弟弟 今年": "wrong"
+},
+"listed": {
+"今年 上小学 我弟弟": "spoken",
+"今年 我弟弟 上小学": "neutral",
+"我弟弟 上小学 今年": "spoken",
+"我弟弟 今年 上小学": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我爸爸 会 开车 | My dad can drive.": {
+"judged": {
+"会 开车 我爸爸": "spoken",
+"会 我爸爸 开车": "wrong",
+"开车 会 我爸爸": "spoken",
+"我爸爸 开车 会": "spoken"
+},
+"listed": {
+"开车 我爸爸 会": "spoken",
+"我爸爸 会 开车": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我爸爸 在医院 工作 | My dad works at a hospital.": {
+"judged": {
+"在医院 我爸爸 工作": "wrong",
+"工作 在医院 我爸爸": "wrong",
+"工作 我爸爸 在医院": "wrong",
+"我爸爸 工作 在医院": "wrong"
+},
+"listed": {
+"在医院 工作 我爸爸": "spoken",
+"我爸爸 在医院 工作": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我爸爸 早上八点 上班 | My dad starts work at eight in the morning.": {
+"judged": {
+"上班 我爸爸 早上八点": "wrong",
+"上班 早上八点 我爸爸": "wrong"
+},
+"listed": {
+"我爸爸 上班 早上八点": "spoken",
+"我爸爸 早上八点 上班": "neutral",
+"早上八点 上班 我爸爸": "spoken",
+"早上八点 我爸爸 上班": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我爸爸 是 医生 | My dad is a doctor.": {
+"judged": {
+"医生 我爸爸 是": "wrong",
+"医生 是 我爸爸": "wrong",
+"我爸爸 医生 是": "wrong",
+"是 医生 我爸爸": "spoken",
+"是 我爸爸 医生": "wrong"
+},
+"listed": {
+"我爸爸 是 医生": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我的 房间号 是 三零八 | My room number is 308.": {
+"judged": {
+"三零八 我的 房间号 是": "wrong",
+"三零八 我的 是 房间号": "wrong",
+"三零八 房间号 我的 是": "wrong",
+"三零八 房间号 是 我的": "wrong",
+"三零八 是 我的 房间号": "spoken",
+"三零八 是 房间号 我的": "wrong",
+"我的 三零八 房间号 是": "wrong",
+"我的 三零八 是 房间号": "wrong",
+"我的 房间号 三零八 是": "wrong",
+"我的 是 三零八 房间号": "wrong",
+"我的 是 房间号 三零八": "wrong",
+"房间号 三零八 我的 是": "wrong",
+"房间号 三零八 是 我的": "wrong",
+"房间号 我的 三零八 是": "wrong",
+"房间号 我的 是 三零八": "spoken",
+"房间号 是 三零八 我的": "spoken",
+"房间号 是 我的 三零八": "wrong",
+"是 三零八 我的 房间号": "spoken",
+"是 三零八 房间号 我的": "wrong",
+"是 我的 三零八 房间号": "wrong",
+"是 我的 房间号 三零八": "wrong",
+"是 房间号 三零八 我的": "wrong",
+"是 房间号 我的 三零八": "wrong"
+},
+"listed": {
+"我的 房间号 是 三零八": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我的 手机 是新的 | My mobile phone is new.": {
+"judged": {
+"我的 是新的 手机": "wrong",
+"手机 我的 是新的": "wrong",
+"手机 是新的 我的": "wrong",
+"是新的 手机 我的": "wrong"
+},
+"listed": {
+"我的 手机 是新的": "neutral",
+"是新的 我的 手机": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"我的手机 在 桌子上 | My phone is on the table.": {
+"judged": {
+"在 我的手机 桌子上": "wrong",
+"我的手机 桌子上 在": "wrong",
+"桌子上 在 我的手机": "wrong",
+"桌子上 我的手机 在": "wrong"
+},
+"listed": {
+"在 桌子上 我的手机": "spoken",
+"我的手机 在 桌子上": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我的手机 在 电脑边上 | My phone is next to the computer.": {
+"judged": {
+"在 我的手机 电脑边上": "wrong",
+"我的手机 电脑边上 在": "wrong",
+"电脑边上 在 我的手机": "wrong",
+"电脑边上 我的手机 在": "wrong"
+},
+"listed": {
+"在 电脑边上 我的手机": "spoken",
+"我的手机 在 电脑边上": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我的猫 在椅子上 睡觉 | My cat is sleeping on the chair.": {
+"judged": {
+"在椅子上 我的猫 睡觉": "wrong",
+"在椅子上 睡觉 我的猫": "spoken",
+"我的猫 睡觉 在椅子上": "wrong",
+"睡觉 在椅子上 我的猫": "wrong",
+"睡觉 我的猫 在椅子上": "wrong"
+},
+"listed": {
+"我的猫 在椅子上 睡觉": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"我的电脑 在 桌子上 | My computer is on the table.": {
+"judged": {
+"在 我的电脑 桌子上": "wrong",
+"我的电脑 桌子上 在": "wrong",
+"桌子上 在 我的电脑": "wrong",
+"桌子上 我的电脑 在": "wrong"
+},
+"listed": {
+"在 桌子上 我的电脑": "spoken",
+"我的电脑 在 桌子上": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"早上 我 吃了 一块面包 | I ate a piece of bread this morning.": {
+"judged": {
+"一块面包 吃了 我 早上": "wrong",
+"一块面包 我 吃了 早上": "wrong",
+"一块面包 我 早上 吃了": "wrong",
+"一块面包 早上 吃了 我": "wrong",
+"一块面包 早上 我 吃了": "wrong",
+"吃了 一块面包 我 早上": "wrong",
+"吃了 一块面包 早上 我": "wrong",
+"吃了 我 一块面包 早上": "wrong",
+"吃了 我 早上 一块面包": "wrong",
+"吃了 早上 我 一块面包": "wrong",
+"我 一块面包 吃了 早上": "wrong",
+"我 一块面包 早上 吃了": "wrong",
+"我 吃了 早上 一块面包": "wrong",
+"我 早上 一块面包 吃了": "wrong",
+"早上 一块面包 吃了 我": "wrong",
+"早上 一块面包 我 吃了": "wrong",
+"早上 吃了 一块面包 我": "wrong",
+"早上 吃了 我 一块面包": "wrong",
+"早上 我 一块面包 吃了": "wrong"
+},
+"listed": {
+"我 吃了 一块面包 早上": "spoken",
+"我 早上 吃了 一块面包": "neutral",
+"早上 我 吃了 一块面包": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"时间 不早了 我们 回家 吧 | It's getting late, let's go home.": {
+"judged": {
+"不早了 吧 我们 时间 回家": "wrong",
+"不早了 回家 吧 我们 时间": "wrong",
+"不早了 回家 吧 时间 我们": "wrong",
+"不早了 回家 时间 吧 我们": "wrong",
+"不早了 我们 回家 吧 时间": "wrong",
+"不早了 我们 回家 时间 吧": "wrong",
+"不早了 我们 时间 回家 吧": "wrong",
+"不早了 时间 回家 吧 我们": "wrong",
+"不早了 时间 我们 回家 吧": "wrong",
+"吧 不早了 回家 时间 我们": "wrong",
+"吧 不早了 我们 回家 时间": "wrong",
+"吧 回家 我们 时间 不早了": "wrong",
+"吧 我们 回家 时间 不早了": "wrong",
+"吧 我们 时间 不早了 回家": "wrong",
+"吧 我们 时间 回家 不早了": "wrong",
+"吧 时间 不早了 回家 我们": "wrong",
+"吧 时间 不早了 我们 回家": "wrong",
+"回家 不早了 吧 我们 时间": "wrong",
+"回家 不早了 我们 时间 吧": "wrong",
+"回家 不早了 时间 吧 我们": "wrong",
+"回家 吧 不早了 我们 时间": "wrong",
+"回家 吧 不早了 时间 我们": "wrong",
+"回家 吧 我们 不早了 时间": "wrong",
+"回家 吧 我们 时间 不早了": "spoken",
+"回家 吧 时间 不早了 我们": "wrong",
+"回家 吧 时间 我们 不早了": "wrong",
+"回家 我们 吧 时间 不早了": "wrong",
+"回家 我们 时间 不早了 吧": "wrong",
+"回家 我们 时间 吧 不早了": "wrong",
+"回家 时间 不早了 吧 我们": "wrong",
+"回家 时间 不早了 我们 吧": "wrong",
+"回家 时间 吧 我们 不早了": "wrong",
+"回家 时间 我们 吧 不早了": "wrong",
+"我们 不早了 吧 时间 回家": "wrong",
+"我们 不早了 回家 吧 时间": "wrong",
+"我们 不早了 时间 回家 吧": "wrong",
+"我们 吧 回家 时间 不早了": "wrong",
+"我们 吧 时间 不早了 回家": "wrong",
+"我们 吧 时间 回家 不早了": "wrong",
+"我们 回家 不早了 吧 时间": "wrong",
+"我们 回家 不早了 时间 吧": "wrong",
+"我们 回家 吧 不早了 时间": "wrong",
+"我们 回家 时间 不早了 吧": "wrong",
+"我们 回家 时间 吧 不早了": "wrong",
+"我们 时间 不早了 回家 吧": "wrong",
+"我们 时间 吧 回家 不早了": "wrong",
+"我们 时间 回家 吧 不早了": "wrong",
+"时间 不早了 吧 回家 我们": "wrong",
+"时间 不早了 吧 我们 回家": "wrong",
+"时间 不早了 回家 吧 我们": "spoken",
+"时间 不早了 回家 我们 吧": "wrong",
+"时间 不早了 我们 吧 回家": "wrong",
+"时间 吧 不早了 回家 我们": "wrong",
+"时间 吧 不早了 我们 回家": "wrong",
+"时间 吧 回家 不早了 我们": "wrong",
+"时间 吧 我们 回家 不早了": "wrong",
+"时间 回家 不早了 吧 我们": "wrong",
+"时间 回家 不早了 我们 吧": "wrong",
+"时间 回家 吧 不早了 我们": "wrong",
+"时间 回家 吧 我们 不早了": "wrong",
+"时间 回家 我们 不早了 吧": "wrong",
+"时间 我们 不早了 回家 吧": "wrong",
+"时间 我们 回家 不早了 吧": "wrong",
+"时间 我们 回家 吧 不早了": "wrong"
+},
+"listed": {
+"我们 回家 吧 时间 不早了": "neutral",
+"时间 不早了 我们 回家 吧": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"明天 会 下雨 吗 | Will it rain tomorrow?": {
+"judged": {
+"下雨 会 吗 明天": "wrong",
+"下雨 会 明天 吗": "wrong",
+"下雨 吗 会 明天": "wrong",
+"下雨 吗 明天 会": "wrong",
+"下雨 明天 会 吗": "wrong",
+"会 下雨 明天 吗": "wrong",
+"会 吗 下雨 明天": "wrong",
+"会 吗 明天 下雨": "wrong",
+"会 明天 下雨 吗": "wrong",
+"会 明天 吗 下雨": "wrong",
+"吗 下雨 会 明天": "wrong",
+"吗 会 下雨 明天": "wrong",
+"吗 明天 会 下雨": "wrong",
+"明天 下雨 会 吗": "wrong",
+"明天 下雨 吗 会": "wrong",
+"明天 会 吗 下雨": "wrong",
+"明天 吗 下雨 会": "wrong",
+"明天 吗 会 下雨": "wrong"
+},
+"listed": {
+"会 下雨 吗 明天": "spoken",
+"明天 会 下雨 吗": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"明天 你 来 我家 吧 | Come to my place tomorrow.": {
+"judged": {
+"你 吧 我家 来 明天": "wrong",
+"你 吧 明天 来 我家": "wrong",
+"你 吧 来 我家 明天": "wrong",
+"你 我家 吧 明天 来": "wrong",
+"你 我家 吧 来 明天": "wrong",
+"你 我家 明天 来 吧": "wrong",
+"你 我家 来 吧 明天": "wrong",
+"你 我家 来 明天 吧": "wrong",
+"你 明天 吧 我家 来": "wrong",
+"你 明天 吧 来 我家": "wrong",
+"你 明天 我家 吧 来": "wrong",
+"你 明天 我家 来 吧": "wrong",
+"你 明天 来 吧 我家": "wrong",
+"你 来 吧 我家 明天": "wrong",
+"你 来 吧 明天 我家": "wrong",
+"你 来 我家 明天 吧": "wrong",
+"你 来 明天 吧 我家": "wrong",
+"你 来 明天 我家 吧": "wrong",
+"吧 你 明天 来 我家": "wrong",
+"吧 你 来 我家 明天": "wrong",
+"吧 我家 来 你 明天": "wrong",
+"吧 明天 你 来 我家": "wrong",
+"吧 明天 来 我家 你": "wrong",
+"吧 来 我家 你 明天": "wrong",
+"吧 来 我家 明天 你": "wrong",
+"我家 你 明天 来 吧": "wrong",
+"我家 你 来 吧 明天": "wrong",
+"我家 你 来 明天 吧": "wrong",
+"我家 吧 你 明天 来": "wrong",
+"我家 吧 你 来 明天": "wrong",
+"我家 吧 来 你 明天": "wrong",
+"我家 明天 你 来 吧": "wrong",
+"我家 明天 来 你 吧": "wrong",
+"我家 明天 来 吧 你": "wrong",
+"我家 来 你 吧 明天": "wrong",
+"我家 来 吧 你 明天": "wrong",
+"我家 来 明天 吧 你": "wrong",
+"明天 你 吧 我家 来": "wrong",
+"明天 你 吧 来 我家": "wrong",
+"明天 你 我家 吧 来": "wrong",
+"明天 你 我家 来 吧": "wrong",
+"明天 你 来 吧 我家": "wrong",
+"明天 吧 你 来 我家": "wrong",
+"明天 吧 我家 来 你": "wrong",
+"明天 吧 来 我家 你": "wrong",
+"明天 我家 你 来 吧": "wrong",
+"明天 我家 吧 你 来": "wrong",
+"明天 我家 吧 来 你": "wrong",
+"明天 我家 来 你 吧": "wrong",
+"明天 我家 来 吧 你": "wrong",
+"明天 来 你 吧 我家": "wrong",
+"明天 来 你 我家 吧": "wrong",
+"明天 来 吧 你 我家": "wrong",
+"明天 来 吧 我家 你": "wrong",
+"明天 来 我家 你 吧": "wrong",
+"明天 来 我家 吧 你": "spoken",
+"来 你 吧 我家 明天": "wrong",
+"来 你 我家 吧 明天": "wrong",
+"来 你 明天 我家 吧": "wrong",
+"来 吧 你 我家 明天": "wrong",
+"来 吧 你 明天 我家": "wrong",
+"来 吧 我家 你 明天": "wrong",
+"来 我家 你 吧 明天": "wrong",
+"来 我家 你 明天 吧": "wrong",
+"来 我家 吧 你 明天": "spoken",
+"来 我家 吧 明天 你": "wrong",
+"来 我家 明天 你 吧": "wrong",
+"来 我家 明天 吧 你": "wrong",
+"来 明天 你 我家 吧": "wrong",
+"来 明天 吧 你 我家": "wrong",
+"来 明天 我家 吧 你": "wrong"
+},
+"listed": {
+"你 明天 来 我家 吧": "neutral",
+"你 来 我家 吧 明天": "spoken",
+"明天 你 来 我家 吧": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"明天 是 三月八日 | Tomorrow is March 8th.": {
+"judged": {
+"三月八日 明天 是": "wrong",
+"三月八日 是 明天": "wrong",
+"明天 三月八日 是": "wrong",
+"是 三月八日 明天": "spoken",
+"是 明天 三月八日": "wrong"
+},
+"listed": {
+"明天 是 三月八日": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"星期六 我们 去 看电影 | On Saturday we're going to see a movie.": {
+"judged": {
+"去 我们 星期六 看电影": "wrong",
+"去 我们 看电影 星期六": "wrong",
+"去 星期六 我们 看电影": "wrong",
+"去 星期六 看电影 我们": "wrong",
+"去 看电影 我们 星期六": "spoken",
+"去 看电影 星期六 我们": "wrong",
+"我们 去 星期六 看电影": "wrong",
+"我们 星期六 看电影 去": "spoken",
+"我们 看电影 去 星期六": "spoken",
+"我们 看电影 星期六 去": "wrong",
+"星期六 去 我们 看电影": "wrong",
+"星期六 去 看电影 我们": "spoken",
+"星期六 我们 看电影 去": "spoken",
+"星期六 看电影 去 我们": "spoken",
+"星期六 看电影 我们 去": "wrong",
+"看电影 去 我们 星期六": "spoken",
+"看电影 去 星期六 我们": "wrong",
+"看电影 我们 去 星期六": "wrong",
+"看电影 我们 星期六 去": "spoken",
+"看电影 星期六 去 我们": "wrong",
+"看电影 星期六 我们 去": "wrong"
+},
+"listed": {
+"我们 去 看电影 星期六": "spoken",
+"我们 星期六 去 看电影": "neutral",
+"星期六 我们 去 看电影": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"星期天 你 想 做 什么 | What do you want to do on Sunday?": {
+"judged": {
+"什么 你 想 做 星期天": "wrong",
+"什么 你 想 星期天 做": "wrong",
+"什么 你 星期天 想 做": "wrong",
+"什么 做 想 你 星期天": "wrong",
+"什么 想 做 你 星期天": "wrong",
+"什么 想 做 星期天 你": "wrong",
+"什么 想 星期天 做 你": "wrong",
+"什么 星期天 你 想 做": "wrong",
+"什么 星期天 想 做 你": "wrong",
+"你 什么 做 想 星期天": "wrong",
+"你 什么 想 做 星期天": "wrong",
+"你 什么 想 星期天 做": "wrong",
+"你 什么 星期天 做 想": "wrong",
+"你 什么 星期天 想 做": "wrong",
+"你 做 什么 想 星期天": "wrong",
+"你 做 什么 星期天 想": "wrong",
+"你 做 想 什么 星期天": "wrong",
+"你 做 想 星期天 什么": "wrong",
+"你 做 星期天 想 什么": "wrong",
+"你 想 什么 做 星期天": "wrong",
+"你 想 什么 星期天 做": "wrong",
+"你 想 做 星期天 什么": "wrong",
+"你 想 星期天 什么 做": "wrong",
+"你 星期天 什么 做 想": "wrong",
+"你 星期天 什么 想 做": "wrong",
+"你 星期天 做 什么 想": "wrong",
+"你 星期天 做 想 什么": "wrong",
+"你 星期天 想 什么 做": "wrong",
+"做 什么 你 想 星期天": "wrong",
+"做 什么 你 星期天 想": "wrong",
+"做 什么 想 你 星期天": "wrong",
+"做 你 想 什么 星期天": "wrong",
+"做 你 想 星期天 什么": "wrong",
+"做 你 星期天 想 什么": "wrong",
+"做 想 什么 你 星期天": "wrong",
+"做 想 你 什么 星期天": "wrong",
+"做 想 星期天 什么 你": "wrong",
+"做 想 星期天 你 什么": "wrong",
+"做 星期天 你 想 什么": "wrong",
+"做 星期天 想 什么 你": "wrong",
+"做 星期天 想 你 什么": "wrong",
+"想 什么 你 做 星期天": "wrong",
+"想 什么 你 星期天 做": "wrong",
+"想 什么 做 你 星期天": "wrong",
+"想 你 什么 做 星期天": "wrong",
+"想 你 做 什么 星期天": "wrong",
+"想 你 星期天 做 什么": "wrong",
+"想 做 什么 你 星期天": "spoken",
+"想 做 什么 星期天 你": "wrong",
+"想 做 你 什么 星期天": "wrong",
+"想 做 你 星期天 什么": "wrong",
+"想 做 星期天 什么 你": "wrong",
+"想 做 星期天 你 什么": "wrong",
+"想 星期天 什么 你 做": "wrong",
+"想 星期天 你 做 什么": "wrong",
+"想 星期天 做 什么 你": "wrong",
+"想 星期天 做 你 什么": "wrong",
+"星期天 什么 你 想 做": "wrong",
+"星期天 什么 做 想 你": "wrong",
+"星期天 什么 想 做 你": "wrong",
+"星期天 你 什么 做 想": "wrong",
+"星期天 你 什么 想 做": "wrong",
+"星期天 你 做 什么 想": "wrong",
+"星期天 你 做 想 什么": "wrong",
+"星期天 你 想 什么 做": "wrong",
+"星期天 做 什么 你 想": "wrong",
+"星期天 做 什么 想 你": "wrong",
+"星期天 做 你 想 什么": "wrong",
+"星期天 做 想 什么 你": "wrong",
+"星期天 做 想 你 什么": "wrong",
+"星期天 想 什么 你 做": "wrong",
+"星期天 想 什么 做 你": "wrong",
+"星期天 想 你 什么 做": "wrong",
+"星期天 想 你 做 什么": "wrong",
+"星期天 想 做 你 什么": "wrong"
+},
+"listed": {
+"你 想 做 什么 星期天": "spoken",
+"你 想 星期天 做 什么": "spoken",
+"你 星期天 想 做 什么": "neutral",
+"星期天 你 想 做 什么": "neutral",
+"星期天 想 做 什么 你": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"星期天 我 不想 起床 | On Sundays I don't want to get up.": {
+"judged": {
+"不想 我 星期天 起床": "wrong",
+"不想 我 起床 星期天": "wrong",
+"不想 星期天 我 起床": "wrong",
+"不想 起床 我 星期天": "wrong",
+"不想 起床 星期天 我": "wrong",
+"我 不想 星期天 起床": "wrong",
+"我 星期天 起床 不想": "wrong",
+"我 起床 不想 星期天": "wrong",
+"我 起床 星期天 不想": "wrong",
+"星期天 不想 我 起床": "wrong",
+"星期天 不想 起床 我": "wrong",
+"星期天 我 起床 不想": "wrong",
+"星期天 起床 不想 我": "wrong",
+"星期天 起床 我 不想": "wrong",
+"起床 不想 我 星期天": "wrong",
+"起床 我 不想 星期天": "wrong",
+"起床 我 星期天 不想": "wrong",
+"起床 星期天 不想 我": "wrong",
+"起床 星期天 我 不想": "wrong"
+},
+"listed": {
+"我 不想 起床 星期天": "spoken",
+"我 星期天 不想 起床": "neutral",
+"星期天 我 不想 起床": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"星期天 我 在家 休息 | On Sundays I rest at home.": {
+"judged": {
+"休息 在家 我 星期天": "wrong",
+"休息 在家 星期天 我": "wrong",
+"休息 我 在家 星期天": "wrong",
+"休息 我 星期天 在家": "wrong",
+"休息 星期天 在家 我": "wrong",
+"休息 星期天 我 在家": "wrong",
+"在家 休息 我 星期天": "spoken",
+"在家 休息 星期天 我": "wrong",
+"在家 我 休息 星期天": "wrong",
+"在家 我 星期天 休息": "wrong",
+"在家 星期天 休息 我": "wrong",
+"在家 星期天 我 休息": "wrong",
+"我 休息 在家 星期天": "wrong",
+"我 休息 星期天 在家": "wrong",
+"我 在家 星期天 休息": "wrong",
+"我 星期天 休息 在家": "wrong",
+"星期天 休息 在家 我": "wrong",
+"星期天 休息 我 在家": "wrong",
+"星期天 在家 休息 我": "spoken",
+"星期天 在家 我 休息": "wrong",
+"星期天 我 休息 在家": "wrong"
+},
+"listed": {
+"我 在家 休息 星期天": "spoken",
+"我 星期天 在家 休息": "neutral",
+"星期天 我 在家 休息": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"星期日 学校 没有 课 | There are no classes at school on Sunday.": {
+"judged": {
+"学校 星期日 课 没有": "wrong",
+"学校 没有 星期日 课": "wrong",
+"学校 课 星期日 没有": "wrong",
+"学校 课 没有 星期日": "wrong",
+"星期日 学校 课 没有": "wrong",
+"星期日 没有 学校 课": "wrong",
+"星期日 课 学校 没有": "wrong",
+"星期日 课 没有 学校": "wrong",
+"没有 学校 星期日 课": "wrong",
+"没有 学校 课 星期日": "wrong",
+"没有 星期日 学校 课": "wrong",
+"没有 星期日 课 学校": "wrong",
+"没有 课 学校 星期日": "spoken",
+"没有 课 星期日 学校": "spoken",
+"课 学校 星期日 没有": "wrong",
+"课 学校 没有 星期日": "wrong",
+"课 星期日 学校 没有": "wrong",
+"课 星期日 没有 学校": "wrong",
+"课 没有 学校 星期日": "wrong",
+"课 没有 星期日 学校": "wrong"
+},
+"listed": {
+"学校 星期日 没有 课": "neutral",
+"学校 没有 课 星期日": "spoken",
+"星期日 学校 没有 课": "neutral",
+"星期日 没有 课 学校": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"昨天 我 没有 去 学校 | I didn't go to school yesterday.": {
+"judged": {
+"去 学校 我 昨天 没有": "wrong",
+"去 学校 我 没有 昨天": "wrong",
+"去 学校 昨天 我 没有": "wrong",
+"去 学校 没有 我 昨天": "wrong",
+"去 我 学校 没有 昨天": "wrong",
+"去 我 昨天 学校 没有": "wrong",
+"去 我 昨天 没有 学校": "wrong",
+"去 我 没有 学校 昨天": "wrong",
+"去 我 没有 昨天 学校": "wrong",
+"去 昨天 学校 我 没有": "wrong",
+"去 昨天 学校 没有 我": "wrong",
+"去 昨天 我 学校 没有": "wrong",
+"去 昨天 我 没有 学校": "wrong",
+"去 昨天 没有 学校 我": "wrong",
+"去 昨天 没有 我 学校": "wrong",
+"去 没有 学校 我 昨天": "wrong",
+"去 没有 我 学校 昨天": "wrong",
+"去 没有 昨天 学校 我": "wrong",
+"学校 去 我 昨天 没有": "wrong",
+"学校 去 我 没有 昨天": "wrong",
+"学校 去 昨天 我 没有": "wrong",
+"学校 去 昨天 没有 我": "wrong",
+"学校 去 没有 我 昨天": "wrong",
+"学校 我 去 昨天 没有": "wrong",
+"学校 我 去 没有 昨天": "wrong",
+"学校 我 昨天 去 没有": "wrong",
+"学校 我 没有 去 昨天": "wrong",
+"学校 我 没有 昨天 去": "wrong",
+"学校 昨天 去 我 没有": "wrong",
+"学校 昨天 去 没有 我": "wrong",
+"学校 昨天 我 去 没有": "wrong",
+"学校 昨天 我 没有 去": "spoken",
+"学校 昨天 没有 去 我": "wrong",
+"学校 昨天 没有 我 去": "wrong",
+"学校 没有 去 我 昨天": "wrong",
+"学校 没有 去 昨天 我": "wrong",
+"学校 没有 我 昨天 去": "wrong",
+"学校 没有 昨天 我 去": "wrong",
+"我 去 学校 昨天 没有": "wrong",
+"我 去 学校 没有 昨天": "wrong",
+"我 去 昨天 学校 没有": "wrong",
+"我 去 昨天 没有 学校": "wrong",
+"我 去 没有 学校 昨天": "wrong",
+"我 去 没有 昨天 学校": "wrong",
+"我 学校 去 没有 昨天": "wrong",
+"我 学校 昨天 没有 去": "wrong",
+"我 学校 没有 去 昨天": "wrong",
+"我 学校 没有 昨天 去": "wrong",
+"我 昨天 去 学校 没有": "wrong",
+"我 昨天 去 没有 学校": "wrong",
+"我 昨天 学校 去 没有": "wrong",
+"我 昨天 学校 没有 去": "spoken",
+"我 昨天 没有 学校 去": "wrong",
+"我 没有 去 昨天 学校": "wrong",
+"我 没有 学校 去 昨天": "wrong",
+"我 没有 学校 昨天 去": "wrong",
+"我 没有 昨天 去 学校": "wrong",
+"我 没有 昨天 学校 去": "wrong",
+"昨天 去 学校 我 没有": "wrong",
+"昨天 去 学校 没有 我": "wrong",
+"昨天 去 我 学校 没有": "wrong",
+"昨天 去 我 没有 学校": "wrong",
+"昨天 去 没有 学校 我": "wrong",
+"昨天 去 没有 我 学校": "wrong",
+"昨天 学校 去 我 没有": "wrong",
+"昨天 学校 去 没有 我": "wrong",
+"昨天 学校 我 去 没有": "wrong",
+"昨天 学校 没有 去 我": "wrong",
+"昨天 学校 没有 我 去": "wrong",
+"昨天 我 去 学校 没有": "wrong",
+"昨天 我 去 没有 学校": "wrong",
+"昨天 我 学校 去 没有": "wrong",
+"昨天 我 学校 没有 去": "spoken",
+"昨天 我 没有 学校 去": "wrong",
+"昨天 没有 去 学校 我": "spoken",
+"昨天 没有 去 我 学校": "wrong",
+"昨天 没有 学校 去 我": "wrong",
+"昨天 没有 学校 我 去": "wrong",
+"昨天 没有 我 去 学校": "wrong",
+"昨天 没有 我 学校 去": "wrong",
+"没有 去 学校 我 昨天": "spoken",
+"没有 去 学校 昨天 我": "wrong",
+"没有 去 我 学校 昨天": "wrong",
+"没有 去 我 昨天 学校": "wrong",
+"没有 去 昨天 学校 我": "wrong",
+"没有 去 昨天 我 学校": "wrong",
+"没有 学校 去 我 昨天": "wrong",
+"没有 学校 我 去 昨天": "wrong",
+"没有 学校 我 昨天 去": "wrong",
+"没有 学校 昨天 我 去": "wrong",
+"没有 我 去 学校 昨天": "wrong",
+"没有 我 学校 去 昨天": "wrong",
+"没有 我 学校 昨天 去": "wrong",
+"没有 我 昨天 去 学校": "wrong",
+"没有 我 昨天 学校 去": "wrong",
+"没有 昨天 去 学校 我": "wrong",
+"没有 昨天 学校 我 去": "wrong",
+"没有 昨天 我 去 学校": "wrong",
+"没有 昨天 我 学校 去": "wrong"
+},
+"listed": {
+"学校 我 昨天 没有 去": "spoken",
+"我 昨天 没有 去 学校": "neutral",
+"我 没有 去 学校 昨天": "spoken",
+"昨天 学校 我 没有 去": "spoken",
+"昨天 我 没有 去 学校": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"晚上 我 和朋友 去 电影院 | In the evening I'm going to the cinema with a friend.": {
+"judged": {
+"去 和朋友 我 电影院 晚上": "wrong",
+"去 和朋友 晚上 我 电影院": "wrong",
+"去 我 和朋友 晚上 电影院": "wrong",
+"去 我 和朋友 电影院 晚上": "wrong",
+"去 我 晚上 和朋友 电影院": "wrong",
+"去 我 晚上 电影院 和朋友": "wrong",
+"去 晚上 和朋友 我 电影院": "wrong",
+"去 晚上 我 和朋友 电影院": "wrong",
+"去 晚上 我 电影院 和朋友": "wrong",
+"和朋友 去 我 电影院 晚上": "wrong",
+"和朋友 去 电影院 我 晚上": "wrong",
+"和朋友 去 电影院 晚上 我": "wrong",
+"和朋友 我 去 电影院 晚上": "wrong",
+"和朋友 我 晚上 去 电影院": "wrong",
+"和朋友 晚上 去 我 电影院": "wrong",
+"和朋友 晚上 去 电影院 我": "wrong",
+"和朋友 晚上 我 去 电影院": "wrong",
+"我 去 和朋友 晚上 电影院": "wrong",
+"我 去 和朋友 电影院 晚上": "wrong",
+"我 去 晚上 和朋友 电影院": "wrong",
+"我 去 晚上 电影院 和朋友": "wrong",
+"我 去 电影院 和朋友 晚上": "wrong",
+"我 去 电影院 晚上 和朋友": "wrong",
+"我 和朋友 去 晚上 电影院": "wrong",
+"我 和朋友 晚上 电影院 去": "wrong",
+"我 和朋友 电影院 去 晚上": "wrong",
+"我 和朋友 电影院 晚上 去": "wrong",
+"我 晚上 去 和朋友 电影院": "wrong",
+"我 晚上 和朋友 电影院 去": "wrong",
+"我 晚上 电影院 去 和朋友": "wrong",
+"我 晚上 电影院 和朋友 去": "wrong",
+"我 电影院 去 和朋友 晚上": "wrong",
+"我 电影院 去 晚上 和朋友": "wrong",
+"我 电影院 和朋友 去 晚上": "wrong",
+"我 电影院 和朋友 晚上 去": "wrong",
+"我 电影院 晚上 去 和朋友": "wrong",
+"我 电影院 晚上 和朋友 去": "wrong",
+"晚上 去 和朋友 我 电影院": "wrong",
+"晚上 去 我 和朋友 电影院": "wrong",
+"晚上 去 我 电影院 和朋友": "wrong",
+"晚上 去 电影院 和朋友 我": "wrong",
+"晚上 去 电影院 我 和朋友": "wrong",
+"晚上 和朋友 去 我 电影院": "wrong",
+"晚上 和朋友 去 电影院 我": "wrong",
+"晚上 和朋友 我 去 电影院": "wrong",
+"晚上 我 去 和朋友 电影院": "wrong",
+"晚上 我 和朋友 电影院 去": "wrong",
+"晚上 我 电影院 去 和朋友": "wrong",
+"晚上 我 电影院 和朋友 去": "wrong",
+"晚上 电影院 去 我 和朋友": "wrong",
+"晚上 电影院 和朋友 去 我": "wrong",
+"晚上 电影院 我 去 和朋友": "wrong",
+"晚上 电影院 我 和朋友 去": "wrong",
+"电影院 和朋友 去 我 晚上": "wrong",
+"电影院 和朋友 晚上 去 我": "wrong",
+"电影院 我 去 晚上 和朋友": "wrong",
+"电影院 我 和朋友 去 晚上": "wrong",
+"电影院 我 和朋友 晚上 去": "wrong",
+"电影院 我 晚上 去 和朋友": "wrong",
+"电影院 我 晚上 和朋友 去": "wrong",
+"电影院 晚上 去 我 和朋友": "wrong",
+"电影院 晚上 和朋友 去 我": "wrong",
+"电影院 晚上 我 去 和朋友": "wrong",
+"电影院 晚上 我 和朋友 去": "wrong"
+},
+"listed": {
+"我 和朋友 去 电影院 晚上": "spoken",
+"我 和朋友 晚上 去 电影院": "neutral",
+"我 晚上 去 电影院 和朋友": "spoken",
+"我 晚上 和朋友 去 电影院": "neutral",
+"晚上 我 去 电影院 和朋友": "spoken",
+"晚上 我 和朋友 去 电影院": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"晚上 我 喜欢 看电视 | In the evening I like watching TV.": {
+"judged": {
+"喜欢 我 晚上 看电视": "wrong",
+"喜欢 我 看电视 晚上": "wrong",
+"喜欢 晚上 我 看电视": "wrong",
+"喜欢 晚上 看电视 我": "spoken",
+"喜欢 看电视 我 晚上": "spoken",
+"喜欢 看电视 晚上 我": "wrong",
+"我 晚上 看电视 喜欢": "wrong",
+"我 看电视 喜欢 晚上": "wrong",
+"我 看电视 晚上 喜欢": "wrong",
+"晚上 喜欢 我 看电视": "wrong",
+"晚上 喜欢 看电视 我": "spoken",
+"晚上 我 看电视 喜欢": "wrong",
+"晚上 看电视 喜欢 我": "wrong",
+"晚上 看电视 我 喜欢": "spoken",
+"看电视 喜欢 我 晚上": "wrong",
+"看电视 喜欢 晚上 我": "wrong",
+"看电视 我 喜欢 晚上": "wrong",
+"看电视 我 晚上 喜欢": "wrong",
+"看电视 晚上 喜欢 我": "wrong",
+"看电视 晚上 我 喜欢": "wrong"
+},
+"listed": {
+"我 喜欢 晚上 看电视": "neutral",
+"我 喜欢 看电视 晚上": "spoken",
+"我 晚上 喜欢 看电视": "neutral",
+"晚上 我 喜欢 看电视": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"晚上 我 在家 看书 | In the evening I read at home.": {
+"judged": {
+"在家 我 晚上 看书": "wrong",
+"在家 我 看书 晚上": "wrong",
+"在家 晚上 我 看书": "wrong",
+"在家 晚上 看书 我": "wrong",
+"在家 看书 我 晚上": "spoken",
+"在家 看书 晚上 我": "wrong",
+"我 在家 晚上 看书": "wrong",
+"我 晚上 看书 在家": "spoken",
+"我 看书 在家 晚上": "wrong",
+"我 看书 晚上 在家": "wrong",
+"晚上 在家 我 看书": "neutral",
+"晚上 在家 看书 我": "spoken",
+"晚上 我 看书 在家": "spoken",
+"晚上 看书 在家 我": "wrong",
+"晚上 看书 我 在家": "wrong",
+"看书 在家 我 晚上": "wrong",
+"看书 在家 晚上 我": "wrong",
+"看书 我 在家 晚上": "wrong",
+"看书 我 晚上 在家": "wrong",
+"看书 晚上 在家 我": "wrong",
+"看书 晚上 我 在家": "wrong"
+},
+"listed": {
+"我 在家 看书 晚上": "spoken",
+"我 晚上 在家 看书": "neutral",
+"晚上 我 在家 看书": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"晚上 我 给妈妈打电话 | In the evening I call my mom.": {
+"judged": {
+"晚上 给妈妈打电话 我": "spoken",
+"给妈妈打电话 我 晚上": "spoken",
+"给妈妈打电话 晚上 我": "wrong"
+},
+"listed": {
+"我 晚上 给妈妈打电话": "neutral",
+"我 给妈妈打电话 晚上": "spoken",
+"晚上 我 给妈妈打电话": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"有些字 我 不认识 | There are some characters I don't know.": {
+"judged": {
+"不认识 我 有些字": "wrong",
+"不认识 有些字 我": "wrong",
+"我 不认识 有些字": "wrong",
+"有些字 不认识 我": "wrong"
+},
+"listed": {
+"我 有些字 不认识": "neutral",
+"有些字 我 不认识": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"有的学生 在家 吃 午饭 | Some students have lunch at home.": {
+"judged": {
+"午饭 吃 在家 有的学生": "wrong",
+"午饭 吃 有的学生 在家": "wrong",
+"午饭 在家 吃 有的学生": "spoken",
+"午饭 在家 有的学生 吃": "wrong",
+"午饭 有的学生 吃 在家": "wrong",
+"吃 午饭 在家 有的学生": "wrong",
+"吃 午饭 有的学生 在家": "spoken",
+"吃 在家 午饭 有的学生": "wrong",
+"吃 在家 有的学生 午饭": "wrong",
+"吃 有的学生 午饭 在家": "wrong",
+"吃 有的学生 在家 午饭": "wrong",
+"在家 午饭 吃 有的学生": "wrong",
+"在家 午饭 有的学生 吃": "wrong",
+"在家 吃 午饭 有的学生": "spoken",
+"在家 吃 有的学生 午饭": "wrong",
+"在家 有的学生 午饭 吃": "wrong",
+"在家 有的学生 吃 午饭": "wrong",
+"有的学生 午饭 吃 在家": "wrong",
+"有的学生 午饭 在家 吃": "spoken",
+"有的学生 吃 午饭 在家": "spoken",
+"有的学生 吃 在家 午饭": "wrong",
+"有的学生 在家 午饭 吃": "wrong"
+},
+"listed": {
+"午饭 有的学生 在家 吃": "spoken",
+"有的学生 在家 吃 午饭": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"李老师 您的 电话 | Teacher Li, there's a phone call for you!": {
+"judged": {
+"您的 李老师 电话": "wrong",
+"李老师 电话 您的": "wrong",
+"电话 您的 李老师": "wrong",
+"电话 李老师 您的": "wrong"
+},
+"listed": {
+"您的 电话 李老师": "spoken",
+"李老师 您的 电话": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"杯子里 还 有 水 吗 | Is there still water in the cup?": {
+"judged": {
+"吗 有 水 还 杯子里": "wrong",
+"吗 杯子里 水 还 有": "wrong",
+"吗 杯子里 还 有 水": "wrong",
+"吗 水 杯子里 还 有": "wrong",
+"吗 水 还 有 杯子里": "wrong",
+"吗 还 有 杯子里 水": "wrong",
+"吗 还 有 水 杯子里": "wrong",
+"有 杯子里 水 还 吗": "wrong",
+"有 杯子里 还 吗 水": "wrong",
+"有 杯子里 还 水 吗": "wrong",
+"有 水 吗 杯子里 还": "wrong",
+"有 水 吗 还 杯子里": "wrong",
+"有 水 杯子里 还 吗": "wrong",
+"有 水 还 吗 杯子里": "wrong",
+"有 水 还 杯子里 吗": "wrong",
+"有 还 杯子里 吗 水": "wrong",
+"有 还 杯子里 水 吗": "wrong",
+"有 还 水 吗 杯子里": "wrong",
+"杯子里 吗 有 水 还": "wrong",
+"杯子里 吗 有 还 水": "wrong",
+"杯子里 吗 水 还 有": "wrong",
+"杯子里 吗 还 有 水": "wrong",
+"杯子里 有 吗 水 还": "wrong",
+"杯子里 有 吗 还 水": "wrong",
+"杯子里 有 水 吗 还": "wrong",
+"杯子里 有 水 还 吗": "wrong",
+"杯子里 有 还 吗 水": "wrong",
+"杯子里 有 还 水 吗": "wrong",
+"杯子里 水 吗 有 还": "wrong",
+"杯子里 水 吗 还 有": "wrong",
+"杯子里 水 有 吗 还": "wrong",
+"杯子里 水 有 还 吗": "wrong",
+"杯子里 水 还 吗 有": "wrong",
+"杯子里 水 还 有 吗": "spoken",
+"杯子里 还 吗 有 水": "wrong",
+"杯子里 还 吗 水 有": "wrong",
+"杯子里 还 有 吗 水": "spoken",
+"杯子里 还 水 吗 有": "wrong",
+"杯子里 还 水 有 吗": "wrong",
+"水 吗 有 还 杯子里": "wrong",
+"水 吗 杯子里 还 有": "wrong",
+"水 吗 还 有 杯子里": "wrong",
+"水 有 吗 杯子里 还": "wrong",
+"水 有 吗 还 杯子里": "wrong",
+"水 有 杯子里 还 吗": "wrong",
+"水 有 还 吗 杯子里": "wrong",
+"水 有 还 杯子里 吗": "wrong",
+"水 杯子里 吗 有 还": "wrong",
+"水 杯子里 吗 还 有": "wrong",
+"水 杯子里 有 吗 还": "wrong",
+"水 杯子里 有 还 吗": "wrong",
+"水 杯子里 还 吗 有": "wrong",
+"水 还 吗 有 杯子里": "wrong",
+"水 还 吗 杯子里 有": "wrong",
+"水 还 有 吗 杯子里": "spoken",
+"水 还 有 杯子里 吗": "wrong",
+"水 还 杯子里 吗 有": "wrong",
+"水 还 杯子里 有 吗": "wrong",
+"还 吗 有 水 杯子里": "wrong",
+"还 吗 水 有 杯子里": "wrong",
+"还 有 吗 杯子里 水": "wrong",
+"还 有 吗 水 杯子里": "wrong",
+"还 有 杯子里 吗 水": "wrong",
+"还 有 杯子里 水 吗": "wrong",
+"还 有 水 杯子里 吗": "wrong",
+"还 杯子里 有 吗 水": "wrong",
+"还 杯子里 有 水 吗": "wrong",
+"还 杯子里 水 吗 有": "wrong",
+"还 杯子里 水 有 吗": "wrong",
+"还 水 吗 有 杯子里": "wrong",
+"还 水 吗 杯子里 有": "wrong",
+"还 水 有 吗 杯子里": "wrong",
+"还 水 杯子里 有 吗": "wrong"
+},
+"listed": {
+"杯子里 还 有 水 吗": "neutral",
+"水 杯子里 还 有 吗": "spoken",
+"还 有 水 吗 杯子里": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"桌子上 有 三个苹果 | There are three apples on the table.": {
+"judged": {
+"三个苹果 有 桌子上": "wrong",
+"三个苹果 桌子上 有": "wrong",
+"有 三个苹果 桌子上": "spoken",
+"有 桌子上 三个苹果": "wrong",
+"桌子上 三个苹果 有": "wrong"
+},
+"listed": {
+"桌子上 有 三个苹果": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"椅子上 有 一只猫 | There's a cat on the chair.": {
+"judged": {
+"一只猫 有 椅子上": "wrong",
+"一只猫 椅子上 有": "wrong",
+"有 椅子上 一只猫": "wrong",
+"椅子上 一只猫 有": "wrong"
+},
+"listed": {
+"有 一只猫 椅子上": "spoken",
+"椅子上 有 一只猫": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"水 太热了 我 不想 喝 | The water is too hot, I don't want to drink it.": {
+"judged": {
+"不想 喝 太热了 我 水": "wrong",
+"不想 喝 太热了 水 我": "wrong",
+"不想 喝 我 太热了 水": "wrong",
+"不想 喝 我 水 太热了": "wrong",
+"不想 喝 水 太热了 我": "wrong",
+"不想 喝 水 我 太热了": "wrong",
+"不想 太热了 我 水 喝": "wrong",
+"不想 太热了 水 喝 我": "wrong",
+"不想 太热了 水 我 喝": "wrong",
+"不想 我 喝 太热了 水": "wrong",
+"不想 我 喝 水 太热了": "wrong",
+"不想 我 水 喝 太热了": "wrong",
+"不想 水 太热了 喝 我": "wrong",
+"不想 水 太热了 我 喝": "wrong",
+"不想 水 我 喝 太热了": "wrong",
+"不想 水 我 太热了 喝": "wrong",
+"喝 不想 我 太热了 水": "wrong",
+"喝 不想 我 水 太热了": "wrong",
+"喝 太热了 不想 水 我": "wrong",
+"喝 太热了 我 不想 水": "wrong",
+"喝 太热了 水 我 不想": "wrong",
+"喝 我 不想 太热了 水": "wrong",
+"喝 我 不想 水 太热了": "wrong",
+"喝 水 太热了 不想 我": "wrong",
+"喝 水 太热了 我 不想": "wrong",
+"喝 水 我 不想 太热了": "wrong",
+"太热了 不想 喝 我 水": "wrong",
+"太热了 不想 喝 水 我": "wrong",
+"太热了 不想 我 水 喝": "wrong",
+"太热了 不想 水 喝 我": "wrong",
+"太热了 不想 水 我 喝": "wrong",
+"太热了 喝 我 不想 水": "wrong",
+"太热了 喝 水 我 不想": "wrong",
+"太热了 我 不想 喝 水": "wrong",
+"太热了 我 不想 水 喝": "wrong",
+"太热了 我 水 不想 喝": "wrong",
+"太热了 水 不想 喝 我": "wrong",
+"太热了 水 不想 我 喝": "wrong",
+"太热了 水 喝 不想 我": "wrong",
+"太热了 水 喝 我 不想": "wrong",
+"太热了 水 我 不想 喝": "spoken",
+"太热了 水 我 喝 不想": "wrong",
+"我 不想 喝 太热了 水": "spoken",
+"我 不想 太热了 喝 水": "wrong",
+"我 不想 太热了 水 喝": "wrong",
+"我 不想 水 喝 太热了": "wrong",
+"我 不想 水 太热了 喝": "wrong",
+"我 喝 不想 太热了 水": "wrong",
+"我 喝 不想 水 太热了": "wrong",
+"我 喝 太热了 不想 水": "wrong",
+"我 喝 太热了 水 不想": "wrong",
+"我 喝 水 不想 太热了": "wrong",
+"我 喝 水 太热了 不想": "wrong",
+"我 太热了 不想 喝 水": "wrong",
+"我 太热了 喝 不想 水": "wrong",
+"我 太热了 喝 水 不想": "wrong",
+"我 太热了 水 不想 喝": "wrong",
+"我 水 不想 喝 太热了": "wrong",
+"我 水 喝 不想 太热了": "wrong",
+"我 水 喝 太热了 不想": "wrong",
+"我 水 太热了 不想 喝": "wrong",
+"水 不想 喝 太热了 我": "wrong",
+"水 不想 喝 我 太热了": "wrong",
+"水 不想 太热了 喝 我": "wrong",
+"水 不想 太热了 我 喝": "wrong",
+"水 不想 我 喝 太热了": "wrong",
+"水 不想 我 太热了 喝": "wrong",
+"水 喝 不想 太热了 我": "wrong",
+"水 喝 不想 我 太热了": "wrong",
+"水 喝 太热了 不想 我": "wrong",
+"水 喝 太热了 我 不想": "wrong",
+"水 喝 我 不想 太热了": "wrong",
+"水 太热了 不想 喝 我": "spoken",
+"水 太热了 不想 我 喝": "wrong",
+"水 太热了 喝 不想 我": "wrong",
+"水 太热了 喝 我 不想": "wrong",
+"水 太热了 我 喝 不想": "wrong",
+"水 我 不想 太热了 喝": "wrong",
+"水 我 喝 不想 太热了": "wrong",
+"水 我 喝 太热了 不想": "wrong",
+"水 我 太热了 不想 喝": "wrong",
+"水 我 太热了 喝 不想": "wrong"
+},
+"listed": {
+"我 不想 喝 水 太热了": "neutral",
+"水 太热了 我 不想 喝": "neutral",
+"水 我 不想 喝 太热了": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"没关系 我们 明天 再 去 吧 | Never mind, let's go tomorrow instead.": {
+"judged": {
+"再 我们 明天 去 吧 没关系": "wrong",
+"再 我们 明天 没关系 去 吧": "wrong",
+"再 明天 我们 去 吧 没关系": "wrong",
+"再 明天 我们 没关系 去 吧": "wrong",
+"再 明天 没关系 去 吧 我们": "wrong",
+"再 没关系 我们 明天 去 吧": "wrong",
+"再 没关系 明天 去 吧 我们": "wrong",
+"再 没关系 明天 我们 去 吧": "wrong",
+"去 我们 再 明天 吧 没关系": "wrong",
+"去 我们 明天 再 吧 没关系": "wrong",
+"去 我们 明天 再 没关系 吧": "wrong",
+"去 明天 再 我们 吧 没关系": "wrong",
+"去 明天 再 没关系 吧 我们": "wrong",
+"去 明天 我们 再 吧 没关系": "wrong",
+"去 明天 我们 再 没关系 吧": "wrong",
+"去 没关系 我们 明天 再 吧": "wrong",
+"去 没关系 明天 再 吧 我们": "wrong",
+"去 没关系 明天 我们 再 吧": "wrong",
+"吧 我们 再 去 明天 没关系": "wrong",
+"吧 我们 明天 再 去 没关系": "wrong",
+"吧 明天 再 去 我们 没关系": "wrong",
+"吧 明天 再 去 没关系 我们": "wrong",
+"吧 明天 我们 再 去 没关系": "wrong",
+"吧 没关系 我们 明天 再 去": "wrong",
+"吧 没关系 明天 再 去 我们": "wrong",
+"吧 没关系 明天 我们 再 去": "wrong",
+"我们 再 去 吧 明天 没关系": "wrong",
+"我们 再 去 吧 没关系 明天": "wrong",
+"我们 再 去 明天 吧 没关系": "wrong",
+"我们 再 明天 去 吧 没关系": "wrong",
+"我们 去 再 明天 吧 没关系": "wrong",
+"我们 去 明天 再 吧 没关系": "wrong",
+"我们 吧 再 去 明天 没关系": "wrong",
+"我们 吧 明天 再 去 没关系": "wrong",
+"我们 明天 再 去 没关系 吧": "wrong",
+"我们 明天 再 吧 去 没关系": "wrong",
+"我们 明天 再 吧 没关系 去": "wrong",
+"我们 明天 再 没关系 去 吧": "wrong",
+"我们 明天 再 没关系 吧 去": "wrong",
+"我们 明天 去 再 吧 没关系": "wrong",
+"我们 明天 去 吧 再 没关系": "wrong",
+"我们 明天 去 吧 没关系 再": "wrong",
+"我们 明天 吧 再 去 没关系": "wrong",
+"我们 明天 吧 去 再 没关系": "wrong",
+"我们 明天 没关系 再 去 吧": "wrong",
+"我们 明天 没关系 去 吧 再": "wrong",
+"我们 没关系 再 去 吧 明天": "wrong",
+"我们 没关系 明天 再 去 吧": "wrong",
+"明天 再 去 吧 我们 没关系": "wrong",
+"明天 再 去 吧 没关系 我们": "wrong",
+"明天 再 去 我们 吧 没关系": "wrong",
+"明天 再 去 没关系 吧 我们": "wrong",
+"明天 再 我们 去 吧 没关系": "wrong",
+"明天 再 没关系 去 吧 我们": "wrong",
+"明天 去 再 我们 吧 没关系": "wrong",
+"明天 去 我们 再 吧 没关系": "wrong",
+"明天 吧 再 去 我们 没关系": "wrong",
+"明天 吧 我们 再 去 没关系": "wrong",
+"明天 我们 再 去 没关系 吧": "wrong",
+"明天 我们 再 吧 去 没关系": "wrong",
+"明天 我们 再 吧 没关系 去": "wrong",
+"明天 我们 再 没关系 去 吧": "wrong",
+"明天 我们 再 没关系 吧 去": "wrong",
+"明天 我们 去 再 吧 没关系": "wrong",
+"明天 我们 去 吧 再 没关系": "wrong",
+"明天 我们 去 吧 没关系 再": "wrong",
+"明天 我们 吧 再 去 没关系": "wrong",
+"明天 我们 吧 去 再 没关系": "wrong",
+"明天 我们 没关系 再 去 吧": "wrong",
+"明天 我们 没关系 去 吧 再": "wrong",
+"明天 没关系 再 去 吧 我们": "wrong",
+"明天 没关系 我们 再 去 吧": "wrong",
+"没关系 再 去 吧 我们 明天": "wrong",
+"没关系 再 去 吧 明天 我们": "wrong",
+"没关系 再 去 明天 吧 我们": "wrong",
+"没关系 再 我们 明天 去 吧": "wrong",
+"没关系 再 明天 去 吧 我们": "wrong",
+"没关系 再 明天 我们 去 吧": "wrong",
+"没关系 去 再 明天 吧 我们": "wrong",
+"没关系 去 我们 再 明天 吧": "wrong",
+"没关系 去 我们 明天 再 吧": "wrong",
+"没关系 去 明天 再 吧 我们": "wrong",
+"没关系 去 明天 再 我们 吧": "wrong",
+"没关系 去 明天 我们 再 吧": "wrong",
+"没关系 吧 再 去 明天 我们": "wrong",
+"没关系 吧 我们 再 去 明天": "wrong",
+"没关系 吧 我们 明天 再 去": "wrong",
+"没关系 吧 明天 再 去 我们": "wrong",
+"没关系 吧 明天 我们 再 去": "wrong",
+"没关系 我们 再 去 吧 明天": "wrong",
+"没关系 我们 再 去 明天 吧": "wrong",
+"没关系 我们 再 明天 去 吧": "wrong",
+"没关系 我们 去 再 明天 吧": "wrong",
+"没关系 我们 去 明天 再 吧": "wrong",
+"没关系 我们 吧 再 去 明天": "wrong",
+"没关系 我们 吧 明天 再 去": "wrong",
+"没关系 我们 明天 再 吧 去": "wrong",
+"没关系 我们 明天 去 再 吧": "wrong",
+"没关系 我们 明天 去 吧 再": "wrong",
+"没关系 我们 明天 吧 再 去": "wrong",
+"没关系 我们 明天 吧 去 再": "wrong",
+"没关系 明天 再 去 吧 我们": "spoken",
+"没关系 明天 再 去 我们 吧": "wrong",
+"没关系 明天 再 吧 去 我们": "wrong",
+"没关系 明天 再 吧 我们 去": "wrong",
+"没关系 明天 再 我们 去 吧": "wrong",
+"没关系 明天 再 我们 吧 去": "wrong",
+"没关系 明天 去 再 吧 我们": "wrong",
+"没关系 明天 去 再 我们 吧": "wrong",
+"没关系 明天 去 吧 再 我们": "wrong",
+"没关系 明天 去 吧 我们 再": "wrong",
+"没关系 明天 去 我们 再 吧": "wrong",
+"没关系 明天 吧 再 去 我们": "wrong",
+"没关系 明天 吧 去 再 我们": "wrong",
+"没关系 明天 吧 我们 再 去": "wrong",
+"没关系 明天 我们 再 吧 去": "wrong",
+"没关系 明天 我们 去 再 吧": "wrong",
+"没关系 明天 我们 去 吧 再": "wrong",
+"没关系 明天 我们 吧 再 去": "wrong",
+"没关系 明天 我们 吧 去 再": "wrong"
+},
+"listed": {
+"我们 明天 再 去 吧 没关系": "neutral",
+"明天 我们 再 去 吧 没关系": "neutral",
+"没关系 我们 明天 再 去 吧": "neutral",
+"没关系 明天 我们 再 去 吧": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"火车 五分钟后 开 | The train leaves in five minutes.": {
+"judged": {
+"五分钟后 开 火车": "spoken",
+"开 五分钟后 火车": "wrong",
+"开 火车 五分钟后": "wrong",
+"火车 开 五分钟后": "wrong"
+},
+"listed": {
+"五分钟后 火车 开": "neutral",
+"火车 五分钟后 开": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"火车 几点 到 | What time does the train arrive?": {
+"judged": {
+"几点 火车 到": "wrong",
+"到 几点 火车": "wrong",
+"到 火车 几点": "wrong",
+"火车 到 几点": "wrong"
+},
+"listed": {
+"几点 到 火车": "spoken",
+"火车 几点 到": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"火车上 人 很多 | There are a lot of people on the train.": {
+"judged": {
+"人 火车上 很多": "wrong",
+"很多 人 火车上": "spoken",
+"很多 火车上 人": "wrong"
+},
+"listed": {
+"人 很多 火车上": "spoken",
+"火车上 人 很多": "neutral",
+"火车上 很多 人": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"爸爸 很会 做饭 | Dad is a really good cook.": {
+"judged": {
+"做饭 很会 爸爸": "wrong",
+"很会 爸爸 做饭": "wrong",
+"爸爸 做饭 很会": "wrong"
+},
+"listed": {
+"做饭 爸爸 很会": "spoken",
+"很会 做饭 爸爸": "spoken",
+"爸爸 很会 做饭": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"爸爸 晚上七点 下班 | Dad gets off work at seven in the evening.": {
+"judged": {
+"下班 晚上七点 爸爸": "wrong",
+"下班 爸爸 晚上七点": "wrong"
+},
+"listed": {
+"晚上七点 下班 爸爸": "spoken",
+"晚上七点 爸爸 下班": "neutral",
+"爸爸 下班 晚上七点": "spoken",
+"爸爸 晚上七点 下班": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"爸爸的 工作 很忙 | Dad's job keeps him very busy.": {
+"judged": {
+"工作 很忙 爸爸的": "spoken",
+"工作 爸爸的 很忙": "spoken",
+"很忙 工作 爸爸的": "wrong",
+"爸爸的 很忙 工作": "wrong"
+},
+"listed": {
+"很忙 爸爸的 工作": "spoken",
+"爸爸的 工作 很忙": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"王老师 有 两个孩子 | Teacher Wang has two children.": {
+"judged": {
+"两个孩子 有 王老师": "wrong",
+"两个孩子 王老师 有": "wrong",
+"有 两个孩子 王老师": "spoken",
+"有 王老师 两个孩子": "wrong",
+"王老师 两个孩子 有": "wrong"
+},
+"listed": {
+"王老师 有 两个孩子": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"玛丽 会 唱 中国歌 | Mary can sing Chinese songs.": {
+"judged": {
+"中国歌 会 唱 玛丽": "wrong",
+"中国歌 会 玛丽 唱": "wrong",
+"中国歌 唱 会 玛丽": "wrong",
+"中国歌 唱 玛丽 会": "wrong",
+"中国歌 玛丽 唱 会": "wrong",
+"会 中国歌 唱 玛丽": "wrong",
+"会 中国歌 玛丽 唱": "wrong",
+"会 唱 玛丽 中国歌": "wrong",
+"会 玛丽 中国歌 唱": "wrong",
+"会 玛丽 唱 中国歌": "wrong",
+"唱 中国歌 会 玛丽": "wrong",
+"唱 会 中国歌 玛丽": "wrong",
+"唱 会 玛丽 中国歌": "wrong",
+"唱 玛丽 中国歌 会": "wrong",
+"唱 玛丽 会 中国歌": "wrong",
+"玛丽 中国歌 唱 会": "wrong",
+"玛丽 会 中国歌 唱": "wrong",
+"玛丽 唱 中国歌 会": "wrong",
+"玛丽 唱 会 中国歌": "wrong"
+},
+"listed": {
+"中国歌 玛丽 会 唱": "spoken",
+"会 唱 中国歌 玛丽": "spoken",
+"唱 中国歌 玛丽 会": "spoken",
+"玛丽 中国歌 会 唱": "spoken",
+"玛丽 会 唱 中国歌": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"玛丽 会 说 中文 | Mary can speak Chinese.": {
+"judged": {
+"中文 会 玛丽 说": "wrong",
+"中文 会 说 玛丽": "wrong",
+"中文 玛丽 说 会": "wrong",
+"中文 说 会 玛丽": "wrong",
+"中文 说 玛丽 会": "wrong",
+"会 中文 玛丽 说": "wrong",
+"会 中文 说 玛丽": "wrong",
+"会 玛丽 中文 说": "wrong",
+"会 玛丽 说 中文": "wrong",
+"会 说 玛丽 中文": "wrong",
+"玛丽 中文 说 会": "wrong",
+"玛丽 会 中文 说": "wrong",
+"玛丽 说 中文 会": "wrong",
+"玛丽 说 会 中文": "wrong",
+"说 中文 会 玛丽": "wrong",
+"说 会 中文 玛丽": "wrong",
+"说 会 玛丽 中文": "wrong",
+"说 玛丽 中文 会": "wrong",
+"说 玛丽 会 中文": "wrong"
+},
+"listed": {
+"中文 玛丽 会 说": "spoken",
+"会 说 中文 玛丽": "spoken",
+"玛丽 中文 会 说": "spoken",
+"玛丽 会 说 中文": "neutral",
+"说 中文 玛丽 会": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"现在 九点 五分 | It's five past nine now.": {
+"judged": {
+"九点 现在 五分": "wrong",
+"五分 九点 现在": "wrong",
+"五分 现在 九点": "wrong",
+"现在 五分 九点": "wrong"
+},
+"listed": {
+"九点 五分 现在": "spoken",
+"现在 九点 五分": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"现在 是 八点半 | It's half past eight now.": {
+"judged": {
+"八点半 是 现在": "wrong",
+"八点半 现在 是": "wrong",
+"是 八点半 现在": "spoken",
+"是 现在 八点半": "wrong",
+"现在 八点半 是": "wrong"
+},
+"listed": {
+"现在 是 八点半": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"现在 还很早 你 再睡一下 吧 | It's still early, sleep a little longer.": {
+"judged": {
+"你 再睡一下 吧 还很早 现在": "spoken",
+"你 再睡一下 现在 吧 还很早": "wrong",
+"你 再睡一下 现在 还很早 吧": "wrong",
+"你 再睡一下 还很早 吧 现在": "wrong",
+"你 再睡一下 还很早 现在 吧": "wrong",
+"你 吧 再睡一下 现在 还很早": "wrong",
+"你 吧 再睡一下 还很早 现在": "wrong",
+"你 吧 现在 再睡一下 还很早": "wrong",
+"你 吧 现在 还很早 再睡一下": "wrong",
+"你 吧 还很早 再睡一下 现在": "wrong",
+"你 吧 还很早 现在 再睡一下": "wrong",
+"你 现在 再睡一下 吧 还很早": "spoken",
+"你 现在 再睡一下 还很早 吧": "wrong",
+"你 现在 吧 再睡一下 还很早": "wrong",
+"你 现在 吧 还很早 再睡一下": "wrong",
+"你 现在 还很早 再睡一下 吧": "wrong",
+"你 现在 还很早 吧 再睡一下": "wrong",
+"你 还很早 再睡一下 吧 现在": "wrong",
+"你 还很早 吧 再睡一下 现在": "wrong",
+"你 还很早 吧 现在 再睡一下": "wrong",
+"你 还很早 现在 再睡一下 吧": "wrong",
+"再睡一下 你 吧 现在 还很早": "wrong",
+"再睡一下 你 吧 还很早 现在": "wrong",
+"再睡一下 你 现在 吧 还很早": "wrong",
+"再睡一下 你 现在 还很早 吧": "wrong",
+"再睡一下 你 还很早 吧 现在": "wrong",
+"再睡一下 吧 你 现在 还很早": "wrong",
+"再睡一下 吧 你 还很早 现在": "wrong",
+"再睡一下 吧 现在 你 还很早": "wrong",
+"再睡一下 吧 现在 还很早 你": "wrong",
+"再睡一下 吧 还很早 你 现在": "wrong",
+"再睡一下 吧 还很早 现在 你": "wrong",
+"再睡一下 现在 你 吧 还很早": "wrong",
+"再睡一下 现在 你 还很早 吧": "wrong",
+"再睡一下 现在 还很早 你 吧": "wrong",
+"再睡一下 现在 还很早 吧 你": "wrong",
+"再睡一下 还很早 你 吧 现在": "wrong",
+"再睡一下 还很早 你 现在 吧": "wrong",
+"再睡一下 还很早 现在 你 吧": "wrong",
+"再睡一下 还很早 现在 吧 你": "wrong",
+"吧 你 再睡一下 现在 还很早": "wrong",
+"吧 你 再睡一下 还很早 现在": "wrong",
+"吧 你 现在 再睡一下 还很早": "wrong",
+"吧 再睡一下 你 现在 还很早": "wrong",
+"吧 再睡一下 你 还很早 现在": "wrong",
+"吧 现在 你 再睡一下 还很早": "wrong",
+"吧 现在 再睡一下 你 还很早": "wrong",
+"吧 现在 还很早 你 再睡一下": "wrong",
+"吧 现在 还很早 再睡一下 你": "wrong",
+"吧 还很早 你 再睡一下 现在": "wrong",
+"吧 还很早 你 现在 再睡一下": "wrong",
+"吧 还很早 再睡一下 现在 你": "wrong",
+"吧 还很早 现在 你 再睡一下": "wrong",
+"现在 你 再睡一下 吧 还很早": "spoken",
+"现在 你 再睡一下 还很早 吧": "wrong",
+"现在 你 吧 再睡一下 还很早": "wrong",
+"现在 你 吧 还很早 再睡一下": "wrong",
+"现在 你 还很早 再睡一下 吧": "wrong",
+"现在 你 还很早 吧 再睡一下": "wrong",
+"现在 再睡一下 你 吧 还很早": "wrong",
+"现在 再睡一下 你 还很早 吧": "wrong",
+"现在 再睡一下 吧 你 还很早": "wrong",
+"现在 再睡一下 吧 还很早 你": "wrong",
+"现在 再睡一下 还很早 你 吧": "wrong",
+"现在 再睡一下 还很早 吧 你": "wrong",
+"现在 吧 你 再睡一下 还很早": "wrong",
+"现在 吧 再睡一下 你 还很早": "wrong",
+"现在 吧 再睡一下 还很早 你": "wrong",
+"现在 吧 还很早 你 再睡一下": "wrong",
+"现在 吧 还很早 再睡一下 你": "wrong",
+"现在 还很早 你 吧 再睡一下": "wrong",
+"现在 还很早 再睡一下 你 吧": "wrong",
+"现在 还很早 再睡一下 吧 你": "spoken",
+"现在 还很早 吧 你 再睡一下": "wrong",
+"现在 还很早 吧 再睡一下 你": "wrong",
+"还很早 你 再睡一下 吧 现在": "spoken",
+"还很早 你 再睡一下 现在 吧": "wrong",
+"还很早 你 吧 再睡一下 现在": "wrong",
+"还很早 你 吧 现在 再睡一下": "wrong",
+"还很早 你 现在 再睡一下 吧": "spoken",
+"还很早 你 现在 吧 再睡一下": "wrong",
+"还很早 再睡一下 你 吧 现在": "wrong",
+"还很早 再睡一下 你 现在 吧": "wrong",
+"还很早 再睡一下 吧 你 现在": "wrong",
+"还很早 再睡一下 吧 现在 你": "wrong",
+"还很早 再睡一下 现在 你 吧": "wrong",
+"还很早 再睡一下 现在 吧 你": "wrong",
+"还很早 吧 你 再睡一下 现在": "wrong",
+"还很早 吧 你 现在 再睡一下": "wrong",
+"还很早 吧 再睡一下 你 现在": "wrong",
+"还很早 吧 现在 你 再睡一下": "wrong",
+"还很早 吧 现在 再睡一下 你": "wrong",
+"还很早 现在 你 再睡一下 吧": "spoken",
+"还很早 现在 你 吧 再睡一下": "wrong",
+"还很早 现在 再睡一下 你 吧": "wrong",
+"还很早 现在 再睡一下 吧 你": "wrong",
+"还很早 现在 吧 你 再睡一下": "wrong",
+"还很早 现在 吧 再睡一下 你": "wrong"
+},
+"listed": {
+"你 再睡一下 吧 现在 还很早": "neutral",
+"现在 还很早 你 再睡一下 吧": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"白天 很热 晚上 很冷 | It's hot during the day and cold at night.": {
+"judged": {
+"很冷 很热 晚上 白天": "wrong",
+"很冷 晚上 白天 很热": "wrong",
+"很冷 白天 很热 晚上": "wrong",
+"很冷 白天 晚上 很热": "wrong",
+"很热 很冷 白天 晚上": "wrong",
+"很热 晚上 很冷 白天": "wrong",
+"很热 晚上 白天 很冷": "wrong",
+"很热 白天 晚上 很冷": "wrong",
+"晚上 很冷 很热 白天": "wrong",
+"晚上 很热 很冷 白天": "wrong",
+"晚上 很热 白天 很冷": "wrong",
+"晚上 白天 很冷 很热": "wrong",
+"晚上 白天 很热 很冷": "wrong",
+"白天 很冷 很热 晚上": "wrong",
+"白天 很冷 晚上 很热": "wrong",
+"白天 很热 很冷 晚上": "wrong",
+"白天 晚上 很冷 很热": "wrong",
+"白天 晚上 很热 很冷": "wrong"
+},
+"listed": {
+"晚上 很冷 白天 很热": "neutral",
+"白天 很热 晚上 很冷": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"睡觉前 我 喜欢 看书 | I like to read before going to bed.": {
+"judged": {
+"喜欢 我 看书 睡觉前": "wrong",
+"喜欢 我 睡觉前 看书": "wrong",
+"喜欢 看书 我 睡觉前": "spoken",
+"喜欢 看书 睡觉前 我": "wrong",
+"喜欢 睡觉前 我 看书": "wrong",
+"喜欢 睡觉前 看书 我": "spoken",
+"我 看书 喜欢 睡觉前": "wrong",
+"我 看书 睡觉前 喜欢": "wrong",
+"我 睡觉前 看书 喜欢": "wrong",
+"看书 喜欢 我 睡觉前": "wrong",
+"看书 喜欢 睡觉前 我": "wrong",
+"看书 我 喜欢 睡觉前": "wrong",
+"看书 我 睡觉前 喜欢": "wrong",
+"看书 睡觉前 喜欢 我": "wrong",
+"看书 睡觉前 我 喜欢": "wrong",
+"睡觉前 喜欢 我 看书": "wrong",
+"睡觉前 喜欢 看书 我": "spoken",
+"睡觉前 我 看书 喜欢": "wrong",
+"睡觉前 看书 喜欢 我": "wrong",
+"睡觉前 看书 我 喜欢": "spoken"
+},
+"listed": {
+"我 喜欢 看书 睡觉前": "spoken",
+"我 喜欢 睡觉前 看书": "neutral",
+"我 睡觉前 喜欢 看书": "neutral",
+"睡觉前 我 喜欢 看书": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"老师 您 明天 来学校 吗 | Teacher, are you coming to school tomorrow?": {
+"judged": {
+"吗 您 明天 来学校 老师": "wrong",
+"吗 您 来学校 明天 老师": "wrong",
+"吗 您 来学校 老师 明天": "wrong",
+"吗 明天 您 来学校 老师": "wrong",
+"吗 明天 来学校 您 老师": "wrong",
+"吗 明天 来学校 老师 您": "wrong",
+"吗 明天 老师 您 来学校": "wrong",
+"吗 来学校 老师 您 明天": "wrong",
+"吗 老师 您 明天 来学校": "wrong",
+"吗 老师 您 来学校 明天": "wrong",
+"吗 老师 明天 您 来学校": "wrong",
+"吗 老师 明天 来学校 您": "wrong",
+"吗 老师 来学校 您 明天": "wrong",
+"您 吗 明天 来学校 老师": "wrong",
+"您 吗 来学校 明天 老师": "wrong",
+"您 明天 吗 来学校 老师": "wrong",
+"您 明天 吗 老师 来学校": "wrong",
+"您 明天 来学校 老师 吗": "wrong",
+"您 明天 老师 吗 来学校": "wrong",
+"您 明天 老师 来学校 吗": "wrong",
+"您 来学校 吗 明天 老师": "wrong",
+"您 来学校 吗 老师 明天": "wrong",
+"您 来学校 明天 吗 老师": "wrong",
+"您 来学校 老师 吗 明天": "wrong",
+"您 老师 明天 来学校 吗": "wrong",
+"您 老师 来学校 吗 明天": "wrong",
+"明天 吗 您 来学校 老师": "wrong",
+"明天 吗 来学校 您 老师": "wrong",
+"明天 吗 老师 您 来学校": "wrong",
+"明天 您 吗 来学校 老师": "wrong",
+"明天 您 吗 老师 来学校": "wrong",
+"明天 您 来学校 老师 吗": "wrong",
+"明天 您 老师 吗 来学校": "wrong",
+"明天 您 老师 来学校 吗": "wrong",
+"明天 来学校 吗 您 老师": "wrong",
+"明天 来学校 吗 老师 您": "wrong",
+"明天 来学校 您 吗 老师": "wrong",
+"明天 来学校 您 老师 吗": "wrong",
+"明天 来学校 老师 吗 您": "wrong",
+"明天 来学校 老师 您 吗": "wrong",
+"明天 老师 吗 您 来学校": "wrong",
+"明天 老师 吗 来学校 您": "wrong",
+"明天 老师 您 吗 来学校": "wrong",
+"明天 老师 您 来学校 吗": "spoken",
+"明天 老师 来学校 吗 您": "wrong",
+"明天 老师 来学校 您 吗": "wrong",
+"来学校 吗 您 明天 老师": "wrong",
+"来学校 吗 您 老师 明天": "wrong",
+"来学校 吗 老师 您 明天": "wrong",
+"来学校 您 明天 吗 老师": "wrong",
+"来学校 您 明天 老师 吗": "wrong",
+"来学校 您 老师 吗 明天": "wrong",
+"来学校 明天 您 吗 老师": "wrong",
+"来学校 明天 您 老师 吗": "wrong",
+"来学校 明天 老师 吗 您": "wrong",
+"来学校 明天 老师 您 吗": "wrong",
+"来学校 老师 吗 您 明天": "wrong",
+"来学校 老师 您 吗 明天": "wrong",
+"来学校 老师 您 明天 吗": "wrong",
+"来学校 老师 明天 吗 您": "wrong",
+"来学校 老师 明天 您 吗": "wrong",
+"老师 吗 您 明天 来学校": "wrong",
+"老师 吗 您 来学校 明天": "wrong",
+"老师 吗 明天 您 来学校": "wrong",
+"老师 吗 明天 来学校 您": "wrong",
+"老师 吗 来学校 您 明天": "wrong",
+"老师 吗 来学校 明天 您": "wrong",
+"老师 您 吗 明天 来学校": "wrong",
+"老师 您 吗 来学校 明天": "wrong",
+"老师 您 明天 吗 来学校": "wrong",
+"老师 您 来学校 明天 吗": "wrong",
+"老师 明天 吗 您 来学校": "wrong",
+"老师 明天 吗 来学校 您": "wrong",
+"老师 明天 您 吗 来学校": "wrong",
+"老师 明天 来学校 吗 您": "spoken",
+"老师 明天 来学校 您 吗": "wrong",
+"老师 来学校 吗 您 明天": "spoken",
+"老师 来学校 吗 明天 您": "wrong",
+"老师 来学校 您 吗 明天": "wrong",
+"老师 来学校 您 明天 吗": "wrong",
+"老师 来学校 明天 吗 您": "wrong",
+"老师 来学校 明天 您 吗": "wrong"
+},
+"listed": {
+"您 明天 来学校 吗 老师": "spoken",
+"明天 您 来学校 吗 老师": "spoken",
+"老师 您 明天 来学校 吗": "neutral",
+"老师 您 来学校 吗 明天": "spoken",
+"老师 明天 您 来学校 吗": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"老师 我 有 一个问题 | Teacher, I have a question.": {
+"judged": {
+"一个问题 我 有 老师": "wrong",
+"一个问题 有 我 老师": "wrong",
+"一个问题 老师 我 有": "wrong",
+"我 一个问题 有 老师": "wrong",
+"我 一个问题 老师 有": "wrong",
+"我 有 老师 一个问题": "wrong",
+"我 老师 一个问题 有": "wrong",
+"我 老师 有 一个问题": "wrong",
+"有 一个问题 我 老师": "wrong",
+"有 一个问题 老师 我": "wrong",
+"有 我 一个问题 老师": "wrong",
+"有 我 老师 一个问题": "wrong",
+"有 老师 我 一个问题": "wrong",
+"老师 一个问题 我 有": "wrong",
+"老师 一个问题 有 我": "wrong",
+"老师 我 一个问题 有": "wrong",
+"老师 有 一个问题 我": "wrong",
+"老师 有 我 一个问题": "wrong"
+},
+"listed": {
+"我 有 一个问题 老师": "spoken",
+"老师 我 有 一个问题": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"老师 请 您 明天上午 来 | Teacher, please come tomorrow morning.": {
+"judged": {
+"您 明天上午 来 老师 请": "wrong",
+"您 明天上午 来 请 老师": "wrong",
+"您 明天上午 老师 请 来": "wrong",
+"您 明天上午 请 来 老师": "wrong",
+"您 明天上午 请 老师 来": "wrong",
+"您 来 明天上午 老师 请": "wrong",
+"您 来 明天上午 请 老师": "wrong",
+"您 来 老师 明天上午 请": "wrong",
+"您 来 老师 请 明天上午": "wrong",
+"您 来 请 明天上午 老师": "wrong",
+"您 来 请 老师 明天上午": "wrong",
+"您 老师 明天上午 来 请": "wrong",
+"您 老师 明天上午 请 来": "wrong",
+"您 老师 请 明天上午 来": "wrong",
+"您 老师 请 来 明天上午": "wrong",
+"您 请 明天上午 来 老师": "spoken",
+"您 请 明天上午 老师 来": "wrong",
+"您 请 来 明天上午 老师": "wrong",
+"您 请 来 老师 明天上午": "wrong",
+"您 请 老师 明天上午 来": "wrong",
+"您 请 老师 来 明天上午": "wrong",
+"明天上午 您 来 老师 请": "wrong",
+"明天上午 您 来 请 老师": "wrong",
+"明天上午 您 老师 请 来": "wrong",
+"明天上午 您 请 来 老师": "wrong",
+"明天上午 您 请 老师 来": "wrong",
+"明天上午 来 您 请 老师": "wrong",
+"明天上午 来 老师 请 您": "wrong",
+"明天上午 来 请 您 老师": "wrong",
+"明天上午 老师 您 来 请": "wrong",
+"明天上午 老师 您 请 来": "wrong",
+"明天上午 老师 来 您 请": "wrong",
+"明天上午 老师 来 请 您": "wrong",
+"明天上午 老师 请 您 来": "spoken",
+"明天上午 老师 请 来 您": "wrong",
+"明天上午 请 您 老师 来": "wrong",
+"明天上午 请 来 您 老师": "wrong",
+"明天上午 请 来 老师 您": "wrong",
+"明天上午 请 老师 您 来": "wrong",
+"明天上午 请 老师 来 您": "wrong",
+"来 您 明天上午 请 老师": "wrong",
+"来 您 请 明天上午 老师": "wrong",
+"来 您 请 老师 明天上午": "wrong",
+"来 明天上午 老师 请 您": "wrong",
+"来 明天上午 请 您 老师": "wrong",
+"来 老师 您 请 明天上午": "wrong",
+"来 老师 明天上午 请 您": "wrong",
+"来 老师 请 您 明天上午": "wrong",
+"来 请 您 明天上午 老师": "wrong",
+"来 请 您 老师 明天上午": "wrong",
+"来 请 明天上午 您 老师": "wrong",
+"老师 您 明天上午 来 请": "wrong",
+"老师 您 明天上午 请 来": "wrong",
+"老师 您 来 明天上午 请": "wrong",
+"老师 您 来 请 明天上午": "wrong",
+"老师 您 请 明天上午 来": "spoken",
+"老师 您 请 来 明天上午": "wrong",
+"老师 明天上午 您 来 请": "wrong",
+"老师 明天上午 您 请 来": "wrong",
+"老师 明天上午 来 您 请": "wrong",
+"老师 明天上午 来 请 您": "wrong",
+"老师 明天上午 请 来 您": "wrong",
+"老师 来 您 明天上午 请": "wrong",
+"老师 来 您 请 明天上午": "wrong",
+"老师 来 明天上午 请 您": "wrong",
+"老师 来 请 您 明天上午": "wrong",
+"老师 来 请 明天上午 您": "wrong",
+"老师 请 明天上午 您 来": "wrong",
+"老师 请 明天上午 来 您": "wrong",
+"老师 请 来 您 明天上午": "wrong",
+"老师 请 来 明天上午 您": "wrong",
+"请 您 明天上午 老师 来": "wrong",
+"请 您 来 明天上午 老师": "spoken",
+"请 您 来 老师 明天上午": "spoken",
+"请 您 老师 明天上午 来": "wrong",
+"请 您 老师 来 明天上午": "wrong",
+"请 明天上午 您 来 老师": "wrong",
+"请 明天上午 来 您 老师": "wrong",
+"请 明天上午 来 老师 您": "wrong",
+"请 明天上午 老师 您 来": "wrong",
+"请 来 您 明天上午 老师": "wrong",
+"请 来 您 老师 明天上午": "wrong",
+"请 来 明天上午 您 老师": "wrong",
+"请 来 明天上午 老师 您": "wrong",
+"请 来 老师 您 明天上午": "wrong",
+"请 来 老师 明天上午 您": "wrong",
+"请 老师 您 明天上午 来": "wrong",
+"请 老师 您 来 明天上午": "wrong",
+"请 老师 明天上午 您 来": "wrong",
+"请 老师 明天上午 来 您": "wrong",
+"请 老师 来 您 明天上午": "wrong",
+"请 老师 来 明天上午 您": "wrong"
+},
+"listed": {
+"明天上午 请 您 来 老师": "spoken",
+"老师 明天上午 请 您 来": "neutral",
+"老师 请 您 明天上午 来": "neutral",
+"老师 请 您 来 明天上午": "spoken",
+"请 您 明天上午 来 老师": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"见到 你 很高兴 | I'm so happy to see you!": {
+"judged": {
+"你 很高兴 见到": "wrong",
+"你 见到 很高兴": "wrong",
+"很高兴 你 见到": "wrong",
+"见到 很高兴 你": "wrong"
+},
+"listed": {
+"很高兴 见到 你": "neutral",
+"见到 你 很高兴": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"请 不要 在这里 说话 | Please do not talk here.": {
+"judged": {
+"不要 在这里 说话 请": "wrong",
+"不要 在这里 请 说话": "wrong",
+"不要 说话 在这里 请": "wrong",
+"不要 说话 请 在这里": "wrong",
+"不要 请 在这里 说话": "wrong",
+"不要 请 说话 在这里": "wrong",
+"在这里 不要 说话 请": "wrong",
+"在这里 不要 请 说话": "wrong",
+"在这里 说话 不要 请": "wrong",
+"在这里 说话 请 不要": "wrong",
+"在这里 请 说话 不要": "wrong",
+"说话 不要 在这里 请": "wrong",
+"说话 不要 请 在这里": "wrong",
+"说话 在这里 不要 请": "wrong",
+"说话 在这里 请 不要": "wrong",
+"说话 请 不要 在这里": "wrong",
+"说话 请 在这里 不要": "wrong",
+"请 在这里 不要 说话": "spoken",
+"请 在这里 说话 不要": "wrong",
+"请 说话 不要 在这里": "wrong",
+"请 说话 在这里 不要": "wrong"
+},
+"listed": {
+"在这里 请 不要 说话": "neutral",
+"请 不要 在这里 说话": "neutral",
+"请 不要 说话 在这里": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"请 到那边 坐一下 | Please go over there and have a seat.": {
+"judged": {
+"到那边 坐一下 请": "spoken",
+"到那边 请 坐一下": "wrong",
+"坐一下 到那边 请": "wrong",
+"坐一下 请 到那边": "wrong",
+"请 坐一下 到那边": "wrong"
+},
+"listed": {
+"请 到那边 坐一下": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"请 喝 一杯热茶 | Please have a cup of hot tea.": {
+"judged": {
+"一杯热茶 喝 请": "wrong",
+"一杯热茶 请 喝": "wrong",
+"喝 一杯热茶 请": "wrong",
+"喝 请 一杯热茶": "wrong",
+"请 一杯热茶 喝": "wrong"
+},
+"listed": {
+"请 喝 一杯热茶": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"请 在这里 写 你的名字 | Please write your name here.": {
+"judged": {
+"你的名字 写 在这里 请": "wrong",
+"你的名字 写 请 在这里": "wrong",
+"你的名字 在这里 写 请": "wrong",
+"你的名字 在这里 请 写": "wrong",
+"你的名字 请 在这里 写": "spoken",
+"写 你的名字 在这里 请": "wrong",
+"写 你的名字 请 在这里": "wrong",
+"写 在这里 你的名字 请": "wrong",
+"写 在这里 请 你的名字": "wrong",
+"写 请 你的名字 在这里": "wrong",
+"写 请 在这里 你的名字": "wrong",
+"在这里 你的名字 写 请": "wrong",
+"在这里 你的名字 请 写": "wrong",
+"在这里 写 你的名字 请": "wrong",
+"在这里 写 请 你的名字": "wrong",
+"在这里 请 你的名字 写": "wrong",
+"请 你的名字 写 在这里": "wrong",
+"请 你的名字 在这里 写": "wrong",
+"请 写 在这里 你的名字": "spoken",
+"请 在这里 你的名字 写": "wrong"
+},
+"listed": {
+"你的名字 请 写 在这里": "neutral",
+"在这里 请 写 你的名字": "neutral",
+"请 写 你的名字 在这里": "spoken",
+"请 在这里 写 你的名字": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"请 给 我 一点儿水 | Please give me a little water.": {
+"judged": {
+"一点儿水 给 我 请": "wrong",
+"一点儿水 请 给 我": "wrong",
+"我 给 请 一点儿水": "wrong",
+"我 请 给 一点儿水": "wrong",
+"给 我 一点儿水 请": "wrong",
+"给 我 请 一点儿水": "wrong",
+"给 请 我 一点儿水": "wrong",
+"请 一点儿水 我 给": "wrong",
+"请 一点儿水 给 我": "wrong",
+"请 我 一点儿水 给": "wrong",
+"请 我 给 一点儿水": "wrong",
+"请 给 一点儿水 我": "wrong"
+},
+"listed": {
+"请 给 我 一点儿水": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"请问 医院 在 哪里 | Excuse me, where is the hospital?": {
+"judged": {
+"医院 哪里 在 请问": "wrong",
+"医院 哪里 请问 在": "wrong",
+"医院 在 请问 哪里": "wrong",
+"医院 请问 哪里 在": "wrong",
+"医院 请问 在 哪里": "spoken",
+"哪里 医院 在 请问": "wrong",
+"哪里 医院 请问 在": "wrong",
+"哪里 在 医院 请问": "wrong",
+"哪里 在 请问 医院": "wrong",
+"哪里 请问 医院 在": "wrong",
+"哪里 请问 在 医院": "wrong",
+"在 医院 哪里 请问": "wrong",
+"在 医院 请问 哪里": "wrong",
+"在 哪里 医院 请问": "wrong",
+"在 哪里 请问 医院": "wrong",
+"在 请问 医院 哪里": "wrong",
+"在 请问 哪里 医院": "wrong",
+"请问 医院 哪里 在": "wrong",
+"请问 哪里 医院 在": "wrong",
+"请问 哪里 在 医院": "wrong",
+"请问 在 医院 哪里": "wrong",
+"请问 在 哪里 医院": "spoken"
+},
+"listed": {
+"医院 在 哪里 请问": "spoken",
+"请问 医院 在 哪里": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"谁 是 你的老师 | Who is your teacher?": {
+"judged": {
+"你的老师 谁 是": "wrong",
+"是 你的老师 谁": "wrong",
+"是 谁 你的老师": "spoken",
+"谁 你的老师 是": "wrong"
+},
+"listed": {
+"你的老师 是 谁": "neutral",
+"谁 是 你的老师": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"谢谢 你 来看 我 | Thank you for coming to see me.": {
+"judged": {
+"你 我 来看 谢谢": "wrong",
+"你 我 谢谢 来看": "wrong",
+"你 来看 我 谢谢": "spoken",
+"你 来看 谢谢 我": "wrong",
+"你 谢谢 我 来看": "wrong",
+"你 谢谢 来看 我": "wrong",
+"我 你 来看 谢谢": "wrong",
+"我 来看 你 谢谢": "wrong",
+"我 谢谢 你 来看": "wrong",
+"来看 你 我 谢谢": "wrong",
+"来看 你 谢谢 我": "wrong",
+"来看 我 你 谢谢": "wrong",
+"来看 我 谢谢 你": "wrong",
+"来看 谢谢 你 我": "wrong",
+"谢谢 你 我 来看": "wrong",
+"谢谢 我 你 来看": "wrong",
+"谢谢 我 来看 你": "wrong",
+"谢谢 来看 你 我": "wrong",
+"谢谢 来看 我 你": "wrong"
+},
+"listed": {
+"谢谢 你 来看 我": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这 是 什么菜 | What dish is this?": {
+"judged": {
+"什么菜 是 这": "wrong",
+"是 什么菜 这": "spoken",
+"是 这 什么菜": "wrong",
+"这 什么菜 是": "wrong"
+},
+"listed": {
+"什么菜 这 是": "spoken",
+"这 是 什么菜": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这 是 我的狗 它 两岁了 | This is my dog; it's two years old.": {
+"judged": {
+"两岁了 它 这 是 我的狗": "wrong",
+"两岁了 我的狗 这 它 是": "wrong",
+"两岁了 是 我的狗 它 这": "wrong",
+"两岁了 是 我的狗 这 它": "wrong",
+"两岁了 这 是 我的狗 它": "wrong",
+"它 两岁了 是 我的狗 这": "wrong",
+"它 两岁了 这 是 我的狗": "wrong",
+"它 我的狗 这 是 两岁了": "wrong",
+"它 是 我的狗 两岁了 这": "wrong",
+"它 是 我的狗 这 两岁了": "wrong",
+"它 这 是 我的狗 两岁了": "wrong",
+"我的狗 是 这 两岁了 它": "wrong",
+"我的狗 是 这 它 两岁了": "wrong",
+"我的狗 这 它 两岁了 是": "wrong",
+"我的狗 这 它 是 两岁了": "wrong",
+"我的狗 这 是 两岁了 它": "wrong",
+"我的狗 这 是 它 两岁了": "wrong",
+"是 两岁了 我的狗 这 它": "wrong",
+"是 两岁了 这 它 我的狗": "wrong",
+"是 它 我的狗 这 两岁了": "wrong",
+"是 它 这 我的狗 两岁了": "wrong",
+"是 我的狗 两岁了 它 这": "wrong",
+"是 我的狗 两岁了 这 它": "wrong",
+"是 我的狗 它 两岁了 这": "wrong",
+"是 我的狗 它 这 两岁了": "wrong",
+"是 我的狗 这 两岁了 它": "wrong",
+"是 我的狗 这 它 两岁了": "spoken",
+"是 这 它 两岁了 我的狗": "wrong",
+"是 这 它 我的狗 两岁了": "wrong",
+"是 这 我的狗 两岁了 它": "wrong",
+"是 这 我的狗 它 两岁了": "wrong",
+"这 两岁了 我的狗 它 是": "wrong",
+"这 两岁了 我的狗 是 它": "wrong",
+"这 两岁了 是 我的狗 它": "wrong",
+"这 它 我的狗 两岁了 是": "wrong",
+"这 它 我的狗 是 两岁了": "wrong",
+"这 它 是 我的狗 两岁了": "wrong",
+"这 我的狗 两岁了 它 是": "wrong",
+"这 我的狗 两岁了 是 它": "wrong",
+"这 我的狗 它 两岁了 是": "wrong",
+"这 我的狗 它 是 两岁了": "wrong",
+"这 我的狗 是 两岁了 它": "wrong",
+"这 我的狗 是 它 两岁了": "wrong",
+"这 是 两岁了 它 我的狗": "wrong",
+"这 是 两岁了 我的狗 它": "wrong",
+"这 是 它 两岁了 我的狗": "wrong",
+"这 是 它 我的狗 两岁了": "wrong",
+"这 是 我的狗 两岁了 它": "spoken"
+},
+"listed": {
+"这 是 我的狗 它 两岁了": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这两本书 都 很好看 | These two books are both good.": {
+"judged": {
+"很好看 这两本书 都": "wrong",
+"很好看 都 这两本书": "wrong",
+"这两本书 很好看 都": "wrong",
+"都 这两本书 很好看": "wrong"
+},
+"listed": {
+"这两本书 都 很好看": "neutral",
+"都 很好看 这两本书": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"这个医生 是 女的 | This doctor is a woman.": {
+"judged": {
+"女的 是 这个医生": "wrong",
+"女的 这个医生 是": "wrong",
+"是 这个医生 女的": "wrong",
+"这个医生 女的 是": "wrong"
+},
+"listed": {
+"是 女的 这个医生": "spoken",
+"这个医生 是 女的": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个名字 真 好听 | What a lovely name!": {
+"judged": {
+"好听 真 这个名字": "wrong",
+"好听 这个名字 真": "wrong",
+"真 这个名字 好听": "wrong",
+"这个名字 好听 真": "wrong"
+},
+"listed": {
+"真 好听 这个名字": "spoken",
+"这个名字 真 好听": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个商店 卖 水果 吗 | Does this shop sell fruit?": {
+"judged": {
+"卖 吗 水果 这个商店": "wrong",
+"卖 吗 这个商店 水果": "wrong",
+"卖 水果 这个商店 吗": "wrong",
+"卖 这个商店 吗 水果": "wrong",
+"卖 这个商店 水果 吗": "wrong",
+"吗 卖 水果 这个商店": "wrong",
+"吗 卖 这个商店 水果": "wrong",
+"吗 水果 卖 这个商店": "wrong",
+"吗 水果 这个商店 卖": "wrong",
+"吗 这个商店 卖 水果": "wrong",
+"吗 这个商店 水果 卖": "wrong",
+"水果 卖 吗 这个商店": "spoken",
+"水果 卖 这个商店 吗": "wrong",
+"水果 吗 卖 这个商店": "wrong",
+"水果 吗 这个商店 卖": "wrong",
+"水果 这个商店 吗 卖": "wrong",
+"这个商店 卖 吗 水果": "spoken",
+"这个商店 吗 卖 水果": "wrong",
+"这个商店 吗 水果 卖": "wrong",
+"这个商店 水果 卖 吗": "spoken",
+"这个商店 水果 吗 卖": "wrong"
+},
+"listed": {
+"卖 水果 吗 这个商店": "spoken",
+"水果 这个商店 卖 吗": "spoken",
+"这个商店 卖 水果 吗": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个大学的 男学生 很多 | This university has a lot of male students.": {
+"judged": {
+"很多 男学生 这个大学的": "wrong",
+"男学生 很多 这个大学的": "spoken",
+"男学生 这个大学的 很多": "spoken",
+"这个大学的 很多 男学生": "wrong"
+},
+"listed": {
+"很多 这个大学的 男学生": "spoken",
+"这个大学的 男学生 很多": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个字 怎么 读 | How do you read this character?": {
+"judged": {
+"怎么 这个字 读": "wrong",
+"读 怎么 这个字": "wrong",
+"读 这个字 怎么": "wrong",
+"这个字 读 怎么": "wrong"
+},
+"listed": {
+"怎么 读 这个字": "spoken",
+"这个字 怎么 读": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个字 我 写对了 吗 | Did I write this character correctly?": {
+"judged": {
+"写对了 吗 我 这个字": "spoken",
+"写对了 吗 这个字 我": "wrong",
+"写对了 我 吗 这个字": "wrong",
+"写对了 我 这个字 吗": "wrong",
+"写对了 这个字 吗 我": "wrong",
+"写对了 这个字 我 吗": "wrong",
+"吗 写对了 我 这个字": "wrong",
+"吗 写对了 这个字 我": "wrong",
+"吗 我 写对了 这个字": "wrong",
+"吗 我 这个字 写对了": "wrong",
+"吗 这个字 写对了 我": "wrong",
+"吗 这个字 我 写对了": "wrong",
+"我 吗 写对了 这个字": "wrong",
+"我 吗 这个字 写对了": "wrong",
+"我 这个字 吗 写对了": "wrong",
+"这个字 写对了 我 吗": "wrong",
+"这个字 吗 写对了 我": "wrong",
+"这个字 吗 我 写对了": "wrong",
+"这个字 我 吗 写对了": "wrong"
+},
+"listed": {
+"我 写对了 吗 这个字": "spoken",
+"我 写对了 这个字 吗": "neutral",
+"我 这个字 写对了 吗": "neutral",
+"这个字 写对了 吗 我": "spoken",
+"这个字 我 写对了 吗": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个房间 太小 了 | This room is too small.": {
+"judged": {
+"了 太小 这个房间": "wrong",
+"了 这个房间 太小": "wrong",
+"太小 这个房间 了": "wrong",
+"这个房间 了 太小": "wrong"
+},
+"listed": {
+"太小 了 这个房间": "spoken",
+"这个房间 太小 了": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个星期 我 工作了 六天 | I worked six days this week.": {
+"judged": {
+"六天 工作了 我 这个星期": "wrong",
+"六天 工作了 这个星期 我": "wrong",
+"六天 我 工作了 这个星期": "wrong",
+"六天 我 这个星期 工作了": "wrong",
+"六天 这个星期 工作了 我": "wrong",
+"六天 这个星期 我 工作了": "wrong",
+"工作了 六天 我 这个星期": "spoken",
+"工作了 六天 这个星期 我": "wrong",
+"工作了 我 六天 这个星期": "wrong",
+"工作了 我 这个星期 六天": "wrong",
+"工作了 这个星期 六天 我": "wrong",
+"工作了 这个星期 我 六天": "wrong",
+"我 六天 工作了 这个星期": "wrong",
+"我 六天 这个星期 工作了": "wrong",
+"我 工作了 这个星期 六天": "wrong",
+"我 这个星期 六天 工作了": "wrong",
+"这个星期 六天 工作了 我": "wrong",
+"这个星期 六天 我 工作了": "wrong",
+"这个星期 工作了 六天 我": "spoken",
+"这个星期 工作了 我 六天": "wrong",
+"这个星期 我 六天 工作了": "wrong"
+},
+"listed": {
+"我 工作了 六天 这个星期": "spoken",
+"我 这个星期 工作了 六天": "neutral",
+"这个星期 我 工作了 六天": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个月 我 没有钱了 | I have no money left this month.": {
+"judged": {
+"没有钱了 我 这个月": "spoken",
+"没有钱了 这个月 我": "wrong",
+"这个月 没有钱了 我": "spoken"
+},
+"listed": {
+"我 没有钱了 这个月": "spoken",
+"我 这个月 没有钱了": "neutral",
+"这个月 我 没有钱了": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个杯子 是 你的 吗 | Is this cup yours?": {
+"judged": {
+"你的 吗 是 这个杯子": "wrong",
+"你的 吗 这个杯子 是": "wrong",
+"你的 是 吗 这个杯子": "wrong",
+"你的 是 这个杯子 吗": "wrong",
+"你的 这个杯子 是 吗": "wrong",
+"吗 你的 是 这个杯子": "wrong",
+"吗 是 你的 这个杯子": "wrong",
+"吗 这个杯子 是 你的": "wrong",
+"是 你的 这个杯子 吗": "wrong",
+"是 吗 你的 这个杯子": "wrong",
+"是 吗 这个杯子 你的": "wrong",
+"是 这个杯子 你的 吗": "wrong",
+"是 这个杯子 吗 你的": "wrong",
+"这个杯子 你的 吗 是": "wrong",
+"这个杯子 你的 是 吗": "wrong",
+"这个杯子 吗 你的 是": "wrong",
+"这个杯子 吗 是 你的": "wrong",
+"这个杯子 是 吗 你的": "wrong"
+},
+"listed": {
+"是 你的 吗 这个杯子": "spoken",
+"这个杯子 是 你的 吗": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个电影 很 好看 | This movie is really good.": {
+"judged": {
+"好看 很 这个电影": "wrong",
+"好看 这个电影 很": "wrong",
+"很 这个电影 好看": "wrong",
+"这个电影 好看 很": "wrong"
+},
+"listed": {
+"很 好看 这个电影": "spoken",
+"这个电影 很 好看": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个苹果 不太 好吃 | This apple isn't very tasty.": {
+"judged": {
+"不太 这个苹果 好吃": "wrong",
+"好吃 不太 这个苹果": "wrong",
+"好吃 这个苹果 不太": "wrong",
+"这个苹果 好吃 不太": "wrong"
+},
+"listed": {
+"不太 好吃 这个苹果": "spoken",
+"这个苹果 不太 好吃": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个苹果 很 便宜 | This apple is very cheap.": {
+"judged": {
+"便宜 很 这个苹果": "wrong",
+"便宜 这个苹果 很": "wrong",
+"很 这个苹果 便宜": "wrong",
+"这个苹果 便宜 很": "wrong"
+},
+"listed": {
+"很 便宜 这个苹果": "spoken",
+"这个苹果 很 便宜": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个苹果 我 吃了 一半 | I ate half of this apple.": {
+"judged": {
+"一半 吃了 我 这个苹果": "wrong",
+"一半 吃了 这个苹果 我": "wrong",
+"一半 我 吃了 这个苹果": "wrong",
+"一半 我 这个苹果 吃了": "wrong",
+"一半 这个苹果 吃了 我": "wrong",
+"一半 这个苹果 我 吃了": "wrong",
+"吃了 一半 我 这个苹果": "wrong",
+"吃了 一半 这个苹果 我": "wrong",
+"吃了 我 一半 这个苹果": "wrong",
+"吃了 我 这个苹果 一半": "wrong",
+"吃了 这个苹果 一半 我": "wrong",
+"吃了 这个苹果 我 一半": "wrong",
+"我 一半 吃了 这个苹果": "wrong",
+"我 一半 这个苹果 吃了": "wrong",
+"我 吃了 这个苹果 一半": "spoken",
+"我 这个苹果 一半 吃了": "wrong",
+"这个苹果 一半 吃了 我": "wrong",
+"这个苹果 一半 我 吃了": "spoken",
+"这个苹果 吃了 一半 我": "spoken",
+"这个苹果 吃了 我 一半": "wrong",
+"这个苹果 我 一半 吃了": "wrong"
+},
+"listed": {
+"我 吃了 一半 这个苹果": "spoken",
+"我 这个苹果 吃了 一半": "spoken",
+"这个苹果 我 吃了 一半": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个菜 怎么 做 | How do you make this dish?": {
+"judged": {
+"做 怎么 这个菜": "wrong",
+"做 这个菜 怎么": "wrong",
+"怎么 这个菜 做": "wrong",
+"这个菜 做 怎么": "wrong"
+},
+"listed": {
+"怎么 做 这个菜": "neutral",
+"这个菜 怎么 做": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个面包 三 块钱 | This bread is three yuan.": {
+"judged": {
+"三 这个面包 块钱": "wrong",
+"块钱 三 这个面包": "wrong",
+"块钱 这个面包 三": "wrong",
+"这个面包 块钱 三": "wrong"
+},
+"listed": {
+"三 块钱 这个面包": "spoken",
+"这个面包 三 块钱": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这个饭店的 菜 很好吃 | The food at this restaurant is delicious.": {
+"judged": {
+"很好吃 菜 这个饭店的": "wrong",
+"菜 很好吃 这个饭店的": "spoken",
+"菜 这个饭店的 很好吃": "spoken",
+"这个饭店的 很好吃 菜": "wrong"
+},
+"listed": {
+"很好吃 这个饭店的 菜": "spoken",
+"这个饭店的 菜 很好吃": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这件事 我 来做 | I'll do this.": {
+"judged": {
+"我 这件事 来做": "wrong",
+"来做 我 这件事": "wrong",
+"来做 这件事 我": "wrong",
+"这件事 来做 我": "wrong"
+},
+"listed": {
+"我 来做 这件事": "neutral",
+"这件事 我 来做": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这件衣服 太贵 了 | This piece of clothing is too expensive.": {
+"judged": {
+"了 太贵 这件衣服": "wrong",
+"了 这件衣服 太贵": "wrong",
+"太贵 这件衣服 了": "wrong",
+"这件衣服 了 太贵": "wrong"
+},
+"listed": {
+"太贵 了 这件衣服": "spoken",
+"这件衣服 太贵 了": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这件衣服 很 漂亮 | This piece of clothing is very pretty.": {
+"judged": {
+"很 这件衣服 漂亮": "wrong",
+"漂亮 很 这件衣服": "wrong",
+"漂亮 这件衣服 很": "wrong",
+"这件衣服 漂亮 很": "wrong"
+},
+"listed": {
+"很 漂亮 这件衣服": "spoken",
+"这件衣服 很 漂亮": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这只小狗 真 好玩儿 | This puppy is so much fun!": {
+"judged": {
+"好玩儿 真 这只小狗": "wrong",
+"好玩儿 这只小狗 真": "wrong",
+"真 这只小狗 好玩儿": "wrong",
+"这只小狗 好玩儿 真": "wrong"
+},
+"listed": {
+"真 好玩儿 这只小狗": "spoken",
+"这只小狗 真 好玩儿": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这家店的 包子 很好吃 | The baozi at this shop are delicious.": {
+"judged": {
+"包子 很好吃 这家店的": "spoken",
+"包子 这家店的 很好吃": "spoken",
+"很好吃 包子 这家店的": "wrong",
+"这家店的 很好吃 包子": "spoken"
+},
+"listed": {
+"很好吃 这家店的 包子": "spoken",
+"这家店的 包子 很好吃": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这家饭店的 菜 很贵 | The food at this restaurant is expensive.": {
+"judged": {
+"很贵 菜 这家饭店的": "wrong",
+"菜 很贵 这家饭店的": "spoken",
+"菜 这家饭店的 很贵": "wrong",
+"这家饭店的 很贵 菜": "wrong"
+},
+"listed": {
+"很贵 这家饭店的 菜": "spoken",
+"这家饭店的 菜 很贵": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这是 我同学的 电脑 | This is my classmate's computer.": {
+"judged": {
+"我同学的 这是 电脑": "wrong",
+"电脑 我同学的 这是": "wrong",
+"电脑 这是 我同学的": "spoken",
+"这是 电脑 我同学的": "wrong"
+},
+"listed": {
+"我同学的 电脑 这是": "spoken",
+"这是 我同学的 电脑": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这是 我妈妈的 手机 | This is my mom's phone.": {
+"judged": {
+"我妈妈的 手机 这是": "wrong",
+"我妈妈的 这是 手机": "wrong",
+"手机 我妈妈的 这是": "wrong",
+"手机 这是 我妈妈的": "wrong",
+"这是 手机 我妈妈的": "wrong"
+},
+"listed": {
+"这是 我妈妈的 手机": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这本书的 字 太小了 | The characters in this book are too small.": {
+"judged": {
+"太小了 字 这本书的": "wrong",
+"字 太小了 这本书的": "spoken",
+"字 这本书的 太小了": "wrong",
+"这本书的 太小了 字": "wrong"
+},
+"listed": {
+"太小了 这本书的 字": "spoken",
+"这本书的 字 太小了": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这边 人 太多了 | There are too many people over here.": {
+"judged": {
+"人 这边 太多了": "wrong",
+"太多了 人 这边": "wrong",
+"太多了 这边 人": "spoken",
+"这边 太多了 人": "spoken"
+},
+"listed": {
+"人 太多了 这边": "spoken",
+"这边 人 太多了": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这里 是 我的房间 | This is my room.": {
+"judged": {
+"我的房间 是 这里": "wrong",
+"我的房间 这里 是": "wrong",
+"是 我的房间 这里": "spoken",
+"是 这里 我的房间": "wrong",
+"这里 我的房间 是": "wrong"
+},
+"listed": {
+"这里 是 我的房间": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这里的 水 不能 喝 | The water here isn't safe to drink.": {
+"judged": {
+"不能 喝 水 这里的": "wrong",
+"不能 水 喝 这里的": "wrong",
+"不能 水 这里的 喝": "wrong",
+"不能 这里的 喝 水": "wrong",
+"不能 这里的 水 喝": "wrong",
+"喝 不能 水 这里的": "wrong",
+"喝 不能 这里的 水": "wrong",
+"喝 水 不能 这里的": "wrong",
+"喝 水 这里的 不能": "wrong",
+"喝 这里的 不能 水": "wrong",
+"喝 这里的 水 不能": "wrong",
+"水 不能 喝 这里的": "spoken",
+"水 不能 这里的 喝": "wrong",
+"水 喝 不能 这里的": "wrong",
+"水 喝 这里的 不能": "wrong",
+"水 这里的 不能 喝": "spoken",
+"水 这里的 喝 不能": "wrong",
+"这里的 不能 喝 水": "wrong",
+"这里的 不能 水 喝": "wrong",
+"这里的 喝 不能 水": "wrong",
+"这里的 喝 水 不能": "wrong",
+"这里的 水 喝 不能": "wrong"
+},
+"listed": {
+"不能 喝 这里的 水": "spoken",
+"这里的 水 不能 喝": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这里的 水果 贵 吗 | Is fruit expensive here?": {
+"judged": {
+"吗 水果 贵 这里的": "wrong",
+"吗 水果 这里的 贵": "wrong",
+"吗 贵 水果 这里的": "wrong",
+"吗 贵 这里的 水果": "wrong",
+"吗 这里的 水果 贵": "wrong",
+"吗 这里的 贵 水果": "wrong",
+"水果 吗 贵 这里的": "wrong",
+"水果 吗 这里的 贵": "wrong",
+"水果 贵 吗 这里的": "spoken",
+"水果 贵 这里的 吗": "wrong",
+"水果 这里的 吗 贵": "wrong",
+"水果 这里的 贵 吗": "spoken",
+"贵 吗 水果 这里的": "wrong",
+"贵 水果 吗 这里的": "wrong",
+"贵 水果 这里的 吗": "wrong",
+"贵 这里的 吗 水果": "wrong",
+"贵 这里的 水果 吗": "wrong",
+"这里的 吗 水果 贵": "wrong",
+"这里的 吗 贵 水果": "wrong",
+"这里的 水果 吗 贵": "wrong",
+"这里的 贵 吗 水果": "spoken",
+"这里的 贵 水果 吗": "wrong"
+},
+"listed": {
+"贵 吗 这里的 水果": "spoken",
+"这里的 水果 贵 吗": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"这里的 菜 真好吃 | The food here is really delicious!": {
+"judged": {
+"真好吃 菜 这里的": "wrong",
+"菜 真好吃 这里的": "spoken",
+"菜 这里的 真好吃": "spoken",
+"这里的 真好吃 菜": "wrong"
+},
+"listed": {
+"真好吃 这里的 菜": "spoken",
+"这里的 菜 真好吃": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"那 是 你的 杯子 吗 | Is that your cup?": {
+"judged": {
+"你的 吗 是 那 杯子": "wrong",
+"你的 吗 杯子 那 是": "wrong",
+"你的 吗 那 是 杯子": "wrong",
+"你的 吗 那 杯子 是": "wrong",
+"你的 是 吗 那 杯子": "wrong",
+"你的 是 杯子 吗 那": "wrong",
+"你的 是 那 吗 杯子": "wrong",
+"你的 是 那 杯子 吗": "wrong",
+"你的 杯子 吗 是 那": "wrong",
+"你的 杯子 吗 那 是": "spoken",
+"你的 杯子 是 吗 那": "wrong",
+"你的 杯子 是 那 吗": "wrong",
+"你的 杯子 那 吗 是": "wrong",
+"你的 杯子 那 是 吗": "wrong",
+"你的 那 吗 杯子 是": "wrong",
+"你的 那 是 吗 杯子": "wrong",
+"你的 那 是 杯子 吗": "wrong",
+"你的 那 杯子 吗 是": "wrong",
+"你的 那 杯子 是 吗": "wrong",
+"吗 你的 是 那 杯子": "wrong",
+"吗 你的 杯子 是 那": "wrong",
+"吗 你的 杯子 那 是": "wrong",
+"吗 是 你的 杯子 那": "wrong",
+"吗 是 你的 那 杯子": "wrong",
+"吗 杯子 你的 那 是": "wrong",
+"吗 杯子 是 你的 那": "wrong",
+"吗 那 是 你的 杯子": "wrong",
+"吗 那 杯子 是 你的": "wrong",
+"是 你的 吗 杯子 那": "wrong",
+"是 你的 吗 那 杯子": "spoken",
+"是 你的 杯子 吗 那": "spoken",
+"是 你的 杯子 那 吗": "wrong",
+"是 你的 那 吗 杯子": "wrong",
+"是 你的 那 杯子 吗": "wrong",
+"是 吗 你的 杯子 那": "wrong",
+"是 吗 你的 那 杯子": "wrong",
+"是 吗 杯子 你的 那": "wrong",
+"是 吗 那 你的 杯子": "wrong",
+"是 吗 那 杯子 你的": "wrong",
+"是 杯子 你的 吗 那": "wrong",
+"是 杯子 吗 你的 那": "wrong",
+"是 杯子 吗 那 你的": "wrong",
+"是 杯子 那 你的 吗": "wrong",
+"是 那 你的 吗 杯子": "wrong",
+"是 那 你的 杯子 吗": "wrong",
+"是 那 吗 你的 杯子": "wrong",
+"是 那 杯子 你的 吗": "wrong",
+"是 那 杯子 吗 你的": "wrong",
+"杯子 你的 吗 那 是": "wrong",
+"杯子 你的 是 吗 那": "wrong",
+"杯子 吗 你的 那 是": "wrong",
+"杯子 吗 那 你的 是": "wrong",
+"杯子 吗 那 是 你的": "wrong",
+"杯子 是 你的 吗 那": "wrong",
+"杯子 是 你的 那 吗": "wrong",
+"杯子 是 那 你的 吗": "wrong",
+"杯子 那 是 你的 吗": "wrong",
+"那 你的 吗 是 杯子": "wrong",
+"那 你的 吗 杯子 是": "wrong",
+"那 你的 是 吗 杯子": "wrong",
+"那 你的 是 杯子 吗": "wrong",
+"那 你的 杯子 吗 是": "wrong",
+"那 你的 杯子 是 吗": "wrong",
+"那 吗 你的 是 杯子": "wrong",
+"那 吗 你的 杯子 是": "wrong",
+"那 吗 是 你的 杯子": "wrong",
+"那 吗 杯子 是 你的": "wrong",
+"那 是 你的 吗 杯子": "spoken",
+"那 是 吗 你的 杯子": "wrong",
+"那 是 吗 杯子 你的": "wrong",
+"那 是 杯子 你的 吗": "wrong",
+"那 是 杯子 吗 你的": "wrong",
+"那 杯子 你的 吗 是": "wrong",
+"那 杯子 你的 是 吗": "wrong",
+"那 杯子 吗 你的 是": "wrong",
+"那 杯子 吗 是 你的": "wrong",
+"那 杯子 是 你的 吗": "neutral",
+"那 杯子 是 吗 你的": "wrong"
+},
+"listed": {
+"那 是 你的 杯子 吗": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"那个人 是 我哥哥 | That person is my older brother.": {
+"judged": {
+"我哥哥 是 那个人": "wrong",
+"我哥哥 那个人 是": "wrong",
+"是 我哥哥 那个人": "spoken",
+"是 那个人 我哥哥": "wrong",
+"那个人 我哥哥 是": "wrong"
+},
+"listed": {
+"那个人 是 我哥哥": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"那个商店里 有 很多人 | There are a lot of people in that shop.": {
+"judged": {
+"很多人 有 那个商店里": "wrong",
+"很多人 那个商店里 有": "wrong",
+"有 那个商店里 很多人": "wrong",
+"那个商店里 很多人 有": "wrong"
+},
+"listed": {
+"有 很多人 那个商店里": "spoken",
+"那个商店里 有 很多人": "neutral"
+},
+"model": "gemini-4-neon-high"
+},
+"那些书 都 是我的 | Those books are all mine.": {
+"judged": {
+"是我的 那些书 都": "wrong",
+"是我的 都 那些书": "wrong",
+"那些书 是我的 都": "wrong",
+"都 那些书 是我的": "wrong"
+},
+"listed": {
+"那些书 都 是我的": "neutral",
+"都 是我的 那些书": "spoken"
+},
+"model": "gemini-4-neon-high"
+},
+"那里的 东西 很便宜 | Things there are very cheap.": {
+"judged": {
+"东西 很便宜 那里的": "spoken",
+"东西 那里的 很便宜": "wrong",
+"很便宜 东西 那里的": "wrong",
+"那里的 很便宜 东西": "wrong"
+},
+"listed": {
+"很便宜 那里的 东西": "spoken",
+"那里的 东西 很便宜": "neutral"
+},
+"model": "gemini-4-neon-high"
+}
+}
