@@ -3,7 +3,8 @@ import { SLOW_RATE, useAudio } from "../lib/audio";
 import { rate } from "../lib/format";
 import styles from "./AudioButton.module.css";
 
-const ICONS = {
+// Also drawn by screens with a play button of their own.
+export const ICONS = {
   speaker: "M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7",
   slow: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7v5l3 2",
   failed: "M4 9v6h4l5 4V5L8 9H4zM16 9l6 6M22 9l-6 6",

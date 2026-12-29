@@ -405,6 +405,15 @@ test("a word not heard shows it on the speaker and cannot be answered", async ()
   expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
 });
 
+// The third word to the last, each answered right.
+const lastEight = async () => {
+  for (let i = 2; i < 10; i++) {
+    await sounding();
+    answer(true);
+    await next();
+  }
+};
+
 test("a skipped word leaves no trace", async () => {
   await start();
   const fine = media.play.getMockImplementation();
@@ -422,11 +431,7 @@ test("a skipped word leaves no trace", async () => {
     click(/^Play/);
     await Promise.resolve();
   });
-  for (let i = 2; i < 10; i++) {
-    await sounding();
-    answer(true);
-    await next();
-  }
+  await lastEight();
   expect(heading()).toBe("Round done");
   expect(
     within(screen.getByRole("list", { name: "This round" })).getAllByRole(
@@ -487,4 +492,90 @@ test("a clip lost after the answer shows on its button", async () => {
     screen.getByRole("button", { name: /\(could not play\)$/ }),
   ).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
+});
+
+// WebKit may count every tap of a finger as the first: the time tells them.
+test("two taps of a finger, 150 ms apart, do not go through", async () => {
+  // Later than any click of the tests before.
+  let now = 1e9;
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  const tap = (name: string | RegExp, after: number) => {
+    now += after;
+    return act(async () => {
+      const button = screen.getByRole("button", { name });
+      fireEvent.pointerDown(button, { pointerType: "touch" });
+      fireEvent.click(button, { detail: 1 });
+      await Promise.resolve();
+    });
+  };
+  const right = () => new RegExp(`^Tone ${String(asked().tones[0])},`);
+  await start();
+  await tap(right(), 1000);
+  // "Next" has only just come.
+  await tap("Next", 150);
+  expect(count()).toBe("1");
+  await tap("Next", 400);
+  expect(count()).toBe("2");
+  // Nor are the next word's tones answered.
+  await sounding();
+  await tap(right(), 150);
+  expect(said()).toBe("");
+  await tap(right(), 400);
+  expect(said()).toMatch(/^Correct/);
+  // The keyboard's clicks are never held back.
+  click("Next");
+  expect(count()).toBe("3");
+});
+
+test("with a word passed over the step stays and no pair fades", async () => {
+  const pairs = [3, 3, 3, 3, 3, 3];
+  await openWith(2, { pairs });
+  await toTones();
+  const fine = media.play.getMockImplementation();
+  answer(true);
+  noClips();
+  await next();
+  await lost();
+  media.play.mockImplementation(fine as never);
+  await act(async () => {
+    click("Skip this word");
+    await Promise.resolve();
+  });
+  await lastEight();
+  expect(heading()).toBe("Round done");
+  expect(screen.getByText("Next round: one syllable")).toBeInTheDocument();
+  await vi.waitFor(() => {
+    expect(Object.keys(kept().seen)).toHaveLength(9);
+  });
+  expect(kept()).toMatchObject({ step: 1, pairs });
+});
+
+test("a retry passed over still counts as answered", async () => {
+  await start();
+  const missed = answer(false).card;
+  await next();
+  for (let i = 1; i < 10; i++) {
+    await sounding();
+    answer(true);
+    if (i < 9) await next();
+  }
+  const fine = media.play.getMockImplementation();
+  noClips();
+  await next();
+  await lost();
+  media.play.mockImplementation(fine as never);
+  click("Skip this word");
+  expect(heading()).toBe("Round done");
+  const round = screen.getByRole("list", { name: "This round" });
+  expect(within(round).getAllByRole("listitem")).toHaveLength(10);
+  expect(within(round).getByText(missed.word)).toBeInTheDocument();
+});
+
+test("a clip that breaks as it sounds is told as not played", async () => {
+  await start();
+  media.fail();
+  expect(await lost()).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Skip this word" }),
+  ).toBeInTheDocument();
 });

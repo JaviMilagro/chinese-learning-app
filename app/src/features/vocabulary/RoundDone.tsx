@@ -4,7 +4,7 @@
 import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
 import styles from "./games.module.css";
-import { once } from "./once";
+import { once } from "../../lib/once";
 
 export function RoundDone({
   stamps,

@@ -30,14 +30,14 @@ import {
 } from "../../lib/tones";
 import type { Card } from "../../lib/words";
 import { AnswerCard, Verdict } from "../../ui/AnswerCard";
-import { AudioButton } from "../../ui/AudioButton";
+import { AudioButton, ICONS } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
 import { EmptyState } from "../../ui/EmptyState";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { GameShell, ItemLabel } from "./GameShell";
 import styles from "./games.module.css";
-import { once } from "./once";
+import { once } from "../../lib/once";
 import { RoundDone } from "./RoundDone";
 import { ToneShape } from "./ToneShape";
 import { useInTurn } from "./useInTurn";
@@ -69,10 +69,6 @@ async function prepare(
   void prefetchClips(clipsOf(words, pool));
   return { words, pool };
 }
-
-const SPEAKER =
-  "M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12";
-const NO_SPEAKER = "M4 9v6h4l5 4V5L8 9H4zM16 9l6 6M22 9l-6 6";
 
 // The button of a clip on the answer's screen: it shows one that could not be
 // played on its own.
@@ -220,7 +216,7 @@ function Item({
               }}
             >
               <svg aria-hidden="true" viewBox="0 0 24 24">
-                <path d={lost ? NO_SPEAKER : SPEAKER} />
+                <path d={ICONS[lost ? "failed" : "speaker"]} />
               </svg>
             </button>
             <p>
@@ -323,7 +319,7 @@ function Item({
                   }}
                 >
                   <svg aria-hidden="true" viewBox="0 0 24 24">
-                    <path d={SPEAKER} />
+                    <path d={ICONS.speaker} />
                   </svg>
                   Hear both
                 </button>
@@ -447,11 +443,13 @@ function Round({
             return;
           }
           chime();
+          // With a word passed over, the step stays and no pair fades.
+          const whole = passed.size === 0;
           const missed = new Set(
             misses.flatMap((m) => pairsMissed(m.word.tones, m.picks)),
           );
           const finish = (kept: ToneMemory) =>
-            roundDone(kept, misses.length, missed);
+            whole ? roundDone(kept, misses.length, missed) : kept;
           onSave(finish);
           const after = finish(memory);
           setEnd({ line: nextLine(after), next: onEnd(after) });
