@@ -1,0 +1,254 @@
+"""audio_clips.py with a stand-in for ElevenLabs, the two models and the sound, over a copy of the
+repository's content. Nothing is asked of any service. The test of the real sound runs only where
+numpy and av are installed: CI has neither and skips it."""
+
+import io
+import json
+import os
+import shutil
+import struct
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+import audio_check as A
+import audio_clips as R
+import content_check as C
+import words_export as W
+
+DRAFTS = Path(__file__).parent / "fixtures" / "record_drafts.json"
+FIRST, SECOND = "hsk1-neighbour-child", "hsk1-to-hospital"
+NINE = 9
+
+
+class Studio:
+    """A take is its text; a recording is its text and a header that says how long it is."""
+
+    def __init__(self) -> None:
+        self.said: list[str] = []
+        self.wrong: set[str] = set()  # texts no model hears as written, in a first take
+        self.fail_at: int | None = None
+        self.listener = self
+
+    def speak(self, voice: str, text: str) -> bytes:
+        if self.fail_at == len(self.said):
+            raise SystemExit("ElevenLabs did not answer")
+        self.said.append(text)
+        return f"{voice}|{self.said.count(text)}|{text}".encode()
+
+    def transcripts(self, heard: Any) -> list[str]:
+        if isinstance(heard, Path):  # a take
+            _, n, text = heard.read_text(encoding="utf-8").split("|")
+            text = "号" if text in self.wrong and n == "1" else text
+        else:
+            text = heard.split(b"|", 1)[1].decode()
+        return [text, text]
+
+    def samples(self, path: Path) -> bytes:  # a recording, for audio_check.py
+        return path.read_bytes()
+
+    def line(self, path: Path) -> tuple[tuple[float, str], float, float]:
+        text = path.read_text(encoding="utf-8").split("|")[2]
+        last = 0.1 + 0.25 * len(text)
+        return (last + 0.3, text), 0.1, last
+
+    def length(self, samples: tuple[float, str]) -> float:
+        return samples[0]
+
+    def mix(self, parts: list[tuple[float, Any]], total: float) -> tuple[float, str]:
+        return total, "".join(samples[1] for _, samples in parts)
+
+    def bars(self, samples: Any, first: float, last: float) -> list[int]:
+        return [12, 40, 28, 20]
+
+    def encode(self, samples: tuple[float, str], path: Path) -> None:
+        header = b"mvhd" + bytes(12) + struct.pack(">II", 1000, round(samples[0] * 1000))
+        path.write_bytes(header + b"|" + samples[1].encode())
+
+
+def link(source: str, target: str) -> None:
+    try:
+        os.link(source, target)  # the recordings are many, and none is written in place
+    except OSError:
+        shutil.copy(source, target)
+
+
+@pytest.fixture
+def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> R.Paths:
+    """The repository with the nine clips timed by hand and two drafts."""
+    paths = R.Paths(tmp_path / "repo")
+    shutil.copytree(C.ROOT / "data" / "content", paths.content)
+    shutil.copytree(C.ROOT / "data" / "drafts", paths.drafts)
+    shutil.rmtree(paths.drafts / "listening", ignore_errors=True)
+    shutil.copytree(C.ROOT / "assets", paths.assets, copy_function=link)
+    shutil.rmtree(paths.manifest.parent, ignore_errors=True)
+    nine = R.read(paths.released)[:NINE]
+    R.write(paths.released, R.one_per_line(nine))
+    ids = [c["id"] for c in nine] + [q["id"] for c in nine for q in c["questions"]]
+    R.write(paths.ids, "".join(f"{i}\n" for i in ids))
+    R.write(paths.checker, f'    "listening/clips.json": {NINE},\n')
+    paths.record.parent.mkdir(parents=True)
+    shutil.copy(C.ROOT / "scripts" / "audio" / "checked.json", paths.record)
+    (paths.drafts / "listening").mkdir()
+    shutil.copy(DRAFTS, paths.drafts / "listening" / "one.json")
+    monkeypatch.setattr(A, "RECORD", paths.record)
+    monkeypatch.setitem(C.EXPECTED, "listening/clips.json", NINE)
+    return paths
+
+
+def run(paths: R.Paths, studio: Studio, *options: str) -> int:
+    args = R.arguments([str(paths.root / "takes"), *(options or ("--limit", "1000"))])
+    return R.run(paths, args, lambda: studio)
+
+
+def credits() -> int:
+    return sum(len(s.text) for s in R.of_batch(R.read(DRAFTS)).values())
+
+
+def test_a_batch_is_recorded_and_released(repo: R.Paths, capsys: Any) -> None:
+    studio = Studio()
+    assert run(repo, studio) == 0, capsys.readouterr().out
+    assert sum(map(len, studio.said)) == credits()
+    assert f"{credits()} credits" in capsys.readouterr().out
+
+    clips = {c["id"]: c for c in R.read(repo.released)}
+    assert len(clips) == NINE + 2
+    clip = clips[FIRST]
+    assert [n["startSec"] for n in clip["lines"][1:]] == [n["endSec"] for n in clip["lines"][:-1]]
+    assert clip["lines"][0]["startSec"] == 0 and clip["lines"][0]["bars"] == [12, 40, 28, 20]
+    assert all(q["spoken"]["sec"] >= 1 for q in clip["questions"])
+    assert not (repo.drafts / "listening" / "one.json").exists()
+    assert set(W.lines(repo.ids)) >= {FIRST, f"{SECOND}/q3"}
+    assert f'"listening/clips.json": {NINE + 2},' in repo.checker.read_text(encoding="utf-8")
+    said = W.recordings(repo.assets / "audio")
+    assert said[clip["audio"]["lines"]["1"]] == {clip["lines"][0]["zh"]}
+    assert R.draft_errors(repo) == []
+    assert R.read(repo.record)[clip["audio"]["full"]]["ok"]
+
+
+def test_a_voice_for_each_part(repo: R.Paths) -> None:
+    clip = R.read(DRAFTS)[0]
+    voices = [s.voice for s in R.of_clip(clip)]
+    assert voices == ["yun", "zen", "yun", "nostos", "nostos", "nostos"]
+
+
+def test_a_plan_asks_and_writes_nothing(repo: R.Paths, capsys: Any) -> None:
+    before = repo.released.read_bytes()
+
+    def never() -> Any:
+        raise AssertionError("a plan needs no studio")
+
+    args = R.arguments([str(repo.root / "takes"), "--plan", SECOND])
+    assert R.run(repo, args, never) == 0
+    one = sum(len(s.text) for s in R.of_clip(R.read(DRAFTS)[1]))
+    assert f"1 clips, 10 recordings: 10 takes to record, {one} credits." in capsys.readouterr().out
+    assert repo.released.read_bytes() == before and not (repo.root / "takes").exists()
+
+
+def test_a_batch_over_the_limit_records_nothing(repo: R.Paths, capsys: Any) -> None:
+    studio = Studio()
+    assert run(repo, studio, "--limit", str(credits() - 1)) == 1
+    assert studio.said == [] and "over the limit" in capsys.readouterr().out
+    assert run(repo, studio, "--limit", str(credits())) == 0
+
+
+def test_a_run_that_stopped_records_nothing_twice(repo: R.Paths) -> None:
+    studio = Studio()
+    studio.fail_at = 4
+    with pytest.raises(SystemExit, match="did not answer"):
+        run(repo, studio)
+    studio.fail_at = None
+    left = credits() - sum(map(len, studio.said))
+    assert run(repo, studio, "--limit", str(left)) == 0
+    assert len(studio.said) == len(set(studio.said))
+    again = Studio()
+    assert run(repo, again, "--limit", "0") == 0 and again.said == []
+
+
+def test_a_release_that_stopped_half_way_is_finished(repo: R.Paths) -> None:
+    drafts = (repo.drafts / "listening" / "one.json").read_bytes()
+    listed = repo.ids.read_bytes()
+    assert run(repo, Studio()) == 0
+    # as if it had stopped after clips.json was written
+    (repo.drafts / "listening" / "one.json").write_bytes(drafts)
+    repo.ids.write_bytes(listed)
+    studio = Studio()
+    assert run(repo, studio, "--limit", "0") == 0 and studio.said == []
+    assert SECOND in W.lines(repo.ids)
+    assert not (repo.drafts / "listening" / "one.json").exists()
+
+
+def test_a_line_not_heard_keeps_its_clip_a_draft(repo: R.Paths, capsys: Any) -> None:
+    studio = Studio()
+    wrong = R.read(DRAFTS)[1]["lines"][0]["zh"]
+    studio.wrong = {wrong}
+    assert run(repo, studio) == 1
+    assert "not heard as written" in capsys.readouterr().out
+    assert [c["id"] for c in R.read(repo.drafts / "listening" / "one.json")] == [SECOND]
+    assert FIRST in W.lines(repo.ids) and SECOND not in W.lines(repo.ids)
+
+    said = len(studio.said)
+    assert run(repo, studio, "--limit", "0", "--retake") == 1 and len(studio.said) == said
+    assert run(repo, studio, "--limit", "100", "--retake") == 0
+    assert studio.said[said:] == [wrong]
+
+
+def test_a_take_picked_by_hand_releases_its_clip(repo: R.Paths) -> None:
+    studio = Studio()
+    wrong = R.read(DRAFTS)[1]["lines"][0]
+    studio.wrong = {wrong["zh"]}
+    assert run(repo, studio) == 1
+    picks = {R.line_said(wrong).key: 1}
+    (repo.root / "takes" / "picks.json").write_text(json.dumps(picks), encoding="utf-8")
+    # released, and audio_check.py still asks for the note written by hand
+    assert run(repo, studio, "--limit", "0") == 1
+    assert SECOND in W.lines(repo.ids)
+
+
+def test_drafts_with_an_error_are_not_recorded(repo: R.Paths) -> None:
+    path = repo.drafts / "listening" / "one.json"
+    clips = R.read(path)
+    clips[0]["titleZh"] = clips[1]["titleZh"]
+    R.write(path, R.one_per_line(clips))
+    studio = Studio()
+    assert run(repo, studio) == 1 and studio.said == []
+
+
+def test_the_request_to_elevenlabs(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[Any] = []
+
+    def answer(request: Any, timeout: int) -> io.BytesIO:
+        asked.append(request)
+        return io.BytesIO(b"sound")
+
+    monkeypatch.setattr(urllib.request, "urlopen", answer)
+    monkeypatch.setattr(A, "Listener", object)
+    assert R.Studio("not-a-key").speak("zen", "喂。") == b"sound"
+    [request] = asked
+    assert request.full_url.startswith("https://api.elevenlabs.io/v1/text-to-speech/omWy4HQ")
+    assert request.get_header("Xi-api-key") == "not-a-key"
+    assert json.loads(request.data) == {"text": "喂。", "model_id": "eleven_v4"}
+
+
+def test_a_run_without_a_key_stops(repo: R.Paths, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    monkeypatch.setattr(C, "ROOT", repo.root)
+    with pytest.raises(SystemExit, match="ELEVENLABS_API_KEY"):
+        R.main([str(repo.root / "takes"), "--limit", "1000"])
+
+
+def test_the_real_sound(tmp_path: Path) -> None:
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("av")
+    studio = R.Studio.__new__(R.Studio)
+    second = 44100
+    tone = 0.3 * np.sin(np.arange(second) / 10)
+    take = tmp_path / "take.mp4"
+    studio.encode(np.concatenate([np.zeros(second // 2), tone, np.zeros(second // 2)]), take)
+    samples, first, last = studio.line(take)
+    assert last - first == pytest.approx(1.0, abs=0.05)
+    assert studio.bars(samples, first, last) == pytest.approx([40] * 4, abs=2)
+    studio.encode(studio.mix([(0.2, samples)], 3), tmp_path / "full.mp4")
+    assert C.seconds(tmp_path / "full.mp4") == pytest.approx(3, abs=0.1)
