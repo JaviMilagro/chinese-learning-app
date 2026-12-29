@@ -1151,3 +1151,31 @@ def test_the_step_holds_the_tiles_and_the_characters(
     chars: int, tiles: int, clauses: int, step: int
 ) -> None:
     assert C.step_for(chars, tiles, clauses) == step
+
+
+def test_each_tile_has_the_pinyin_of_its_own_characters(tmp_path: Path) -> None:
+    """Joined, "wǒ hē chá 。" reads 我喝茶 right: the tiles 喝 and 茶 must still not share it."""
+    docs = copy.deepcopy(GOOD)
+    for tile, pinyin in zip(docs[GS][0]["tiles"], ["wǒ", "hē chá", "。"], strict=True):
+        tile["pinyin"] = pinyin
+    errors = run(tmp_path, docs)
+    assert any("'hē chá' does not fit 喝" in e for e in errors)
+    assert any("'。' does not fit 茶" in e for e in errors)
+
+
+@pytest.mark.parametrize(
+    ("words", "error"),
+    [
+        (["我", "喝", "茶", "你", "他", "她", "们"], "HSK 1 plays up to step 3"),
+        ([c * 12 for c in "我喝茶"], "3 tiles and 36 characters fit no step"),
+    ],
+)
+def test_a_sentence_too_long_for_its_level_fails(
+    tmp_path: Path, words: list[str], error: str
+) -> None:
+    docs = copy.deepcopy(GOOD)
+    sentence = docs[GS][0]
+    sentence["tiles"] = [{"hanzi": w, "pinyin": "wǒ", "role": "Who", "clause": 0} for w in words]
+    sentence["orders"] = [list(range(len(words)))]
+    sentence["step"] = 4
+    assert any(error in e for e in run(tmp_path, docs))
