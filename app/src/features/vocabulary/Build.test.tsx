@@ -276,3 +276,47 @@ test("a bad round from a higher step shortens the sentences", async () => {
     expect(kept().levels[2]).toEqual({ step: 2, good: 0 });
   });
 });
+
+// The first sentence with a recording, answered right.
+async function toRecording() {
+  await start(1);
+  for (let i = 0; i < 10 && !asked().audio; i++) {
+    answer(true);
+    click("Next");
+  }
+  return answer(true);
+}
+
+test("a recording that plays on its own says so, and a tap stops it", async () => {
+  await toRecording();
+  const played = media.played.length;
+  const listening = screen.getByRole("button", { name: /^Playing…: / });
+  fireEvent.click(listening);
+  expect(listening).toHaveAccessibleName(/^Listen: /);
+  expect(media.paused).toBe(true);
+  expect(media.played).toHaveLength(played);
+});
+
+test("the Chinese in the lines of an answer is marked as Chinese", async () => {
+  await start();
+  for (let i = 0; i < 10; i++) {
+    answer(true);
+    const lines = [
+      ...screen.queryAllByText(/^(Also right|Recorded as):/),
+      ...document.querySelectorAll("p[class*=why]"),
+    ];
+    for (const line of lines) {
+      const marked = [...line.querySelectorAll('[lang="zh-CN"]')]
+        .map((part) => part.textContent)
+        .join("");
+      const chinese = (line.textContent.match(/\p{Script=Han}/gu) ?? []).join(
+        "",
+      );
+      expect(marked.replace(/[^\p{Script=Han}]/gu, "")).toBe(chinese);
+    }
+    if (lines.some((l) => /^(Also right|Recorded as):/.test(l.textContent)))
+      return;
+    click("Next");
+  }
+  throw new Error("no sentence with another order");
+});

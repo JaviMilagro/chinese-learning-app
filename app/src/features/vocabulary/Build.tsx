@@ -2,6 +2,7 @@
 // tiles of a sentence in order, and is shown its pattern.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { ReviewItem } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import type {
@@ -31,12 +32,12 @@ import {
 } from "../../lib/sentences";
 import { AnswerCard, Verdict } from "../../ui/AnswerCard";
 import { AudioButton } from "../../ui/AudioButton";
+import { Pattern as Marked } from "../../ui/Pattern";
 import { Button } from "../../ui/Button";
 import styles from "./build.module.css";
 import { GameShell, RoundHeader } from "./GameShell";
 import shared from "./games.module.css";
 import { RoundDone } from "./RoundDone";
-import { useInTurn } from "./useInTurn";
 import { useRound, useRounds } from "./useRound";
 
 const TITLE = "Build the sentence";
@@ -88,13 +89,10 @@ function Result({
   sentence,
   order,
   rules,
-  failed,
 }: {
   sentence: Sentence;
   order: readonly number[];
   rules: readonly Rule[];
-  // The clips that could not be played.
-  failed: ReadonlySet<string>;
 }) {
   const right = isRight(sentence, order);
   const recorded = sentence.orders[0] ?? order;
@@ -105,15 +103,19 @@ function Result({
       <Pattern sentence={sentence} order={shown} rises={right} />
       {whyLines(sentence, shown, rules).map((line) => (
         <p key={line} className={styles.why}>
-          {line}
+          <Marked text={line} prose />
         </p>
       ))}
-      {also && <p className={styles.also}>{also}</p>}
+      {also && (
+        <p className={styles.also}>
+          <Marked text={also} prose />
+        </p>
+      )}
       {sentence.audio && (
         <div>
           <AudioButton
-            key={String(failed.has(audioUrl(sentence.audio)))}
-            couldNot={failed.has(audioUrl(sentence.audio))}
+            // On its own, when the learner was right.
+            autoPlay={right}
             src={audioUrl(sentence.audio)}
             label={lineOf(sentence, recorded)}
           />
@@ -201,7 +203,6 @@ function Item({
   const [slots, setSlots] = useState<readonly (number | null)[]>([]);
   const [touched, setTouched] = useState(false);
   const [checked, setChecked] = useState(false);
-  const { playAll, failed } = useInTurn();
   const root = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const check = useRef<HTMLDivElement>(null);
@@ -284,12 +285,7 @@ function Item({
         {sentence.english}
       </p>
       {checked ? (
-        <Result
-          sentence={sentence}
-          order={placed}
-          rules={rules}
-          failed={failed}
-        />
+        <Result sentence={sentence} order={placed} rules={rules} />
       ) : (
         <>
           <div
@@ -358,12 +354,13 @@ function Item({
             key="check"
             disabled={placed.length < all}
             onClick={() => {
-              const correct = isRight(sentence, placed);
-              setChecked(true);
-              // With the tap, so that the browser lets it sound.
-              if (correct && sentence.audio)
-                playAll([audioUrl(sentence.audio)]);
-              onAnswer(!correct && !isSpoken(sentence, placed));
+              // With the tap, so that the browser lets the recording sound.
+              flushSync(() => {
+                setChecked(true);
+              });
+              onAnswer(
+                !isRight(sentence, placed) && !isSpoken(sentence, placed),
+              );
               scrollTo(0, 0);
             }}
           >

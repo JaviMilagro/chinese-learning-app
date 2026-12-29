@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { SLOW_RATE, useAudio } from "../lib/audio";
 import { rate } from "../lib/format";
 import styles from "./AudioButton.module.css";
@@ -19,6 +19,7 @@ export function AudioButton({
   compact = false,
   small = false,
   couldNot = false,
+  autoPlay = false,
 }: {
   src: string;
   // What is heard, such as "学 xué".
@@ -27,6 +28,9 @@ export function AudioButton({
   // The clip was tried, by what plays it on its own, and could not be played.
   // Read as the button appears: give it another key to tell it again.
   couldNot?: boolean;
+  // Plays as it appears. Where the browser wants a tap first, the button
+  // waits for one.
+  autoPlay?: boolean;
 } & ( // The round button of a list row, without words. It has one size.
   | { compact: true; small?: never }
   // Small: beside a sentence or an answer rather than under the word.
@@ -45,13 +49,22 @@ export function AudioButton({
     ? `Play ${slow ? `at ${rate(SLOW_RATE)} ` : ""}${label}`
     : `${words}: ${label}`;
 
+  const speed = slow ? SLOW_RATE : 1;
+  // Before the screen is painted: the tap that brought the button still counts.
+  useLayoutEffect(() => {
+    if (!autoPlay) return;
+    void play(src, { rate: speed }).then((result) => {
+      if (result === "failed") setFailure(src);
+    });
+  }, [autoPlay, play, src, speed]);
+
   async function toggle() {
     if (playing) {
       stop();
       return;
     }
     setFailure(undefined);
-    const result = await play(src, { rate: slow ? SLOW_RATE : 1 });
+    const result = await play(src, { rate: speed });
     if (result === "failed" || result === "blocked") setFailure(src);
   }
 
