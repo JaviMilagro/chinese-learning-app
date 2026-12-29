@@ -12,6 +12,7 @@ How agents build the real app (`app/`, `server/`, `supabase/`) from the specs an
 | 4. First wave | Done, 27 Dec 2026 | Writing (trace, recall, mistakes, choosing characters, sentence practice), Listening (nine clips, practice and exam conditions, review), Quick Quiz and Retest with every kind of question at HSK 1 to 3, and Account (sign-in, first steps, profile, change of level, preview, deleting the account) work online and offline. Every pull request passed CI and two independent reviews with no Blocker or Major open. Every recording was checked by two speech models and the bad cuts were repaired; twelve words or sentences need a new recording. `docs/simplicity-report-3.md` judges the screens. Left out: the AI check of sentences (no budget yet), and the mock exam papers, which are written at the start of phase 5. Not tried: a real phone, Safari, Firefox, a screen reader, a native speaker, the deletion of an account on the real project |
 | 5. Second wave | Done, 27 Dec 2026 | A learner can sit the mock exams of HSK 1 to 3 (two full papers and a mini one a level, all recorded and with their pictures), see the score, the missed items and the feedback on the writing, and unlock the next level. Talk To Me holds a spoken talk at the learner's level with pinyin, help, tips and conversation starters, and ends in feedback. HSK Speaking 3 is built and stays closed until the owner has tried it with their own voice (`SPEAKING_OPEN`). The owner's five simpler screens and the small points of `docs/simplicity-report-4.md` are in. Every pull request passed CI and two independent reviews with no Blocker or Major open. All AI services were stand-ins: no real call has been made. Not tried: a real phone, Safari, Firefox, a screen reader, a native speaker |
 | 6. Hardening | Done, 28 Dec 2026 | The flows across sections, offline use, privacy and running costs were each looked at by an agent of its own, and every Blocker and Major found is settled. Real calls have been made: talks, their feedback, the marking of a mock and the transcription of spoken answers work with ElevenLabs and Anthropic, and what each costs is measured ("What it costs", below). The whole app now has daily limits besides each learner's own, a recording is measured by the server before it is paid for, a full or refused storage on the device is said and survived, a talk whose connection is cut ends in 20 seconds, and an account deleted elsewhere is wiped from the device. Every pull request passed CI and two independent reviews with no Blocker or Major open. HSK Speaking stays closed (`SPEAKING_OPEN`) until the owner has tried it. Not tried: a real phone, Safari, Firefox, a screen reader, a native speaker, a device whose storage is really full |
+| 7. More to practise | In progress | The crash of long audio on iPhones fixed. Four games in Vocabulary: Build the sentence and Tones first (`vocabulary.md` §5.7), then Bubbles and Pairs. About 100 listening clips a level (40 for HSK 1 first). Hundreds of sentences that grow to long ones |
 
 ## Agents
 
@@ -120,8 +121,16 @@ An ordinary learner (20 talks of 5 minutes, 8 speaking practices and 2 mocks a m
 6. Pictures are **flat illustrations made with Antigravity (Nano Banana)**, and most of the mock papers' with ElevenLabs (the owner's yes of 27 Dec 2026), in the palette of the prototypes: one style, no text inside, and only one possible answer per picture. The prototypes' SVG pictures are placeholders.
 7. **Claude Opus 5.6** (`claude-opus-5-6`, medium effort) marks writing and writes conversation feedback.
 8. **ElevenLabs Scribe v3** transcribes HSK Speaking answers, after a trial with real learner recordings.
-9. The daily caps in `docs/contracts/api.md` apply. The spending limit is in `docs/coordinator.md`: €0, but for the recordings and the real tests the owner allowed on 27 Dec 2026.
+9. The daily caps in `docs/contracts/api.md` apply. The spending limit is in `docs/coordinator.md`: €0, but for the recordings and the real tests the owner allowed on 27 Dec 2026, and the recordings allowed on 29 Dec 2026.
 10. Version 1 teaches writing only the **250 handwriting characters** of HSK 1 to 3. The switch "Include recognition-only characters" of the prototype is left out for now (26 December 2026).
+
+**Product owner, 29 Dec 2026**
+
+11. The app must never run out of things to do at a level.
+12. Sentences get long at HSK 2 and 3.
+13. The two games as designed (`vocabulary.md` §5.7): fewer sentences in a round of long ones, tone progress kept on the device only, and new sentences recorded once their text is checked.
+14. Up to 60,000 more credits of the owner's existing ElevenLabs plan, for the recordings of the new listening clips and of the new game sentences. Nothing is bought.
+15. Gemini 4 Neon helps with all design work and checks it, besides Claude.
 
 **Coordinator, open to change.** Each is stated in the spec it belongs to.
 
