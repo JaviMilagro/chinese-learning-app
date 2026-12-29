@@ -44,16 +44,21 @@ p.asked {
   background: color-mix(in srgb, var(--card) 60%, transparent);
 }
 
+.tile {
+  composes: wordTile from "../../ui/shared.module.css";
+}
+
+.place {
+  composes: wordTile from "../../ui/shared.module.css";
+}
+
+.gap {
+  composes: wordTile from "../../ui/shared.module.css";
+}
+
 .tile,
 .place,
 .gap {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--tap);
-  min-height: var(--tap);
-  padding: 4px 13px;
   border: 1.5px solid var(--accent-line);
   border-radius: var(--radius-medium);
   font-family: var(--font-chinese);
