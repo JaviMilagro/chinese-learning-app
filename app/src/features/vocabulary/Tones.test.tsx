@@ -25,9 +25,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// The word's clip starts a moment after its screen is there.
+const sounding = () =>
+  vi.waitFor(() => {
+    expect(media.played).not.toHaveLength(0);
+  });
 const start = async () => {
   await open(2, "/vocabulary/games/tones");
   await screen.findByRole("button", { name: "Play" });
+  await sounding();
 };
 // The word being asked, told by the clip that last played.
 function asked() {
@@ -110,7 +116,10 @@ test("a whole round: a miss comes back once, then the end", async () => {
   expect(kept().seen[first.card.id]?.missed).toBe(true);
   click("Play again");
   await screen.findByRole("group", { name: "Your answer" });
-  expect(asked().card.word).toHaveLength(2);
+  // Its clip may come a moment after it: until then the last one is heard.
+  await vi.waitFor(() => {
+    expect(asked().card.word).toHaveLength(2);
+  });
 });
 
 test("two syllables: two places, and the first can be changed", async () => {
@@ -122,7 +131,11 @@ test("two syllables: two places, and the first can be changed", async () => {
   }
   click("Play again");
   await screen.findByRole("group", { name: "Your answer" });
-  const word = asked();
+  const word = await vi.waitFor(() => {
+    const found = asked();
+    expect(found.tones).toHaveLength(2);
+    return found;
+  });
   pick(((word.tones[0] ?? 0) % 4) + 1);
   expect(said()).toBe("1 of 2 picked");
   click(/^Sound 1: tone \d, take back$/);
@@ -157,6 +170,7 @@ async function startWithPartners() {
   fireEvent.click(screen.getByRole("link", { name: /Games/ }));
   fireEvent.click(screen.getByRole("link", { name: /^Tones/ }));
   await screen.findByRole("button", { name: "Play" });
+  await sounding();
   // Right answers until one with a partner comes.
   while (!(asked().card.id in PARTNERS)) {
     answer(true);
