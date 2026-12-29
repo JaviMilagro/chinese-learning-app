@@ -21,7 +21,8 @@ the reader (it asks only about what changed), then the build.
 - Each `| 1023` is one more neutral order, as tile indexes from 0; `| ~ 2013` is a spoken one;
   `| x 3012` is one that is plainly wrong although the second reader accepted it.
 - A sentence is dropped when it has fewer than three parts.
-- `released.json` keeps the id of every sentence that was written: no id may change its sentence.
+- `released.json` keeps the word and the text of every id that was written: no id may change its
+  sentence, so a changed example takes a new number.
 
 ## Right orders
 
