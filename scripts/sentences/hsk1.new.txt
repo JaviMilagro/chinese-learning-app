@@ -1,0 +1,58 @@
+# number | sentence | pinyin | English. Cut in hsk1.txt under the same number.
+1001 | 我和妈妈下午去超市买水果。 | wǒ hé māma xiàwǔ qù chāoshì mǎi shuǐguǒ | In the afternoon my mom and I are going to the supermarket to buy fruit.
+1002 | 爸爸明天上午要坐飞机去中国。 | bàba míngtiān shàngwǔ yào zuò fēijī qù Zhōngguó | Tomorrow morning Dad is going to fly to China.
+1003 | 现在哥哥在房间里看电视呢。 | xiànzài gēge zài fángjiān lǐ kàn diànshì ne | My older brother is watching TV in the room now.
+1004 | 我们星期天上午在学校学习汉字。 | wǒmen xīngqītiān shàngwǔ zài xuéxiào xuéxí Hànzì | We study Chinese characters at school on Sunday morning.
+1005 | 他今天晚上不能和我们吃晚饭。 | tā jīntiān wǎnshang bù néng hé wǒmen chī wǎnfàn | He can't have dinner with us tonight.
+1006 | 你明天中午想和谁去吃饭？ | nǐ míngtiān zhōngwǔ xiǎng hé shéi qù chī fàn | Who do you want to go and eat with at noon tomorrow?
+1007 | 妈妈昨天在商店给我买了一件衣服。 | māma zuótiān zài shāngdiàn gěi wǒ mǎi le yí jiàn yīfu | Yesterday Mom bought me a piece of clothing at the shop.
+1008 | 老师下午要给我们看一个中国电影。 | lǎoshī xiàwǔ yào gěi wǒmen kàn yí gè Zhōngguó diànyǐng | This afternoon the teacher is going to show us a Chinese film.
+1009 | 我今天晚上想给姐姐打电话。 | wǒ jīntiān wǎnshang xiǎng gěi jiějie dǎ diànhuà | I want to phone my older sister tonight.
+1010 | 我家的小狗正在椅子上睡觉呢。 | wǒ jiā de xiǎo gǒu zhèngzài yǐzi shàng shuìjiào ne | Our little dog is sleeping on the chair right now.
+1011 | 今天天气太热了，我不想去上学。 | jīntiān tiānqì tài rè le wǒ bù xiǎng qù shàngxué | The weather is too hot today, and I don't want to go to school.
+1012 | 昨天下雨了，我们都没去看电影。 | zuótiān xià yǔ le wǒmen dōu méi qù kàn diànyǐng | It rained yesterday, so none of us went to see a film.
+1013 | 我今天生病了，不能去公司上班。 | wǒ jīntiān shēngbìng le bù néng qù gōngsī shàngbān | I am ill today and can't go to work.
+1014 | 这个苹果很好吃，你也吃一个吧。 | zhège píngguǒ hěn hǎochī nǐ yě chī yí gè ba | This apple is very tasty, you have one too.
+1015 | 那个商店的衣服太贵了，我们不买。 | nàge shāngdiàn de yīfu tài guì le wǒmen bù mǎi | The clothes in that shop are too expensive, so we are not buying any.
+1016 | 爸爸早上七点开车去公司上班。 | bàba zǎoshang qī diǎn kāichē qù gōngsī shàngbān | Dad drives to work at the company at seven in the morning.
+1017 | 我妹妹今年也想去中国学汉语。 | wǒ mèimei jīnnián yě xiǎng qù Zhōngguó xué Hànyǔ | My younger sister also wants to go to China to study Chinese this year.
+1018 | 我们下午三点在电影院外边见吧。 | wǒmen xiàwǔ sān diǎn zài diànyǐngyuàn wàibian jiàn ba | Let's meet outside the cinema at three in the afternoon.
+1019 | 哥哥的新手机是他女朋友买的。 | gēge de xīn shǒujī shì tā nǚpéngyou mǎi de | My older brother's new phone was bought by his girlfriend.
+1020 | 我们中午在公司的饭店吃面条儿。 | wǒmen zhōngwǔ zài gōngsī de fàndiàn chī miàntiáor | At noon we eat noodles at the company restaurant.
+1021 | 我今天下课后想去书店买两本书。 | wǒ jīntiān xiàkè hòu xiǎng qù shūdiàn mǎi liǎng běn shū | After class today I want to go to the bookshop to buy two books.
+1022 | 那只小猫很喜欢在我的椅子上睡觉。 | nà zhī xiǎo māo hěn xǐhuan zài wǒ de yǐzi shàng shuìjiào | That kitten really likes sleeping on my chair.
+1023 | 天气很冷，你多穿一件衣服吧。 | tiānqì hěn lěng nǐ duō chuān yí jiàn yīfu ba | It is cold, so put on one more piece of clothing.
+1024 | 我没有时间，今天不能和你去看电影。 | wǒ méiyǒu shíjiān jīntiān bù néng hé nǐ qù kàn diànyǐng | I have no time, so I can't go to see a film with you today.
+1025 | 我姐姐的女儿今年两岁半了。 | wǒ jiějie de nǚ'ér jīnnián liǎng suì bàn le | My older sister's daughter is two and a half this year.
+1026 | 我们学校的中文老师非常漂亮。 | wǒmen xuéxiào de Zhōngwén lǎoshī fēicháng piàoliang | The Chinese teacher at our school is extremely pretty.
+1027 | 他现在在一个很大的公司工作。 | tā xiànzài zài yí gè hěn dà de gōngsī gōngzuò | He now works at a very big company.
+1028 | 妈妈做的饺子很好吃，大家都爱吃。 | māma zuò de jiǎozi hěn hǎochī dàjiā dōu ài chī | The dumplings Mom makes are delicious, and everyone loves them.
+1029 | 请你明天早上八点来我的房间。 | qǐng nǐ míngtiān zǎoshang bā diǎn lái wǒ de fángjiān | Please come to my room at eight tomorrow morning.
+1030 | 医生说爸爸要在家休息两天。 | yīshēng shuō bàba yào zài jiā xiūxi liǎng tiān | The doctor says Dad has to rest at home for two days.
+1031 | 你晚上睡觉前喝一杯牛奶吧。 | nǐ wǎnshang shuìjiào qián hē yì bēi niúnǎi ba | Drink a glass of milk in the evening before you go to sleep.
+1032 | 我们家的人都很喜欢吃鸡蛋。 | wǒmen jiā de rén dōu hěn xǐhuan chī jīdàn | Everyone in our family really likes eating eggs.
+1033 | 你们坐火车去那儿要几个小时？ | nǐmen zuò huǒchē qù nàr yào jǐ gè xiǎoshí | How many hours does it take you to get there by train?
+1034 | 明年九月我儿子要上小学了。 | míngnián jiǔyuè wǒ érzi yào shàng xiǎoxué le | Next September my son will be starting primary school.
+1035 | 我昨天晚上看了两个小时的书。 | wǒ zuótiān wǎnshang kàn le liǎng gè xiǎoshí de shū | Last night I read for two hours.
+1036 | 弟弟在中国的大学学了两年汉语。 | dìdi zài Zhōngguó de dàxué xué le liǎng nián Hànyǔ | My younger brother studied Chinese for two years at a university in China.
+1037 | 喂，请问你妈妈现在在家吗？ | wèi qǐngwèn nǐ māma xiànzài zài jiā ma | Hello, may I ask whether your mom is at home now?
+1038 | 对不起，我现在没有时间和你说话。 | duìbuqǐ wǒ xiànzài méiyǒu shíjiān hé nǐ shuōhuà | Sorry, I have no time to talk with you now.
+1039 | 那边那个穿新衣服的人是谁？ | nàbiān nàge chuān xīn yīfu de rén shì shéi | Who is that person over there in new clothes?
+1040 | 我很想知道她叫什么名字。 | wǒ hěn xiǎng zhīdào tā jiào shénme míngzi | I really want to know what her name is.
+1041 | 你知道去超市的车几点开吗？ | nǐ zhīdào qù chāoshì de chē jǐ diǎn kāi ma | Do you know what time the bus to the supermarket leaves?
+1042 | 中午太热了，我们在家里吃饭吧。 | zhōngwǔ tài rè le wǒmen zài jiā lǐ chī fàn ba | It is too hot at noon, so let's eat at home.
+1043 | 这本书很好看，你也读一下吧。 | zhè běn shū hěn hǎokàn nǐ yě dú yíxià ba | This book is very good, you should read it too.
+1044 | 下雨的时候我喜欢在家睡觉。 | xià yǔ de shíhou wǒ xǐhuan zài jiā shuìjiào | When it rains, I like to sleep at home.
+1045 | 我回家的时候，妈妈正在做晚饭呢。 | wǒ huí jiā de shíhou māma zhèngzài zuò wǎnfàn ne | When I got home, Mom was making dinner.
+1046 | 我爸爸工作很忙，很少在家吃晚饭。 | wǒ bàba gōngzuò hěn máng hěn shǎo zài jiā chī wǎnfàn | My dad is very busy with work and seldom has dinner at home.
+1047 | 我们明天不上课，你想去哪儿玩？ | wǒmen míngtiān bú shàngkè nǐ xiǎng qù nǎr wán | We have no class tomorrow. Where would you like to go for fun?
+1048 | 现在十点半了，孩子们都睡了。 | xiànzài shí diǎn bàn le háizimen dōu shuì le | It is half past ten now, and the children are all asleep.
+1049 | 我的同学们都觉得汉字很好看。 | wǒ de tóngxuémen dōu juéde Hànzì hěn hǎokàn | My classmates all think Chinese characters are beautiful.
+1050 | 爸爸叫我去外边买一些面包。 | bàba jiào wǒ qù wàibian mǎi yìxiē miànbāo | Dad told me to go out and buy some bread.
+1051 | 那个超市的东西很便宜，很多人去买。 | nàge chāoshì de dōngxi hěn piányi hěn duō rén qù mǎi | Things at that supermarket are cheap, and lots of people go there to buy them.
+1052 | 你的电脑能不能给我看一下？ | nǐ de diànnǎo néng bù néng gěi wǒ kàn yíxià | Could you let me have a look at your computer?
+1053 | 我女朋友非常喜欢听中文歌。 | wǒ nǚpéngyou fēicháng xǐhuan tīng Zhōngwén gē | My girlfriend loves listening to Chinese songs.
+1054 | 他的儿子和女儿现在都是大学生。 | tā de érzi hé nǚ'ér xiànzài dōu shì dàxuéshēng | His son and daughter are both university students now.
+1055 | 我今天中午只吃了一个包子。 | wǒ jīntiān zhōngwǔ zhǐ chī le yí gè bāozi | I only ate one steamed bun at noon today.
+1056 | 我早上起床后喜欢喝一杯茶。 | wǒ zǎoshang qǐchuáng hòu xǐhuan hē yì bēi chá | In the morning, after getting up, I like to drink a cup of tea.
+1057 | 我和哥哥星期日上午去看电影。 | wǒ hé gēge xīngqīrì shàngwǔ qù kàn diànyǐng | On Sunday morning my older brother and I are going to see a film.

@@ -24,6 +24,18 @@ the reader (it asks only about what changed), then the build.
 - `released.json` keeps the word and the text of every id that was written: no id may change its
   sentence, so a changed example takes a new number.
 
+## New sentences
+
+`hsk<N>.new.txt` holds the sentences written for the game, one a line:
+
+```
+1001 | 我和妈妈下午去超市买水果。 | wǒ hé māma xiàwǔ qù chāoshì mǎi shuǐguǒ | In the afternoon …
+```
+
+Each is cut in `hsk<N>.txt` as `1001 +1001 = …`. The number is written, not counted, so it starts at
+1001 and no line above it can change it. They have no word card and no recording. The build refuses
+one that is anywhere in the app's content already.
+
 ## Right orders
 
 `orders` in the content are the neutral written sentences a teacher would offer: listed here and

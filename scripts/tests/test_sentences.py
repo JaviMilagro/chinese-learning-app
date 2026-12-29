@@ -203,13 +203,52 @@ def test_the_variants_command_prints_where_the_two_differ(
     assert ("about 喝" in printed) == bool(said)
 
 
+NEW = "1001 | 我喝水。 | wǒ hē shuǐ | I drink water.\n"
+NEW_CUT = "1001 +1001 = Who:我 Does:喝 What:水 % who-does-what\n"
+
+
+def test_a_new_sentence_is_cut_under_its_own_number(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n")
+    (out / "hsk1.new.txt").write_text("# a comment\n\n" + NEW, encoding="utf-8")
+    assert S.to_cut(1, content, out) == ["1001 +1001 = 我喝水。 | I drink water."]
+    (out / "hsk1.txt").write_text("001 喝 drop: x\n" + NEW_CUT, encoding="utf-8")
+    [cut], errors = S.parse(1, content, out)
+    assert errors == []
+    entry = S.entry(1, cut, {"listed": {}, "judged": {}})
+    assert (entry["id"], entry["wordId"], entry["audio"]) == ("hsk1-s-1001", None, None)
+
+
+@pytest.mark.parametrize(
+    ("new", "said"),
+    [
+        (NEW.replace("1001", "999"), "below 1001"),
+        (NEW + NEW, "comes twice"),
+        (NEW.replace("水", "茶"), "in the app already"),
+    ],
+    ids=["number", "twice", "already-there"],
+)
+def test_a_new_sentence_that_may_not_be_added_is_refused(
+    tmp_path: Path, new: str, said: str
+) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n")
+    (out / "hsk1.new.txt").write_text(new, encoding="utf-8")
+    with pytest.raises(ValueError, match=said):
+        S.sources(1, content, out)
+
+
+def test_a_new_sentence_keeps_its_number_in_the_cut(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n" + NEW_CUT.replace("1001 +", "1002 +"))
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    assert any("its own number" in e for e in S.parse(1, content, out)[1])
+
+
 def test_two_cards_of_one_word_are_two_sentences(tmp_path: Path) -> None:
     cards = [
         card("长", "很", "。", "hěn cháng", ident="长|cháng"),
         card("长", "不", "。", "bù zhǎng", ident="长|zhǎng"),
     ]
-    content, _ = folders(tmp_path, "", cards)
-    assert list(S.sources(1, content)) == ["长", "长|zhǎng"]
+    content, out = folders(tmp_path, "", cards)
+    assert list(S.sources(1, content, out)) == ["长", "长|zhǎng"]
 
 
 @pytest.mark.parametrize(
