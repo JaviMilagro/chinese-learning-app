@@ -653,6 +653,9 @@ class Checker:
                 self.need(q["correct"] < len(q["options"]), f"{q['id']}: no such option")
                 if q["format"] == "spoken_mcq" and lv <= 3:  # listening.md 5.1
                     self.need(len(q["options"]) == 3, f"{q['id']}: a spoken question has 3 options")
+                if self.draft and q["format"] == "spoken_mcq":  # listening.md 4.2
+                    asked = q.get("promptZh", "").startswith("问：")
+                    self.need(asked, f"{q['id']}: a spoken question begins with 问：")
                 if spoken := q.get("spoken"):
                     self.says(q["id"], spoken["src"], q.get("promptZh", ""))
                 said_options = [o.get("image") or o["text"] for o in q["options"]]
@@ -874,7 +877,7 @@ def _check_drafts(checker: Checker, content: Path, drafts: Path) -> int:
     pictures = []
     for name, path in sorted(files.items()):
         paper = re.fullmatch(r"(exams|speaking)/([^/]+)\.json", name)
-        if match := paper or re.fullmatch(r"(listening)/clips\.json", name):
+        if match := paper or re.fullmatch(r"(listening)/[^/]+\.json", name):
             checker.where = f"drafts/{name}"
             # the draft clips stand beside the released ones: their ids must differ
             released = paper is not None and (content / name).exists()

@@ -268,20 +268,24 @@ def clip_repeats(
     exam: Shaped | None = None,
     quiz: Shaped | None = None,
 ) -> list[str]:
-    """A draft listening clip says no sentence that a clip, a quiz or a paper says already. The
-    spoken questions come back all the time and are left out."""
+    """A listening clip, released or draft, says no sentence that another clip, a quiz or a
+    paper says, and none twice. The spoken questions come back all the time and are left out."""
     others = _read(content / "quiz", content, quiz) | _read(content / "exams", content, exam)
     others |= _read(drafts / "exams", drafts, exam)
     seen = {said: name for name, doc in others.items() for said in _sentences(doc)}
     errors = []
     for root, shaped in ((content, released), (drafts, drafted)):
+        folder = "listening" if root == content else "drafts"
         for doc in _read(root / "listening", root, shaped).values():
             for clip in doc:
+                name, own = f"{folder}/{clip['id']}", set[str]()
                 for line in clip["lines"]:
                     for said in _long(line["zh"]):
-                        if root == drafts and said in seen:
-                            where = seen[said]
-                            errors.append(f"drafts/{clip['id']}: {said} is in {where} already")
+                        if said in own:
+                            errors.append(f"{name}: {said} comes twice in this clip")
+                        elif said in seen:
+                            errors.append(f"{name}: {said} is in {seen[said]} already")
+                        own.add(said)
                         seen.setdefault(said, clip["id"])
     return errors
 

@@ -2,6 +2,7 @@
 
 import copy
 import json
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +23,11 @@ def unrecorded() -> Any:
         del clip["lines"][0][field]
     del clip["questions"][0]["spoken"]
     clip |= {"id": "hsk1-draft", "titleZh": "喝水", "titlePinyin": "hē shuǐ"}
-    clip["questions"][0]["id"] = "hsk1-draft/q1"
+    clip["questions"][0] |= {
+        "id": "hsk1-draft/q1",
+        "promptZh": "问：喝茶",
+        "promptPinyin": "Wèn: hē chá",
+    }
     return clip
 
 
@@ -84,3 +89,102 @@ def test_a_draft_clip_says_nothing_said_already(tmp_path: Path) -> None:
 
     found = P.clip_repeats(tmp_path / "content", tmp_path / "drafts", shaped, shaped)
     assert found == ["drafts/hsk1-new: 我想喝一杯茶 is in hsk1-old already"]
+
+
+def test_a_spoken_question_begins_with_wen(tmp_path: Path) -> None:
+    clip = unrecorded()
+    question = clip["questions"][0]
+    question["promptZh"] = question["promptZh"].removeprefix("问：")
+    assert any("begins with 问：" in e for e in errors_of(tmp_path, clip))
+
+
+@pytest.mark.parametrize(
+    ("record", "field", "value"),
+    [
+        ("lines", "startSec", 0),
+        ("lines", "endSec", 2),
+        ("lines", "bars", [1]),
+        ("questions", "spoken", {"src": "w.mp4", "sec": 2}),
+    ],
+)
+def test_a_draft_refuses_what_only_a_recording_gives(
+    tmp_path: Path, record: str, field: str, value: Any
+) -> None:
+    clip = unrecorded()
+    clip[record][0][field] = value
+    errors = errors_of(tmp_path, clip)
+    assert any(f"'{field}' was unexpected" in e for e in errors), errors
+
+
+def test_every_rule_holds_across_the_draft_files(tmp_path: Path) -> None:
+    content = build(tmp_path, GOOD)
+    folder = tmp_path / "drafts" / "listening"
+    folder.mkdir(parents=True)
+    for name in ("one.json", "two.json"):
+        (folder / name).write_text(json.dumps([unrecorded()], ensure_ascii=False), "utf-8")
+    expected = {n: C.size(d) for n, d in GOOD.items()}
+    errors = C.check(content, tmp_path / "assets", expected, LISTS, tmp_path / "drafts").errors
+    for message in ("duplicate clip id", "duplicate clip title", "duplicate clip question"):
+        assert any(e.startswith("drafts/listening/two.json") and message in e for e in errors)
+
+
+def clips_at(root: Path, name: str, *lines: str) -> None:
+    """A file that holds one clip of these lines, for the repeat rule alone."""
+    path = root / "listening" / f"{name}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    clip = {"id": f"hsk1-{name}", "lines": [{"zh": zh} for zh in lines]}
+    path.write_text(json.dumps([clip], ensure_ascii=False), encoding="utf-8")
+
+
+def repeated(tmp_path: Path) -> list[str]:
+    return P.clip_repeats(tmp_path / "content", tmp_path / "drafts", bool, bool)
+
+
+def test_a_clip_says_no_sentence_twice(tmp_path: Path) -> None:
+    clips_at(tmp_path / "drafts", "new", "我想喝一杯茶。", "我想喝一杯茶！")
+    assert repeated(tmp_path) == ["drafts/hsk1-new: 我想喝一杯茶 comes twice in this clip"]
+
+
+def test_two_draft_files_repeat_no_sentence(tmp_path: Path) -> None:
+    for name in ("one", "two"):
+        clips_at(tmp_path / "drafts", name, "我想喝一杯茶。")
+    assert repeated(tmp_path) == ["drafts/hsk1-two: 我想喝一杯茶 is in hsk1-one already"]
+
+
+def test_a_later_paper_or_quiz_repeats_no_released_clip(tmp_path: Path) -> None:
+    clips_at(tmp_path / "content", "old", "我想喝一杯茶。")
+    passage = {
+        "stimulusId": "s",
+        "audio": None,
+        "bank": None,
+        "passage": {"hanzi": "我想喝一杯茶。"},
+    }
+    quiz = tmp_path / "content" / "quiz" / "hsk1.json"
+    quiz.parent.mkdir()
+    quiz.write_text(json.dumps({"stimuli": [passage], "items": []}), encoding="utf-8")
+    assert repeated(tmp_path) == ["listening/hsk1-old: 我想喝一杯茶 is in quiz/hsk1.json already"]
+
+
+def test_the_run_fails_on_a_draft_that_repeats_a_quiz(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Through main(), over a copy of the real content."""
+    shutil.copytree(C.ROOT / "data" / "content", tmp_path / "content")
+    clip = unrecorded() | {"topics": ["Daily Life: Dining"]}
+    path = tmp_path / "drafts" / L
+    path.parent.mkdir(parents=True)
+
+    def run() -> tuple[int, str]:
+        path.write_text(json.dumps([clip], ensure_ascii=False), encoding="utf-8")
+        code = C.main([str(tmp_path / "content")])
+        return code, capsys.readouterr().out
+
+    code, out = run()
+    assert code == 0, out
+    said = {"id": 2, "speaker": "A", "english": "David lives outside the school."}
+    clip["lines"].append(
+        said | {"zh": "大卫住在学校外边。", "pinyin": "Dàwèi zhù zài xuéxiào wàibian."}
+    )
+    code, out = run()
+    assert code == 1
+    assert "drafts/hsk1-draft: 大卫住在学校外边 is in quiz/hsk1.json already" in out
