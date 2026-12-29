@@ -4,6 +4,7 @@
 import type { TestItem } from "../../lib/content-types";
 import { imageUrl } from "../../lib/media";
 import { QuizOption } from "../../ui/QuizOption";
+import { tapCounts } from "../../lib/once";
 import styles from "./mock.module.css";
 
 interface Option {
@@ -51,7 +52,7 @@ export function Choices({
             // The second tap of a double tap on what stood here before, such
             // as the play button, does not answer.
             onClick={(event) => {
-              if (event.detail < 2) onPick(key);
+              if (tapCounts(event.detail)) onPick(key);
             }}
           >
             <span aria-hidden="true" className={styles.letter}>

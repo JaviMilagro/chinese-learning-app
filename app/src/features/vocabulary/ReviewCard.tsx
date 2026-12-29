@@ -8,6 +8,7 @@ import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
 import { useState } from "react";
+import { tapCounts } from "../../lib/once";
 import { Example, pointedMeasure, WordClips } from "./cardParts";
 import styles from "./review.module.css";
 import type { ReviewWord } from "./reviewRound";
@@ -73,7 +74,7 @@ export function Front({
       <Button
         onClick={(clicks) => {
           // The second tap of a double tap on a rating lands here.
-          if (clicks < 2) onShow();
+          if (tapCounts(clicks)) onShow();
         }}
       >
         Show answer

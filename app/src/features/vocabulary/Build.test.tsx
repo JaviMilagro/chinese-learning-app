@@ -16,6 +16,7 @@ import hsk3 from "../../../e2e/games/sentences/hsk3.json";
 import { currentLearner, currentView } from "../../data/learner";
 import { readBuild, withBuild } from "../../lib/sentences";
 import { fakeMedia } from "../../lib/test-media";
+import { fingerTap } from "../../lib/test-touch";
 import { click, heading, open } from "./testing";
 
 let media: ReturnType<typeof fakeMedia>;
@@ -253,13 +254,14 @@ test("a double tap on Next neither skips nor places a tile", async () => {
   expect(screen.getByRole("progressbar")).toHaveAttribute("value", "2");
 });
 
-test("a bad round from a higher step shortens the sentences", async () => {
-  await open(2);
+// The longer sentences come at a higher step.
+async function startAt(level: number, step: number) {
+  await open(level);
   await screen.findByRole("link", { name: /Games/ });
   await act(async () => {
     const learner = await currentLearner();
     await learner.changeGames(
-      withBuild((old) => ({ ...old, levels: { 2: { step: 3, good: 0 } } })),
+      withBuild((old) => ({ ...old, levels: { [level]: { step, good: 0 } } })),
     );
   });
   fireEvent.click(screen.getByRole("link", { name: /Games/ }));
@@ -267,6 +269,10 @@ test("a bad round from a higher step shortens the sentences", async () => {
     await screen.findByRole("link", { name: /^Build the sentence/ }),
   );
   await screen.findByRole("group", { name: "Words" });
+}
+
+test("a bad round from a higher step shortens the sentences", async () => {
+  await startAt(2, 3);
   while (screen.queryByRole("group", { name: "Words" })) {
     answer(false);
     click("Next");
@@ -298,8 +304,12 @@ test("a recording that plays on its own says so, and a tap stops it", async () =
 });
 
 test("the Chinese in the lines of an answer is marked as Chinese", async () => {
-  await start();
-  for (let i = 0; i < 10; i++) {
+  // The highest step of HSK 3 asks five: among them one whose why-line has
+  // Chinese in it, and some with another order.
+  await startAt(3, 6);
+  let other = false;
+  let why = false;
+  for (let i = 0; i < 5; i++) {
     answer(true);
     const lines = [
       ...screen.queryAllByText(/^(Also right|Recorded as):/),
@@ -314,9 +324,45 @@ test("the Chinese in the lines of an answer is marked as Chinese", async () => {
       );
       expect(marked.replace(/[^\p{Script=Han}]/gu, "")).toBe(chinese);
     }
-    if (lines.some((l) => /^(Also right|Recorded as):/.test(l.textContent)))
-      return;
+    other ||= lines.some((l) =>
+      /^(Also right|Recorded as):/.test(l.textContent),
+    );
+    why ||= lines.some(
+      (l) =>
+        l.matches("p[class*=why]") && /\p{Script=Han}/u.test(l.textContent),
+    );
     click("Next");
   }
-  throw new Error("no sentence with another order");
+  expect({ other, why }).toEqual({ other: true, why: true });
+});
+
+test("a browser that wants a tap first leaves the recording on Listen", async () => {
+  media.play.mockImplementation(() =>
+    Promise.reject(new DOMException("not yet", "NotAllowedError")),
+  );
+  await toRecording();
+  // Until the refusal has been heard.
+  await act(() => new Promise((done) => setTimeout(done)));
+  expect(media.play).toHaveBeenCalled();
+  expect(
+    screen.getByRole("button", { name: /^Listen: / }),
+  ).not.toHaveAccessibleName(/could not play/);
+});
+
+test("a finger's double tap takes back one tile, and the next tap counts", async () => {
+  await start();
+  const sentence = asked();
+  const [a, b] = [hanzi(sentence, 0), hanzi(sentence, 1)];
+  tap(a);
+  tap(b);
+  const back = (text: string) =>
+    placed().getByRole("button", { name: name(text) });
+  fingerTap(back(a), 1_000_000);
+  fingerTap(back(b), 1_000_150);
+  expect(placed().getAllByRole("button")).toHaveLength(1);
+  fingerTap(back(b), 1_000_600);
+  expect(placed().queryByRole("button")).toBeNull();
+  // The sentence is empty again, but no longer untouched.
+  fingerTap(words().getByRole("button", { name: name(b) }), 1_000_800);
+  expect(placed().getAllByRole("button")).toHaveLength(1);
 });

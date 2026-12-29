@@ -4,6 +4,7 @@
 import { Button } from "../../ui/Button";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionTimer } from "../../ui/SectionTimer";
+import { tapCounts } from "../../lib/once";
 import styles from "./mock.module.css";
 import { type Paper, SECTION_NAMES } from "./paper";
 import { type Session, startSection, type Stage } from "./session";
@@ -48,7 +49,7 @@ export function Break({
         <Button
           onClick={(clicks) => {
             // Not the second tap of what ended the section before.
-            if (clicks < 2)
+            if (tapCounts(clicks))
               change((now) => startSection(paper, now, Date.now()));
           }}
         >

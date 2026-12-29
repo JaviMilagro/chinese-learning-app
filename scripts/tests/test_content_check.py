@@ -538,6 +538,8 @@ def test_text_is_normalised_and_trimmed(tmp_path: Path, field: str, value: str) 
         (("lines", 0, "endSec"), 0.5, "ends before it starts"),
         (("questions", 0, "evidenceRange"), [50, 99], "outside its line"),
         (("questions", 0, "evidenceQuotePy"), "hē shuǐ", "not in its evidence line"),
+        # the app looks for the quote as it is written, so a lost comma or space finds no line
+        (("questions", 0, "evidenceQuotePy"), "h ē", "not written as its line"),
     ],
 )
 def test_clip_times_and_evidence(

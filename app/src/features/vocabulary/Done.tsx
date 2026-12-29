@@ -4,6 +4,7 @@ import type { ReactNode, Ref } from "react";
 import { statusTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { Dock } from "../../ui/Dock";
+import { tapCounts } from "../../lib/once";
 import styles from "./learn.module.css";
 
 export function Done({
@@ -59,7 +60,7 @@ export function Leave({
       {/* The second tap of a double tap on the last answer lands here. */}
       <Button
         onClick={(clicks) => {
-          if (clicks < 2) onDone();
+          if (tapCounts(clicks)) onDone();
         }}
       >
         Back to Vocabulary
