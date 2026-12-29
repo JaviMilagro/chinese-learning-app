@@ -13,6 +13,7 @@ import {
   type History,
   type Pairs,
   type ToneStep,
+  gameMemory,
 } from "./games";
 import type { ToneWord as Entry } from "./content-types";
 import { toneless } from "./pinyin";
@@ -119,15 +120,10 @@ export interface ToneMemory {
 
 export const NEW_TONES: ToneMemory = { step: 1, pairs: NO_PAIRS, seen: {} };
 
-// This game's part of what the device keeps for all of them.
-export const readTones = (kept: unknown): ToneMemory =>
-  (kept as { tones?: ToneMemory } | null | undefined)?.tones ?? NEW_TONES;
-
-export const withTones =
-  (change: (memory: ToneMemory) => ToneMemory) => (kept: unknown) => ({
-    ...(kept as object | null | undefined),
-    tones: change(readTones(kept)),
-  });
+export const { read: readTones, write: withTones } = gameMemory(
+  "tones",
+  NEW_TONES,
+);
 
 export function toneRound(
   pool: readonly ToneWord[],

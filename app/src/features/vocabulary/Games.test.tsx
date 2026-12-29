@@ -6,6 +6,7 @@ import { open } from "./testing";
 
 vi.mock("../../lib/gameFiles", () => ({
   toneList: { there: false, load: () => Promise.resolve([]) },
+  sentenceList: { there: () => false, load: () => Promise.resolve([]) },
 }));
 
 test("with no game to play, Today has no Games row", async () => {
@@ -15,11 +16,12 @@ test("with no game to play, Today has no Games row", async () => {
   expect(screen.queryByRole("link", { name: /Games/ })).toBeNull();
 });
 
-test.each(["/vocabulary/games", "/vocabulary/games/tones"])(
-  "%s then leads to Vocabulary",
-  async (path) => {
-    await open(2, path);
-    await screen.findByRole("tablist");
-    expect(location.pathname).toBe("/vocabulary");
-  },
-);
+test.each([
+  "/vocabulary/games",
+  "/vocabulary/games/tones",
+  "/vocabulary/games/sentences",
+])("%s then leads to Vocabulary", async (path) => {
+  await open(2, path);
+  await screen.findByRole("tablist");
+  expect(location.pathname).toBe("/vocabulary");
+});

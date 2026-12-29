@@ -273,9 +273,16 @@ class Listener:
         return [first, second]
 
 
-def listen(record: dict[str, Entry], reading: Reading) -> dict[str, Entry]:
+def listen(
+    record: dict[str, Entry],
+    reading: Reading,
+    folder: Path | None = None,
+    lines: Path | None = None,
+    listener: Any = None,
+) -> dict[str, Entry]:
     """The record of the clips as they are now; only new and changed ones are heard."""
-    found = clips(AUDIO)
+    folder = folder or AUDIO
+    found = clips(folder, lines or LINES)
     kept = {name: record[name] for name, clip in found.items() if current(record.get(name), clip)}
     for name, entry in kept.items():
         heard = [entry["whisper"], entry["sensevoice"]]
@@ -283,9 +290,9 @@ def listen(record: dict[str, Entry], reading: Reading) -> dict[str, Entry]:
     stale = [name for name in found if name not in kept]
     if not stale:
         return kept
-    listener = Listener()
+    listener = listener or Listener()
     for n, name in enumerate(stale, 1):
-        heard = listener.transcripts(listener.samples(AUDIO / name))
+        heard = listener.transcripts(listener.samples(folder / name))
         kept[name] = {
             **found[name],
             "whisper": heard[0],
