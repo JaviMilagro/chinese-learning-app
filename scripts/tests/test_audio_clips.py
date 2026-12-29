@@ -21,6 +21,7 @@ import pytest
 
 import audio_check as A
 import audio_clips as R
+import audio_record
 import content_check as C
 import words_export as W
 
@@ -612,6 +613,26 @@ def test_the_key_is_not_repeated_from_the_services_error(monkeypatch: pytest.Mon
     assert "invented-key" not in str(stopped.value) and "***" in str(stopped.value)
 
 
+@pytest.mark.usefixtures("unchecked")
+def test_a_picked_take_with_no_sound_stops_the_run_plainly(repo: R.Paths) -> None:
+    line = R.read(DRAFTS)[0]["lines"][0]
+    studio = Studio()
+    studio.silent = {line["zh"]}
+    assert run(repo, studio) == 1
+    picks = {R.line_said(line, 1).key: 1}
+    (repo.root / "takes" / "picks.json").write_text(json.dumps(picks), encoding="utf-8")
+    with pytest.raises(SystemExit, match="no sound that can be cut"):
+        run(repo, studio, "--limit", "0")
+
+
+def test_an_answer_that_ends_too_soon_is_not_audio(monkeypatch: pytest.MonkeyPatch) -> None:
+    def ends(path: Path) -> Any:
+        raise EOFError("End of file")  # what av raises for a bare "OggS"
+
+    monkeypatch.setattr(audio_record, "decode", ends)
+    assert not R.Studio.__new__(R.Studio).decodes(b"OggS")
+
+
 def pitch(np: Any, x: Any) -> float:
     """The strongest frequency of the samples."""
     spectrum = np.abs(np.fft.rfft(x * np.hanning(len(x)), 1 << 20))
@@ -643,6 +664,7 @@ def test_the_real_sound(tmp_path: Path) -> None:
     take = tmp_path / "take.mp4"
     studio.encode(np.concatenate([np.zeros(second // 2), tone, np.zeros(second // 2)]), take)
     assert studio.decodes(take.read_bytes()) and not studio.decodes(b"<html>error</html>")
+    assert not studio.decodes(b"OggS" + bytes(60))
     samples, first, last = studio.line(take)
     assert last - first == pytest.approx(1.0, abs=0.05)
     assert studio.bars(samples, first, last) == pytest.approx([40] * 4, abs=2)

@@ -83,6 +83,8 @@ FLOOR = 0.75
 TAGS = {1: "[slowly] "}
 
 Clip = dict[str, Any]
+# what reading a file that is no sound, or has none, raises; av's errors are among these
+UNREADABLE = (OSError, ValueError, IndexError, EOFError)
 
 
 @dataclass(frozen=True)
@@ -200,7 +202,7 @@ class Studio:
             path.write_bytes(sound)
             try:
                 return len(R.decode(path)) > 0
-            except (OSError, ValueError, IndexError):  # av's errors are among these
+            except UNREADABLE:
                 return False
 
     def transcripts(self, path: Path) -> list[str]:
@@ -399,7 +401,7 @@ class Takes:
             if content not in self.heard:
                 try:
                     studio.line(path)
-                except (OSError, ValueError, IndexError):  # no sound in it, or not audio
+                except UNREADABLE:  # no sound in it, or not audio
                     self.hear(path, ["", ""])
                 else:
                     self.hear(path, studio.transcripts(path))
@@ -451,7 +453,7 @@ def build(
                 samples, first, last = studio.line(chosen[line.key])
                 speed = tempo(line.text, last - first, line.pace)
                 return studio.slow(samples, speed) if speed < 1 else (samples, first, last)
-            except (OSError, ValueError, IndexError):
+            except UNREADABLE:
                 sys.exit(f"{line.key}: the take picked has no sound that can be cut")
 
         audio: dict[str, Any] = {"full": f"{FOLDER}/{cid}.mp4", "lines": {}}
