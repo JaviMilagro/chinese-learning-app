@@ -7,13 +7,20 @@ scripts/audio/checked.json holds one line per clip under assets/audio: the file'
 the manifests give it, both transcripts and `ok`. A joined Listening clip (LINES) is compared with
 its lines' text, and also keeps their clips' sha256. A clip is `ok` when the transcripts read as the
 text reads: a sentence in both of them; up to four syllables in either, with neither hearing more.
-CI computes `ok` again from the stored transcripts. A clip that is not `ok` needs a `note`, written
-by hand: how it was judged, or what is wrong with it. A changed file, text or line is heard again
-and loses its note.
+A number written in digits reads as that number, or digit by digit; 的, 得 and 地 sound the same
+where the text has the unstressed particle.
+
+The joined clips that audio_clips.py makes (listening/) are heard line by line instead, each line
+in its own slot cut out of the joined file: on a long clip with pauses the models leave out whole
+parts. Such a clip is `ok` when every line is heard in its slot; the record keeps the slots and what
+was heard in each. CI computes `ok` again from the stored transcripts. A clip that is not `ok` needs
+a `note`,
+written by hand: how it was judged, or what is wrong with it. A changed file, text, line or slot is
+heard again and loses its note.
 
 What it misses: a wrong tone that the models still write as the same word; a word of up to four
 syllables that only one model confirmed; a cut sound or a stray one that neither model writes; 得 as
-dei after a subject that is not a pronoun (小明得快点儿走), which passes as 的. Only the joined
+dei after a name or a noun (小明得快点儿上课), which passes as 的. Only the joined
 clips of clips.json are tied to their lines: tml_full and the other joined clips are not.
 
 SenseVoice hears the same clip the same way only since 2026-12-26, when its frontend's random noise
@@ -61,11 +68,18 @@ LINES = W.ROOT / "data" / "content" / "listening" / "clips.json"
 # 儿 that ends a word and is mostly left unsaid or unwritten; in 女儿, 儿子 and the like it is a
 # syllable of its own.
 SUFFIX = re.compile("(?<=.)(?<![女幼婴孤少胎])[儿兒](?![子童女科歌])")
-# 地 and 得 as particles sound as 的, and the models write one for another. pypinyin reads them as
-# di and de, so the particle places are listed: anywhere else they have to be heard as they are.
-PARTICLE = re.compile(
-    "(?<=慢慢|高兴|认真)地|(?<=好好儿)地|(?<![我你他她它您们])得(?=很|真|太|这么|那么|比|快|跳)"
+# 的, 得 and 地 as unstressed particles sound the same, and the models write one for another.
+# pypinyin reads the particle 地 as di, so its places are listed, and a doubled word before it.
+ADVERB = re.compile(r"(?:慢慢|高兴|认真|好好儿|(.)\1)地")
+# 得 that means dei, "must": after a pronoun, a time or an adverb, at the start, or before a verb of
+# going. There it has to be heard as it is.
+MUST = re.compile(
+    "(?:(?<![^我你他她它您们也就都还先天点午上])得(?![很真太到])"
+    "|(?<![觉记认懂晓舍值难说跑走看听])得(?=去|走|回))"
 )
+# what a digit 2 counts when it is said 两
+MEASURE = re.compile("(?!年级)[点个块元本口件只杯岁天年分位名斤家间条张次辆双]")
+DIGITS = "零一二三四五六七八九"
 # who speaks, in a two-voice script of an exam paper (exams/): not spoken, so no transcript has it
 # (问： is spoken)
 SPEAKER = re.compile("[男女]：")
@@ -78,6 +92,17 @@ Reading = Callable[[str], list[str]]
 
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def slots(lines: Path) -> dict[str, list[list[Any]]]:
+    """A full clip of audio_clips.py -> [start, end, text] of each line, in seconds."""
+    if not lines.is_file():
+        return {}
+    return {
+        clip["audio"]["full"]: [[n["startSec"], n["endSec"], n["zh"]] for n in clip["lines"]]
+        for clip in json.loads(lines.read_text(encoding="utf-8"))
+        if clip["audio"]["full"].startswith("listening/")
+    }
 
 
 def joined(lines: Path) -> dict[str, tuple[str, list[str]]]:
@@ -105,13 +130,40 @@ def clips(folder: Path, lines: Path = LINES) -> dict[str, Entry]:
         if name in found:
             found[name]["texts"] = [text]
             found[name]["parts"] = [found.get(part, {}).get("sha256") for part in parts]
+    for name, timed in slots(lines).items():
+        if name in found:
+            found[name]["slots"] = timed
     return found
 
 
 def current(entry: Entry | None, clip: Entry) -> bool:
     return entry is not None and all(
-        entry.get(k) == clip.get(k) for k in ("sha256", "texts", "parts")
+        entry.get(k) == clip.get(k) for k in ("sha256", "texts", "parts", "slots")
     )
+
+
+def judge(name: str, entry: Entry, reading: Reading) -> bool:
+    """Whether what was heard is what the clip says: in each line's slot, or in the whole."""
+    if "slots" not in entry:
+        return is_ok(name, entry["texts"], [entry["whisper"], entry["sensevoice"]], reading)
+    heard = entry.get("heard", [])
+    return len(heard) == len(entry["slots"]) and all(
+        is_ok(name, [text], found, reading)
+        for (_, _, text), found in zip(entry["slots"], heard, strict=True)
+    )
+
+
+def hear(listener: Any, path: Path, clip: Entry) -> Entry:
+    """What the models make of the file, and of each of its slots."""
+    audio = listener.samples(path)
+    first, second = listener.transcripts(audio)
+    found: Entry = {"whisper": first, "sensevoice": second}
+    if "slots" in clip:
+        found["heard"] = [
+            listener.transcripts(listener.slot(audio, start, end))
+            for start, end, _ in clip["slots"]
+        ]
+    return found
 
 
 def problems(
@@ -128,7 +180,7 @@ def problems(
         if entry is None or not current(entry, clip):
             errors.append(f"{name}: new or changed; run python scripts/audio_check.py")
             continue
-        ok = is_ok(name, clip["texts"], [entry["whisper"], entry["sensevoice"]], reading)
+        ok = judge(name, entry, reading)
         if entry["ok"] != ok:
             errors.append(f"{name}: `ok` does not follow from the transcripts; it should be {ok}")
         elif not ok and not entry.get("note"):
@@ -150,13 +202,64 @@ def is_ok(name: str, texts: list[str], heard: list[str], reading: Reading) -> bo
     wanted = reading(suffixless(text))
     if not wanted:
         return False
-    short = [reading(suffixless(t)) for t in heard]
     # A transcript often leaves 儿 out. In a word it may not add it: 哪儿 is not 哪.
     if len(wanted) <= SHORT:
-        return any(reading(t) in (reading(text), wanted) for t in heard) and all(
-            len(s) <= len(wanted) for s in short
+        whole = reading(text)
+        said = any(matches(wanted, t, reading) or matches(whole, t, reading) for t in heard)
+        return said and all(
+            min(len(reading(suffixless(v))) for v in numbers(t)) <= len(wanted) for t in heard
         )
-    return all(s == wanted for s in short)
+    return all(matches(wanted, suffixless(t), reading) for t in heard)
+
+
+def same(wanted: list[str], heard: list[str]) -> bool:
+    """Where the text has the particle "de", any of 的, 得 and 地 is that sound."""
+    return len(wanted) == len(heard) and all(
+        w == h or (w == "de" and h[0] in "的得地") for w, h in zip(wanted, heard, strict=True)
+    )
+
+
+def matches(wanted: list[str], transcript: str, reading: Reading) -> bool:
+    return any(same(wanted, reading(v)) for v in numbers(transcript))
+
+
+def cardinal(n: int) -> str:
+    """The number as it is said, up to 99,999,999."""
+    if n >= 10_000:
+        high, low = divmod(n, 10_000)
+        zero = "零" if 0 < low < 1000 else ""
+        return cardinal(high) + "万" + zero + (cardinal(low) if low else "")
+    found, gap = "", False
+    for size, unit in ((1000, "千"), (100, "百"), (10, "十"), (1, "")):
+        digit = n // size % 10
+        if digit:
+            found += ("零" if gap and found else "") + DIGITS[digit] + unit
+            gap = False
+        else:
+            gap = True
+    if n >= 10 and found.startswith("一十"):
+        found = found[1:]
+    return found or "零"
+
+
+def numbers(text: str) -> list[str]:
+    """The text with its digits written out, in each way they may have been said: as the number
+    they are, first, or one by one (a room, a year)."""
+    found = [""]
+    end = 0
+    for match in re.finditer(r"\d+", text):
+        written = match.group()
+        single = "".join(DIGITS[int(c)] for c in written)
+        if written == "2" and MEASURE.match(text, match.end()):
+            said = ["两" if text[: match.start()][-1:] != "第" else "二"]
+        elif written.startswith("0") or len(written) > 8:
+            said = [single]
+        else:
+            said = list(dict.fromkeys([cardinal(int(written)), single]))
+        before = text[end : match.start()]
+        end = match.end()
+        found = [a + before + b for a in found for b in said][:64]
+    return [a + text[end:] for a in found]
 
 
 def render(record: dict[str, Entry]) -> str:
@@ -185,21 +288,31 @@ def pinyin_reading() -> Reading:
     from pypinyin import Style, lazy_pinyin
 
     simplified = OpenCC("t2s")
-    digits = "零一二三四五六七八九"
-
-    def number(match: re.Match[str]) -> str:
-        n = int(match.group())
-        if n < 10:
-            return digits[n]
-        if n < 100:
-            tens = digits[n // 10] if n >= 20 else ""
-            return tens + "十" + (digits[n % 10] if n % 10 else "")
-        return "".join(digits[int(c)] for c in match.group())
 
     def reading(text: str) -> list[str]:
-        chars = "".join(HAN.findall(re.sub(r"\d+", number, simplified.convert(text))))
-        chars = PARTICLE.sub("的", chars)
-        found: list[str] = lazy_pinyin(chars, style=Style.TONE3, neutral_tone_with_five=True)
+        """The syllables with tone numbers. 的, 得 and 地 keep their character, and the unstressed
+        particle is "de"."""
+        chars = "".join(HAN.findall(numbers(simplified.convert(text))[0]))
+        # 二百 and 两百 are one number, said either way
+        chars = re.sub("(?<![十第])二(?=[百千万])", "两", chars)
+        # the 问 that opens a spoken question is read alone: 问难 would be another word
+        parts = [chars[:1], chars[1:]] if chars.startswith("问") else [chars]
+        found: list[str] = [
+            syllable
+            for part in parts
+            for syllable in lazy_pinyin(part, style=Style.TONE3, neutral_tone_with_five=True)
+        ]
+        adverbs = {m.end() - 1 for m in ADVERB.finditer(chars)}
+        musts = {m.start() for m in MUST.finditer(chars)}
+        for i, char in enumerate(chars):
+            if char not in "的得地":
+                continue
+            if char == "得":
+                found[i] = "得dei3" if i in musts else "de"
+            elif found[i].startswith("de") or i in adverbs:
+                found[i] = "de"
+            else:
+                found[i] = char + found[i]
         return found
 
     return reading
@@ -254,6 +367,14 @@ class Listener:
         silence = np.zeros(4000, dtype=np.float32)
         return np.concatenate([silence, *parts, silence]).astype(np.float32)
 
+    def slot(self, audio: Any, start: float, end: float) -> Any:
+        """The seconds from start to end of what samples() gave, with the same silence round it."""
+        import numpy as np
+
+        silence = np.zeros(4000, dtype=np.float32)
+        cut = audio[4000 + round(start * 16000) : 4000 + round(end * 16000)]
+        return np.concatenate([silence, cut, silence]).astype(np.float32)
+
     def transcripts(self, audio: Any) -> list[str]:
         """[Whisper's, SenseVoice's]."""
         segments, _ = self.whisper.transcribe(
@@ -285,20 +406,14 @@ def listen(
     found = clips(folder, lines or LINES)
     kept = {name: record[name] for name, clip in found.items() if current(record.get(name), clip)}
     for name, entry in kept.items():
-        heard = [entry["whisper"], entry["sensevoice"]]
-        entry["ok"] = is_ok(name, entry["texts"], heard, reading)
+        entry["ok"] = judge(name, entry, reading)
     stale = [name for name in found if name not in kept]
     if not stale:
         return kept
     listener = listener or Listener()
     for n, name in enumerate(stale, 1):
-        heard = listener.transcripts(listener.samples(folder / name))
-        kept[name] = {
-            **found[name],
-            "whisper": heard[0],
-            "sensevoice": heard[1],
-            "ok": is_ok(name, found[name]["texts"], heard, reading),
-        }
+        entry = {**found[name], **hear(listener, folder / name, found[name])}
+        kept[name] = {**entry, "ok": judge(name, entry, reading)}
         if n % 100 == 0:
             print(f"{n} of {len(stale)}", flush=True)
             save({**record, **kept})

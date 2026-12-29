@@ -180,7 +180,7 @@ def choose(text: str, heard: dict[int, list[str]], reading: A.Reading) -> tuple[
     wanted = reading(A.suffixless(text))
 
     def score(n: int) -> int:
-        return sum(reading(A.suffixless(t)) == wanted for t in heard[n])
+        return sum(A.matches(wanted, A.suffixless(t), reading) for t in heard[n])
 
     best = max(sorted(heard), key=score)
     return best, score(best)

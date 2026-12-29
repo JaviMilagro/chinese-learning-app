@@ -16,7 +16,9 @@ below FLOOR of its own speed. ElevenLabs' `speed` setting does nothing on eleven
 
 --rebuild makes the recordings, times, bars and question lengths of released clips again from the
 saved takes at the present pace and hears them as a release does. It keeps ids and texts and spends
-nothing. A released clip with no takes in the folder is left as it is and named.
+nothing. A released clip that lacks takes in the folder is left as it is, named and counted; if it
+was named on the command line, the run exits 1. A rebuild that was killed leaves new sound beside
+old times until --rebuild runs again for that clip.
 
 TAKES is a folder kept outside the repository. A take is saved there as soon as it arrives, under
 its voice and a hash of its voice and the text sent, so a run that stops is run again and records
@@ -473,8 +475,8 @@ def build(
             timed["bars"] = studio.bars(samples, first, last)
             lines.append(timed | {k: v for k, v in line.items() if k not in timed})
             start = end
-        text = "".join(line["zh"] for line in clip["lines"])
-        keep(cid, studio.mix(parts, start), text, [line_said(n, level).key for n in clip["lines"]])
+        # the joined file is heard line by line, each in its slot
+        keep(cid, studio.mix(parts, start), "", [])
 
         asked = []
         for q in clip["questions"]:
@@ -497,17 +499,26 @@ def build(
             asked.append(q)
 
         refused = False
+        listener = studio.listener
         for name, text, keys in built:
-            listener = studio.listener
+            if not keys:
+                continue
             found = listener.transcripts(listener.samples(staged / f"{name}.mp4"))
             if takes.passes(text, found) or set(keys) & set(takes.picks):
                 continue
             refused = True
-            print(f"{cid}: the recording {name} of {' '.join(keys)} was heard as {found}")
-            if len(keys) == 1:  # the take is at fault: --retake records another
-                takes.hear(chosen[keys[0]], found, PACES.get(level))
-            else:
-                print(f"{cid}: if each line is right, pick a take of one of them in picks.json")
+            print(f"{cid}: the recording {name} of {keys[0]} was heard as {found}")
+            takes.hear(chosen[keys[0]], found, PACES.get(level))  # --retake records another
+        audio_heard = listener.samples(staged / f"{cid}.mp4")
+        for line, timed in zip(clip["lines"], lines, strict=True):
+            key = line_said(line, level).key
+            cut = listener.slot(audio_heard, timed["startSec"], timed["endSec"])
+            found = listener.transcripts(cut)
+            if takes.passes(line["zh"], found) or key in takes.picks:
+                continue
+            refused = True
+            print(f"{cid}: line {line['id']} in the joined clip was heard as {found}")
+            print(f"{cid}: if the line is right, pick its take ({key}) in picks.json")
         if refused:
             return None
 
@@ -552,14 +563,18 @@ def rebuild(paths: Paths, args: argparse.Namespace, takes: Takes, make_studio: A
     unknown = [i for i in args.clips if i not in released]
     if unknown:
         sys.exit(f"no such released clip: {', '.join(unknown)}")
-    batch = []
+    batch, skipped = [], 0
     for cid in dict.fromkeys(args.clips or released):
         clip = released[cid]
         recorded = clip.get("audio", {}).get("full", "").startswith(f"{FOLDER}/")
-        if recorded and all(takes.of(s.key) for s in of_clip(clip)):
+        needed = {s.key for s in of_clip(clip)}
+        missing = sum(not takes.of(key) for key in needed)
+        if recorded and not missing:
             batch.append(clip)
         else:
-            print(f"{cid}: no takes in the folder, left as it is")
+            skipped += 1
+            why = f"{missing} of {len(needed)} takes missing" if missing else "timed by hand"
+            print(f"{cid}: {why}, left as it is")
     stray = takes.stray([c for p in draft_files(paths) for c in read(p)] + [*released.values()])
     if stray:
         sys.exit(f"picks.json: no line of a clip has the key {', '.join(stray)}")
@@ -583,8 +598,12 @@ def rebuild(paths: Paths, args: argparse.Namespace, takes: Takes, make_studio: A
     unjudged = check_recordings(paths, studio, takes.reading)
     errors = draft_errors(paths)
     print("\n".join([*unjudged, *errors]))
-    print(f"{len(batch) - held} clips rebuilt, {held} left as they were.")
-    return 1 if held or unjudged or errors else 0
+    print(
+        f"{len(batch) - held} clips rebuilt, {held} left as they were, {skipped} passed over "
+        "for lack of takes."
+    )
+    # a clip asked for by name and not rebuilt is a failure
+    return 1 if held or unjudged or errors or (skipped and args.clips) else 0
 
 
 @contextlib.contextmanager

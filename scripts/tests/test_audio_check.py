@@ -121,6 +121,39 @@ def test_a_joined_clip_is_stale_when_a_line_changes(change: str, tmp_path: Path)
         ("。", ["", ""], False),
         ("女：你好吗？男：很好。", ["你好吗很好", "你好吗很好"], False),  # not in exams/
         ("问：你好吗？", ["你好吗", "你好吗"], False),
+        # the refusals of the first recording of the HSK 1 clips that were right
+        ("下午两点到三点我要去看病。", ["下午2点到3点,我要去看病。"] * 2, True),
+        ("好的，一百二十块。", ["好的,120块。", "好的一百二十块"], True),
+        ("问：男的几点去？", ["问难的几点去?", "问男的几点去"], True),
+        ("问：男的晚了几分钟？", ["问,难得晚了几分钟?", "问男的晚了几分钟"], True),
+        # and those that were right to refuse
+        (
+            "知道了。您也多穿点儿。",
+            ["知道了,知道了,您也多穿点。", "知道了知道了您也多穿点儿"],
+            False,
+        ),
+        ("是李老师的课吗？", ["是...是李老师的课吗?", "是是李老师的课吗"], False),
+        ("是我哥哥。", ["是,是我哥哥。", "是是我哥哥"], False),
+        ("对对对！谢谢老师！", ["对对对对,谢谢老师。", "对对对谢谢老师"], False),
+        # numbers written in digits
+        ("这个两百块钱。", ["这个200块钱"] * 2, True),
+        ("这个二百块钱。", ["这个200块钱"] * 2, True),
+        ("我住三零六房间。", ["我住306房间"] * 2, True),
+        ("他是二零一六年来的。", ["他是2016年来的"] * 2, True),
+        ("我有两本书呢。", ["我有2本书呢"] * 2, True),
+        ("今天二月二号星期二。", ["今天2月2号星期二"] * 2, True),
+        ("第二个很好吃。", ["第2个很好吃"] * 2, True),
+        ("他有二十二块钱。", ["他有22块钱"] * 2, True),
+        ("一共一千零五块。", ["一共1005块"] * 2, True),
+        ("这个一百二十块。", ["这个102块"] * 2, False),
+        ("我有两本书呢。", ["我有二本书呢"] * 2, False),  # only digits are read as 两
+        # 的, 得 and 地 where the text has the particle, and not elsewhere
+        ("你说得真好。", ["你说的真好"] * 2, True),
+        ("这是我的书吗", ["这是我得书吗"] * 2, True),
+        ("你得去医院。", ["你的去医院"] * 2, False),
+        ("我们得走了。", ["我们的走了"] * 2, False),
+        ("他慢慢地走了。", ["他慢慢得走了"] * 2, True),
+        ("这个地方很好。", ["这个的方很好"] * 2, False),
     ],
 )
 def test_ok(text: str, heard: list[str], ok: bool) -> None:
@@ -140,6 +173,63 @@ def test_ok_in_an_exam(text: str, heard: str, ok: bool) -> None:
 
 def test_only_one_text_can_be_compared() -> None:
     assert not A.is_ok("w.mp4", ["好", "号"], ["好", "好"], READING)
+
+
+class Slots:
+    """Hears in a slot the text that the file has for its start, and nothing whole."""
+
+    def __init__(self, at: dict[int, str]) -> None:
+        self.at = at
+
+    def samples(self, path: Path) -> str:
+        return {"a": "你好吗", "b": "很好"}.get(path.stem, "whole")
+
+    def slot(self, audio: str, start: int, end: int) -> str:
+        return self.at[start]
+
+    def transcripts(self, audio: str) -> list[str]:
+        return [audio, audio]
+
+
+def test_a_joined_clip_of_recorded_drafts_is_heard_line_by_line(tmp_path: Path) -> None:
+    (tmp_path / "listening").mkdir()
+    for name in ("c.mp4", "a.mp4", "b.mp4"):
+        (tmp_path / "listening" / name).write_bytes(name.encode())
+    (tmp_path / "listening" / "manifest.json").write_text(
+        '{"a": "你好吗", "b": "很好"}', encoding="utf-8"
+    )
+    lines = tmp_path / "clips.json"
+    content = (
+        '[{"audio": {"full": "listening/c.mp4", "lines": {"1": "listening/a.mp4", '
+        '"2": "listening/b.mp4"}}, "lines": ['
+        '{"id": 1, "startSec": 0, "endSec": 3, "zh": "你好吗"}, '
+        '{"id": 2, "startSec": 3, "endSec": 5, "zh": "很好"}]}]'
+    )
+    lines.write_text(content, encoding="utf-8")
+
+    def heard(at: dict[int, str]) -> A.Entry:
+        found = A.listen({}, READING, tmp_path, lines, Slots(at))
+        return found["listening/c.mp4"]
+
+    good = heard({0: "你好吗", 3: "很好"})
+    assert good["ok"] and good["whisper"] == "whole"
+    assert good["heard"] == [["你好吗"] * 2, ["很好"] * 2]
+    assert not heard({0: "你好吗", 3: "很好谢谢"})["ok"]
+    assert not heard({0: "很好", 3: "你好吗"})["ok"]  # each in its own slot
+    record = A.listen({}, READING, tmp_path, lines, Slots({0: "你好吗", 3: "很好"}))
+    assert A.problems(tmp_path, record, READING, lines) == []
+    # a changed slot is heard again
+    lines.write_text(content.replace('"endSec": 5', '"endSec": 6'), encoding="utf-8")
+    [error] = A.problems(tmp_path, record, READING, lines)
+    assert "c.mp4: new or changed" in error
+
+
+def test_a_slot_is_cut_with_silence_round_it() -> None:
+    np = pytest.importorskip("numpy")
+    audio = np.arange(4000 + 3 * 16000 + 4000, dtype=np.float32)
+    cut = A.Listener.slot(A.Listener.__new__(A.Listener), audio, 1, 2)
+    assert len(cut) == 16000 + 8000 and not cut[:4000].any() and not cut[-4000:].any()
+    assert cut[4000] == 4000 + 16000 and cut[-4001] == 4000 + 2 * 16000 - 1
 
 
 class Listener:

@@ -6,6 +6,7 @@ import http.client
 import io
 import json
 import os
+import re
 import shutil
 import signal
 import struct
@@ -60,6 +61,10 @@ class Studio:
     def samples(self, path: Path) -> bytes:  # a recording, for audio_check.py
         return "x|号".encode() if path.stem in self.refuse else path.read_bytes()
 
+    def slot(self, audio: bytes, start: float, end: float) -> bytes:
+        parts = re.findall(r"([0-9.]+):([^;]*)", audio.split(b"|", 1)[1].decode())
+        return ("x|" + "".join(t for at, t in parts if start <= float(at) < end)).encode()
+
     def line(self, path: Path) -> tuple[tuple[float, str], float, float]:
         _, n, text = path.read_text(encoding="utf-8").split("|")
         if text in self.silent and n == "1":
@@ -79,7 +84,7 @@ class Studio:
         return samples[0]
 
     def mix(self, parts: list[tuple[float, Any]], total: float) -> tuple[float, str]:
-        return total, "".join(samples[1] for _, samples in parts)
+        return total, ";".join(f"{at:.3f}:{samples[1]}" for at, samples in parts)
 
     def bars(self, samples: Any, first: float, last: float) -> list[int]:
         return [12, 40, 28, 20]
@@ -504,7 +509,8 @@ def test_a_recording_not_heard_keeps_its_clip_a_draft(
     assert FIRST in [c["id"] for c in R.read(repo.drafts / "listening" / "one.json")]
     assert FIRST not in [c["id"] for c in R.read(repo.released)]
     assert not list(repo.manifest.parent.glob(f"{FIRST}*"))
-    assert f"the recording {name}" in capsys.readouterr().out
+    heard = "line 1 in the joined clip" if name == FIRST else f"the recording {name}"
+    assert heard in capsys.readouterr().out
 
 
 @pytest.mark.usefixtures("unchecked")
@@ -547,7 +553,8 @@ def test_a_rebuild_makes_released_clips_at_the_present_pace(
     printed = capsys.readouterr().out
     after = R.read(repo.released)
     assert studio.said == [] and f"rebuilt {FIRST}" in printed
-    assert f"{before[0]['id']}: no takes" in printed and after[:NINE] == before[:NINE]
+    assert f"{before[0]['id']}: " in printed and after[:NINE] == before[:NINE]
+    assert f"{NINE} passed over for lack of takes" in printed
     old, new = before[NINE], after[NINE]
     assert new["lines"][-1]["endSec"] > old["lines"][-1]["endSec"]
     assert [n["zh"] for n in new["lines"]] == [n["zh"] for n in old["lines"]]
@@ -571,6 +578,57 @@ def test_a_rebuild_that_is_not_heard_changes_nothing(
         run(repo, studio, "--rebuild", "hsk1-nothing")
 
 
+def test_a_named_clip_without_takes_fails_the_rebuild(repo: R.Paths, capsys: Any) -> None:
+    assert run(repo, Studio()) == 0
+    for take in (repo.root / "takes").glob("nostos.*.mp3"):
+        take.unlink()
+    before = repo.released.read_bytes()
+    capsys.readouterr()
+    assert run(repo, Studio(), "--rebuild", FIRST) == 1
+    assert "3 of 6 takes missing" in capsys.readouterr().out
+    assert repo.released.read_bytes() == before
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_rebuild_keeps_each_clip_in_its_place(
+    repo: R.Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert run(repo, Studio()) == 0
+    before = R.read(repo.released)
+    monkeypatch.setitem(R.PACES, 1, 100)
+    assert run(repo, Studio(), "--rebuild", FIRST) == 0
+    after = R.read(repo.released)
+    assert [c["id"] for c in after] == [c["id"] for c in before]
+    assert after[NINE] != before[NINE] and after[NINE + 1] == before[NINE + 1]
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_rebuild_mends_what_content_check_refuses(
+    repo: R.Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert run(repo, Studio()) == 0
+    # as a rebuild that was killed leaves it: times that are not those of the sound
+    clips = R.read(repo.released)
+    clips[NINE]["lines"][-1]["endSec"] += 5
+    R.write(repo.released, R.one_per_line(clips))
+    broken = repo.released.read_bytes()
+    monkeypatch.setattr(
+        R, "draft_errors", lambda paths: ["broken"] if repo.released.read_bytes() == broken else []
+    )
+    assert run(repo, Studio()) == 1  # a recording run stops there
+    assert run(repo, Studio(), "--rebuild", FIRST) == 0
+    assert repo.released.read_bytes() != broken
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_rebuild_needs_no_key(repo: R.Paths, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert run(repo, Studio()) == 0
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    monkeypatch.setattr(R, "Paths", lambda root: repo)
+    monkeypatch.setattr(R, "Studio", lambda key: Studio())
+    assert R.main([str(repo.root / "takes"), "--rebuild"]) == 0
+
+
 def test_a_tag_read_aloud_does_not_pass(tmp_path: Path) -> None:
     takes = R.Takes(tmp_path, A.pinyin_reading())
     assert takes.passes("你好吗？", ["你好吗？", "你好吗？"])
@@ -582,7 +640,8 @@ def test_a_whole_clip_not_heard_says_what_helps(repo: R.Paths, capsys: Any) -> N
     studio = Studio()
     studio.refuse = {FIRST}
     assert run(repo, studio) == 1
-    assert "pick a take of one of them" in capsys.readouterr().out
+    printed = capsys.readouterr().out
+    assert "line 2 in the joined clip" in printed and "pick its take" in printed
 
 
 @pytest.mark.usefixtures("unchecked")
