@@ -47,10 +47,10 @@ def left_out(found: Judged) -> str:
     out = [(w, s) for w, s in found if not J.passes(s)]
     rows = []
     for word, syllables in sorted(
-        out, key=lambda x: (not any(s.verdict == "wrong" for s in x[1]), x[0].card["level"])
+        out, key=lambda x: (not any(s.verdict == "other" for s in x[1]), x[0].card["level"])
     ):
         for i, (tone, s) in enumerate(zip(word.tones, syllables, strict=True), 1):
-            if s.verdict in ("doubtful", "wrong"):
+            if s.verdict in ("doubtful", "other"):
                 rows.append(
                     [
                         word.card["word"],
@@ -73,9 +73,10 @@ def left_out(found: Judged) -> str:
         "",
         "# Recordings the game Tones leaves out",
         "",
-        f"{len(out)} of {len(found)} words. A syllable marked `wrong` is one both measures hear as",
-        "the same other tone; `doubtful` is not shown to be wrong, only not shown to be right.",
-        "Listen before recording again. The method and its limits: [README.md](README.md).",
+        f"{len(out)} of {len(found)} words. No clip here is proved wrong: nobody has listened. A",
+        "syllable marked `other` is one both measures read as the same other tone, so hear those",
+        "first; `doubtful` is only not shown to be right. Listen before recording again.",
+        "The method and its limits: [README.md](README.md).",
         "",
         *table(head, rows),
     ]

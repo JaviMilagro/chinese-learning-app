@@ -135,7 +135,7 @@ def test_the_textbook_reading_finds_each_tone_alone(tone: int) -> None:
 def clip(tone: int, said: int, voiced: float = 1.0) -> dict[str, Any]:
     """A one-syllable clip written with `tone` that sounds as `said`; 0 and 1 of height are 0 and 1
     semitone here."""
-    shape = {"points": SHAPES[said], "seconds": 0.3, "voiced": voiced}
+    shape = {"points": SHAPES[said], "voiced": voiced, "rise": 0.9}
     return {"tones": [tone], "praat": [shape], "shs": [shape]}
 
 
@@ -148,7 +148,7 @@ def test_only_the_tone_that_is_said_passes() -> None:
     for tone in J.TONES:
         for said in J.TONES:
             found = verdict(clip(tone, said))
-            assert found.verdict == ("clear" if tone == said else "wrong"), (tone, said, found)
+            assert found.verdict == ("clear" if tone == said else "other"), (tone, said, found)
 
 
 def test_a_shape_that_cannot_be_read_is_doubtful() -> None:
@@ -165,5 +165,18 @@ def test_the_second_measure_can_keep_a_wrong_shape_out() -> None:
 
 def test_a_contour_between_two_tones_is_settled_by_the_textbook() -> None:
     # far from the speaker's usual first tone, yet high and level, which only a first tone is
-    high = {"points": [1.05] * 10, "seconds": 0.3, "voiced": 1.0}
+    high = {"points": [1.05] * 10, "voiced": 1.0, "rise": 0.0}
     assert verdict({"tones": [1], "praat": [high], "shs": [high]}).verdict == "settled"
+
+
+def test_a_second_tone_that_reads_as_a_third_needs_a_rise_before_the_voice_fades() -> None:
+    # low, then up: the textbook reading takes it for a second tone and for a third
+    points = [0.3, 0.2, 0.1, 0.05, 0.05, 0.1, 0.2, 0.3, 0.4, 0.45]
+    assert J.textbook(points, "single", 0) == [2, 3]
+    shapes = {("single", t, 0): [points if t == 2 else SHAPES[t]] for t in J.TONES}
+    for rise, expected in ((0.4, "clear"), (0.1, "doubtful")):
+        shape = {"points": points, "voiced": 1.0, "rise": rise}
+        given = {"tones": [2], "praat": [shape], "shs": [shape]}
+        assert (
+            J.judge(given, shapes, {"praat": (0.0, 1.0), "shs": (0.0, 1.0)})[0].verdict == expected
+        )

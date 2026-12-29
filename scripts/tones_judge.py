@@ -12,8 +12,9 @@ judging it:
   learns nothing from the recordings.
 
 A syllable is "clear" when the first is sure and the second accepts the tone. It is "settled" when
-the first only leans to the tone and the second finds that tone and no other. It is "wrong" when
-both find the same other tone, and "doubtful" otherwise. Only clear and settled pass.
+the first only leans to the tone and the second finds that tone and no other. It is "other" when
+both find the same other tone, and "doubtful" otherwise. Only clear and settled pass. A second
+tone whose shape also reads as a third is not clear unless it rises before the voice fades.
 """
 
 from collections import defaultdict
@@ -29,14 +30,15 @@ MIN_VOICED = 0.5  # of a syllable's length with a pitch: less and the shape is a
 # See scripts/tones/README.md for how these were set.
 FAR = 0.22  # no further than this from the expected shape
 MARGIN = 0.05  # and at least this much nearer to it than to any other tone's
-WRONG = 0.08  # another tone's shape is nearer by this much: it may be wrong
+OTHER = 0.08  # another tone's shape is nearer by this much: it may be that tone
+RISE = 0.29  # of the speaker's range: the rise a second tone that reads as a third too must have
 
 Contour = list[float]
 Measured = dict[str, Any]  # a clip as tones_measure.py gives it, with its `tones`
 
 
 class Syllable(NamedTuple):
-    verdict: str  # "clear", "settled", "doubtful" or "wrong"
+    verdict: str  # "clear", "settled", "doubtful" or "other"
     distance: float | None  # from the expected shape, first measure
     margin: float | None  # how much nearer than the nearest other tone's
     textbook: list[int]  # the tones the second measure accepts
@@ -163,14 +165,18 @@ def judge(
         margin = min(d for t, d in far.items() if t != tone) - away
         nearest = min(far, key=lambda t: far[t])
         sure = away <= FAR and margin >= MARGIN
+        low, high = ranges["praat"]
+        flat = tone == 2 and 3 in other and first["rise"] / (high - low) < RISE
         if first["voiced"] < MIN_VOICED:
             verdict, why = "doubtful", "too little of it has a pitch"
+        elif sure and flat:
+            verdict, why = "doubtful", "it rises only as the voice fades"
         elif sure and tone in other:
             verdict, why = "clear", ""
         elif other == [tone] and margin > 0:
             verdict, why = "settled", ""
-        elif margin <= -WRONG and tone not in other and nearest in other:
-            verdict, why = "wrong", f"both measures find tone {nearest}"
+        elif margin <= -OTHER and tone not in other and nearest in other:
+            verdict, why = "other", f"both measures read tone {nearest}"
         elif sure:
             read = " or ".join(map(str, other)) or "none"
             verdict, why = "doubtful", f"the textbook reading finds {read}"
