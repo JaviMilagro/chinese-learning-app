@@ -29,6 +29,7 @@ export interface Heard {
 declare global {
   interface Window {
     heard: Heard[];
+    taps: number;
   }
 }
 
@@ -36,8 +37,8 @@ declare global {
 export const listen = (page: Page) =>
   page.addInitScript(() => {
     window.heard = [];
-    let taps = 0;
-    addEventListener("click", () => taps++, true);
+    window.taps = 0;
+    addEventListener("click", () => window.taps++, true);
     // The same words in the same order in every run.
     let seed = 7;
     Math.random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
@@ -47,7 +48,7 @@ export const listen = (page: Page) =>
     HTMLMediaElement.prototype.play = async function () {
       const note = (event: Heard["event"]) => {
         const src = new URL(this.src).pathname.replace("/audio/", "");
-        window.heard.push({ src, event, taps });
+        window.heard.push({ src, event, taps: window.taps });
       };
       if (!watched.has(this)) {
         watched.add(this);
@@ -81,7 +82,11 @@ export async function askedWord(page: Page) {
   let found: { id: string; tones: number[] } | undefined;
   await expect
     .poll(async () => {
-      const src = (await heard(page)).at(-1)?.src;
+      // The new word's clip, not the one before it: nothing was tapped since.
+      const src = await page.evaluate(() => {
+        const last = window.heard.at(-1);
+        return last?.taps === window.taps ? last.src : undefined;
+      });
       const card = CARDS.find((c) => c.audio.word === src);
       found = LIST.map((e) => ({ id: e.wordId, tones: e.tones })).find(
         (e) => e.id === card?.id,
