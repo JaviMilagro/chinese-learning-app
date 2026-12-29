@@ -47,7 +47,7 @@
 047 黑色 = Who:他 When:今天 Does:穿了 What:一条黑色的裤子 % owner-first | 1023
 048 慢 = Who:你 Does:说得 How:太快了 // Can:能 Is:慢一点儿 End:吗 % de-degree@Why, ma-end@Request
 049 白色 = Which:那只 Who:白色的猫 Is:是我家的 % owner-first
-050 右边 = What:坐在我右边的 Is:是 Who:我的同学 % shi-links
+050 右边 = What:坐在我右边的 Is:是 What:我的同学 % shi-links
 051 奶奶 = Which:我奶奶做的 What:饺子 How:非常 Is:好吃 % owner-first
 052 姓名 = Can:请 Does:告诉 For:我 What:你的姓名 Link:和电话 % qing-first
 053 爷爷 = Who:我爷爷 When:每天早上 Also:都去 Does:跑步 % time-before | 1023
@@ -58,7 +58,7 @@
 058 男孩儿 = What:他们家 Does:有 Who:两个男孩儿 % you-has
 059 等 = Who:你 Where:在这里 Does:等 Who:我一下 % place-before
 060 出 = What:天 Is:太冷了 // Who:我 When:今天 Can:不想 Goes:出门 % quality@Why, want-first@So | 013245
-061 过 = Does:过了 What:这条路 Is:就是 Who:我们学校 % first-then
+061 过 = Does:过了 What:这条路 Is:就是 What:我们学校 % first-then
 062 次 = What:这本书 Who:我 Does:看了 Often:两次 % times-after | 1023 | 1230
 063 手 = When:吃饭前 Can:要 Does:洗手 % time-before
 064 开始 = What:电影 When:七点半 Happens:开始 % time-before
@@ -79,7 +79,7 @@
 079 拿 = Who:你手里 Does:拿的 Is:是 What:什么 % question-in-place
 080 站 = Where:前面 Is:就是 What:地铁站 % place-first
 081 门 = Who:有人 Where:在门外 Does:等你 % place-before
-082 送 = What:这本书 Is:是 Who:我朋友 Does:送我的 % shi-de
+082 送 = What:这本书 Is:是 What:我朋友 Does:送我的 % shi-de
 083 完 = Who:你 When:吃完饭 How:再 Does:看电视 End:吧 % first-then
 084 花 = Which:桌子上的 What:花 Is:很漂亮 % owner-first
 085 近 = What:我家 Where:离学校 Is:很近 % away-from
@@ -144,7 +144,7 @@
 144 走路 = What:我家 Where:离学校 Is:很近 // Who:我 When:每天 How:走路 Goes:去上学 % away-from@Why, way-first@So | 0124356
 145 机票 = What:我的机票 Is:是 When:明天早上 What:八点的 % shi-links
 146 快要 = Can:快要 Happens:下雨了 // Who:我们 Goes:回家 End:吧 % le-end@Why, ba-end@So
-147 手表 = What:这块手表 Is:是 Who:爸爸 Does:送给我的 % shi-de
+147 手表 = What:这块手表 Is:是 What:爸爸 Does:送给我的 % shi-de
 148 药店 = What:这家药店 When:晚上 Also:也 Does:开门 % also-before | 1023
 149 奶茶 = What:天气 Is:这么热 // Who:我们 Goes:去喝 What:奶茶 End:吧 % quality@Why, ba-end@So
 150 跑步 = What:跑步 For:对身体 Is:很好 % for-before
@@ -203,5 +203,5 @@
 203 @hsk2-qq-order-dance drop: the same sentence as 197 but shorter
 204 @hsk2-qq-order-girl = Where:门口 Does:站着 What:一个女孩儿 % place-first
 205 @hsk2-qq-order-books drop: only two parts
-206 @hsk2-qq-order-present = What:这本书 Is:是 Who:我朋友 Does:送给我的 % shi-de
+206 @hsk2-qq-order-present = What:这本书 Is:是 What:我朋友 Does:送给我的 % shi-de
 207 @hsk2-qq-order-travel drop: the same sentence as 099 but shorter

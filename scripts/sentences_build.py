@@ -264,7 +264,11 @@ def _cut(source: Source, number: int, match: re.Match[str], names: set[str]) -> 
     for extra in match[5].split(" | ")[1:]:
         if extra.startswith("no "):
             part, _, why = extra[3:].partition(": ")
-            if part not in parts or parts.index(part) not in fronts(tiles) or not why.strip():
+            if (
+                part not in parts
+                or parts.index(part) not in fronts(tiles, source.text)
+                or not why.strip()
+            ):
                 raise ValueError(f"{extra}: no part that could go in front, or no reason")
             kept_back[parts.index(part)] = why.strip()
             continue
@@ -277,57 +281,88 @@ def _cut(source: Source, number: int, match: re.Match[str], names: set[str]) -> 
     return Cut(number, source.key, tiles, orders, kept_back, rules, source)
 
 
-def fronts(tiles: Sequence[Tile]) -> list[int]:
-    """The parts that can be put in front as the topic of their clause: a place said before the
-    verb, where more than the bare action follows it, or the thing an action is done to, unless
-    it would be cut off from the word saying whose, which or how many."""
+def candidates(tiles: Sequence[Tile], text: str) -> list[tuple[tuple[int, ...], str | None]]:
+    """Every part that could be put in front of its clause as the topic (a place, a destination,
+    an object with the words saying whose or which), each with why it may not, or None."""
     out = []
     for i, tile in enumerate(tiles):
         clause = [j for j, t in enumerate(tiles) if t.clause == tile.clause]
         verbs = [j for j in clause if tiles[j].role in VERBS]
-        if not verbs or any(word in tile.hanzi for word in ASKING):
+        if tile.role not in ("Where", "Where to", "What", "Who"):
             continue
-        verb = tiles[verbs[0]]
-        if tile.role == "Where" and i < verbs[0]:
-            if any(j > verbs[0] and tiles[j].role != "Ending" for j in clause):
-                out.append(i)
-        elif verb.role == "Does" and (tile.role == "What" or tile.role == "Who" and i > verbs[0]):
-            if i - 1 in clause and tiles[i - 1].role in BOUND:
-                continue
-            if not any(word in verb.hanzi for word in NO_ACTION):
-                out.append(i)
+        if tile.role == "Who" and not (verbs and i > verbs[0]):
+            continue  # who does it, not what it is done to
+        start = i
+        while tile.role != "Where" and start - 1 in clause and tiles[start - 1].role in BOUND:
+            start -= 1
+        block = tuple(range(start, i + 1))
+        out.append((block, refusal(tiles, block, clause, verbs, text)))
     return out
 
 
-def fronted(cut: Cut, order: tuple[int, ...], part: int) -> tuple[int, ...]:
-    """The order with that part first in its clause, after a greeting or a link."""
-    clause = cut.tiles[part].clause
+def refusal(
+    tiles: Sequence[Tile], block: tuple[int, ...], clause: list[int], verbs: list[int], text: str
+) -> str | None:
+    """Why the block may not stand in front of its clause, whatever the sentence."""
+    head = tiles[block[-1]]
+    if not verbs:
+        return "its clause has no verb"
+    if any(tiles[j].role == "How much" for j in block):
+        return "a number of them stays with its verb"
+    if "？" in text and any(word in tiles[j].hanzi for j in block for word in ASKING):
+        return "it asks the question"
+    if head.role == "Where":
+        if block[-1] > verbs[0]:
+            return "this place belongs behind the verb"
+        if not any(j > verbs[0] and tiles[j].role != "Ending" for j in clause):
+            return "nothing is left after the verb, so the place alone in front sounds unfinished"
+    elif head.role != "Where to":
+        if tiles[verbs[0]].role != "Does":
+            return "nothing is done to it"
+        if any(word in tiles[verbs[0]].hanzi for word in NO_ACTION):
+            return "有 and 是 do nothing to it"
+    return None
+
+
+def fronts(tiles: Sequence[Tile], text: str) -> dict[int, tuple[int, ...]]:
+    """The blocks that may go in front, by the tile that names them."""
+    return {block[-1]: block for block, why in candidates(tiles, text) if why is None}
+
+
+def fronted(cut: Cut, order: tuple[int, ...], block: tuple[int, ...]) -> tuple[int, ...]:
+    """The order with the block first in its clause, after a greeting or a link."""
+    clause = cut.tiles[block[-1]].clause
     at = next(n for n, i in enumerate(order) if cut.tiles[i].clause == clause)
     while cut.tiles[order[at]].role in OPENERS:
         at += 1
-    rest = [i for i in order if i != part]
-    return (*rest[:at], part, *rest[at:])
+    rest = [i for i in order if i not in block]
+    return (*rest[:at], *block, *rest[at:])
 
 
-def takes_topic(cut: Cut, order: tuple[int, ...], part: int) -> bool:
-    """Whether the part may go in front in this order: its clause does not open with a place
-    already (one topic only), and nothing said before the verb in the first order stands behind
-    it here."""
-    clause = cut.tiles[part].clause
+def not_here(cut: Cut, order: tuple[int, ...], block: tuple[int, ...]) -> str | None:
+    """Why the block may not go in front in this one order."""
+    clause = cut.tiles[block[-1]].clause
     said_in = [i for i in order if cut.tiles[i].clause == clause]
-    if next(cut.tiles[i] for i in said_in if cut.tiles[i].role not in OPENERS).role == "Where":
-        return False
-    usual = [i for i in cut.orders[0] if cut.tiles[i].clause == clause]
-    verb = next(i for i in usual if cut.tiles[i].role in VERBS)
-    return set(usual[: usual.index(verb)]) <= set(said_in[: said_in.index(verb)])
+    first = next(i for i in said_in if cut.tiles[i].role not in OPENERS)
+    if first not in block and cut.tiles[first].role in ("Where", "Where to"):
+        return "a place is the topic there already: one topic only"
+    if cut.tiles[block[-1]].role == "Where":
+        verb = next(n for n, i in enumerate(said_in) if cut.tiles[i].role in VERBS)
+        if said_in.index(block[-1]) > verb:
+            return "this place is behind the verb there"
+    at = order.index(block[0])
+    if order[at : at + len(block)] != block:
+        return "its words are not together there"
+    return None
 
 
 def topics(cut: Cut, orders: Iterable[tuple[int, ...]]) -> list[tuple[int, ...]]:
     """The spoken orders: each right order with a part in front, where the writer did not say
     that it is odd there."""
     right = list(orders)
-    parts = [p for p in fronts(cut.tiles) if p not in cut.kept_back]
-    out = {fronted(cut, o, p) for o in right for p in parts if takes_topic(cut, o, p)}
+    found = fronts(cut.tiles, cut.source.text)
+    blocks = [block for head, block in found.items() if head not in cut.kept_back]
+    out = {fronted(cut, o, b) for o in right for b in blocks if not not_here(cut, o, b)}
     out -= set(right)
     return sorted(out, key=lambda o: said(cut, o))
 
@@ -366,7 +401,7 @@ def reader_of(level: int, cuts: Path = CUTS) -> dict[str, Any]:
 
 
 def verdicts(read: dict[str, Any]) -> dict[str, str]:
-    """What the second reader said of each order: neutral, spoken or wrong."""
+    """What the second reader said of each order; only "neutral" counts as right."""
     return {**read["listed"], **read["judged"]}
 
 

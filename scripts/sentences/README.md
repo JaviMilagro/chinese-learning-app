@@ -47,9 +47,10 @@ the two differ: settle each, by adding the order here if it is right.
 the right ones: one part goes to the front of its clause (after a greeting or a link) as the topic.
 The part is
 
-- a place said before the verb, where another part stands behind the verb; or
-- the thing the action is done to, unless the verb is 有 or 是, the part is a question, or it would
-  be cut off from the word saying whose, which or how many.
+- a place said before the verb, where another part stands behind the verb;
+- a destination (`To:`); or
+- the thing the action is done to, with the words saying whose or which, unless the verb is 有 or
+  是 or a number or amount belongs to it.
 
-A clause takes one topic, and nothing said before the verb goes behind it. Where the result is odd
+A question word that asks (the sentence ends in ？) never goes in front. A clause takes one topic. Where the result is odd
 in its sentence, the cut says so with `| no <part>: <reason>`. Every other order is wrong.

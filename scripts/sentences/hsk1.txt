@@ -54,7 +54,7 @@
 053 请 = Call:老师 Can:请 Who:您 When:明天上午 Does:来 % qing-first | 03124
 054 一下 = Call:小王 Who:你 Does:来 Long:一下 % call-first
 055 这里 = Where:这里 Is:是 What:我的房间 % shi-links
-056 去年 = When:去年 Who:我 Where:在中国 Does:工作 % time-before | 1023
+056 去年 drop: whether the place can go in front of the bare verb is in doubt
 057 那个 = Who:那个人 Is:是 What:我哥哥 % shi-links
 058 有些 = What:有些字 Who:我 Does:不认识 % topic-first | 102
 059 昨天 = When:昨天 Who:我 Not:没有 Goes:去 To:学校 % not-before | 10234
@@ -64,7 +64,7 @@
 063 下午 = When:下午 Who:我 Can:要 Goes:去 To:商店 % want-first | 10234
 064 明天 = When:明天 Who:你 Goes:来 To:我家 End:吧 % ba-end | 10234
 065 分钟 = What:火车 When:五分钟后 Does:开 % time-before | 102
-066 晚上 = When:晚上 Who:我 Where:在家 Does:看书 % place-before | 1023 | 0213
+066 晚上 drop: whether the place can go in front of the bare verb is in doubt
 067 多少 = What:你们学校 Does:有 Who:多少学生 % question-in-place
 068 有的 = Who:有的学生 Where:在家 Does:吃 What:午饭 % place-before
 069 上午 = Who:我 When:上午 Goes:去医院 Does:看病 % go-then-do | 1023
@@ -97,11 +97,11 @@
 096 那儿 = Who:你 Goes:去那儿 Does:做 What:什么 % go-then-do
 097 星期天 drop: readers differ on where the day goes
 098 一点儿 = Who:我 Can:想 Does:喝 What:一点儿水 % want-first | no 一点儿水: a vague amount is no topic
-099 星期日 = When:星期日 Where:学校 Not:没有 What:课 % time-before | 1023
+099 星期日 drop: the thing had can be put in front here, which the rule for 有 does not cover
 100 不客气 = Call:不客气 // Who:大家 Also:都 Is:是 What:朋友 % call-first@Reply, also-before@Why
 101 零 = Whose:我的 What:房间号 Is:是 What:三零八 % owner-first
 102 一 = Who:他 How:一个人 Does:住 % how-before
-103 二 = Who:我 Does:有 What:二十块钱 % you-has
+103 二 drop: the thing had can be put in front here, which the rule for 有 does not cover
 104 三 = What:他们家 Does:有 Who:三个孩子 % you-has
 105 四 = What:我家 Does:有 Who:四口人 % you-has
 106 五 drop: only two parts
@@ -114,7 +114,7 @@
 113 千 = What:我们学校 Does:有 Much:两千个 Who:学生 % you-has
 114 点 = Who:我 When:晚上八点 Goes:去 Does:看电影 % time-before | 1023
 115 个 = Where:桌子上 Does:有 What:三个苹果 % place-has
-116 人 = Who:他 Is:是 Who:一个很好的人 % shi-links
+116 人 = Who:他 Is:是 What:一个很好的人 % shi-links
 117 说 = Who:他 Can:会 Does:说 What:一点儿汉语 % want-first | no 一点儿汉语: a vague amount is no topic
 118 大 = Whose:你家的 What:狗 Is:真大 % quality
 119 家 = Who:我 When:晚上六点 Does:回家 % time-before | 102
@@ -132,7 +132,7 @@
 131 男 = Which:这个大学的 Who:男学生 Is:很多 % quality
 132 认识 = Who:我 Does:认识 Whose:他的 Who:女朋友 % owner-first
 133 们 drop: only two parts
-134 妈妈 = Who:我妈妈 Where:在医院 Does:工作 % place-before
+134 妈妈 drop: whether the place can go in front of the bare verb is in doubt
 135 儿子 = Who:他儿子 When:今年 Much:五岁 % time-before | 102
 136 天气 = Which:今天的 What:天气 Is:很好 % owner-first
 137 女儿 = Who:他女儿 Is:是 What:大学生 % shi-links
@@ -142,12 +142,12 @@
 141 爸爸 = Who:我爸爸 Can:会 Does:开车 % want-first
 142 姐姐 = Who:我 Does:有 Who:一个姐姐 Link:和 Who:一个弟弟 % you-has | 01432
 143 家人 = Who:我 With:和家人 Does:住在 Where:中国 % with-before
-144 哥哥 = Who:哥哥 Where:在房间里 Does:看书 % place-before
+144 哥哥 drop: whether the place can go in front of the bare verb is in doubt
 145 妹妹 = Who:我 Does:有 Who:一个妹妹 % you-has
 146 弟弟 = Who:我和弟弟 Also:都 Does:喜欢 Who:狗 % also-before
 147 女士 drop: two greetings in a list, no order to learn
 148 女朋友 = Who:他女朋友 Is:是 What:医生 % shi-links
-149 男朋友 = Who:安娜 Does:有 Who:男朋友 End:吗 % ma-end
+149 男朋友 drop: the thing had can be put in front here, which the rule for 有 does not cover
 150 外边 = Where:外边 Does:有 Who:人 Does:找你 % place-has
 151 多 = Whose:他的 What:书 Is:真多 % quality
 152 上 = What:你的书 Is:在 Where:椅子上 % is-at
@@ -159,7 +159,7 @@
 158 下 = When:下星期 Who:我 Is:很忙 % quality | 102
 159 新 = Who:我 Can:想 Does:买新衣服 % want-first
 160 小 = What:这个房间 Is:太小 End:了 % quality
-161 里 = Where:杯子里 Still:还 Does:有 What:水 End:吗 % ma-end
+161 里 drop: the thing had can be put in front here, which the rule for 有 does not cover
 162 前 = When:睡觉前 Who:我 Does:喜欢 What:看书 % time-before | 1023 | 1203 | no 看书: the liked action cannot be parted from its time
 163 真 = Which:这里的 What:菜 Is:真好吃 % quality
 164 再 = Who:我 Can:想 Also:再 Does:吃 What:一个包子 % zai-before | no 一个包子: a number of things not yet had is no topic
@@ -184,7 +184,7 @@
 183 少 = When:今天 Where:商店里 Who:人 Is:很少 % quality | 1023
 184 电话 = Call:李老师 Who:您的 What:电话 % call-first
 185 睡 = Is:太晚了 // Who:我 Can:要 Does:睡了 % too-much@Why, want-first@So
-186 玩 = Who:孩子们 Where:在外边 Does:玩 % place-before
+186 玩 drop: whether the place can go in front of the bare verb is in doubt
 187 穿 = When:今天 Is:很冷 // Who:你 How:多 Does:穿 Much:一点儿 % quality@Why, duo-before@So
 188 喝 = Who:你 Can:想 Does:喝 What:什么 % question-in-place
 189 块 drop: 三 cannot be cut from 块钱, and two parts are left
@@ -205,13 +205,13 @@
 204 睡觉 = Who:我 When:晚上十点 Does:睡觉 % time-before | 102
 205 说话 = Can:请 Not:不要 Where:在这里 Does:说话 % qing-first | 2013
 206 医生 drop: readers differ on a second order
-207 猫 = Who:我的猫 Where:在椅子上 Does:睡觉 % place-before
+207 猫 drop: whether the place can go in front of the bare verb is in doubt
 208 看见 = Who:你 Does:看见 What:我的手机 End:了吗 % ma-end
 209 雪 = Where:外边 Also:都 Is:是 What:雪 % also-before
 210 飞机 = Who:我们 How:坐飞机 Goes:去 To:中国 % way-first
 211 漂亮 = Whose:你 Who:妹妹 Is:真漂亮 % quality
 212 饭 = Which:妈妈做的 What:饭 Is:很好吃 % owner-first
-213 休息 = When:星期天 Who:我 Where:在家 Does:休息 % place-before | 1023
+213 休息 drop: whether the place can go in front of the bare verb is in doubt
 214 好看 = Whose:你的 What:手机 Is:真好看 % quality
 215 雨 = Which:今天的 What:雨 Is:太大了 % quality
 216 贵 = Which:这里的 What:水果 Is:贵 End:吗 % ma-end
@@ -243,7 +243,7 @@
 242 椅子 = Where:椅子上 Does:有 Who:一只猫 % place-has
 243 做饭 = Who:爸爸 Can:很会 Does:做饭 % want-first
 244 书店 = Where:书店里 Does:有 Who:很多学生 % place-has
-245 午饭 = When:中午 Who:我们 Where:在学校 Does:吃午饭 % place-before | 1023 | 0213 | 2103
+245 午饭 drop: whether the place can go in front of the bare verb is in doubt
 246 杯子 = What:这个杯子 Is:是 What:你的 End:吗 % ma-end
 247 电影院 = When:晚上 Who:我 With:和朋友 Goes:去 To:电影院 % with-before | 10234 | 12034
 248 包子 drop: only two parts
@@ -258,7 +258,7 @@
 257 后 = When:下课后 Who:我 Goes:去 To:书店 % time-before | 1023
 258 问题 = Call:老师 Who:我 Does:有 What:一个问题 % call-first
 259 本 = Who:你 Does:有 What:几本汉语书 % question-in-place
-260 学生 = Who:我 Is:是 Whose:这个学校的 Who:学生 % owner-first
+260 学生 = Who:我 Is:是 Whose:这个学校的 What:学生 % owner-first
 261 问 = Who:你 Goes:去 Does:问老师 End:吧 % ba-end
 262 学习 = Who:我 Where:在学校 Does:学习 What:汉语 % place-before | 1023
 263 学校 drop: only two parts in a fixed order
@@ -270,22 +270,22 @@
 269 大学 = Who:我哥哥 Is:是 What:大学老师 % shi-links
 270 同学 = Who:我 With:和同学 Where:在学校 Does:吃午饭 % with-before | 0213 | 2013
 271 读 drop: readers differ on the object behind the verb
-272 课 = When:下午 Who:我们 Not:没有 What:课 % time-before | 1023
+272 课 drop: the thing had can be put in front here, which the rule for 有 does not cover
 273 大学生 = Who:他们 Also:都 Is:是 What:大学生 % also-before
 274 小学 = Who:我弟弟 When:今年 Does:上小学 % time-before | 102
-275 读书 = Who:我女儿 Where:在大学 Does:读书 % place-before
+275 读书 drop: whether the place can go in front of the bare verb is in doubt
 276 中学 = Who:他 Is:是 What:中学老师 % shi-links
 277 上课 = Who:我们 When:上午八点 Does:上课 % time-before | 102
 278 中文 = Who:玛丽 Can:会 Does:说 What:中文 % want-first
 279 上学 = Who:你 When:几点 Goes:去 Does:上学 % question-in-place
 280 汉语 = Who:你 Does:学了 Long:几年 What:汉语 % how-long
 281 小学生 = Who:我儿子 Is:是 What:小学生 % shi-links
-282 中学生 = Who:很多中学生 Also:都 Does:有 What:手机 % also-before
+282 中学生 drop: the thing had can be put in front here, which the rule for 有 does not cover
 283 下课 = Happens:下课了 // Who:我们 Goes:去玩 End:吧 % le-end@Why, ba-end@So
 284 汉字 = Who:我 When:今天 Does:学了 What:十个汉字 % le-after-verb | 1023
 285 来 = Who:小王 When:今天 Not:不 Does:来上班 % not-before | 1023
 286 做 = What:这件事 Who:我 Does:来做 % topic-first | 120
-287 工作 = Who:我爸爸 Where:在医院 Does:工作 % place-before
+287 工作 drop: whether the place can go in front of the bare verb is in doubt
 288 公司 drop: only two parts in a fixed order
 289 外 = Where:学校外 Does:有 What:很多饭店 % place-has
 290 电脑 = What:我的电脑 Is:在 Where:桌子上 % is-at

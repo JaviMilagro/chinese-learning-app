@@ -214,7 +214,7 @@
 213 干净 = When:吃饭以前 Can:要 Ba:把手 Does:洗干净 % ba-thing
 214 搬 = What:这张桌子 Who:我一个人 Does:搬不动 // Who:你 Does:帮我 Long:一下 End:吧 % topic-first@Why, ba-end@So
 215 大人 = Who:孩子和大人 Also:都 Does:喜欢看 What:这个节目 % also-before
-216 自行车 = What:这辆自行车 Is:是 Who:爸爸 Does:送给我的 What:生日礼物 % shi-de
+216 自行车 = What:这辆自行车 Is:是 What:爸爸 Does:送给我的 What:生日礼物 % shi-de
 217 难过 = Does:听说 Who:小李 Can:要 Goes:回国了 // Who:大家 Also:都 How:很 Is:难过 % say-first@News, also-before@So
 218 蛋糕 = When:今天 Is:是 What:安娜的生日 // Who:我们 For:给她 Does:买了 What:一个大蛋糕 % shi-links@Why, for-before@So
 219 啤酒 = What:天 Is:这么热 // Does:来 Much:一瓶 What:冰啤酒 End:吧 % quality@Why, ba-end@So
@@ -257,7 +257,7 @@
 256 路边 = Who:我 Where:在路边 Does:等你 // Who:你 Goes:到了 Does:给我打电话 % place-before@Where, first-then@Then
 257 西瓜 = When:夏天 What:天气 Is:热 // Who:大家 Also:都 Does:喜欢吃 What:西瓜 % quality@Why, also-before@So
 258 屋子 = What:这间屋子 Is:太小了 // Does:住不下 Who:四个人 % too-much@Why, result-after@So
-259 衬衫 = What:这件衬衫 Is:是 Who:我 When:上个星期 Does:买的 % shi-de
+259 衬衫 = What:这件衬衫 Is:是 What:我 When:上个星期 Does:买的 % shi-de
 260 行李 = Can:请 Does:拿好 What:你的行李 % qing-first
 
 261 脏 = Whose:你的 What:衣服 Is:脏了 // How:快 Does:换 Much:一件 End:吧 % le-end@Why, ba-end@So
@@ -486,12 +486,12 @@
 484 表演 = Where:晚会上 // Who:她 For:给大家 Does:表演了 What:一个节目 % place-first@Where, for-before@What
 485 新年 = When:新年那天 // Who:爷爷奶奶 Goes:来我们家 Does:吃饭 % time-before@When, go-then-do@What
 486 西方 = When:现在 Who:很多西方人 Also:也 Does:喜欢 What:过中国的新年 % also-before | 10234
-487 礼物 = What:这 Is:是 Who:我 Does:送给你的 What:生日礼物 // Does:希望 Who:你 How:喜欢 % shi-de@What, say-first@Wish
+487 礼物 = What:这 Is:是 What:我 Does:送给你的 What:生日礼物 // Does:希望 Who:你 How:喜欢 % shi-de@What, say-first@Wish
 488 东方 = Who:大卫 For:对东方文化 How:很 Is:感兴趣 % for-before
 489 节日 = What:过年 Is:是 What:中国重要的节日 % shi-links
 490 晚会 = Where:新年晚会上 // Who:同学们 Link:又唱 Does:又跳 % place-first@Where, both-and@What
 491 北方 = Who:我 Is:是北方人 // How:很 Does:喜欢吃 What:饺子 % shi-links@Who, verb-first@So
-492 喜爱 = What:这 Is:是 Who:孩子们 How:最喜爱的 What:歌 % shi-links
+492 喜爱 = What:这 Is:是 What:孩子们 How:最喜爱的 What:歌 % shi-links
 493 感兴趣 = Who:我妹妹 For:对唱歌 How:特别 Is:感兴趣 % for-before
 494 过节 = When:每年过节 // Who:我 Also:都 Goes:回家 Does:看 Who:爸爸妈妈 % time-before@When, go-then-do@What
 495 画家 = Who:小明的爸爸 Is:是画家 // What:他画的画 Is:很漂亮 % shi-links@Who, owner-first@Work

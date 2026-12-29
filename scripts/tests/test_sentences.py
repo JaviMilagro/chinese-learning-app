@@ -98,7 +98,7 @@ def test_the_two_lists(
     assert (entry["orders"], entry["spoken"]) == (orders, spoken)
 
 
-def spoken_of(cut: str, orders: str = "") -> list[str]:
+def spoken_of(cut: str, orders: str = "", text: str = "？") -> list[str]:
     """The spoken orders of a cut written as "Role:text …"."""
     words = [w.partition(":") for w in cut.split() if w != "//"]
     clause, tiles = 0, []
@@ -106,12 +106,12 @@ def spoken_of(cut: str, orders: str = "") -> list[str]:
         if word == "//":
             clause += 1
             continue
-        role, _, text = word.partition(":")
-        tiles.append(S.Tile(text, "", S.ROLES[role], clause))
+        role, _, part = word.partition(":")
+        tiles.append(S.Tile(part, "", S.ROLES[role], clause))
     every = [tuple(range(len(words)))]
     place = [w[2] for w in words]
     every += [tuple(place.index(w) for w in o.split()) for o in orders.split(";") if o]
-    source = S.Source("k", "", "", "", "", None, None)
+    source = S.Source("k", "", text, "", "", None, None)
     made = S.Cut(1, "k", tiles, every, {}, [], source)
     return [S.said(made, o) for o in S.topics(made, every)]
 
@@ -126,34 +126,66 @@ def spoken_of(cut: str, orders: str = "") -> list[str]:
         ("Call:喂 Who:你 Does:认识 Who:他", "", ["喂 他 你 认识"]),
         ("Who:我 Where:在家 Does:看书 End:呢", "", []),
         ("Where:在家 Who:我 Does:看 What:书", "", []),
-        ("Who:我 Does:认识 Whose:他的 What:朋友", "", []),
+        ("Who:我 Does:认识 Whose:他的 What:朋友", "", ["他的 朋友 我 认识"]),
+        ("Who:妈妈 Does:做了 Much:很多 What:米饭", "", []),
         ("Who:你 Does:吃 What:什么", "", []),
         ("Who:我 Does:有 What:书", "", []),
+        ("Who:我 Goes:回 What:家", "", []),
         ("What:这 Is:是 Who:老师", "", []),
         ("Who:你 Is:好 End:吗", "", []),
         ("Who:我 Does:请在 Where:这里 What:名字", "", ["名字 我 请在 这里"]),
         ("Who:我 Is:很忙 // Who:你 Does:看 What:书", "", ["我 很忙 书 你 看"]),
     ],
     ids=["place-and-object", "time-on-either-side", "after-a-greeting", "place-and-bare-verb",
-         "one-topic", "cut-from-its-owner", "question", "having", "being", "no-object",
+         "one-topic", "with-its-owner", "counted", "question", "having", "going", "being",
+         "no-object",
          "place-behind-the-verb", "in-its-clause"],
 )  # fmt: skip
 def test_only_a_topic_in_front_is_spoken(cut: str, orders: str, spoken: list[str]) -> None:
     assert spoken_of(cut, orders) == spoken
 
 
+@pytest.mark.parametrize(
+    ("cut", "orders", "text", "spoken"),
+    [
+        ("Who:我们 How:坐飞机 Goes:去 To:中国", "", "。", ["中国 我们 坐飞机 去"]),
+        ("Who:我 Does:听见 What:你说什么", "", "。", ["你说什么 我 听见"]),
+        ("Who:你 Can:可以 Does:开 What:电视", "你 开 电视 可以", "。",
+         ["电视 你 可以 开", "电视 你 开 可以"]),
+        ("Link:请 Who:你 Where:在这里 Does:写 What:名字", "请 你 名字 写 在这里", "。",
+         ["请 名字 你 写 在这里", "请 名字 你 在这里 写", "请 在这里 你 写 名字"]),
+    ],
+    ids=["destination", "question-word-that-asks-nothing", "each-order-as-it-is",
+         "place-behind-the-verb-there"],
+)  # fmt: skip
+def test_a_topic_in_front_of_each_right_order(
+    cut: str, orders: str, text: str, spoken: list[str]
+) -> None:
+    assert spoken_of(cut, orders, text) == spoken
+
+
+def moved_forward(order: list[int], usual: list[int], tiles: list[dict[str, Any]]) -> bool:
+    """Whether `order` is `usual` with one run of tiles taken forward inside its clause."""
+    for i in range(len(usual)):
+        for j in range(i + 1, len(usual) + 1):
+            run, rest = usual[i:j], usual[:i] + usual[j:]
+            if len({tiles[t]["clause"] for t in run}) > 1:
+                continue
+            for at in range(i):
+                same = tiles[rest[at]]["clause"] == tiles[run[0]]["clause"]
+                if same and rest[:at] + run + rest[at:] == order:
+                    return True
+    return False
+
+
 @pytest.mark.parametrize("level", S.levels())
-def test_no_shipped_spoken_order_moves_a_part_behind_its_verb(level: int) -> None:
+def test_a_shipped_spoken_order_only_takes_a_part_forward(level: int) -> None:
     for entry in json.loads((S.OUT / f"hsk{level}.json").read_text(encoding="utf-8")):
-        tiles, first = entry["tiles"], entry["orders"][0]
         for order in entry["spoken"]:
-            for clause in range(len(entry["clauses"])):
-                usual = [i for i in first if tiles[i]["clause"] == clause]
-                verb = next((i for i in usual if tiles[i]["role"] in S.VERBS), None)
-                if verb is None:
-                    continue
-                before = {i for i in usual[: usual.index(verb)]}
-                assert before <= set(order[: order.index(verb)]), (entry["id"], order)
+            assert any(moved_forward(order, usual, entry["tiles"]) for usual in entry["orders"]), (
+                entry["id"],
+                order,
+            )
 
 
 def test_nothing_is_written_before_the_reader_is_asked(tmp_path: Path) -> None:
@@ -417,7 +449,7 @@ def test_the_reader_is_asked_blind_then_judges_and_is_not_asked_again(
     [
         {"neutral": [[1, 1, 2]], "spoken": []},
         {"neutral": [[1, 2]], "spoken": []},
-        {"neutral": []},
+        {"spoken": []},
     ],
 )
 def test_a_list_that_is_not_of_the_tiles_is_not_kept(
@@ -463,6 +495,19 @@ def test_answers_about_a_cut_that_is_gone_are_left_out(
     old = {"我 喝 酒 | about 喝": {"model": "m", "listed": {}, "judged": {}}}
     (out / "hsk1.read.json").write_text(json.dumps(old, ensure_ascii=False), encoding="utf-8")
     monkeypatch.setattr(R, "ask", lambda p, m: {"1": {"neutral": [], "spoken": []}})
+    R.listing(1, "m")
+    assert list(S.reader_of(1)) == [KEY]
+
+
+def test_old_answers_go_also_when_there_is_nothing_to_ask(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content, out = folders(tmp_path, CUT)
+    wire(monkeypatch, content, out)
+    now = {"model": "m", "listed": {}, "judged": {}}
+    doc = {KEY: now, "我 喝 酒 | about 喝": now}
+    (out / "hsk1.read.json").write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(R, "ask", lambda p, m: pytest.fail("nothing to ask"))
     R.listing(1, "m")
     assert list(S.reader_of(1)) == [KEY]
 
