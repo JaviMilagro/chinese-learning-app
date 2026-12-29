@@ -1,7 +1,7 @@
 // The game Build the sentence (docs/vocabulary.md 5.7), with the made-up
 // sentences of e2e/games.
 
-import { fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import {
   afterEach,
   beforeEach,
@@ -13,8 +13,8 @@ import {
 import hsk1 from "../../../e2e/games/sentences/hsk1.json";
 import hsk2 from "../../../e2e/games/sentences/hsk2.json";
 import hsk3 from "../../../e2e/games/sentences/hsk3.json";
-import { currentView } from "../../data/learner";
-import { readBuild } from "../../lib/sentences";
+import { currentLearner, currentView } from "../../data/learner";
+import { readBuild, withBuild } from "../../lib/sentences";
 import { fakeMedia } from "../../lib/test-media";
 import { click, heading, open } from "./testing";
 
@@ -251,4 +251,28 @@ test("a double tap on Next neither skips nor places a tile", async () => {
   click("Check");
   fireEvent.click(screen.getByRole("button", { name: "Next" }), { detail: 2 });
   expect(screen.getByRole("progressbar")).toHaveAttribute("value", "2");
+});
+
+test("a bad round from a higher step shortens the sentences", async () => {
+  await open(2);
+  await screen.findByRole("link", { name: /Games/ });
+  await act(async () => {
+    const learner = await currentLearner();
+    await learner.changeGames(
+      withBuild((old) => ({ ...old, levels: { 2: { step: 3, good: 0 } } })),
+    );
+  });
+  fireEvent.click(screen.getByRole("link", { name: /Games/ }));
+  fireEvent.click(
+    await screen.findByRole("link", { name: /^Build the sentence/ }),
+  );
+  await screen.findByRole("group", { name: "Words" });
+  while (screen.queryByRole("group", { name: "Words" })) {
+    answer(false);
+    click("Next");
+  }
+  expect(screen.getByText("Next round: shorter sentences")).toBeInTheDocument();
+  await vi.waitFor(() => {
+    expect(kept().levels[2]).toEqual({ step: 2, good: 0 });
+  });
 });

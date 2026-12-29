@@ -1,7 +1,10 @@
 // The game Build the sentence (docs/vocabulary.md 5.7): its sentences, its
 // rounds, what is shown of an answer and what it remembers.
 
-import type { GameSentence, SentenceRule as Rule } from "./content-types";
+import type {
+  GameSentence as Sentence,
+  SentenceRule as Rule,
+} from "./content-types";
 import {
   chooseRound,
   gameMemory,
@@ -12,10 +15,6 @@ import {
   type SentenceState,
 } from "./games";
 import { shuffled } from "./shuffle";
-
-// `spoken`: orders people do say, to stress something or as an afterthought,
-// but not the usual ones.
-export type Sentence = GameSentence & { spoken?: readonly number[][] };
 
 type Tile = Sentence["tiles"][number];
 
@@ -104,8 +103,7 @@ export const isRight = (sentence: Sentence, order: readonly number[]) =>
 
 // An order people say though it is not the usual one: it is not a miss.
 export const isSpoken = (sentence: Sentence, order: readonly number[]) =>
-  !isRight(sentence, order) &&
-  (sentence.spoken ?? []).some(sameAs(sentence, order));
+  !isRight(sentence, order) && sentence.spoken.some(sameAs(sentence, order));
 
 export const lineOf = (sentence: Sentence, order: readonly number[]) =>
   textOf(sentence, order).join("");

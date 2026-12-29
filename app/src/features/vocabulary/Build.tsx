@@ -4,7 +4,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReviewItem } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
-import type { SentenceRule as Rule } from "../../lib/content-types";
+import type {
+  GameSentence as Sentence,
+  SentenceRule as Rule,
+} from "../../lib/content-types";
 import { sentenceList } from "../../lib/gameFiles";
 import { startedKeys } from "../../lib/games";
 import { once } from "../../lib/once";
@@ -25,7 +28,6 @@ import {
   whyLines,
   withBuild,
   type BuildMemory,
-  type Sentence,
 } from "../../lib/sentences";
 import { AnswerCard, Verdict } from "../../ui/AnswerCard";
 import { AudioButton } from "../../ui/AudioButton";

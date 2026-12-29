@@ -1,4 +1,8 @@
 import { expect, test } from "vitest";
+import schema from "../../../shared/schemas/sentences.schema.json";
+import hsk1 from "../../e2e/games/sentences/hsk1.json";
+import hsk2 from "../../e2e/games/sentences/hsk2.json";
+import hsk3 from "../../e2e/games/sentences/hsk3.json";
 import {
   blocksOf,
   buildDone,
@@ -16,9 +20,8 @@ import {
   stepOf,
   whyLines,
   withBuild,
-  type Sentence,
 } from "./sentences";
-import type { GameSentence } from "./content-types";
+import type { GameSentence as Sentence } from "./content-types";
 
 const tile = (
   hanzi: string,
@@ -38,12 +41,13 @@ const sentence = (id: string, over: Partial<Sentence> = {}): Sentence => ({
   english: id,
   tiles: [tile("甲"), tile("乙", 0, "Does"), tile("丙")],
   orders: [[0, 1, 2]],
+  spoken: [],
   clauses: [{ label: null, ruleId: "a" }],
   audio: null,
   ...over,
 });
 
-const some = (step: number, n: number, level: GameSentence["level"] = 1) =>
+const some = (step: number, n: number, level: Sentence["level"] = 1) =>
   Array.from({ length: n }, (_, i) =>
     sentence(`${String(level)}-${String(step)}-${String(i)}`, { step, level }),
   );
@@ -191,5 +195,64 @@ test("the tiles are not offered in a spoken order", () => {
   for (let i = 0; i < 30; i++) {
     const order = dealt(said, random);
     expect(isRight(said, order) || isSpoken(said, order)).toBe(false);
+  }
+});
+
+test("a round keeps to the step, not to the shorter ones below it", () => {
+  const pool = [...some(1, 12), ...some(2, 12, 2), ...some(3, 12, 2)];
+  const round = sentenceRound(pool, {
+    level: 2,
+    memory: { levels: { 2: { step: 3, good: 0 } }, seen: {} },
+    started: new Set(),
+  });
+  expect(round.map((s) => s.step)).toEqual(Array(10).fill(3));
+});
+
+test("of the unseen sentences, those with a started word come first", () => {
+  const pool = Array.from({ length: 30 }, (_, i) =>
+    sentence(String(i), { wordId: `w${String(i)}` }),
+  );
+  const started = new Set(pool.slice(20).map((s) => s.wordId ?? ""));
+  let n = 0;
+  const round = sentenceRound(pool, {
+    level: 1,
+    memory: NEW_BUILD,
+    started,
+    random: () => ((n += 1) * 0.37) % 1,
+  });
+  expect(round.map((s) => s.wordId).sort()).toEqual([...started].sort());
+});
+
+test("a rule of both clauses is said once", () => {
+  const two = sentence("s", {
+    tiles: [tile("甲"), tile("乙"), tile("丙", 1)],
+    clauses: [
+      { label: "Although", ruleId: "a" },
+      { label: "But", ruleId: "a" },
+    ],
+  });
+  expect(whyLines(two, [0, 1, 2], [{ id: "a", line: "Why." }])).toEqual([
+    "Why.",
+  ]);
+});
+
+test("an answer is kept beside those seen before", () => {
+  const one = built(NEW_BUILD, "a", true, 1);
+  expect(built(one, "b", false, 2).seen).toEqual({
+    a: { at: 1, missed: true },
+    b: { at: 2, missed: false },
+  });
+});
+
+// No validator of the schema's draft is here: its fields and roles are compared.
+test("the made-up sentences have the fields and roles of the schema", () => {
+  const shape = schema.$defs.gameSentence;
+  const tiles = shape.properties.tiles.items;
+  for (const made of [...hsk1, ...hsk2, ...hsk3]) {
+    expect(Object.keys(made).sort()).toEqual([...shape.required].sort());
+    for (const part of made.tiles) {
+      expect(Object.keys(part).sort()).toEqual([...tiles.required].sort());
+      expect(tiles.properties.role.enum).toContain(part.role);
+    }
   }
 });
