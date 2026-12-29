@@ -667,9 +667,9 @@
       "G2-051",
       "G2-057"
     ],
-    "titleEn": "A little notebook",
-    "titleZh": "一个小本子",
-    "titlePinyin": "yí gè xiǎo běnzi",
+    "titleEn": "So many new words",
+    "titleZh": "很多新词",
+    "titlePinyin": "hěn duō xīn cí",
     "speakerSummary": "A woman and a man",
     "lines": [
       {
@@ -3278,7 +3278,7 @@
     ],
     "grammarIds": [
       "G1-034",
-      "G2-016",
+      "G1-064",
       "G2-051"
     ],
     "titleEn": "A white cat",
@@ -3374,7 +3374,7 @@
         ],
         "evidenceQuotePy": "Tā xiànzài zài wǒ jiā ménkǒu shuìjiào ne",
         "grammarIds": [
-          "G2-016"
+          "G1-064"
         ],
         "grammarSummary": "在 + place + verb + 呢 (zài place verb ne)",
         "explanation": "It is sleeping at the man's door."
@@ -7310,7 +7310,7 @@
     "grammarIds": [
       "G1-015",
       "G1-042",
-      "G2-067"
+      "G2-024"
     ],
     "titleEn": "A new classmate's name",
     "titleZh": "新同学姓什么",
@@ -7447,7 +7447,7 @@
         ],
         "evidenceQuotePy": "Wǒ lái gěi nǐ jièshào yíxià bān lǐ de tóngxué ba",
         "grammarIds": [
-          "G2-067"
+          "G2-024"
         ],
         "grammarSummary": "给 + noun + verb (gěi noun verb)",
         "explanation": "She will introduce the class."
@@ -8320,7 +8320,7 @@
     ],
     "grammarIds": [
       "G1-015",
-      "G2-036",
+      "G2-037",
       "G2-066"
     ],
     "titleEn": "Too much to do",
@@ -8437,7 +8437,7 @@
         ],
         "evidenceQuotePy": "běnzi shàng de zhèxiē míngzi wǒ bāng nǐ xiě",
         "grammarIds": [
-          "G2-036"
+          "G2-037"
         ],
         "grammarSummary": "帮 + noun + verb (bāng noun verb)",
         "explanation": "She writes out the names for him."
