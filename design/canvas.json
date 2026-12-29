@@ -469,6 +469,15 @@
       "w": 390,
       "x": 940,
       "y": 0
+    },
+    "VocabularyGames.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "Vocabulary · Games",
+      "w": 390,
+      "x": 3290,
+      "y": 1224
     }
   },
   "createdOnFiles": {
@@ -582,7 +591,8 @@
     "TestMeMockResults.dc.html",
     "TestMeWritingFeedback.dc.html",
     "VocabularyQuiz.dc.html",
-    "VocabularyQuizResults.dc.html"
+    "VocabularyQuizResults.dc.html",
+    "VocabularyGames.dc.html"
   ],
   "pages": [],
   "title": "Chinese learning app"

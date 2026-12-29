@@ -146,6 +146,7 @@ Main.dc.html (Home)
            │                                                                                                     ├── "Review these" ─▶ VocabularyReview.dc.html
            │                                                                                                     ├── "Play again" ───▶ VocabularyQuiz.dc.html
            │                                                                                                     └── "Done" ─────────▶ Vocabulary.dc.html
+           ├── "Games" ─────────────────▶ VocabularyGames.dc.html (Build the sentence, Tones: §5.7)
            ├── Saved word / CTA tap ────▶ VocabularyLearn.dc.html
            ├── Browse word row tap ─────▶ VocabularyLearn.dc.html
            └── HSK 4, coming later ────▶ ProfilePreview.dc.html
@@ -238,6 +239,50 @@ Picks travel across screens in browser storage (`hskApp.<key>`) via `writeSessio
   - **Review these** (primary blue button, shown when `missed.length > 0`) — navigates only, opening `VocabularyReview.dc.html` at the same `vocabulary.level` with the already-due missed words at the front of spaced review (the schedule update already ran when this screen opened).
   - **Play again** → `VocabularyQuiz.dc.html` (clears `vocabulary.quizResult`, preserves `vocabulary.level`, starts in any direction carried over via `vocabulary.quizDir`; promotes to primary style on a clean sweep).
   - **Done** → `Vocabulary.dc.html`.
+
+---
+
+### 5.7 `design/VocabularyGames.dc.html` — Games
+
+Two games, **Build the sentence** and **Tones**. Bubbles and Pairs come later. The files they read are in `docs/contracts/content.md`.
+
+#### Entry and rounds
+- **Entry:** one row **Games** (`Sentences · Tones`) on Vocabulary › Today, under Word quiz, opens **Games**: one large card for each game that exists. Today may then scroll a little in a phone browser.
+- **Round:** 10 items (fewer for long sentences, see the steps). No lives, percentage, timer or streak. Header: `BUILD · HSK 3` or `TONES · HSK 3`, and `3 / 10`.
+- **A missed item** comes back once, at the end of the round, marked `AGAIN`. The counter stays at the round's size. Missed again, it shows the answer and the round goes on. The second try does not count for steps or tone pairs.
+- **Never "nothing left":** first what has not been seen, then what was missed, then what was seen longest ago. Among the unseen, words that are due or started come first. Items are of the learner's level and below, that level's first. Saved words above the level are not used.
+- **A game never moves a review date** (`docs/srs.md`).
+- **Feel:** a tile slides to its place (150 ms); when right, the parts of the pattern rise one after another and the sentence is heard; a tone shape draws itself as the word sounds. **Round done** shows one stamp for each item (the word; for a sentence, its card's word), one line on what comes next, `Play again` and `Done`, with a two-note chime made in code. With reduced motion every final state shows at once.
+- **Offline:** the data ships with the app. A round fetches its clips at its start, and Round done fetches the next round's. Sentences work without sound (`Audio unavailable offline`). Tones only uses words whose clip is on the device; with none it says `Connect once to get the sounds.`
+- **Screen reader:** tiles are buttons (`lang="zh-CN"`) in two named groups, "Your sentence" and "Words"; each change is announced ("3 of 6 placed") and results are read as status. Tone buttons are "Tone 1, high" and so on. Before the answer, no character or pinyin of a tone word is in the page. Focus goes to the round label on each new item.
+
+#### Build the sentence
+- An English sentence and shuffled Chinese tiles. Tapping a tile places it; tapping a placed tile takes it back, its gap stays ringed and the next tile fills it. **Check** turns on when all tiles are placed and stays at the foot of the screen; only the middle scrolls. Punctuation is not a tile. Pinyin is under the tiles at HSK 1 and 2, and at HSK 3 only after Check.
+- After Check: **Correct**, or **Not this order** with the learner's own order and then **Say it like this**. The English stays on top. Both show the **pattern**: each part with a plain label above it and pinyin below, two named blocks for two clauses, and one line for each clause that says why. Correct also shows one other right order in full, if there is one.
+- `Listen` (`Playing…`) plays the sentence, on its own when the learner was right. A recording is in one order: if the learner's right order differs, the line under it reads `Recorded as: …`. A sentence with no recording has no `Listen`.
+- **A right order is never marked wrong.** Every natural order of a sentence is listed, and an order is listed only if two agents of different models, the second working from the shuffled tiles and the English alone, both accept it. A script tries every one-tile move and swap, and both judge each. Where they disagree, the sentence is changed until the doubt cannot arise, or dropped. A sentence with more than six right orders is cut again. A third agent reads a sample of 5 % before release, and a right order it finds missing sends that whole batch back.
+- **Sources:** the recorded example sentences of the word cards first, then new sentences, silent until recorded. The `order_words` quiz items serve only if cut again into parts. No sentence has been read by a native speaker.
+
+| Step | Tiles | Characters | What comes in | Example | Levels | Round |
+|---|---|---|---|---|---|---|
+| 1 | 3–4 | up to 8 | who, does, what | 我喝热茶。 | 1 | 10 |
+| 2 | 4–5 | 9–11 | when, where | 我们明天下午去商店。 | 1, 2 | 10 |
+| 3 | 5–6 | 12–15 | with whom, how long, 了, 过, 没 | 我和朋友今天下午在学校看书。 | 1, 2, 3 | 10 |
+| 4 | 6–7 | 16–19 | 比, 把, 被, result and place after the verb | 我哥哥每天早上比我早一个小时起床。 | 2, 3 | 8 |
+| 5 | 7–8 | 20–25 (18 with two clauses) | two clauses: 因为…所以, 虽然…但是, 如果…就 | 因为昨天下雨了，所以我们没有到外面打球。 | 2, 3 | 6 |
+| 6 | 8–10 | 26–34 | two long clauses, with 把 or 比 inside | 虽然昨天下了很大的雨，但是我还是坐公交车去图书馆把那几本书还了。 | 3 | 5 |
+
+A level starts at its lowest step. **Up:** two rounds in a row with at least 80 % right at the first try. **Down:** one round with 40 % or less. No count is shown: the end says only `Next round: longer sentences` or `Next round: shorter sentences`.
+
+#### Tones
+- A word sounds. The screen shows a speaker button (`Tap to hear`) and four tone shapes on a five-line pitch grid, captioned `1st · high`, `2nd · rising`, `3rd · dipping`, `4th · falling`. **No character or pinyin shows before the answer.** One tap answers one syllable; two syllables fill two slots, and tapping a filled slot (`×`) changes it. Then come the character, pinyin and meaning.
+- After a miss on a one-syllable word, when a recorded word of the learner's level or below has the same sound in the tone picked (the lowest `rank` of several), both show (`You picked · 4th 卖`, `It was · 3rd 买`), play one after the other, and `Hear both` plays them again. Otherwise the pick shows its shape only.
+- **Steps:** (1) one syllable; (2) **your pairs:** words of the two tones mixed up most, and of the second pair if it too has 2 or more; (3) two syllables. From 1, a round with at most 2 first misses goes to 2 (to 3 if no pair has 2 or more). From 2, such a round goes to 3, and one with 6 or more goes back to 1. From 3, a round with 6 or more goes back to 2 (to 1 if no pair has 2 or more). The end line names what comes (`Next round: 3rd or 4th tone`, `two syllables`).
+- **The recording is what counts.** Left out: words recorded inside a phrase (a card with `say`), neutral tones, two third tones in a row (by ear the same as 2 + 3), and words of three or more syllables. For 不 and 一 the card's pinyin already writes the spoken tone, and the answer adds `不 is bù, but bú before a 4th tone.` or `一 is yī alone, yí before a 4th tone, yì before a 1st, 2nd or 3rd.` For a third tone before a 1st, 2nd or 4th it adds `Before another tone, the 3rd stays low.`
+- **Pitch check:** the pitch of every clip the game uses is checked before release, and a clip that fails is left out.
+
+#### What is kept
+A number from 0 to 6 for each of the six pairs of tones: a miss adds 1 to its pair (in two syllables, for the syllable that was wrong), and after a round a pair with no miss drops by 1. A pair counts from 2. Also the step, and which items were seen, when, and whether missed. **Kept on the device only** (IndexedDB, per user): it does not follow the learner to another device, and Safari may clear it after seven days without use if the app is not on the Home Screen.
 
 ---
 
