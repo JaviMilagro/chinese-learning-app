@@ -22,6 +22,7 @@ from referencing import Registry, Resource
 
 import items_check as I
 import paper_check
+import tones_pool
 import vocab_check as V
 import words_export as W
 from console import utf8_output
@@ -39,6 +40,7 @@ EXPECTED: dict[str, int] = {
     "characters/hsk3.json": 150,
     "exam-formats.json": 7,
     "exam-instructions.json": 4,
+    "games/tones.json": 596,
     "speaking/hsk3-1.json": 15,
     "exams/hsk3-full-2.json": 104,
     "exams/hsk3-full-1.json": 104,
@@ -536,8 +538,12 @@ class Checker:
 
     def tones(self, doc: Any, _: str) -> None:
         for t in doc:
-            self.unique("tone word", t["wordId"])
-            self.need(t["wordId"] in self.words, f"no word card {t['wordId']}")
+            word_id = t["wordId"]
+            self.unique("tone word", word_id)
+            card = self.words.get(word_id)
+            self.need(card is not None, f"no word card {word_id}")
+            for why in tones_pool.problems(card, t["tones"], t["note"]) if card else []:
+                self.need(False, f"{word_id}: {why}")
 
     def characters(self, doc: Any, level: str) -> None:
         for c in doc:

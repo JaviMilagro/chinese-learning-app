@@ -1,0 +1,7 @@
+# For measuring pitch with scripts/tone_check.py, which gives the commands. CI does not install these.
+av==19.1.0                        # BSD-3-Clause: reads the clips
+numpy==2.5.5                      # BSD-3-Clause
+praat-parselmouth==0.4.7          # GPL-3.0: Praat's two pitch trackers; run here, never shipped
+torch==2.7.1                      # BSD-3-Clause
+torchaudio==2.7.1                 # BSD-2-Clause: the MMS_FA aligner (model weights CC BY-NC 4.0)
+# Windows without the Visual C++ runtime also needs msvc-runtime (Microsoft's signed DLLs).
