@@ -5,7 +5,7 @@ import { expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { GAMES } from "./papers";
 
-export interface Sentence {
+interface Sentence {
   english: string;
   tiles: { hanzi: string; pinyin: string }[];
   orders: number[][];
