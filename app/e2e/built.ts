@@ -5,6 +5,7 @@
 import { execSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { GAMES } from "./papers";
 
 const folder = () => {
   const named = process.env.E2E_BUILD;
@@ -36,6 +37,8 @@ export async function builtApp() {
           ...process.env,
           VITE_SUPABASE_URL: "https://supabase.test",
           VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+          // So that a game can be played with no connection.
+          GAMES_DIR: GAMES,
         },
         stdio: "pipe",
       });
