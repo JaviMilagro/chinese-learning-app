@@ -4,6 +4,7 @@ import type { Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
 import { WordRow } from "../../ui/WordRow";
+import { tapCounts } from "../../lib/once";
 import { Done, Leave, WordList } from "./Done";
 import styles from "./learn.module.css";
 
@@ -75,7 +76,7 @@ export function LearnSummary({
           <Button
             variant="secondary"
             onClick={(clicks) => {
-              if (clicks < 2) onReview();
+              if (tapCounts(clicks)) onReview();
             }}
           >
             Review due words

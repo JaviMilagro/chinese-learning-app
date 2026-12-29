@@ -1,6 +1,7 @@
 import { capitalize } from "../lib/format";
 import { formatDays, type Rating } from "../lib/srs";
 import { ratingTone, toneVariables } from "../lib/theme";
+import { tapCounts } from "../lib/once";
 import styles from "./RatingBar.module.css";
 
 // In the order they are shown.
@@ -29,7 +30,7 @@ export function RatingBar({
             if (event.repeat && activates) event.preventDefault();
           }}
           onClick={(event) => {
-            if (event.detail < 2) onRate(rating);
+            if (tapCounts(event.detail)) onRate(rating);
           }}
         >
           <span className={styles.name}>{capitalize(rating)}</span>{" "}

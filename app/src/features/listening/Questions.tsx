@@ -23,6 +23,7 @@ import type { useExamPlayback } from "../../ui/useExamPlayback";
 import { missedOf, type Attempt } from "./attempt";
 import { evidenceOf, seconds, type Clip } from "./clips";
 import { Pattern } from "../../ui/Pattern";
+import { tapCounts } from "../../lib/once";
 import styles from "./questions.module.css";
 
 type Exam = ReturnType<typeof useExamPlayback>;
@@ -283,7 +284,7 @@ export function Questions({
         variant={picked === undefined ? "neutral" : "primary"}
         onClick={(clicks) => {
           // The second click of a double tap would skip what comes next.
-          if (clicks > 1) return;
+          if (!tapCounts(clicks)) return;
           if (picked === undefined) onSkip();
           else if (number < total) onNext();
           else onResults();

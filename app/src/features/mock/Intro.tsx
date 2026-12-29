@@ -8,6 +8,7 @@ import { Button } from "../../ui/Button";
 import { Chips } from "../../ui/Chips";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { useOnline } from "../../ui/useOnline";
+import { tapCounts } from "../../lib/once";
 import styles from "./mock.module.css";
 import { mediaOf, MOCK_NAMES, type Paper, SECTION_NAMES } from "./paper";
 import type { Session } from "./session";
@@ -147,7 +148,7 @@ export function Intro({
   }[download.at];
   const begin = (clicks: number) => {
     // Not the second tap of what led here.
-    if (clicks < 2) onBegin(delivery);
+    if (tapCounts(clicks)) onBegin(delivery);
   };
   return (
     <>

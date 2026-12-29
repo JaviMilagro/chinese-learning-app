@@ -306,7 +306,13 @@ function Item({
                   tile={sentence.tiles[index] as Tile}
                   index={index}
                   pinyin={pinyin}
-                  onTap={take}
+                  // A long tile leaves a narrower gap, and the next slides
+                  // under the finger: another button.
+                  onTap={(tile, button, clicks) => {
+                    once(() => {
+                      take(tile, button);
+                    })(clicks);
+                  }}
                 />
               ),
             )}

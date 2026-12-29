@@ -1,4 +1,5 @@
 import { answerTone, toneVariables } from "../lib/theme";
+import { tapCounts } from "../lib/once";
 import styles from "./QuizOption.module.css";
 
 const MARKS = {
@@ -59,7 +60,7 @@ export function QuizOption({
         // The second click of a double tap on what was here before, such as
         // "Next", does not answer a question not yet read.
         onClick={(event) => {
-          if (event.detail < 2) onPick?.();
+          if (tapCounts(event.detail)) onPick?.();
         }}
       >
         <span className={styles.letter}>{letter}</span>{" "}

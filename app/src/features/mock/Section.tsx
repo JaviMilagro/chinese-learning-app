@@ -8,6 +8,7 @@ import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { useScreenHeading } from "../../ui/focus";
 import { SectionTimer } from "../../ui/SectionTimer";
 import { Sentence } from "../../ui/Sentence";
+import { tapCounts } from "../../lib/once";
 import { Ask } from "./Ask";
 import { stimulusOf } from "./bank";
 import { Choices } from "./Choices";
@@ -241,14 +242,14 @@ export function Section({
           disabled={stage.page === 0}
           onClick={(clicks) => {
             // Not the second tap of a double tap.
-            if (clicks < 2) turn(stage.page - 1);
+            if (tapCounts(clicks)) turn(stage.page - 1);
           }}
         >
           Previous
         </Button>
         <Button
           onClick={(clicks) => {
-            if (clicks >= 2) return;
+            if (!tapCounts(clicks)) return;
             if (last) setHanding(true);
             else turn(stage.page + 1);
           }}
