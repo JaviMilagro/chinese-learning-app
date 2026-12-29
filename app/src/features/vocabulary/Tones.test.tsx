@@ -174,21 +174,13 @@ const PARTNERS: Record<string, number> = {
 
 // A round that takes the words with a partner: all others count as seen.
 async function startWithPartners() {
-  await open(2);
-  await screen.findByRole("link", { name: /Games/ });
   const seen = Object.fromEntries(
     list
       .filter(({ wordId }) => !(wordId in PARTNERS))
       .map(({ wordId }) => [wordId, { at: 1, missed: false }]),
   );
-  await act(async () => {
-    const learner = await currentLearner();
-    await learner.changeGames(withTones((memory) => ({ ...memory, seen })));
-  });
-  fireEvent.click(screen.getByRole("link", { name: /Games/ }));
-  fireEvent.click(screen.getByRole("link", { name: /^Tones/ }));
-  await screen.findByRole("button", { name: "Play" });
-  await sounding();
+  await openWith(2, { seen });
+  await toTones();
   // Right answers until one with a partner comes.
   while (!(asked().card.id in PARTNERS)) {
     answer(true);
