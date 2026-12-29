@@ -122,7 +122,7 @@
 122 方向 = Call:对不起 // Who:我们 Does:走错 What:方向了 % call-first@Sorry, result-after@Why
 123 怕 = Who:我妹妹 When:从小 Link:就 Does:怕 Who:狗 % jiu-soon
 124 东 = Goes:出了地铁站 // How:向东 Does:走 Long:一百米 Link:就 Goes:到银行了 % first-then@First, jiu-soon@Then
-125 看来 = Still:已经 When:十点了 // Link:看来 Who:他 When:今天 Not:不会 Goes:来了 % le-end@Time, not-before@So
+125 看来 = Still:已经 When:十点了 // Link:看来 Who:他 When:今天 Not:不会 Goes:来了 % le-end@Time, not-before@So | 0124356
 126 附近 = Call:请问 // Where:这附近 Does:有 What:超市 End:吗 % call-first@Excuse me, place-has@Question
 127 身边 = When:我生病的时候 // Who:妈妈 How:一直 Is:在 Where:我身边 % when-time@When, is-at@Who
 128 比如 = Who:我 Does:喜欢 What:运动 // Link:比如 What:游泳和打篮球 % who-does-what@Like, link-and@Examples
@@ -150,7 +150,7 @@
 149 室 = Who:我 Does:住在 Where:三号楼 What:五零二室 % place-after
 150 房子 = Whose:我们家的 What:房子 Where:离学校 Is:很近 // Does:走路 Long:五分钟 Link:就到了 % away-from@Where, jiu-soon@How long
 151 养 = What:我们家 Does:养了 Who:一只猫 // Still:已经 Much:三岁了 % le-after-verb@What, le-end@Its age
-152 鸡 = When:早上五点 // Whose:邻居家的 Who:鸡 Link:就 Does:开始叫了 % time-before@When, jiu-soon@Then
+152 鸡 = When:早上五点 // Whose:邻居家的 Who:鸡 Link:就 Does:开始叫了 % time-before@When, jiu-soon@Then | 12034
 153 关 = When:睡觉以前 // Not:别 Does:忘了 What:关空调 % time-before@When, bie-before@Do not
 154 嘴 = When:嘴里有东西的时候 // Not:不要 Does:说话 % when-time@When, bie-before@Don't
 155 久 = Call:对不起 // Does:让你 Does:等了 Long:这么久 % call-first@Sorry, pivot@What for
@@ -352,7 +352,7 @@
 350 复习 = When:明天 Link:就要 Does:考试了 // Who:我 When:今天晚上 Can:得 How:认真 Does:复习 % le-end@Why, how-before@So | 01243567
 351 留学 = Who:大卫 When:明年 Can:打算 Goes:来中国 Does:留学 % go-then-do
 352 常用 = What:这些 Also:都 Is:是 What:常用的汉字 // How:一定 Can:要 Does:记住 % also-before@What, want-first@So
-353 迟到 = Where:路上 What:车 Is:太多了 // Link:所以 Who:我 When:今天 Does:上课迟到了 % quality@Why, reason-first@So
+353 迟到 = Where:路上 What:车 Is:太多了 // Link:所以 Who:我 When:今天 Does:上课迟到了 % quality@Why, reason-first@So | 0123546
 354 学期 = When:这个学期 Who:我 Does:选了 What:三门课 % le-after-verb
 355 外语 = Who:小李 Can:会 Does:说 What:两门外语 % want-first
 356 运动会 = When:下个月 What:学校 Can:要 Does:开运动会 % want-first
