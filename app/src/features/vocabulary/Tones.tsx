@@ -14,7 +14,7 @@ import { audioUrl, prefetchClips } from "../../lib/audio";
 import type { ToneWord as Entry } from "../../lib/content-types";
 import { chime } from "../../lib/chime";
 import { toneList } from "../../lib/gameFiles";
-import { turnOf } from "../../lib/games";
+import { startedKeys, turnOf } from "../../lib/games";
 import { byId } from "../../lib/levels";
 import { clipsKept } from "../../lib/media";
 import {
@@ -73,15 +73,7 @@ async function prepare(
     ? null
     : await clipsKept(all.map((word) => word.audio));
   const pool = kept ? all.filter((word) => kept.has(word.audio)) : all;
-  const now = Date.now();
-  const started = new Set(
-    items
-      .filter(
-        ({ startedAt, dueAt }) =>
-          startedAt !== null || (dueAt !== null && Date.parse(dueAt) <= now),
-      )
-      .map((item) => item.itemKey),
-  );
+  const started = startedKeys(items);
   const words = toneRound(pool, { level, memory, started });
   void prefetchClips(clipsOf(words, pool));
   return { words, pool };
@@ -467,7 +459,10 @@ function Session({
               return next;
             }}
             onAgain={(next) => {
-              setRound({ n: round.n + 1, load: next });
+              // One made ahead may ask for clips that cannot be had by now:
+              // with no connection it is made again.
+              const load = navigator.onLine ? next : make(memory);
+              setRound({ n: round.n + 1, load });
               scrollTo(0, 0);
             }}
           />

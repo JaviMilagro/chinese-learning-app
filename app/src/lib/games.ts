@@ -93,8 +93,15 @@ export interface SentenceState {
   good: number;
 }
 
-// Up after two rounds in a row with 80 % or more right at the first try, down
-// after one with 40 % or less. A level starts at its lowest step.
+// The shares of a round right at the first try, in tenths: a round with this
+// much or more is a good one, and one with this much or less a bad one.
+const GOOD = 8;
+const BAD = 4;
+// How many good rounds in a row move a step up.
+const IN_A_ROW = 2;
+
+// Up after two good rounds in a row, down after one bad one. A level starts at
+// its lowest step.
 export function nextSentenceStep(
   level: number,
   state: SentenceState | undefined,
@@ -103,11 +110,11 @@ export function nextSentenceStep(
 ): SentenceState {
   const [low, high] = SENTENCE_STEPS[level] ?? [1, 1];
   const step = Math.min(high, Math.max(low, state?.step ?? low));
-  if (right * 10 <= total * 4)
+  if (right * 10 <= total * BAD)
     return { step: Math.max(low, step - 1), good: 0 };
-  if (right * 10 < total * 8) return { step, good: 0 };
+  if (right * 10 < total * GOOD) return { step, good: 0 };
   const good = (state?.good ?? 0) + 1;
-  return good >= 2 && step < high
+  return good >= IN_A_ROW && step < high
     ? { step: step + 1, good: 0 }
     : { step, good };
 }
@@ -149,3 +156,12 @@ export function pairTones(pairs: Pairs): number[] {
     .slice(0, 2);
   return [...new Set(worst.flatMap(({ pair }) => pair))].sort();
 }
+
+// The keys of the words that are started: among those not seen, a game takes
+// theirs first. A word that is due has been started.
+export const startedKeys = (
+  items: readonly { itemKey: string; startedAt: string | null }[],
+): ReadonlySet<string> =>
+  new Set(
+    items.filter((item) => item.startedAt !== null).map((item) => item.itemKey),
+  );

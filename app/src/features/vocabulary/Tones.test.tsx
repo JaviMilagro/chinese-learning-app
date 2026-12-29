@@ -4,15 +4,20 @@ import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import list from "../../../e2e/games/tones.json";
 import { fakeMedia } from "../../lib/test-media";
-import { readTones, withTones } from "../../lib/tones";
+import { pairIndex } from "../../lib/games";
+import { readTones, withTones, type ToneMemory } from "../../lib/tones";
 import { wordsOfLevel, type Card } from "../../lib/words";
 import { currentLearner, currentView } from "../../data/learner";
-import { click, open } from "./testing";
+import { blank, click, heading, open, shell } from "./testing";
+
+const chime = vi.hoisted(() => vi.fn());
+vi.mock("../../lib/chime", () => ({ chime }));
 
 let media: ReturnType<typeof fakeMedia>;
 let cards: ReadonlyMap<string, Card>;
 
 beforeEach(async () => {
+  chime.mockClear();
   media = fakeMedia();
   cards = new Map(
     [...(await wordsOfLevel(1)), ...(await wordsOfLevel(2))].map((card) => [
@@ -225,4 +230,140 @@ test("Today leads to Games, and Games to Tones", async () => {
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Games");
   click("Back to Vocabulary");
   await screen.findByRole("link", { name: "Games Tones" });
+});
+
+// Keeps `memory` on the device before the game is opened from Today.
+async function openWith(level: number, memory: Partial<ToneMemory>) {
+  await open(level);
+  await screen.findByRole("link", { name: /Games/ });
+  await act(async () => {
+    const learner = await currentLearner();
+    await learner.changeGames(withTones((old) => ({ ...old, ...memory })));
+  });
+}
+async function toTones() {
+  fireEvent.click(screen.getByRole("link", { name: /Games/ }));
+  fireEvent.click(screen.getByRole("link", { name: /^Tones/ }));
+  await screen.findByRole("button", { name: "Play" });
+  await sounding();
+}
+// Answers a whole round right, and gives the ids of its words.
+function rightRound() {
+  const ids: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    ids.push(answer(true).card.id);
+    click("Next");
+  }
+  return ids;
+}
+
+test("a pair missed in a round does not fade, the others do", async () => {
+  await openWith(2, { pairs: [3, 3, 3, 3, 3, 3] });
+  await toTones();
+  const { tones } = answer(false);
+  const [tone = 0] = tones;
+  const missed = pairIndex(tone, (tone % 4) + 1);
+  click("Next");
+  for (let i = 1; i < 11; i++) {
+    answer(true);
+    click("Next");
+  }
+  await vi.waitFor(() => {
+    expect(kept().pairs).toEqual(
+      [0, 1, 2, 3, 4, 5].map((i) => (i === missed ? 4 : 2)),
+    );
+  });
+});
+
+test("a round ends with the chime, once", async () => {
+  await start();
+  expect(chime).not.toHaveBeenCalled();
+  rightRound();
+  expect(heading()).toBe("Round done");
+  expect(chime).toHaveBeenCalledTimes(1);
+});
+
+test("the focus goes to the label of each new word", async () => {
+  await start();
+  answer(true);
+  click("Next");
+  expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+});
+
+test("the second click of a double tap on Next does not skip", async () => {
+  await start();
+  answer(true);
+  click("Next");
+  answer(true);
+  const next = screen.getByRole("button", { name: "Next" });
+  fireEvent.click(next, { detail: 2 });
+  expect(count()).toBe("2");
+  expect(next).toBeInTheDocument();
+});
+
+test("words under way are asked first", async () => {
+  const under = ["天|tiān", "吃|chī", "水|shuǐ", "去|qù", "车|chē"].concat([
+    "钱|qián",
+    "坐|zuò",
+    "做|zuò",
+    "学|xué",
+    "雪|xuě",
+  ]);
+  for (const id of under)
+    shell.server.items(shell.me).set(`word ${id}`, {
+      ...blank(id),
+      started_at: "2026-01-01T00:00:00+00:00",
+      reps: 1,
+      interval_days: 1,
+      due_at: "2126-01-01T00:00:00+00:00",
+    });
+  await open(1, "/vocabulary/games/tones");
+  await screen.findByRole("button", { name: "Play" });
+  await sounding();
+  expect(rightRound().sort()).toEqual(under.sort());
+});
+
+test("a round fetches the partners of its words too", async () => {
+  // 买 is the only word not seen, and 卖, its partner, the last one to be taken.
+  const seen = Object.fromEntries(
+    list
+      .filter(({ wordId }) => wordId !== "买|mǎi")
+      .map(({ wordId }) => [
+        wordId,
+        { at: wordId === "卖|mài" ? 100 : 1, missed: false },
+      ]),
+  );
+  await openWith(2, { seen });
+  const fetched = vi.spyOn(globalThis, "fetch");
+  await toTones();
+  const partner = [...cards.values()].find((card) => card.id === "卖|mài");
+  await vi.waitFor(() => {
+    expect(fetched.mock.calls.map(([url]) => url)).toContain(
+      `/audio/${String(partner?.audio.word)}`,
+    );
+  });
+  expect(rightRound()).not.toContain("卖|mài");
+});
+
+test("a clip that cannot be played is passed over", async () => {
+  const card = await startWithPartners();
+  const sounded = media.played.length;
+  media.play.mockImplementationOnce(() =>
+    Promise.reject(new DOMException("no file", "NotSupportedError")),
+  );
+  // The partner's clip is asked for first, and fails: the word's own follows.
+  pick(PARTNERS[card.id] ?? 0);
+  await vi.waitFor(() => {
+    expect(media.played.slice(sounded)).toEqual([card.audio.word]);
+  });
+});
+
+test("a round made ahead is made again with no connection", async () => {
+  await start();
+  rightRound();
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  click("Play again");
+  expect(
+    await screen.findByText("Connect once to get the sounds."),
+  ).toBeInTheDocument();
 });

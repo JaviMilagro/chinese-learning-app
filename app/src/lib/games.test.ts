@@ -7,6 +7,7 @@ import {
   missedPair,
   NO_PAIRS,
   nextSentenceStep,
+  startedKeys,
   nextToneStep,
   pairIndex,
   pairTones,
@@ -129,4 +130,13 @@ test("after a round, a pair with no miss drops by 1", () => {
   expect(decayedPairs([3, 3, 0, 0, 0, 0], new Set([1]))).toEqual([
     2, 3, 0, 0, 0, 0,
   ]);
+});
+
+test("the words started", () => {
+  expect(
+    startedKeys([
+      { itemKey: "started", startedAt: "2026-12-01" },
+      { itemKey: "saved", startedAt: null },
+    ]),
+  ).toEqual(new Set(["started"]));
 });

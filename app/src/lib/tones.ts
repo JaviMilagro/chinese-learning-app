@@ -139,7 +139,7 @@ export function toneRound(
   }: {
     level: number;
     memory: ToneMemory;
-    // The ids of the words that are started or due.
+    // The ids of the words that are started.
     started: ReadonlySet<string>;
     random?: () => number;
   },
