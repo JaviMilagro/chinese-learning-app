@@ -122,6 +122,19 @@ test("an item plays twice by itself, is answered, and gives way to the next", as
   });
 });
 
+// WebKit: the time of a playing clip moves at every read. The browser wants a
+// tap, as on the iPhone where this crashed.
+test("the tap that starts the recording, while its time moves", async () => {
+  media.moving = true;
+  media.play.mockRejectedValueOnce(
+    new DOMException("refused", "NotAllowedError"),
+  );
+  await open();
+  await tap("Start the recording");
+  media.reach(1);
+  expect(status()).toBe("Playing 1 of 2");
+});
+
 test("replies are Chinese with their pinyin, and nothing marks them", async () => {
   await open({ stage: { at: "listening", step: 1, heard: 0, closes: null } });
   expect(shown("Hǎo de.")).not.toBeNull();
