@@ -32,7 +32,7 @@
           "items": { "$ref": "#/$defs/order" }
         },
         "spoken": {
-          "description": "Orders people say but a teacher would not offer: not marked wrong, never shown as right",
+          "description": "A right order with a place or the object put in front as the topic: not marked wrong, never shown as right",
           "type": "array", "uniqueItems": true,
           "items": { "$ref": "#/$defs/order" }
         },
