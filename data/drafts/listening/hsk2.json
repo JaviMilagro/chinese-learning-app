@@ -1774,8 +1774,8 @@
       {
         "id": 7,
         "speaker": "A",
-        "zh": "好，那快走吧。",
-        "pinyin": "Hǎo, nà kuài zǒu ba.",
+        "zh": "好，走吧。",
+        "pinyin": "Hǎo, zǒu ba.",
         "english": "Okay, let's go."
       }
     ],
@@ -6017,10 +6017,10 @@
           3
         ],
         "evidenceRange": [
-          13,
+          6,
           16
         ],
-        "evidenceQuotePy": "ná dōngxi",
+        "evidenceQuotePy": "suǒyǐ wǒ xǐ shuǐguǒ, ná dōngxi",
         "grammarIds": [
           "G2-029"
         ],
@@ -7989,9 +7989,9 @@
       {
         "id": 2,
         "speaker": "B",
-        "zh": "妈妈打电话说晚上来我们家吃饭，但是现在她不来了。",
-        "pinyin": "Māma dǎ diànhuà shuō wǎnshang lái wǒmen jiā chī fàn, dànshì xiànzài tā bù lái le.",
-        "english": "Mum phoned to say she'd come to eat with us tonight, but now she isn't coming."
+        "zh": "我的同学们打电话说晚上来我们家吃饭，但是现在他们不来了。",
+        "pinyin": "Wǒ de tóngxuémen dǎ diànhuà shuō wǎnshang lái wǒmen jiā chī fàn, dànshì xiànzài tāmen bù lái le.",
+        "english": "My classmates phoned to say they'd come to eat with us tonight, but now they aren't coming."
       },
       {
         "id": 3,
@@ -8031,8 +8031,8 @@
         "promptPinyin": "Wèn: Nán de wèi shénme zuò le zhème duō miàntiáor?",
         "options": [
           {
-            "text": "他妈妈说要来吃饭",
-            "pinyin": "tā māma shuō yào lái chī fàn"
+            "text": "他同学们说要来吃饭",
+            "pinyin": "tā tóngxuémen shuō yào lái chī fàn"
           },
           {
             "text": "他想吃三天",
@@ -8049,14 +8049,14 @@
         ],
         "evidenceRange": [
           0,
-          14
+          17
         ],
-        "evidenceQuotePy": "Māma dǎ diànhuà shuō wǎnshang lái wǒmen jiā chī fàn",
+        "evidenceQuotePy": "Wǒ de tóngxuémen dǎ diànhuà shuō wǎnshang lái wǒmen jiā chī fàn",
         "grammarIds": [
           "G1-063"
         ],
         "grammarSummary": "不 + verb + 了 (bù verb le)",
-        "explanation": "His mum said she was coming to eat."
+        "explanation": "His classmates said they were coming to eat."
       },
       {
         "id": "hsk2-too-many-noodles/q2",
