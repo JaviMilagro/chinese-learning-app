@@ -3,17 +3,11 @@
 // answer.
 
 import { useEffect, useRef, useState } from "react";
-import { Navigate } from "react-router";
-import {
-  useGames,
-  useProfile,
-  useReviewItems,
-  type ReviewItem,
-} from "../../data/functions";
+import type { ReviewItem } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import { chime } from "../../lib/chime";
 import { toneList } from "../../lib/gameFiles";
-import { turnOf } from "../../lib/games";
+import { startedKeys, turnOf } from "../../lib/games";
 import { byId } from "../../lib/levels";
 import { clipsKept } from "../../lib/media";
 import {
@@ -39,17 +33,13 @@ import { AnswerCard, Verdict } from "../../ui/AnswerCard";
 import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
 import { EmptyState } from "../../ui/EmptyState";
-import { useScreenHeading } from "../../ui/focus";
-import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
-import { SectionBackground } from "../../ui/SectionBackground";
-import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
+import { GameShell, ItemLabel } from "./GameShell";
 import styles from "./games.module.css";
 import { RoundDone } from "./RoundDone";
 import { ToneShape } from "./ToneShape";
 import { useInTurn } from "./useInTurn";
-import { WithCards } from "./WithCards";
 
 const BACK = "Back to Games";
 
@@ -73,15 +63,7 @@ async function prepare(
     ? null
     : await clipsKept(all.map((word) => word.audio));
   const pool = kept ? all.filter((word) => kept.has(word.audio)) : all;
-  const now = Date.now();
-  const started = new Set(
-    items
-      .filter(
-        ({ startedAt, dueAt }) =>
-          startedAt !== null || (dueAt !== null && Date.parse(dueAt) <= now),
-      )
-      .map((item) => item.itemKey),
-  );
+  const started = startedKeys(items, Date.now());
   const words = toneRound(pool, { level, memory, started });
   void prefetchClips(clipsOf(words, pool));
   return { words, pool };
@@ -320,16 +302,6 @@ function Item({
   );
 }
 
-// What a screen reader is told of each new word, and where the focus goes.
-function Label({ children }: { children: string }) {
-  const heading = useScreenHeading("Tones");
-  return (
-    <h1 ref={heading} tabIndex={-1} className={styles.unseen}>
-      {children}
-    </h1>
-  );
-}
-
 function Round({
   level,
   words,
@@ -387,9 +359,9 @@ function Round({
         current={count}
         total={words.length}
       />
-      <Label key={`label ${String(turn)}`}>
+      <ItemLabel key={`label ${String(turn)}`} title="Tones">
         {`Tones, ${byId(level).label}${again ? ", again" : ""}: word ${String(count)} of ${String(words.length)}`}
-      </Label>
+      </ItemLabel>
       <Item
         key={turn}
         word={item}
@@ -473,7 +445,7 @@ function Session({
           />
         ) : (
           <>
-            <Label>Tones</Label>
+            <ItemLabel title="Tones">Tones</ItemLabel>
             <EmptyState
               title="No sounds yet"
               action={<Button onClick={onLeave}>Back to Games</Button>}
@@ -487,37 +459,25 @@ function Session({
   );
 }
 
-export function Tones() {
-  const level = useProfile()?.hskLevel;
-  const items = useReviewItems("word");
-  const [kept, change] = useGames();
-  const entries = useLoaded(toneList.load);
-  const leave = useLeave("/vocabulary/games");
+const loadTones = () => toneList.load();
+const there = () => toneList.there;
 
-  if (!toneList.there) return <Navigate to="/vocabulary" replace />;
+export function Tones() {
   return (
-    <SectionBackground section="vocabulary">
-      {level && items && kept !== undefined ? (
-        <WithCards key={level} level={level}>
-          {(cards) => (
-            <WhenRead value={entries} failure="The game could not be loaded.">
-              {(entries) => (
-                <Session
-                  level={level}
-                  cards={cards}
-                  entries={entries}
-                  items={items}
-                  memory={readTones(kept)}
-                  onSave={(next) => void change(withTones(next))}
-                  onLeave={leave}
-                />
-              )}
-            </WhenRead>
-          )}
-        </WithCards>
-      ) : (
-        <Loading />
+    <GameShell there={there} load={loadTones}>
+      {({ level, cards, data, items, kept, onSave, onLeave }) => (
+        <Session
+          level={level}
+          cards={cards}
+          entries={data}
+          items={items}
+          memory={readTones(kept)}
+          onSave={(next) => {
+            onSave(withTones(next));
+          }}
+          onLeave={onLeave}
+        />
       )}
-    </SectionBackground>
+    </GameShell>
   );
 }

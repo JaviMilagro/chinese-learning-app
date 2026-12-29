@@ -1,0 +1,559 @@
+[
+  {
+    "id": "hsk2-s-001",
+    "level": 2,
+    "step": 2,
+    "wordId": "今天|jīntiān",
+    "english": "Today I drink tea at home.",
+    "tiles": [
+      {
+        "hanzi": "今天",
+        "pinyin": "jīntiān",
+        "role": "When",
+        "clause": 0
+      },
+      {
+        "hanzi": "我",
+        "pinyin": "wǒ",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "在家",
+        "pinyin": "zài jiā",
+        "role": "Where",
+        "clause": 0
+      },
+      {
+        "hanzi": "喝",
+        "pinyin": "hē",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "茶",
+        "pinyin": "chá",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [
+      [0, 1, 2, 3, 4],
+      [1, 0, 2, 3, 4]
+    ],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "when-where-first"
+      }
+    ],
+    "audio": "r11/vs_02_23.mp4"
+  },
+  {
+    "id": "hsk2-s-002",
+    "level": 2,
+    "step": 2,
+    "wordId": "昨天|zuótiān",
+    "english": "Yesterday Mum read at home.",
+    "tiles": [
+      {
+        "hanzi": "昨天",
+        "pinyin": "zuótiān",
+        "role": "When",
+        "clause": 0
+      },
+      {
+        "hanzi": "妈妈",
+        "pinyin": "māma",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "在家",
+        "pinyin": "zài jiā",
+        "role": "Where",
+        "clause": 0
+      },
+      {
+        "hanzi": "看书",
+        "pinyin": "kàn shū",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "了",
+        "pinyin": "le",
+        "role": "Ending",
+        "clause": 0
+      }
+    ],
+    "orders": [
+      [0, 1, 2, 3, 4],
+      [1, 0, 2, 3, 4]
+    ],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "when-where-first"
+      }
+    ],
+    "audio": "r11/vs_04_08.mp4"
+  },
+  {
+    "id": "hsk2-s-003",
+    "level": 2,
+    "step": 2,
+    "wordId": "电视|diànshì",
+    "english": "Tomorrow Dad will watch TV at home.",
+    "tiles": [
+      {
+        "hanzi": "明天",
+        "pinyin": "míngtiān",
+        "role": "When",
+        "clause": 0
+      },
+      {
+        "hanzi": "爸爸",
+        "pinyin": "bàba",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "在家",
+        "pinyin": "zài jiā",
+        "role": "Where",
+        "clause": 0
+      },
+      {
+        "hanzi": "看",
+        "pinyin": "kàn",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "电视",
+        "pinyin": "diànshì",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [
+      [0, 1, 2, 3, 4],
+      [1, 0, 2, 3, 4]
+    ],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "when-where-first"
+      }
+    ],
+    "audio": "r11/vs_05_19.mp4"
+  },
+  {
+    "id": "hsk2-s-004",
+    "level": 2,
+    "step": 2,
+    "wordId": "米饭|mǐfàn",
+    "english": "Today my friend eats rice at home.",
+    "tiles": [
+      {
+        "hanzi": "今天",
+        "pinyin": "jīntiān",
+        "role": "When",
+        "clause": 0
+      },
+      {
+        "hanzi": "朋友",
+        "pinyin": "péngyou",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "在家",
+        "pinyin": "zài jiā",
+        "role": "Where",
+        "clause": 0
+      },
+      {
+        "hanzi": "吃",
+        "pinyin": "chī",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "米饭",
+        "pinyin": "mǐfàn",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [
+      [0, 1, 2, 3, 4],
+      [1, 0, 2, 3, 4]
+    ],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "when-where-first"
+      }
+    ],
+    "audio": "r11/vs_09_08.mp4"
+  },
+  {
+    "id": "hsk2-s-005",
+    "level": 2,
+    "step": 2,
+    "wordId": "中文|Zhōngwén",
+    "english": "Tomorrow I will study Chinese at home.",
+    "tiles": [
+      {
+        "hanzi": "明天",
+        "pinyin": "míngtiān",
+        "role": "When",
+        "clause": 0
+      },
+      {
+        "hanzi": "我",
+        "pinyin": "wǒ",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "在家",
+        "pinyin": "zài jiā",
+        "role": "Where",
+        "clause": 0
+      },
+      {
+        "hanzi": "学",
+        "pinyin": "xué",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "中文",
+        "pinyin": "Zhōngwén",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [
+      [0, 1, 2, 3, 4],
+      [1, 0, 2, 3, 4]
+    ],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "when-where-first"
+      }
+    ],
+    "audio": "r11/vs_07_21.mp4"
+  },
+  {
+    "id": "hsk2-s-006",
+    "level": 2,
+    "step": 2,
+    "wordId": "水|shuǐ",
+    "english": "Today the teacher drinks water at home.",
+    "tiles": [
+      {
+        "hanzi": "今天",
+        "pinyin": "jīntiān",
+        "role": "When",
+        "clause": 0
+      },
+      {
+        "hanzi": "老师",
+        "pinyin": "lǎoshī",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "在家",
+        "pinyin": "zài jiā",
+        "role": "Where",
+        "clause": 0
+      },
+      {
+        "hanzi": "喝",
+        "pinyin": "hē",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "水",
+        "pinyin": "shuǐ",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [
+      [0, 1, 2, 3, 4],
+      [1, 0, 2, 3, 4]
+    ],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "when-where-first"
+      }
+    ],
+    "audio": "r11/vs_03_13.mp4"
+  },
+  {
+    "id": "hsk2-s-007",
+    "level": 2,
+    "step": 2,
+    "wordId": "苹果|píngguǒ",
+    "english": "Yesterday Dad bought apples at home.",
+    "tiles": [
+      {
+        "hanzi": "昨天",
+        "pinyin": "zuótiān",
+        "role": "When",
+        "clause": 0
+      },
+      {
+        "hanzi": "爸爸",
+        "pinyin": "bàba",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "在家",
+        "pinyin": "zài jiā",
+        "role": "Where",
+        "clause": 0
+      },
+      {
+        "hanzi": "买了",
+        "pinyin": "mǎi le",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "苹果",
+        "pinyin": "píngguǒ",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [
+      [0, 1, 2, 3, 4],
+      [1, 0, 2, 3, 4]
+    ],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "when-where-first"
+      }
+    ],
+    "audio": "r11/vs_07_01.mp4"
+  },
+  {
+    "id": "hsk2-s-008",
+    "level": 2,
+    "step": 2,
+    "wordId": "电影|diànyǐng",
+    "english": "Today Mum watches a film at home.",
+    "tiles": [
+      {
+        "hanzi": "今天",
+        "pinyin": "jīntiān",
+        "role": "When",
+        "clause": 0
+      },
+      {
+        "hanzi": "妈妈",
+        "pinyin": "māma",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "在家",
+        "pinyin": "zài jiā",
+        "role": "Where",
+        "clause": 0
+      },
+      {
+        "hanzi": "看",
+        "pinyin": "kàn",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "电影",
+        "pinyin": "diànyǐng",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [
+      [0, 1, 2, 3, 4],
+      [1, 0, 2, 3, 4]
+    ],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "when-where-first"
+      }
+    ],
+    "audio": "r11/vs_05_01.mp4"
+  },
+  {
+    "id": "hsk2-s-009",
+    "level": 2,
+    "step": 2,
+    "wordId": "书|shū",
+    "english": "Tomorrow my friend will read at home.",
+    "tiles": [
+      {
+        "hanzi": "明天",
+        "pinyin": "míngtiān",
+        "role": "When",
+        "clause": 0
+      },
+      {
+        "hanzi": "朋友",
+        "pinyin": "péngyou",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "在家",
+        "pinyin": "zài jiā",
+        "role": "Where",
+        "clause": 0
+      },
+      {
+        "hanzi": "看",
+        "pinyin": "kàn",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "书",
+        "pinyin": "shū",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [
+      [0, 1, 2, 3, 4],
+      [1, 0, 2, 3, 4]
+    ],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "when-where-first"
+      }
+    ],
+    "audio": null
+  },
+  {
+    "id": "hsk2-s-010",
+    "level": 2,
+    "step": 2,
+    "wordId": "茶|chá",
+    "english": "Yesterday the teacher drank tea at home.",
+    "tiles": [
+      {
+        "hanzi": "昨天",
+        "pinyin": "zuótiān",
+        "role": "When",
+        "clause": 0
+      },
+      {
+        "hanzi": "老师",
+        "pinyin": "lǎoshī",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "在家",
+        "pinyin": "zài jiā",
+        "role": "Where",
+        "clause": 0
+      },
+      {
+        "hanzi": "喝了",
+        "pinyin": "hē le",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "茶",
+        "pinyin": "chá",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [
+      [0, 1, 2, 3, 4],
+      [1, 0, 2, 3, 4]
+    ],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "when-where-first"
+      }
+    ],
+    "audio": "r9/r9_045.mp4"
+  },
+  {
+    "id": "hsk2-s-011",
+    "level": 2,
+    "step": 5,
+    "wordId": "因为|yīnwèi",
+    "english": "Because it rained, we did not go running.",
+    "tiles": [
+      {
+        "hanzi": "因为",
+        "pinyin": "yīnwèi",
+        "role": "Link",
+        "clause": 0
+      },
+      {
+        "hanzi": "下雨了",
+        "pinyin": "xià yǔ le",
+        "role": "Happens",
+        "clause": 0
+      },
+      {
+        "hanzi": "所以",
+        "pinyin": "suǒyǐ",
+        "role": "Link",
+        "clause": 1
+      },
+      {
+        "hanzi": "我们",
+        "pinyin": "wǒmen",
+        "role": "Who",
+        "clause": 1
+      },
+      {
+        "hanzi": "没有",
+        "pinyin": "méiyǒu",
+        "role": "Not",
+        "clause": 1
+      },
+      {
+        "hanzi": "去跑步",
+        "pinyin": "qù pǎobù",
+        "role": "Goes",
+        "clause": 1
+      }
+    ],
+    "orders": [[0, 1, 2, 3, 4, 5]],
+    "clauses": [
+      {
+        "label": "Because",
+        "ruleId": "reason-first"
+      },
+      {
+        "label": "So",
+        "ruleId": "not-before-action"
+      }
+    ],
+    "audio": "r11/vs_10_20.mp4"
+  }
+]

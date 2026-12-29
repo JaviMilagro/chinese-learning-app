@@ -7,6 +7,9 @@ import {
   missedPair,
   NO_PAIRS,
   nextSentenceStep,
+  sentenceRoundSize,
+  sentenceStep,
+  startedKeys,
   nextToneStep,
   pairIndex,
   pairTones,
@@ -129,4 +132,41 @@ test("after a round, a pair with no miss drops by 1", () => {
   expect(decayedPairs([3, 3, 0, 0, 0, 0], new Set([1]))).toEqual([
     2, 3, 0, 0, 0, 0,
   ]);
+});
+
+test("sentences: longer steps have shorter rounds", () => {
+  expect([1, 2, 3, 4, 5, 6].map(sentenceRoundSize)).toEqual([
+    10, 10, 10, 8, 6, 5,
+  ]);
+  expect(sentenceRoundSize(9)).toBe(10);
+});
+
+test("sentences: a level begins at its lowest step", () => {
+  expect([1, 2, 3].map((level) => sentenceStep(level))).toEqual([1, 2, 3]);
+  expect(sentenceStep(3, 9)).toBe(6);
+  expect(sentenceStep(9, 4)).toBe(1);
+});
+
+test("the words started or due", () => {
+  const item = (
+    itemKey: string,
+    startedAt: string | null,
+    dueAt: string | null,
+  ) => ({
+    itemKey,
+    startedAt,
+    dueAt,
+  });
+  const now = Date.parse("2026-12-29T00:00:00Z");
+  expect(
+    startedKeys(
+      [
+        item("started", "2026-12-01", null),
+        item("due", null, "2026-12-28T00:00:00Z"),
+        item("later", null, "2027-01-01T00:00:00Z"),
+        item("saved", null, null),
+      ],
+      now,
+    ),
+  ).toEqual(new Set(["started", "due"]));
 });

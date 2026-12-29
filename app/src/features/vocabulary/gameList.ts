@@ -1,9 +1,17 @@
 // The games that have something to play (docs/vocabulary.md 5.7): one whose
 // file is not there is not listed.
 
-import { toneList } from "../../lib/gameFiles";
+import { sentenceList, toneList } from "../../lib/gameFiles";
 
 const ALL = [
+  {
+    id: "sentences",
+    path: "/vocabulary/games/sentences",
+    name: "Sentences",
+    title: "Build the sentence",
+    text: "Word order",
+    there: (level: number) => sentenceList.there(level),
+  },
   {
     id: "tones",
     path: "/vocabulary/games/tones",
@@ -14,4 +22,5 @@ const ALL = [
   },
 ] as const;
 
-export const listedGames = () => ALL.filter((game) => game.there());
+export const listedGames = (level: number) =>
+  ALL.filter((game) => game.there(level));

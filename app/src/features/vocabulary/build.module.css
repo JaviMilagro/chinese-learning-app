@@ -1,0 +1,218 @@
+/* The game Build the sentence (docs/vocabulary.md 5.7). */
+
+.item {
+  composes: column from "../../ui/shared.module.css";
+  flex: 1;
+  gap: 12px;
+}
+
+.english,
+.asked {
+  composes: card from "../../ui/shared.module.css";
+}
+
+p.english {
+  margin: 0;
+  padding: 20px 18px;
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Smaller once answered: the pattern is what is read then. */
+p.asked {
+  margin: 0;
+  padding: 11px 14px;
+  font-size: 13.5px;
+  color: var(--secondary-text);
+}
+
+.answer,
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 9px;
+}
+
+.answer {
+  min-height: 136px;
+  padding: 14px;
+  border: 1.5px dashed var(--accent-line);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+}
+
+.tile,
+.place,
+.gap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 4px 13px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-medium);
+  font-family: var(--font-chinese);
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.tile {
+  /* From where it slides: set when it moves. */
+  --x: 0;
+  --y: 0;
+
+  background: var(--card);
+  box-shadow: var(--shadow-control);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.tile small,
+.place small {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: var(--accent-text);
+}
+
+.tile[data-slides] {
+  animation: slide 150ms ease-out;
+}
+
+@keyframes slide {
+  from {
+    translate: var(--x) var(--y);
+  }
+}
+
+/* Where a placed tile was. */
+.place {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--card) 40%, transparent);
+}
+
+.place > * {
+  visibility: hidden;
+}
+
+/* Where a tile was taken back from: the next one goes here. */
+.gap {
+  border: 2px dashed var(--accent);
+  background: var(--card);
+}
+
+.result {
+  composes: column from "../../ui/shared.module.css";
+  gap: 11px;
+}
+
+.say {
+  composes: card from "../../ui/shared.module.css";
+}
+
+.say h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.own {
+  margin: 4px 0 0;
+  font-family: var(--font-chinese);
+  font-size: 17px;
+}
+
+.pattern {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.block {
+  padding: 9px 10px 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-medium);
+  background: color-mix(in srgb, var(--card) 66%, transparent);
+}
+
+.blockName {
+  margin: 0 0 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--secondary-text);
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parts li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 9px 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+}
+
+.pattern[data-rises] li {
+  animation: rise 250ms ease-out backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+.role {
+  padding: 2px 7px;
+  border-radius: var(--radius-small);
+  background: var(--accent-wash);
+  color: var(--accent-text);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.zh {
+  font-family: var(--font-chinese);
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.pinyin {
+  font-size: 11.5px;
+  color: var(--accent-text);
+}
+
+.why {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.38;
+}
+
+.also {
+  margin: -5px 0 0;
+  font-size: 12.5px;
+  color: var(--secondary-text);
+}
+
+/* Check and Next stay at the foot; only what is above them scrolls. */
+.foot {
+  composes: dock from "../../ui/Dock.module.css";
+}

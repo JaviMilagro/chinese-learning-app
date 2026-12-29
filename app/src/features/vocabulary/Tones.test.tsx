@@ -207,8 +207,10 @@ test("with no connection and no sound on the device, it says so", async () => {
 
 test("Today leads to Games, and Games to Tones", async () => {
   await open(2);
-  fireEvent.click(await screen.findByRole("link", { name: "Games Tones" }));
+  fireEvent.click(
+    await screen.findByRole("link", { name: "Games Sentences · Tones" }),
+  );
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Games");
   click("Back to Vocabulary");
-  await screen.findByRole("link", { name: "Games Tones" });
+  await screen.findByRole("link", { name: "Games Sentences · Tones" });
 });

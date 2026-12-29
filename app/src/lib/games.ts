@@ -87,6 +87,16 @@ const SENTENCE_STEPS: Readonly<Record<number, readonly [number, number]>> = {
   3: [3, 6],
 };
 
+// A round of longer sentences has fewer, to stay near three minutes.
+export const sentenceRoundSize = (step: number) =>
+  [ROUND, ROUND, ROUND, 8, 6, 5][step - 1] ?? ROUND;
+
+// The step a level plays at: its lowest to begin with.
+export function sentenceStep(level: number, step?: number): number {
+  const [low, high] = SENTENCE_STEPS[level] ?? [1, 1];
+  return Math.min(high, Math.max(low, step ?? low));
+}
+
 export interface SentenceState {
   step: number;
   // Good rounds in a row at this step.
@@ -102,7 +112,7 @@ export function nextSentenceStep(
   total: number,
 ): SentenceState {
   const [low, high] = SENTENCE_STEPS[level] ?? [1, 1];
-  const step = Math.min(high, Math.max(low, state?.step ?? low));
+  const step = sentenceStep(level, state?.step);
   if (right * 10 <= total * 4)
     return { step: Math.max(low, step - 1), good: 0 };
   if (right * 10 < total * 8) return { step, good: 0 };
@@ -149,3 +159,22 @@ export function pairTones(pairs: Pairs): number[] {
     .slice(0, 2);
   return [...new Set(worst.flatMap(({ pair }) => pair))].sort();
 }
+
+// The keys of the words that are started or due: among those not seen, a game
+// takes theirs first.
+export const startedKeys = (
+  items: readonly {
+    itemKey: string;
+    startedAt: string | null;
+    dueAt: string | null;
+  }[],
+  now: number,
+): ReadonlySet<string> =>
+  new Set(
+    items
+      .filter(
+        ({ startedAt, dueAt }) =>
+          startedAt !== null || (dueAt !== null && Date.parse(dueAt) <= now),
+      )
+      .map((item) => item.itemKey),
+  );

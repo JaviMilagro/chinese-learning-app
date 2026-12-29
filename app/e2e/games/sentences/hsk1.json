@@ -1,0 +1,466 @@
+[
+  {
+    "id": "hsk1-s-001",
+    "level": 1,
+    "step": 1,
+    "wordId": "茶|chá",
+    "english": "I drink tea.",
+    "tiles": [
+      {
+        "hanzi": "我",
+        "pinyin": "wǒ",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "喝",
+        "pinyin": "hē",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "茶",
+        "pinyin": "chá",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [[0, 1, 2]],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "who-does-what"
+      }
+    ],
+    "audio": "r9/r9_045.mp4"
+  },
+  {
+    "id": "hsk1-s-002",
+    "level": 1,
+    "step": 1,
+    "wordId": "书|shū",
+    "english": "I read books.",
+    "tiles": [
+      {
+        "hanzi": "我",
+        "pinyin": "wǒ",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "看",
+        "pinyin": "kàn",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "书",
+        "pinyin": "shū",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [[0, 1, 2]],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "who-does-what"
+      }
+    ],
+    "audio": "r9/r9_041.mp4"
+  },
+  {
+    "id": "hsk1-s-003",
+    "level": 1,
+    "step": 1,
+    "wordId": "米饭|mǐfàn",
+    "english": "I eat rice.",
+    "tiles": [
+      {
+        "hanzi": "我",
+        "pinyin": "wǒ",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "吃",
+        "pinyin": "chī",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "米饭",
+        "pinyin": "mǐfàn",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [[0, 1, 2]],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "who-does-what"
+      }
+    ],
+    "audio": "r11/vs_09_08.mp4"
+  },
+  {
+    "id": "hsk1-s-004",
+    "level": 1,
+    "step": 1,
+    "wordId": "苹果|píngguǒ",
+    "english": "Mum buys apples.",
+    "tiles": [
+      {
+        "hanzi": "妈妈",
+        "pinyin": "māma",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "买",
+        "pinyin": "mǎi",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "苹果",
+        "pinyin": "píngguǒ",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [[0, 1, 2]],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "who-does-what"
+      }
+    ],
+    "audio": "r11/vs_07_01.mp4"
+  },
+  {
+    "id": "hsk1-s-005",
+    "level": 1,
+    "step": 1,
+    "wordId": "水|shuǐ",
+    "english": "Dad drinks water.",
+    "tiles": [
+      {
+        "hanzi": "爸爸",
+        "pinyin": "bàba",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "喝",
+        "pinyin": "hē",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "水",
+        "pinyin": "shuǐ",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [[0, 1, 2]],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "who-does-what"
+      }
+    ],
+    "audio": "r11/vs_03_13.mp4"
+  },
+  {
+    "id": "hsk1-s-006",
+    "level": 1,
+    "step": 1,
+    "wordId": "电视|diànshì",
+    "english": "My friend watches TV.",
+    "tiles": [
+      {
+        "hanzi": "朋友",
+        "pinyin": "péngyou",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "看",
+        "pinyin": "kàn",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "电视",
+        "pinyin": "diànshì",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [[0, 1, 2]],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "who-does-what"
+      }
+    ],
+    "audio": "r11/vs_05_19.mp4"
+  },
+  {
+    "id": "hsk1-s-007",
+    "level": 1,
+    "step": 1,
+    "wordId": "中文|Zhōngwén",
+    "english": "I study Chinese.",
+    "tiles": [
+      {
+        "hanzi": "我",
+        "pinyin": "wǒ",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "学",
+        "pinyin": "xué",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "中文",
+        "pinyin": "Zhōngwén",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [[0, 1, 2]],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "who-does-what"
+      }
+    ],
+    "audio": null
+  },
+  {
+    "id": "hsk1-s-008",
+    "level": 1,
+    "step": 1,
+    "wordId": "学校|xuéxiào",
+    "english": "The teacher goes to school.",
+    "tiles": [
+      {
+        "hanzi": "老师",
+        "pinyin": "lǎoshī",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "去",
+        "pinyin": "qù",
+        "role": "Goes",
+        "clause": 0
+      },
+      {
+        "hanzi": "学校",
+        "pinyin": "xuéxiào",
+        "role": "Where to",
+        "clause": 0
+      }
+    ],
+    "orders": [[0, 1, 2]],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "who-does-what"
+      }
+    ],
+    "audio": "r11/vs_04_09.mp4"
+  },
+  {
+    "id": "hsk1-s-009",
+    "level": 1,
+    "step": 1,
+    "wordId": "商店|shāngdiàn",
+    "english": "Mum goes to the shop.",
+    "tiles": [
+      {
+        "hanzi": "妈妈",
+        "pinyin": "māma",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "去",
+        "pinyin": "qù",
+        "role": "Goes",
+        "clause": 0
+      },
+      {
+        "hanzi": "商店",
+        "pinyin": "shāngdiàn",
+        "role": "Where to",
+        "clause": 0
+      }
+    ],
+    "orders": [[0, 1, 2]],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "who-does-what"
+      }
+    ],
+    "audio": "r11/vs_08_12.mp4"
+  },
+  {
+    "id": "hsk1-s-010",
+    "level": 1,
+    "step": 1,
+    "wordId": "电影|diànyǐng",
+    "english": "I like films.",
+    "tiles": [
+      {
+        "hanzi": "我",
+        "pinyin": "wǒ",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "喜欢",
+        "pinyin": "xǐhuan",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "电影",
+        "pinyin": "diànyǐng",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [[0, 1, 2]],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "who-does-what"
+      }
+    ],
+    "audio": "r11/vs_05_01.mp4"
+  },
+  {
+    "id": "hsk1-s-011",
+    "level": 1,
+    "step": 1,
+    "wordId": "医院|yīyuàn",
+    "english": "Dad goes to hospital.",
+    "tiles": [
+      {
+        "hanzi": "爸爸",
+        "pinyin": "bàba",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "去",
+        "pinyin": "qù",
+        "role": "Goes",
+        "clause": 0
+      },
+      {
+        "hanzi": "医院",
+        "pinyin": "yīyuàn",
+        "role": "Where to",
+        "clause": 0
+      }
+    ],
+    "orders": [[0, 1, 2]],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "who-does-what"
+      }
+    ],
+    "audio": "r11/vs_04_28.mp4"
+  },
+  {
+    "id": "hsk1-s-012",
+    "level": 1,
+    "step": 1,
+    "wordId": "书|shū",
+    "english": "My friend buys books.",
+    "tiles": [
+      {
+        "hanzi": "朋友",
+        "pinyin": "péngyou",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "买",
+        "pinyin": "mǎi",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "书",
+        "pinyin": "shū",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [[0, 1, 2]],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "who-does-what"
+      }
+    ],
+    "audio": "r9/r9_041.mp4"
+  },
+  {
+    "id": "hsk1-s-013",
+    "level": 1,
+    "step": 2,
+    "wordId": "明天|míngtiān",
+    "english": "Tomorrow I will go to the shop.",
+    "tiles": [
+      {
+        "hanzi": "明天",
+        "pinyin": "míngtiān",
+        "role": "When",
+        "clause": 0
+      },
+      {
+        "hanzi": "我",
+        "pinyin": "wǒ",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "去",
+        "pinyin": "qù",
+        "role": "Goes",
+        "clause": 0
+      },
+      {
+        "hanzi": "商店",
+        "pinyin": "shāngdiàn",
+        "role": "Where to",
+        "clause": 0
+      }
+    ],
+    "orders": [
+      [0, 1, 2, 3],
+      [1, 0, 2, 3]
+    ],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "when-where-first"
+      }
+    ],
+    "audio": "r11/vs_04_22.mp4"
+  }
+]
