@@ -129,13 +129,14 @@ def spoken_of(cut: str, orders: str = "") -> list[str]:
         ("Who:我 Does:认识 Whose:他的 What:朋友", "", []),
         ("Who:你 Does:吃 What:什么", "", []),
         ("Who:我 Does:有 What:书", "", []),
+        ("Who:我 Goes:回 What:家", "", []),
         ("What:这 Is:是 Who:老师", "", []),
         ("Who:你 Is:好 End:吗", "", []),
         ("Who:我 Does:请在 Where:这里 What:名字", "", ["名字 我 请在 这里"]),
         ("Who:我 Is:很忙 // Who:你 Does:看 What:书", "", ["我 很忙 书 你 看"]),
     ],
     ids=["place-and-object", "time-on-either-side", "after-a-greeting", "place-and-bare-verb",
-         "one-topic", "cut-from-its-owner", "question", "having", "being", "no-object",
+         "one-topic", "cut-from-its-owner", "question", "having", "going", "being", "no-object",
          "place-behind-the-verb", "in-its-clause"],
 )  # fmt: skip
 def test_only_a_topic_in_front_is_spoken(cut: str, orders: str, spoken: list[str]) -> None:
@@ -378,7 +379,7 @@ def test_the_reader_is_asked_blind_then_judges_and_is_not_asked_again(
     [
         {"neutral": [[1, 1, 2]], "spoken": []},
         {"neutral": [[1, 2]], "spoken": []},
-        {"neutral": []},
+        {"spoken": []},
     ],
 )
 def test_a_list_that_is_not_of_the_tiles_is_not_kept(
@@ -424,6 +425,19 @@ def test_answers_about_a_cut_that_is_gone_are_left_out(
     old = {"我 喝 酒 | about 喝": {"model": "m", "listed": {}, "judged": {}}}
     (out / "hsk1.read.json").write_text(json.dumps(old, ensure_ascii=False), encoding="utf-8")
     monkeypatch.setattr(R, "ask", lambda p, m: {"1": {"neutral": [], "spoken": []}})
+    R.listing(1, "m")
+    assert list(S.reader_of(1)) == [KEY]
+
+
+def test_old_answers_go_also_when_there_is_nothing_to_ask(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content, out = folders(tmp_path, CUT)
+    wire(monkeypatch, content, out)
+    now = {"model": "m", "listed": {}, "judged": {}}
+    doc = {KEY: now, "我 喝 酒 | about 喝": now}
+    (out / "hsk1.read.json").write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(R, "ask", lambda p, m: pytest.fail("nothing to ask"))
     R.listing(1, "m")
     assert list(S.reader_of(1)) == [KEY]
 

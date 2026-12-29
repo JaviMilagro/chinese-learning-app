@@ -311,7 +311,7 @@ def reader_of(level: int, cuts: Path = CUTS) -> dict[str, Any]:
 
 
 def verdicts(read: dict[str, Any]) -> dict[str, str]:
-    """What the second reader said of each order: neutral, spoken or wrong."""
+    """What the second reader said of each order; only "neutral" counts as right."""
     return {**read["listed"], **read["judged"]}
 
 
