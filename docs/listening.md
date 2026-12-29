@@ -112,9 +112,9 @@ Every clip is built for the learner's target **HSK 3.0 (2025 syllabus)** level a
 
 | Level (Cum. Words) | Exam Listening Parts (`hsk-exam-format.md`) | Exam Audio Rule & Options (§12.3) | Listening Clip Types (L1) | Listening Question Types (L5 + Workbook) |
 |---|---|---|---|---|
-| **HSK 1** (300) | **L1** phrase → 3 pics (5) · **L2** spoken Q → 3 printed replies w/ pinyin (5) · **L3** 2-line dialogue → 6 pics A–F (5) · **L4** statement + Q → 3 options w/ pinyin (5) | **×2** plays · **3 options** (A–C) or 6-pic bank · **Pinyin on** above all printed Chinese | Isolated words/phrases & 2–4 turn survival dialogues (greetings, times, prices, food, directions) | Picture choice (3 pics), 6-pic dialogue matching, hear Q → pick reply (with pinyin), workbook True/False against picture |
+| **HSK 1** (300) | **L1** phrase → 3 pics (5) · **L2** spoken Q → 3 printed replies w/ pinyin (5) · **L3** 2-line dialogue → 6 pics A–F (5) · **L4** statement + Q → 3 options w/ pinyin (5) | **×2** plays · **3 options** (A–C) or 6-pic bank · **Pinyin on** above all printed Chinese | Isolated words/phrases & 2–8 turn survival dialogues (greetings, times, prices, food, directions) | Picture choice (3 pics), 6-pic dialogue matching, hear Q → pick reply (with pinyin), workbook True/False against picture |
 | **HSK 2** (500) | **L1** sentence → 3 pics (5) · **L2** short dialogue → 6 pics A–F (10) · **L3** dialogue + Q → 3 printed options w/ pinyin (10) | **×2** plays · **3 options** (A–C) or 6-pic bank · **Pinyin on** | 4-turn dialogues, short personal announcements, route directions, simple comparisons | Picture choice & 6-pic matching, dialogue + spoken Q → 3 printed options with pinyin, workbook True/False |
-| **HSK 3** (1,000) | **L1** short dialogue → 6 pics A–F (10) · **L2** 2-turn & 4-turn dialogue + Q → 3 options (10) · **L3** short monologue + Q → 3 options (10) | **×2** plays · **3 options** (A–C) or 6-pic bank · **No pinyin** · Chinese-only options | **6–8-turn dialogues** & **short daily-life monologues** (errands, travel, office, weather, modern conveniences) | Exam-shaped `HSK 3 · Listening 1` (dialogue → picture), `Listening 2` (dialogue + spoken Q → 3 Chinese options, no pinyin), `Listening 3` (monologue + spoken Q → 3 Chinese options, no pinyin), alongside English teaching comprehension questions (detail, reason, next plan) |
+| **HSK 3** (1,000) | **L1** short dialogue → 6 pics A–F (10) · **L2** 2-turn & 4-turn dialogue + Q → 3 options (10) · **L3** short monologue + Q → 3 options (10) | **×2** plays · **3 options** (A–C) or 6-pic bank · **No pinyin** · Chinese-only options | **6–12-turn dialogues** & **short daily-life monologues** (errands, travel, office, weather, modern conveniences) | Exam-shaped `HSK 3 · Listening 1` (dialogue → picture), `Listening 2` (dialogue + spoken Q → 3 Chinese options, no pinyin), `Listening 3` (monologue + spoken Q → 3 Chinese options, no pinyin), alongside English teaching comprehension questions (detail, reason, next plan) |
 | **HSK 4** (2,000) | **L1** short & 4–5 turn dialogues + Q (14) · **L2** short & longer monologues, 1–2+ Qs each (18) | **×1** play · **4 options** (A–D) · **No pinyin** · shared-stimulus multi-Q | Informal extended dialogues, service negotiations, personal stories, campus/community announcements, opinion monologues | Multi-question sets per audio testing detail, speaker intent, inference, and sequence (4 Chinese options, no pinyin) |
 | **HSK 5** (3,600) | **L1** dialogues, 1 or 2+ Qs each (19) · **L2** monologues/talks/stories, multi-Q (16) | **×1** play · **4 options** (A–D) · **No pinyin** | Semi-formal dialogues, interviews, radio/news items, popular-science explanations, workplace discussions | Multi-question detail, attitude, and discourse-inference sets (4 Chinese options, no pinyin) |
 | **HSK 6** (5,400) | **L1** short news → matching statement (8) · **L2** longer talks/reports, multi-Q (20) · **L3** two-speaker interviews, multi-Q (12) | **×1** play · **4 options** (A–D) · **No pinyin** | Extended interviews, feature news reports, lectures, cultural/historical narratives, opinion debates | Matching-statement items (L1), extended interview & lecture multi-Q sets testing nuance, stance, and idioms (`成语 · chéngyǔ`), hidden-transcript review |
@@ -131,7 +131,7 @@ Every clip is built for the learner's target **HSK 3.0 (2025 syllabus)** level a
 
 ## 6. Clips (HSK 1–3 — 2025 Syllabus)
 
-The nine clips, with their lines, times, questions, evidence, topics and grammar, are in `data/content/listening/clips.json`, which is the reviewed copy.
+The recorded clips, with their lines, times, questions, evidence, topics and grammar, are in `data/content/listening/clips.json`, which is the reviewed copy. Clips not recorded yet wait in `data/drafts/listening/`.
 
 **Verified non-standalone tokens (HSK 1–3):**
 - **HSK 1 (`hsk1-rest`):** `杯` (HSK 1 borrowed classifier `G1-013`, from `杯子` HSK 1).
@@ -151,7 +151,7 @@ The nine clips, with their lines, times, questions, evidence, topics and grammar
 
 ## 7. Audio Needs (ElevenLabs Specification)
 
-**Status (2026-12-06):** all nine clips are recorded, line by line and as full clips (`assets/audio/README.md`, round 9), and each clip's `startSec` / `endSec` are measured from its recording. The 26 spoken questions are recorded too (round 10, Nostos): each Chinese question carries `spoken: { src, sec }`, and in exam mode `ListeningQuiz` plays the clip, waits `EXAM_QUESTION_LEAD_SEC` (1 s), then speaks the question, on every play (twice at HSK 1–3), as the HSK recording does. The English teaching item on `hsk3-dialogue-cafe` has no spoken form.
+**Status (2026-12-06):** the first nine clips are recorded, line by line and as full clips (`assets/audio/README.md`, round 9), and each clip's `startSec` / `endSec` are measured from its recording. The 26 spoken questions are recorded too (round 10, Nostos): each Chinese question carries `spoken: { src, sec }`, and in exam mode `ListeningQuiz` plays the clip, waits `EXAM_QUESTION_LEAD_SEC` (1 s), then speaks the question, on every play (twice at HSK 1–3), as the HSK recording does. The English teaching item on `hsk3-dialogue-cafe` has no spoken form.
 
 > No audio is generated by this design task. This section specifies every asset and setting the product owner / engineering pipeline will produce via ElevenLabs.
 
@@ -160,17 +160,19 @@ The nine clips, with their lines, times, questions, evidence, topics and grammar
 - **Why pre-generated:** zero playback latency on Play or **Line** replay; exact verified line timestamps (`startSec`/`endSec`) and waveform peaks computed once at build time; predictable one-time ElevenLabs character cost; full offline playback of cached clips.
 
 ### 7.2 Speech Rate & Length Calibration per Level (L2)
-Calibrated to GF0025-2021 listening benchmarks (`docs/hsk-curriculum.md` L2) using ElevenLabs `eleven_multilingual_v2` (or `eleven_v3` dialogue API):
+Calibrated to GF0025-2021 listening benchmarks (`docs/hsk-curriculum.md` L2). The rate counts the pauses; the pace counts only the speech, from a line's first sound to its last.
 
-| Level | Target Speech Rate | Script Length Cap | ElevenLabs `speed` | Inter-turn Pause | Exam Play Rule (§12.3) |
+The voices are ElevenLabs `eleven_v4`, which has no speed setting: one clip made at `speed` 0.8 and at the default came out equally long (2026-12-29), and the voices read at about 320 characters a minute. So each take is slowed to the level's pace after it is recorded, with the pitch kept, and never below 0.75 of the take; HSK 1 is also asked for with `[slowly]`. The takes are kept as they came, so another pace costs no credits.
+
+| Level | Target Speech Rate | Script Length Cap | Pace of the speech | Inter-turn Pause | Exam Play Rule (§12.3) |
 |---|---|---|---|---|---|
-| **HSK 1** | ~100–120 chars/min | ≤ 80 chars | `0.78–0.82` | 900 ms | ×2 (~3–6 s gap) |
-| **HSK 2** | ~140 chars/min | ≤ 150 chars | `0.85–0.88` | 750 ms | ×2 (~6 s gap) |
-| **HSK 3** | ~170–180 chars/min | ≤ 300 chars | `0.92–0.95` | 600 ms | ×2 (~6 s gap) |
-| **HSK 4** | 180–200 chars/min | ≤ 400 chars | `1.00` | 450 ms | ×1 |
-| **HSK 5** | 200–220 chars/min | ≤ 500 chars | `1.03–1.05` | 350 ms | ×1 |
-| **HSK 6** | 220–240 chars/min | ≤ 600 chars | `1.06–1.10` | 300 ms | ×1 |
-| **HSK 7–9** | 240+ chars/min (natural/fast) | 600–800 chars | `1.10–1.15` | 200–300 ms | ×1 |
+| **HSK 1** | ~100–120 chars/min | ≤ 80 chars | 200 chars/min | 900 ms | ×2 (~3–6 s gap) |
+| **HSK 2** | ~140 chars/min | ≤ 150 chars | 230 chars/min | 750 ms | ×2 (~6 s gap) |
+| **HSK 3** | ~170–180 chars/min | ≤ 300 chars | 260 chars/min | 600 ms | ×2 (~6 s gap) |
+| **HSK 4** | 180–200 chars/min | ≤ 400 chars | as recorded | 450 ms | ×1 |
+| **HSK 5** | 200–220 chars/min | ≤ 500 chars | as recorded | 350 ms | ×1 |
+| **HSK 6** | 220–240 chars/min | ≤ 600 chars | as recorded | 300 ms | ×1 |
+| **HSK 7–9** | 240+ chars/min (natural/fast) | 600–800 chars | as recorded | 200–300 ms | ×1 |
 
 ### 7.3 Progressive Voice Realism per Level (L3)
 
@@ -234,7 +236,7 @@ Every new line below is played as a stitched full clip in `ListeningPlayer.dc.ht
 - **Grand total:** **539 Chinese characters** (620 characters including punctuation) — within the 650-character budget.
 
 ### 7.5 Speed Variants (`1×` and `0.75×`)
-- **Normal (`1×`):** Generated at the level's Table 7.2 `speed` setting.
+- **Normal (`1×`):** At the level's pace in Table 7.2.
 - **Slow (`0.75×` — `audio.SLOW_RATE`):** Available in Practice mode on `ListeningPlayer` and `ListeningQuiz` (locked off in Exam conditions). Played from the `1×` file with pitch-preserving `HTMLAudioElement.playbackRate = 0.75` (`preservesPitch = true`), as in every other section; no slow files are made. Because lines are stitched with known `startSec`/`endSec` boundaries, **Line** replay and Review per-line replay seek directly within the main file.
 
 ---

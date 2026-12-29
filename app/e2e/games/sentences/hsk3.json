@@ -1,0 +1,186 @@
+[
+  {
+    "id": "hsk3-s-001",
+    "level": 3,
+    "step": 3,
+    "wordId": "图书馆|túshūguǎn",
+    "english": "Last night I read at the library for two hours.",
+    "tiles": [
+      {
+        "hanzi": "昨天晚上",
+        "pinyin": "zuótiān wǎnshang",
+        "role": "When",
+        "clause": 0
+      },
+      {
+        "hanzi": "我",
+        "pinyin": "wǒ",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "在图书馆",
+        "pinyin": "zài túshūguǎn",
+        "role": "Where",
+        "clause": 0
+      },
+      {
+        "hanzi": "看了",
+        "pinyin": "kàn le",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "两个小时",
+        "pinyin": "liǎng ge xiǎoshí",
+        "role": "How long",
+        "clause": 0
+      },
+      {
+        "hanzi": "书",
+        "pinyin": "shū",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [
+      [0, 1, 2, 3, 4, 5],
+      [1, 0, 2, 3, 4, 5]
+    ],
+    "spoken": [],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "when-where-first"
+      }
+    ],
+    "audio": "r11/vs_00_07.mp4"
+  },
+  {
+    "id": "hsk3-s-002",
+    "level": 3,
+    "step": 4,
+    "wordId": "银行|yínháng",
+    "english": "I took the bank card home.",
+    "tiles": [
+      {
+        "hanzi": "我",
+        "pinyin": "wǒ",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "把那张银行卡",
+        "pinyin": "bǎ nà zhāng yínháng kǎ",
+        "role": "把 + thing",
+        "clause": 0
+      },
+      {
+        "hanzi": "拿",
+        "pinyin": "ná",
+        "role": "Does",
+        "clause": 0
+      },
+      {
+        "hanzi": "回",
+        "pinyin": "huí",
+        "role": "How",
+        "clause": 0
+      },
+      {
+        "hanzi": "家",
+        "pinyin": "jiā",
+        "role": "Where to",
+        "clause": 0
+      },
+      {
+        "hanzi": "了",
+        "pinyin": "le",
+        "role": "Ending",
+        "clause": 0
+      }
+    ],
+    "orders": [[0, 1, 2, 3, 4, 5]],
+    "spoken": [],
+    "clauses": [
+      {
+        "label": null,
+        "ruleId": "who-does-what"
+      }
+    ],
+    "audio": null
+  },
+  {
+    "id": "hsk3-s-003",
+    "level": 3,
+    "step": 6,
+    "wordId": "公园|gōngyuán",
+    "english": "Although it rained hard yesterday, I still went to the park.",
+    "tiles": [
+      {
+        "hanzi": "虽然",
+        "pinyin": "suīrán",
+        "role": "Link",
+        "clause": 0
+      },
+      {
+        "hanzi": "昨天",
+        "pinyin": "zuótiān",
+        "role": "When",
+        "clause": 0
+      },
+      {
+        "hanzi": "下了很大的雨",
+        "pinyin": "xià le hěn dà de yǔ",
+        "role": "Happens",
+        "clause": 0
+      },
+      {
+        "hanzi": "但是",
+        "pinyin": "dànshì",
+        "role": "Link",
+        "clause": 1
+      },
+      {
+        "hanzi": "我",
+        "pinyin": "wǒ",
+        "role": "Who",
+        "clause": 1
+      },
+      {
+        "hanzi": "还是",
+        "pinyin": "háishi",
+        "role": "Still",
+        "clause": 1
+      },
+      {
+        "hanzi": "去公园",
+        "pinyin": "qù gōngyuán",
+        "role": "Goes",
+        "clause": 1
+      },
+      {
+        "hanzi": "跑步",
+        "pinyin": "pǎobù",
+        "role": "Does",
+        "clause": 1
+      }
+    ],
+    "orders": [
+      [0, 1, 2, 3, 4, 5, 6, 7],
+      [1, 0, 2, 3, 4, 5, 6, 7]
+    ],
+    "spoken": [],
+    "clauses": [
+      {
+        "label": "Although",
+        "ruleId": "although-but"
+      },
+      {
+        "label": "But",
+        "ruleId": "where-then-what"
+      }
+    ],
+    "audio": "r11/vs_25_28.mp4"
+  }
+]

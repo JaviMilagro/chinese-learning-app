@@ -1,0 +1,189 @@
+// What the Vocabulary games share: which items a round takes, the round itself,
+// the steps of difficulty and the pairs of tones a learner mixes up. A game
+// never moves a review date (docs/vocabulary.md 5.7).
+
+import { shuffled } from "./shuffle";
+
+// What is remembered of an item that was played: when, and whether its first
+// answer was wrong.
+interface Seen {
+  at: number;
+  missed: boolean;
+}
+
+export type History = Readonly<Record<string, Seen>>;
+
+export const ROUND = 10;
+
+// First what has not been seen, then what was missed, then what was seen
+// longest ago; among equals the learner's own level first, and among those not
+// seen the ones whose word is started or due.
+export function chooseRound<T extends { id: string; level: number }>(
+  pool: readonly T[],
+  {
+    level,
+    size,
+    history,
+    started,
+    random = Math.random,
+  }: {
+    level: number;
+    size: number;
+    history: History;
+    started: (item: T) => boolean;
+    random?: () => number;
+  },
+): T[] {
+  const rank = (item: T) => {
+    const seen = history[item.id];
+    const tier = !seen ? 0 : seen.missed ? 1 : 2;
+    const own = item.level === level ? 0 : 1;
+    return [tier, own, seen ? seen.at : started(item) ? 0 : 1] as const;
+  };
+  const ordered = shuffled(pool, random).sort((a, b) => {
+    const [x, y] = [rank(a), rank(b)];
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+  });
+  return shuffled(ordered.slice(0, size), random);
+}
+
+// The item at `turn`, counted from 0: the round's own, then those missed, once
+// each. The count stays at the round's size through them.
+export function turnOf<T>(
+  items: readonly T[],
+  missed: readonly T[],
+  turn: number,
+) {
+  const again = turn >= items.length;
+  return {
+    item: again ? missed[turn - items.length] : items[turn],
+    again,
+    count: Math.min(turn + 1, items.length),
+  };
+}
+
+// Tones: 1 one syllable, 2 the pairs mixed up, 3 two syllables.
+export type ToneStep = 1 | 2 | 3;
+
+// A round with at most this many first misses goes up, one with this many or
+// more goes back.
+const FEW = 2;
+const MANY = 6;
+
+export function nextToneStep(
+  step: ToneStep,
+  misses: number,
+  hasPair: boolean,
+): ToneStep {
+  if (step === 1) return misses <= FEW ? (hasPair ? 2 : 3) : 1;
+  if (step === 2) return misses <= FEW ? 3 : misses >= MANY ? 1 : 2;
+  return misses >= MANY ? (hasPair ? 2 : 1) : 3;
+}
+
+// Build the sentence: the lowest and highest step of each level.
+const SENTENCE_STEPS: Readonly<Record<number, readonly [number, number]>> = {
+  1: [1, 3],
+  2: [2, 5],
+  3: [3, 6],
+};
+
+// A round of longer sentences has fewer, to stay near three minutes.
+export const sentenceRoundSize = (step: number) =>
+  [ROUND, ROUND, ROUND, 8, 6, 5][step - 1] ?? ROUND;
+
+// The step a level plays at: its lowest to begin with.
+export function sentenceStep(level: number, step?: number): number {
+  const [low, high] = SENTENCE_STEPS[level] ?? [1, 1];
+  return Math.min(high, Math.max(low, step ?? low));
+}
+
+export interface SentenceState {
+  step: number;
+  // Good rounds in a row at this step.
+  good: number;
+}
+
+// The shares of a round right at the first try, in tenths: a round with this
+// much or more is a good one, and one with this much or less a bad one.
+const GOOD = 8;
+const BAD = 4;
+// How many good rounds in a row move a step up.
+const IN_A_ROW = 2;
+
+// Up after two good rounds in a row, down after one bad one. A level starts at
+// its lowest step.
+export function nextSentenceStep(
+  level: number,
+  state: SentenceState | undefined,
+  right: number,
+  total: number,
+): SentenceState {
+  const [low, high] = SENTENCE_STEPS[level] ?? [1, 1];
+  const step = sentenceStep(level, state?.step);
+  if (right * 10 <= total * BAD)
+    return { step: Math.max(low, step - 1), good: 0 };
+  if (right * 10 < total * GOOD) return { step, good: 0 };
+  const good = (state?.good ?? 0) + 1;
+  return good >= IN_A_ROW && step < high
+    ? { step: step + 1, good: 0 }
+    : { step, good };
+}
+
+const PAIRS = [
+  [1, 2],
+  [1, 3],
+  [1, 4],
+  [2, 3],
+  [2, 4],
+  [3, 4],
+] as const;
+
+// How much each pair is mixed up, in the order of PAIRS, from 0 to 6.
+export type Pairs = readonly number[];
+export const NO_PAIRS: Pairs = PAIRS.map(() => 0);
+const MOST = 6;
+// A pair counts from its second miss.
+const COUNTS = 2;
+
+export const pairIndex = (a: number, b: number) =>
+  PAIRS.findIndex(([x, y]) => (x === a && y === b) || (x === b && y === a));
+
+export const missedPair = (pairs: Pairs, index: number): Pairs =>
+  pairs.map((n, i) => (i === index ? Math.min(MOST, n + 1) : n));
+
+// After a round, a pair with no miss in it drops by 1.
+export const decayedPairs = (
+  pairs: Pairs,
+  missed: ReadonlySet<number>,
+): Pairs => pairs.map((n, i) => (missed.has(i) ? n : Math.max(0, n - 1)));
+
+// The tones of the pair mixed up most, and of the second if it counts too, in
+// order. Empty when no pair does.
+export function pairTones(pairs: Pairs): number[] {
+  const worst = PAIRS.map((pair, i) => ({ pair, n: pairs[i] as number }))
+    .filter(({ n }) => n >= COUNTS)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 2);
+  return [...new Set(worst.flatMap(({ pair }) => pair))].sort();
+}
+
+// The keys of the words that are started: among those not seen, a game takes
+// theirs first. A word that is due has been started.
+export const startedKeys = (
+  items: readonly { itemKey: string; startedAt: string | null }[],
+): ReadonlySet<string> =>
+  new Set(
+    items.filter((item) => item.startedAt !== null).map((item) => item.itemKey),
+  );
+
+// One game's part of what the device keeps for all of them: read, and changed
+// with the others' left as they are.
+export function gameMemory<T>(game: string, fresh: T) {
+  const read = (kept: unknown): T =>
+    (kept as Partial<Record<string, T>> | null | undefined)?.[game] ?? fresh;
+  const write = (change: (memory: T) => T) => (kept: unknown) => ({
+    ...(kept as object | null | undefined),
+    [game]: change(read(kept)),
+  });
+  return { read, write };
+}

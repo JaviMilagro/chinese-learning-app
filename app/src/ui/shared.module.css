@@ -169,3 +169,14 @@
   line-height: 1.55;
   resize: vertical;
 }
+
+/* A word to tap into its place in a sentence: its characters over its pinyin. */
+.wordTile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 4px 13px;
+}
