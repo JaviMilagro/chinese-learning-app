@@ -554,7 +554,7 @@ def test_a_rebuild_makes_released_clips_at_the_present_pace(
     after = R.read(repo.released)
     assert studio.said == [] and f"rebuilt {FIRST}" in printed
     assert f"{before[0]['id']}: " in printed and after[:NINE] == before[:NINE]
-    assert f"{NINE} passed over for lack of takes" in printed
+    assert f"0 passed over for lack of takes, {NINE} timed by hand." in printed
     old, new = before[NINE], after[NINE]
     assert new["lines"][-1]["endSec"] > old["lines"][-1]["endSec"]
     assert [n["zh"] for n in new["lines"]] == [n["zh"] for n in old["lines"]]
@@ -729,3 +729,29 @@ def test_the_real_sound(tmp_path: Path) -> None:
     assert studio.bars(samples, first, last) == pytest.approx([40] * 4, abs=2)
     studio.encode(studio.mix([(0.2, samples)], 3), tmp_path / "full.mp4")
     assert C.seconds(tmp_path / "full.mp4") == pytest.approx(3, abs=0.1)
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_retake_records_a_line_refused_only_in_the_joined_clip(repo: R.Paths) -> None:
+    first = R.read(repo.drafts / "listening" / "one.json")[0]["lines"][0]["zh"]
+    sent = R.TAGS[1] + first
+
+    class Slot(Studio):
+        def slot(self, audio: bytes, start: float, end: float) -> bytes:
+            found = super().slot(audio, start, end)
+            wrong = first.encode() in found and self.said.count(sent) == 1
+            return "x|号".encode() if wrong else found
+
+    studio = Slot()
+    assert run(repo, studio) == 1 and FIRST not in W.lines(repo.ids)
+    said = len(studio.said)
+    assert run(repo, studio, "--limit", "1000", "--retake") == 0
+    assert studio.said[said:] == [sent] and FIRST in W.lines(repo.ids)
+
+
+def test_a_clip_timed_by_hand_is_not_one_that_lacks_takes(repo: R.Paths, capsys: Any) -> None:
+    by_hand = R.read(repo.released)[0]["id"]
+    assert run(repo, Studio(), "--rebuild", by_hand) == 1
+    printed = capsys.readouterr().out
+    assert f"{by_hand}: timed by hand" in printed and "takes missing" not in printed
+    assert "0 passed over for lack of takes, 1 timed by hand." in printed

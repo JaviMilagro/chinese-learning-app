@@ -475,8 +475,7 @@ def build(
             timed["bars"] = studio.bars(samples, first, last)
             lines.append(timed | {k: v for k, v in line.items() if k not in timed})
             start = end
-        # the joined file is heard line by line, each in its slot
-        keep(cid, studio.mix(parts, start), "", [])
+        studio.encode(studio.mix(parts, start), staged / f"{cid}.mp4")
 
         asked = []
         for q in clip["questions"]:
@@ -501,29 +500,29 @@ def build(
         refused = False
         listener = studio.listener
         for name, text, keys in built:
-            if not keys:
-                continue
             found = listener.transcripts(listener.samples(staged / f"{name}.mp4"))
             if takes.passes(text, found) or set(keys) & set(takes.picks):
                 continue
             refused = True
             print(f"{cid}: the recording {name} of {keys[0]} was heard as {found}")
             takes.hear(chosen[keys[0]], found, PACES.get(level))  # --retake records another
-        audio_heard = listener.samples(staged / f"{cid}.mp4")
+        # the joined file is heard line by line, each in its slot
+        whole = listener.samples(staged / f"{cid}.mp4")
         for line, timed in zip(clip["lines"], lines, strict=True):
             key = line_said(line, level).key
-            cut = listener.slot(audio_heard, timed["startSec"], timed["endSec"])
-            found = listener.transcripts(cut)
+            slot = listener.slot(whole, timed["startSec"], timed["endSec"])
+            found = listener.transcripts(slot)
             if takes.passes(line["zh"], found) or key in takes.picks:
                 continue
             refused = True
             print(f"{cid}: line {line['id']} in the joined clip was heard as {found}")
             print(f"{cid}: if the line is right, pick its take ({key}) in picks.json")
+            takes.hear(chosen[key], found, PACES.get(level))  # --retake records another
         if refused:
             return None
 
         paths.manifest.parent.mkdir(parents=True, exist_ok=True)
-        for name, _, _ in built:
+        for name in [cid, *(name for name, _, _ in built)]:
             shutil.move(staged / f"{name}.mp4", paths.manifest.parent / f"{name}.mp4")
 
     moved: Clip = {}
@@ -563,18 +562,20 @@ def rebuild(paths: Paths, args: argparse.Namespace, takes: Takes, make_studio: A
     unknown = [i for i in args.clips if i not in released]
     if unknown:
         sys.exit(f"no such released clip: {', '.join(unknown)}")
-    batch, skipped = [], 0
+    batch, skipped, by_hand = [], 0, 0
     for cid in dict.fromkeys(args.clips or released):
         clip = released[cid]
         recorded = clip.get("audio", {}).get("full", "").startswith(f"{FOLDER}/")
         needed = {s.key for s in of_clip(clip)}
         missing = sum(not takes.of(key) for key in needed)
-        if recorded and not missing:
-            batch.append(clip)
-        else:
+        if not recorded:
+            by_hand += 1
+            print(f"{cid}: timed by hand, left as it is")
+        elif missing:
             skipped += 1
-            why = f"{missing} of {len(needed)} takes missing" if missing else "timed by hand"
-            print(f"{cid}: {why}, left as it is")
+            print(f"{cid}: {missing} of {len(needed)} takes missing, left as it is")
+        else:
+            batch.append(clip)
     stray = takes.stray([c for p in draft_files(paths) for c in read(p)] + [*released.values()])
     if stray:
         sys.exit(f"picks.json: no line of a clip has the key {', '.join(stray)}")
@@ -600,10 +601,10 @@ def rebuild(paths: Paths, args: argparse.Namespace, takes: Takes, make_studio: A
     print("\n".join([*unjudged, *errors]))
     print(
         f"{len(batch) - held} clips rebuilt, {held} left as they were, {skipped} passed over "
-        "for lack of takes."
+        f"for lack of takes, {by_hand} timed by hand."
     )
     # a clip asked for by name and not rebuilt is a failure
-    return 1 if held or unjudged or errors or (skipped and args.clips) else 0
+    return 1 if held or unjudged or errors or ((skipped or by_hand) and args.clips) else 0
 
 
 @contextlib.contextmanager

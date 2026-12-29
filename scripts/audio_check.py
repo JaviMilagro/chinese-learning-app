@@ -7,21 +7,23 @@ scripts/audio/checked.json holds one line per clip under assets/audio: the file'
 the manifests give it, both transcripts and `ok`. A joined Listening clip (LINES) is compared with
 its lines' text, and also keeps their clips' sha256. A clip is `ok` when the transcripts read as the
 text reads: a sentence in both of them; up to four syllables in either, with neither hearing more.
-A number written in digits reads as that number, or digit by digit; 的, 得 and 地 sound the same
-where the text has the unstressed particle.
+A number written in digits reads as that number; 3:15 as a time, 3.5 as 三点五, 50% as 百分之五十,
+and digit by digit only in a room, a phone number or a year. 的 is the unstressed particle, and so
+are 得 and 地 only where PARTICLE lists them: there a transcript may write any of the three.
+Anywhere else 得 and 地 are sounds of their own (dei, di4) and have to be heard as they are.
 
 The joined clips that audio_clips.py makes (listening/) are heard line by line instead, each line
 in its own slot cut out of the joined file: on a long clip with pauses the models leave out whole
-parts. Such a clip is `ok` when every line is heard in its slot; the record keeps the slots and what
-was heard in each. CI computes `ok` again from the stored transcripts. A clip that is not `ok` needs
-a `note`,
-written by hand: how it was judged, or what is wrong with it. A changed file, text, line or slot is
-heard again and loses its note.
+parts. Such a clip is `ok` when every line is heard in its slot, so a line of up to four syllables
+needs one model there too; the record keeps the slots and the two transcripts of each. CI computes
+`ok` again from the stored transcripts. A clip that is not `ok` needs a `note`, written by hand: how
+it was judged, or what is wrong with it. A changed file, text, line or slot is heard again and loses
+its note.
 
 What it misses: a wrong tone that the models still write as the same word; a word of up to four
-syllables that only one model confirmed; a cut sound or a stray one that neither model writes; 得 as
-dei after a name or a noun (小明得快点儿上课), which passes as 的. Only the joined
-clips of clips.json are tied to their lines: tml_full and the other joined clips are not.
+syllables that only one model confirmed; a cut sound or a stray one that neither model writes. It
+refuses some right ones: a particle that PARTICLE does not list, heard as another of the three. Only
+the joined clips of clips.json are tied to their lines: tml_full and the other joined clips are not.
 
 SenseVoice hears the same clip the same way only since 2026-12-26, when its frontend's random noise
 (dither) was switched off; clips heard before then keep the transcript they got.
@@ -43,6 +45,7 @@ Only the two downloads use the network; no recording is sent anywhere. Whisper l
 on the GPU, SenseVoiceSmall on four CPU threads.
 """
 
+import functools
 import hashlib
 import json
 import re
@@ -68,17 +71,29 @@ LINES = W.ROOT / "data" / "content" / "listening" / "clips.json"
 # 儿 that ends a word and is mostly left unsaid or unwritten; in 女儿, 儿子 and the like it is a
 # syllable of its own.
 SUFFIX = re.compile("(?<=.)(?<![女幼婴孤少胎])[儿兒](?![子童女科歌])")
-# 的, 得 and 地 as unstressed particles sound the same, and the models write one for another.
-# pypinyin reads the particle 地 as di, so its places are listed, and a doubled word before it.
-ADVERB = re.compile(r"(?:慢慢|高兴|认真|好好儿|(.)\1)地")
-# 得 that means dei, "must": after a pronoun, a time or an adverb, at the start, or before a verb of
-# going. There it has to be heard as it is.
-MUST = re.compile(
-    "(?:(?<![^我你他她它您们也就都还先天点午上])得(?![很真太到])"
-    "|(?<![觉记认懂晓舍值难说跑走看听])得(?=去|走|回))"
+# where 得 and 地 are the unstressed particle, said like 的. Listed, not the other way round: what
+# is not here is refused when the models write another character, and a retake costs less than a
+# wrong recording.
+PARTICLE = re.compile(
+    "(?<=[觉记认懂难])得"  # 觉得, 记得; a model writes 男的 as 难得
+    # a verb or adjective, then 得, then how it goes
+    "|(?<=[上下住做写冷到卖去吃学展差开忘打来游照玩画睡站考讲说起跑跳过送长高兴唱路飞习])得"
+    "(?=很|太|真|好|不|更|比|这么|那么|怎么|特别|非常|认真|高兴|便宜|人都|跳|晚|快(?![点一])|[多少](?=[吗了。，！？,.!?]|$))"
+    "|(?<=慢慢|高兴|认真|紧张|好好)地"
 )
 # what a digit 2 counts when it is said 两
-MEASURE = re.compile("(?!年级)[点个块元本口件只杯岁天年分位名斤家间条张次辆双]")
+MEASURE = re.compile(
+    "(?!年级)(?:公斤|小时|[点个块元本口件只杯岁天年分位名斤家间条张次辆双瓶碗对下回周头面"
+    "包班笔把种米声句段层节毛封遍页角刻])"
+)
+# after these 2 is 二
+ORDINAL = re.compile("(?:第|星期)$")
+# digits said one by one: a room, a year, a phone number of seven digits or more
+ROOM = re.compile("(?:房间|电话|号码)[号是]*$")
+# 在308 that ends a phrase is a room too
+AT = re.compile("(?<!现)在$")
+# a number as written: a time, or digits with decimals or percent
+NUMBER = re.compile(r"(\d+):(\d\d)(分?)|(\d+)(?:\.(\d+))?(%?)")
 DIGITS = "零一二三四五六七八九"
 # who speaks, in a two-voice script of an exam paper (exams/): not spoken, so no transcript has it
 # (问： is spoken)
@@ -94,28 +109,22 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def slots(lines: Path) -> dict[str, list[list[Any]]]:
-    """A full clip of audio_clips.py -> [start, end, text] of each line, in seconds."""
+def joined(lines: Path) -> dict[str, tuple[str, list[str], list[list[Any]]]]:
+    """A full clip -> (what its lines say, their clips, the [start, end, text] of each line's slot
+    in seconds: only of the clips audio_clips.py makes)."""
     if not lines.is_file():
         return {}
-    return {
-        clip["audio"]["full"]: [[n["startSec"], n["endSec"], n["zh"]] for n in clip["lines"]]
-        for clip in json.loads(lines.read_text(encoding="utf-8"))
-        if clip["audio"]["full"].startswith("listening/")
-    }
-
-
-def joined(lines: Path) -> dict[str, tuple[str, list[str]]]:
-    """A full clip -> (what its lines say, their clips)."""
-    if not lines.is_file():
-        return {}
-    return {
-        clip["audio"]["full"]: (
+    found = {}
+    for clip in json.loads(lines.read_text(encoding="utf-8")):
+        full = clip["audio"]["full"]
+        found[full] = (
             "".join(line["zh"] for line in clip["lines"]),
             [clip["audio"]["lines"][str(line["id"])] for line in clip["lines"]],
+            [[n["startSec"], n["endSec"], n["zh"]] for n in clip["lines"]]
+            if full.startswith("listening/")
+            else [],
         )
-        for clip in json.loads(lines.read_text(encoding="utf-8"))
-    }
+    return found
 
 
 def clips(folder: Path, lines: Path = LINES) -> dict[str, Entry]:
@@ -126,13 +135,12 @@ def clips(folder: Path, lines: Path = LINES) -> dict[str, Entry]:
     for path in sorted(folder.rglob("*.mp4")):
         name = path.relative_to(folder).as_posix()
         found[name] = {"sha256": digest(path), "texts": sorted(said.get(name, ()))}
-    for name, (text, parts) in joined(lines).items():
+    for name, (text, parts, slots) in joined(lines).items():
         if name in found:
             found[name]["texts"] = [text]
             found[name]["parts"] = [found.get(part, {}).get("sha256") for part in parts]
-    for name, timed in slots(lines).items():
-        if name in found:
-            found[name]["slots"] = timed
+            if slots:
+                found[name]["slots"] = slots
     return found
 
 
@@ -148,22 +156,23 @@ def judge(name: str, entry: Entry, reading: Reading) -> bool:
         return is_ok(name, entry["texts"], [entry["whisper"], entry["sensevoice"]], reading)
     heard = entry.get("heard", [])
     return len(heard) == len(entry["slots"]) and all(
-        is_ok(name, [text], found, reading)
+        len(found) == 2 and is_ok(name, [text], found, reading)
         for (_, _, text), found in zip(entry["slots"], heard, strict=True)
     )
 
 
 def hear(listener: Any, path: Path, clip: Entry) -> Entry:
-    """What the models make of the file, and of each of its slots."""
+    """What the models make of the file, or of each of its slots when it is judged by them."""
     audio = listener.samples(path)
-    first, second = listener.transcripts(audio)
-    found: Entry = {"whisper": first, "sensevoice": second}
     if "slots" in clip:
-        found["heard"] = [
-            listener.transcripts(listener.slot(audio, start, end))
-            for start, end, _ in clip["slots"]
-        ]
-    return found
+        return {
+            "heard": [
+                listener.transcripts(listener.slot(audio, start, end))
+                for start, end, _ in clip["slots"]
+            ]
+        }
+    first, second = listener.transcripts(audio)
+    return {"whisper": first, "sensevoice": second}
 
 
 def problems(
@@ -206,21 +215,12 @@ def is_ok(name: str, texts: list[str], heard: list[str], reading: Reading) -> bo
     if len(wanted) <= SHORT:
         whole = reading(text)
         said = any(matches(wanted, t, reading) or matches(whole, t, reading) for t in heard)
-        return said and all(
-            min(len(reading(suffixless(v))) for v in numbers(t)) <= len(wanted) for t in heard
-        )
+        return said and all(len(reading(suffixless(t))) <= len(wanted) for t in heard)
     return all(matches(wanted, suffixless(t), reading) for t in heard)
 
 
-def same(wanted: list[str], heard: list[str]) -> bool:
-    """Where the text has the particle "de", any of 的, 得 and 地 is that sound."""
-    return len(wanted) == len(heard) and all(
-        w == h or (w == "de" and h[0] in "的得地") for w, h in zip(wanted, heard, strict=True)
-    )
-
-
 def matches(wanted: list[str], transcript: str, reading: Reading) -> bool:
-    return any(same(wanted, reading(v)) for v in numbers(transcript))
+    return any(wanted == reading(v) for v in numbers(transcript))
 
 
 def cardinal(n: int) -> str:
@@ -242,23 +242,62 @@ def cardinal(n: int) -> str:
     return found or "零"
 
 
+@functools.cache
+def converter() -> Any:
+    from opencc import OpenCC
+
+    return OpenCC("t2s")
+
+
+def spelled(match: re.Match[str]) -> list[str]:
+    """The ways a written number may have been said, the usual one first."""
+    text, after = match.string, match.string[match.end() :]
+    before = text[: match.start()]
+    hour, minutes, fen, whole, decimals, percent = match.groups()
+
+    def count(digits: str, unit: str) -> str:
+        two = digits == "2" and MEASURE.match(unit) and not ORDINAL.search(before)
+        return "两" if two else cardinal(int(digits))
+
+    if hour:
+        said = [""] if minutes == "00" else [cardinal(int(minutes))]
+        if "0" == minutes[0] != minutes[1]:
+            said = ["零" + said[0], said[0]]
+        found = [count(hour, "点") + "点" + m for m in said]
+        # 分 is said or not when it is not written
+        return (
+            [f + fen for f in found] if fen else found + [f + "分" for f in found if f[-1] != "点"]
+        )
+    single = "".join(DIGITS[int(c)] for c in whole)
+    if decimals:
+        said = [cardinal(int(whole)) + "点" + "".join(DIGITS[int(c)] for c in decimals)]
+    elif len(whole) >= 7:
+        said = [single]
+    elif (
+        len(whole) >= 3
+        and (
+            after.startswith(("房", "室"))
+            or ROOM.search(before)
+            or (AT.search(before) and not HAN.match(after))
+        )
+    ) or (len(whole) == 4 and after.startswith("年")):
+        said = [cardinal(int(whole)), single]
+    else:
+        said = [count(whole, after)]
+    return ["百分之" + s for s in said] if percent else said
+
+
 def numbers(text: str) -> list[str]:
-    """The text with its digits written out, in each way they may have been said: as the number
-    they are, first, or one by one (a room, a year)."""
-    found = [""]
-    end = 0
-    for match in re.finditer(r"\d+", text):
-        written = match.group()
-        single = "".join(DIGITS[int(c)] for c in written)
-        if written == "2" and MEASURE.match(text, match.end()):
-            said = ["两" if text[: match.start()][-1:] != "第" else "二"]
-        elif written.startswith("0") or len(written) > 8:
-            said = [single]
-        else:
-            said = list(dict.fromkeys([cardinal(int(written)), single]))
+    """The text in simplified characters with its digits written out, in each way they may have
+    been said."""
+    text = converter().convert(text)
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", text)  # 1,000
+    text = re.sub(r"[-−－~～/+](?=\d)", "负", text)  # a sign left out would change the number
+    found, end = [""], 0
+    for match in NUMBER.finditer(text):
         before = text[end : match.start()]
         end = match.end()
-        found = [a + before + b for a in found for b in said][:64]
+        found = [a + before + b for a in found for b in spelled(match)][:64]
     return [a + text[end:] for a in found]
 
 
@@ -284,15 +323,15 @@ def save(record: dict[str, Entry]) -> None:
 
 
 def pinyin_reading() -> Reading:
-    from opencc import OpenCC
     from pypinyin import Style, lazy_pinyin
 
-    simplified = OpenCC("t2s")
-
     def reading(text: str) -> list[str]:
-        """The syllables with tone numbers. 的, 得 and 地 keep their character, and the unstressed
-        particle is "de"."""
-        chars = "".join(HAN.findall(numbers(simplified.convert(text))[0]))
+        """The syllables with tone numbers. The unstressed particle is "de", whichever of 的, 得
+        and 地 writes it; 得 and 地 elsewhere keep their character."""
+        said = numbers(text)[0]
+        # looked for with the punctuation still there: 得 after a comma follows no verb
+        particles = {len(HAN.findall(said[: m.start()])) for m in PARTICLE.finditer(said)}
+        chars = "".join(HAN.findall(said))
         # 二百 and 两百 are one number, said either way
         chars = re.sub("(?<![十第])二(?=[百千万])", "两", chars)
         # the 问 that opens a spoken question is read alone: 问难 would be another word
@@ -302,20 +341,20 @@ def pinyin_reading() -> Reading:
             for part in parts
             for syllable in lazy_pinyin(part, style=Style.TONE3, neutral_tone_with_five=True)
         ]
-        adverbs = {m.end() - 1 for m in ADVERB.finditer(chars)}
-        musts = {m.start() for m in MUST.finditer(chars)}
         for i, char in enumerate(chars):
-            if char not in "的得地":
-                continue
-            if char == "得":
-                found[i] = "得dei3" if i in musts else "de"
-            elif found[i].startswith("de") or i in adverbs:
+            # di1 is how pypinyin reads 打的, "take a taxi", which a model may write for 打得
+            if i in particles or (char == "的" and found[i] in ("de5", "di1")):
                 found[i] = "de"
-            else:
+            elif char in "得地":
                 found[i] = char + found[i]
         return found
 
     return reading
+
+
+def span(start: float, end: float) -> slice:
+    """Where the seconds from start to end are in what samples() gives."""
+    return slice(4000 + round(start * 16000), 4000 + round(end * 16000))
 
 
 class Listener:
@@ -372,7 +411,7 @@ class Listener:
         import numpy as np
 
         silence = np.zeros(4000, dtype=np.float32)
-        cut = audio[4000 + round(start * 16000) : 4000 + round(end * 16000)]
+        cut = audio[span(start, end)]
         return np.concatenate([silence, cut, silence]).astype(np.float32)
 
     def transcripts(self, audio: Any) -> list[str]:

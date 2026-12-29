@@ -149,11 +149,89 @@ def test_a_joined_clip_is_stale_when_a_line_changes(change: str, tmp_path: Path)
         ("我有两本书呢。", ["我有二本书呢"] * 2, False),  # only digits are read as 两
         # 的, 得 and 地 where the text has the particle, and not elsewhere
         ("你说得真好。", ["你说的真好"] * 2, True),
-        ("这是我的书吗", ["这是我得书吗"] * 2, True),
+        ("这是我的书吗", ["这是我得书吗"] * 2, False),
         ("你得去医院。", ["你的去医院"] * 2, False),
         ("我们得走了。", ["我们的走了"] * 2, False),
-        ("他慢慢地走了。", ["他慢慢得走了"] * 2, True),
+        ("他慢慢地走了。", ["他慢慢的走了"] * 2, True),
         ("这个地方很好。", ["这个的方很好"] * 2, False),
+        # 得: after 觉记认懂 and, as 难得, for 男的
+        ("我觉得很好。", ["我觉的很好"] * 2, True),
+        ("他取得了好成绩。", ["他取的了好成绩"] * 2, False),
+        ("他得到了一本书。", ["他的到了一本书"] * 2, False),
+        # 得: a listed verb before it and how it goes after it
+        ("他跑得很快。", ["他跑的很快"] * 2, True),
+        ("篮球打得很好。", ["篮球打的很好"] * 2, True),  # pypinyin reads 打的 as dī
+        ("他唱得好多了。", ["他唱的好多了"] * 2, True),
+        ("晚饭吃得少了。", ["晚饭吃的少了"] * 2, True),
+        ("你回来得多穿衣服。", ["你回来的多穿衣服"] * 2, False),
+        ("你回来得快点吃饭。", ["你回来的快点吃饭"] * 2, False),
+        ("我们现在得吃药了。", ["我们现在的吃药了"] * 2, False),
+        ("你总得吃饭吧。", ["你总的吃饭吧"] * 2, False),
+        ("必须得今天做完。", ["必须的今天做完"] * 2, False),
+        ("现在得上课了。", ["现在的上课了"] * 2, False),
+        ("大家得看这本书。", ["大家的看这本书"] * 2, False),
+        ("我们总得吃饭吧。", ["我们总的吃饭吧"] * 2, False),
+        ("你们以后得早睡。", ["你们以后的早睡"] * 2, False),
+        ("今年得学会开车。", ["今年的学会开车"] * 2, False),
+        ("星期一得交作业。", ["星期一的交作业"] * 2, False),
+        ("他非得现在买票。", ["他非的现在买票"] * 2, False),
+        ("一个人得有钱才行。", ["一个人的有钱才行"] * 2, False),
+        # r11/vs_22_28 and vs_30_16: after a comma 得 follows no verb
+        ("这个字我不认识，得查一下词典。", ["这个字我不认识,的查一下词典"] * 2, False),
+        ("我明天家里有事，得跟经理请假。", ["我明天家里有事,的跟经理请假"] * 2, False),
+        ("你们先吃，得很长时间。", ["你们先吃,的很长时间"] * 2, False),
+        # 地: only after a listed adverb
+        ("他认真地看书。", ["他认真的看书"] * 2, True),
+        ("请看看地图上面。", ["请看看的图上面"] * 2, False),
+        ("你看看地图上的中国。", ["你看看的图上的中国"] * 2, False),
+        ("我妈妈地里有菜。", ["我妈妈的里有菜"] * 2, False),
+        ("爸爸地铁上看书呢。", ["爸爸的铁上看书呢"] * 2, False),
+        ("弟弟地址在哪儿呢？", ["弟弟的址在哪儿呢"] * 2, False),
+        # where the text has the particle, a heard 地 or 得 that is not one is another sound
+        ("他的图很好看。", ["他地图很好看"] * 2, False),
+        ("这是我们的方法。", ["这是我们地方法"] * 2, False),
+        ("我们的走了。", ["我们得走了"] * 2, False),
+        ("这是目的地。", ["这是木的地"] * 2, False),  # 目的 is dì, not the particle
+        # numbers: 两 and 二
+        ("我们两点去吧。", ["我们2點去吧"] * 2, True),  # simplified before the digits are read
+        ("三年级有两个班。", ["3年级有2个班"] * 2, True),
+        ("他上二年级。", ["他上2年级"] * 2, True),
+        ("星期二点名了。", ["星期2点名了"] * 2, True),
+        ("星期两天气很好。", ["星期2天气很好"] * 2, False),
+        ("一万两千块。", ["一万二千块"] * 2, True),
+        ("第两百课很难。", ["第二百课很难"] * 2, False),
+        ("十两万块钱。", ["十二万块钱"] * 2, False),
+        # numbers: signs, and digit by digit
+        ("我们三点十五见。", ["我们3:15见"] * 2, True),
+        ("我们两点见。", ["我们2:00见"] * 2, True),
+        ("现在三点零五分。", ["现在3:05分"] * 2, True),
+        ("现在八点三十分。", ["现在8:30"] * 2, True),
+        ("一共三十五。", ["一共3:15"] * 2, False),
+        ("一共三点五块。", ["一共3.5块"] * 2, True),
+        ("一共三十五块。", ["一共3.5块"] * 2, False),
+        ("一共一千元。", ["一共1,000元"] * 2, True),
+        ("有百分之五十的学生。", ["有50%的学生"] * 2, True),
+        ("有五十个学生。", ["有50%个学生"] * 2, False),
+        ("气温是五度。", ["气温是-5度"] * 2, False),
+        ("这里有一二百人。", ["这里有12百人"] * 2, False),
+        ("十二。", ["12", "12"], True),
+        ("一二。", ["12", "12"], False),
+        ("房间号是三零六。", ["房间号是306"] * 2, True),
+        ("一共三零六块。", ["一共306块"] * 2, False),
+        ("我住一二房间。", ["我住12房间"] * 2, False),
+        ("我的手机是一三八零零一二三四五六。", ["我的手机是13800123456"] * 2, True),
+        ("一共一零零零零五块。", ["一共100005块"] * 2, False),
+        ("一共一万零五块。", ["一共10005块"] * 2, True),
+        ("一共一万五块。", ["一共10005块"] * 2, False),
+        ("电话是一二三四。", ["电话是1234"] * 2, True),
+        ("号码是一二三。", ["号码是123"] * 2, True),
+        ("我住三零六房。", ["我住306房"] * 2, True),
+        ("我住在三号楼五零二室。", ["我住在3号楼502室"] * 2, True),
+        ("九点上课，在二零三。", ["九点上课,在203。"] * 2, True),
+        ("现在三零六。", ["现在306"] * 2, False),
+        ("在三零六块。", ["在306块"] * 2, False),
+        ("他学了一二年。", ["他学了12年"] * 2, False),
+        ("第两个很好吃。", ["第2个很好吃"] * 2, False),
     ],
 )
 def test_ok(text: str, heard: list[str], ok: bool) -> None:
@@ -169,6 +247,25 @@ def test_ok(text: str, heard: list[str], ok: bool) -> None:
 )
 def test_ok_in_an_exam(text: str, heard: str, ok: bool) -> None:
     assert A.is_ok("exams/x.mp4", [text], [heard, heard], READING) is ok
+
+
+MEASURES = (
+    "点个块元本口件只杯岁天年分位名斤家间条张次辆双瓶碗对下回周头面"
+    "包班笔把种米声句段层节毛封遍页角刻"
+)
+
+
+@pytest.mark.parametrize("measure", [*MEASURES, "公斤", "小时"])
+def test_2_before_a_measure_word_is_two(measure: str) -> None:
+    assert A.numbers(f"2{measure}") == [f"两{measure}"]
+
+
+def test_2_before_no_measure_word_is_er() -> None:
+    assert A.numbers("2月2号") == ["二月二号"]
+
+
+def test_a_transcript_that_repeats_itself_does_not_multiply_without_end() -> None:
+    assert len(A.numbers("2016年" * 20)) == 64
 
 
 def test_only_one_text_can_be_compared() -> None:
@@ -212,19 +309,29 @@ def test_a_joined_clip_of_recorded_drafts_is_heard_line_by_line(tmp_path: Path) 
         return found["listening/c.mp4"]
 
     good = heard({0: "你好吗", 3: "很好"})
-    assert good["ok"] and good["whisper"] == "whole"
+    assert good["ok"] and "whisper" not in good  # no model hears what nothing reads
     assert good["heard"] == [["你好吗"] * 2, ["很好"] * 2]
     assert not heard({0: "你好吗", 3: "很好谢谢"})["ok"]
     assert not heard({0: "很好", 3: "你好吗"})["ok"]  # each in its own slot
     record = A.listen({}, READING, tmp_path, lines, Slots({0: "你好吗", 3: "很好"}))
     assert A.problems(tmp_path, record, READING, lines) == []
+    shorts: list[list[list[str]]] = [[[], []], [["你好吗"] * 2, ["很好"]]]
+    for short in shorts:
+        record["listening/c.mp4"].update(heard=short)
+        assert not A.judge("listening/c.mp4", record["listening/c.mp4"], READING)
+    record["listening/c.mp4"].update(heard=good["heard"])
     # a changed slot is heard again
     lines.write_text(content.replace('"endSec": 5', '"endSec": 6'), encoding="utf-8")
     [error] = A.problems(tmp_path, record, READING, lines)
     assert "c.mp4: new or changed" in error
 
 
+def test_a_slot_starts_after_the_silence_that_samples_adds() -> None:
+    assert A.span(1, 2.5) == slice(4000 + 16000, 4000 + 40000)
+
+
 def test_a_slot_is_cut_with_silence_round_it() -> None:
+    # CI has no numpy and skips this one: there only the place of the cut is tested, above
     np = pytest.importorskip("numpy")
     audio = np.arange(4000 + 3 * 16000 + 4000, dtype=np.float32)
     cut = A.Listener.slot(A.Listener.__new__(A.Listener), audio, 1, 2)
