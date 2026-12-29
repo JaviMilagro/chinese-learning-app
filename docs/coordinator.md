@@ -25,6 +25,8 @@ Standing instructions for the agent or bot that runs the build in `docs/build-pl
 
 **These stay in code:** simple interface icons, the voice orb's animation, and anything that must be exactly right: characters, strokes, components and pinyin, which come from `data/strokes/` and the content files. No generated picture contains text.
 
+Since 29 Dec 2026, by the owner: Gemini 4 Neon helps with all design work and checks it, besides Claude.
+
 How to run it (tried on 24 Dec 2026, `agy` 1.6.3):
 
 1. Run `agy -p "<brief>" --mode accept-edits --output-format json`. Ask for the `image-generator` subagent by name: it is the only one with Nano Banana.
@@ -58,7 +60,7 @@ Everything the specs already answer, and anything small that is cheap to undo. F
 
 Ask once, with a recommendation, and carry on with work that does not depend on the answer.
 
-- **Money. The spending limit is €0**: no paid service, plan, credit or generated audio until the owner sets a budget here. Images within the existing Antigravity allowance are fine. One budget is set (27 Dec 2026): up to 60,000 credits of the ElevenLabs plan the owner already has, for all recordings and, since the same day, the mock pictures together. Nothing beyond that plan. About 59,500 were used by the end of that day, so it is spent. For tests with the real services the owner allowed, the same day, up to 20,000 more credits of that plan and about 5 dollars once at Anthropic, paid ahead, with no automatic reload.
+- **Money. The spending limit is €0**: no paid service, plan, credit or generated audio until the owner sets a budget here. Images within the existing Antigravity allowance are fine. One budget is set (27 Dec 2026): up to 60,000 credits of the ElevenLabs plan the owner already has, for all recordings and, since the same day, the mock pictures together. Nothing beyond that plan. About 59,500 were used by the end of that day, so it is spent. For tests with the real services the owner allowed, the same day, up to 20,000 more credits of that plan and about 5 dollars once at Anthropic, paid ahead, with no automatic reload. On 29 Dec 2026 the owner allowed up to 60,000 more credits of their existing ElevenLabs plan, for the recordings of the new listening clips and of the new game sentences. Nothing is bought.
 - Accounts, sign-ins and keys that only the owner can create.
 - Deleting data, a database, a branch with unmerged work, or anything outside this repository.
 - Deploying the app, or making it public in any way.
