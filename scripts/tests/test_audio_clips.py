@@ -11,6 +11,7 @@ import signal
 import struct
 import subprocess
 import sys
+import tempfile
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -35,16 +36,16 @@ class Studio:
         self.wrong: set[str] = set()  # texts no model hears as written, in a first take
         self.fail_at: int | None = None
         self.listener = self
-        self.speeds: list[float | None] = []
+        self.slowed: list[float] = []
         self.refuse: set[str] = set()  # recordings that no model hears as written
         self.silent: set[str] = set()  # texts whose first take has no sound
 
-    def speak(self, voice: str, text: str, speed: float | None) -> bytes:
+    def speak(self, voice: str, text: str) -> bytes:
         if self.fail_at == len(self.said):
             raise SystemExit("ElevenLabs did not answer")
         self.said.append(text)
-        self.speeds.append(speed)
-        return f"{voice}|{self.said.count(text)}|{text}".encode()
+        heard = text.removeprefix("[slowly] ")  # a tag is not read aloud
+        return f"{voice}|{self.said.count(text)}|{heard}".encode()
 
     def transcripts(self, heard: Any) -> list[str]:
         if isinstance(heard, Path):  # a take
@@ -64,6 +65,13 @@ class Studio:
         text = "号" if text in self.wrong and n == "1" else text  # what is wrong in it stays wrong
         last = 0.1 + 0.25 * len(text)
         return (last + 0.3, text), 0.1, last
+
+    def slow(
+        self, samples: tuple[float, str], speed: float
+    ) -> tuple[tuple[float, str], float, float]:
+        self.slowed.append(speed)
+        last = (0.1 + 0.25 * len(samples[1])) / speed
+        return (samples[0] / speed, samples[1]), 0.1 / speed, last
 
     def length(self, samples: tuple[float, str]) -> float:
         return samples[0]
@@ -121,7 +129,21 @@ def run(paths: R.Paths, studio: Studio, *options: str) -> int:
 
 
 def credits() -> int:
-    return sum(len(s.text) for s in R.of_batch(R.read(DRAFTS)).values())
+    return sum(len(s.sent) for s in R.of_batch(R.read(DRAFTS)).values())
+
+
+def tagged(text: str) -> str:
+    return f"[slowly] {text}"
+
+
+@pytest.fixture(autouse=True)
+def locks(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The lock files of the runs stay in a folder of the test's own."""
+    folder = tmp_path_factory.mktemp("locks")
+    monkeypatch.setattr(tempfile, "tempdir", str(folder))
+    for name in ("TMPDIR", "TEMP", "TMP"):
+        monkeypatch.setenv(name, str(folder))
+    return folder
 
 
 def test_a_batch_is_recorded_and_released(repo: R.Paths, capsys: Any) -> None:
@@ -159,7 +181,9 @@ def test_a_plan_asks_and_writes_nothing(repo: R.Paths, capsys: Any) -> None:
 
     args = R.arguments([str(repo.root / "takes"), "--plan", SECOND])
     assert R.run(repo, args, never) == 0
-    one = sum(len(s.text) for s in R.of_clip(R.read(DRAFTS)[1]))
+    clip = R.read(DRAFTS)[1]
+    texts = [n["zh"] for n in clip["lines"]] + [q["promptZh"] for q in R.questions(clip)]
+    one = sum(len(tagged(t)) for t in texts)
     assert f"1 clips, 10 recordings: 10 takes to record, {one} credits." in capsys.readouterr().out
     assert repo.released.read_bytes() == before and not (repo.root / "takes").exists()
 
@@ -215,7 +239,7 @@ def test_a_line_not_heard_keeps_its_clip_a_draft(repo: R.Paths, capsys: Any) -> 
     said = len(studio.said)
     assert run(repo, studio, "--limit", "0", "--retake") == 1 and len(studio.said) == said
     assert run(repo, studio, "--limit", "100", "--retake") == 0
-    assert studio.said[said:] == [wrong]
+    assert studio.said[said:] == [tagged(wrong)]
 
 
 @pytest.mark.usefixtures("unchecked")
@@ -224,7 +248,7 @@ def test_a_take_picked_by_hand_releases_its_clip(repo: R.Paths, capsys: Any) -> 
     wrong = R.read(DRAFTS)[1]["lines"][0]
     studio.wrong = {wrong["zh"]}
     assert run(repo, studio) == 1
-    picks = {R.line_said(wrong, R.SPEEDS[1]).key: 1}
+    picks = {R.line_said(wrong, 1).key: 1}
     (repo.root / "takes" / "picks.json").write_text(json.dumps(picks), encoding="utf-8")
     # released, and audio_check.py still asks for the note written by hand
     assert run(repo, studio, "--limit", "0") == 1
@@ -252,20 +276,18 @@ def test_the_request_to_elevenlabs(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(A, "Listener", object)
     monkeypatch.setattr(R.Studio, "decodes", lambda self, sound: True)  # CI has no av
     studio = R.Studio("not-a-key")
-    assert studio.speak("zen", "喂。", None) == b"sound"
-    assert studio.speak("zen", "喂。", 0.8) == b"sound"
-    request, slowed = asked
-    assert json.loads(slowed.data)["voice_settings"] == {"speed": 0.8}
+    assert studio.speak("zen", "[slowly] 喂。") == b"sound"
+    (request,) = asked
     assert request.full_url.startswith("https://api.elevenlabs.io/v1/text-to-speech/omWy4HQ")
     assert request.get_header("Xi-api-key") == "not-a-key"
-    assert json.loads(request.data) == {"text": "喂。", "model_id": "eleven_v4"}
+    assert json.loads(request.data) == {"text": "[slowly] 喂。", "model_id": "eleven_v4"}
 
 
 def test_an_empty_answer_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(urllib.request, "urlopen", lambda request, timeout: io.BytesIO(b""))
     monkeypatch.setattr(A, "Listener", object)
     with pytest.raises(SystemExit, match="no sound"):
-        R.Studio("not-a-key").speak("zen", "喂。", None)
+        R.Studio("not-a-key").speak("zen", "喂。")
 
 
 def test_a_take_half_written_is_not_a_take(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -291,7 +313,7 @@ def test_a_take_half_written_is_not_a_take(tmp_path: Path, monkeypatch: pytest.M
     ],
 )
 def test_a_wrong_pick_stops_the_run(repo: R.Paths, pick: str, message: str) -> None:
-    key = R.line_said(R.read(DRAFTS)[0]["lines"][0], R.SPEEDS[1]).key
+    key = R.line_said(R.read(DRAFTS)[0]["lines"][0], 1).key
     picks = {key: 7} if pick == "its take 7" else {"zen.00000000": 1}
     (repo.root / "takes").mkdir()
     (repo.root / "takes" / "picks.json").write_text(json.dumps(picks), encoding="utf-8")
@@ -325,32 +347,59 @@ def test_the_count_of_clips_is_never_lowered(repo: R.Paths) -> None:
     assert C.EXPECTED["listening/clips.json"] == NINE + 1
 
 
-def test_each_level_has_its_speed_and_its_takes() -> None:
+def test_hsk_1_alone_sends_the_tag() -> None:
     clip = R.read(DRAFTS)[0]
-    first, second, fourth = (R.of_clip(clip | {"level": n}) for n in (1, 2, 4))
-    assert {s.speed for s in first} == {0.8} and {s.speed for s in second} == {0.86}
-    assert {s.speed for s in fourth} == {None}
-    assert len({first[0].key, second[0].key, fourth[0].key}) == 3
+    first, second, third = (R.of_clip(clip | {"level": n}) for n in (1, 2, 3))
+    assert all(s.sent == tagged(s.text) for s in first)
+    assert all(s.sent == s.text for s in second + third)
+    assert first[0].key != second[0].key == third[0].key
+    assert [s[0].pace for s in (first, second, third)] == [200, 230, 260]
+    assert R.of_clip(clip | {"level": 4})[0].pace is None
+
+
+@pytest.mark.parametrize(
+    ("seconds", "pace", "speed"),
+    [(1.92, 200, 0.8), (1.742, 230, 0.8348), (1.0, 200, 0.75), (2.4, 200, 1.0), (4.0, 200, 1.0)],
+)
+def test_the_part_of_its_speed_a_take_is_played_at(seconds: float, pace: int, speed: float) -> None:
+    # eight characters; what is not read is not counted
+    assert R.tempo("你好，我很好。你好吗？", seconds, pace) == pytest.approx(speed, abs=0.001)
+    assert R.tempo("你好", seconds, None) == 1.0
 
 
 @pytest.mark.usefixtures("unchecked")
-def test_a_speed_to_compare_releases_nothing(repo: R.Paths, capsys: Any) -> None:
-    before = repo.released.read_bytes()
+def test_another_pace_is_built_from_the_same_takes(
+    repo: R.Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = {path: path.read_bytes() for path in (repo.released, repo.ids, repo.checker)}
+    drafts = (repo.drafts / "listening" / "one.json").read_bytes()
     studio = Studio()
-    for speed in ("0.8", "default"):
-        assert run(repo, studio, "--limit", "1000", "--speed", speed, SECOND) == 0
-    one = len(R.of_clip(R.read(DRAFTS)[1]))
-    assert studio.speeds == [0.8] * one + [None] * one
-    assert repo.released.read_bytes() == before and "Nothing released" in capsys.readouterr().out
-    # the takes at the level's speed are those of the batch; the others are not used for it
-    assert run(repo, studio, "--limit", "1000", SECOND) == 0
-    assert len(studio.speeds) == 2 * one
+    assert run(repo, studio) == 0
+    fast = R.read(repo.released)[-1]["lines"][-1]["endSec"]
+    for path, content in before.items():
+        path.write_bytes(content)
+    (repo.drafts / "listening" / "one.json").write_bytes(drafts)
+    monkeypatch.setitem(C.EXPECTED, "listening/clips.json", NINE)
+    monkeypatch.setitem(R.PACES, 1, 100)
+    again = Studio()
+    assert run(repo, again, "--limit", "0") == 0 and again.said == []
+    assert again.slowed and min(again.slowed) >= R.FLOOR
+    assert R.read(repo.released)[-1]["lines"][-1]["endSec"] > fast
 
 
-@pytest.mark.parametrize("options", [["--speed", "0.8"], ["--speed", "2", SECOND]])
-def test_a_speed_needs_named_clips_and_a_possible_value(options: list[str]) -> None:
-    with pytest.raises(SystemExit):
-        R.arguments(["takes", "--plan", *options])
+@pytest.mark.usefixtures("unchecked")
+def test_a_recording_refused_at_one_pace_is_heard_again_at_another(
+    repo: R.Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    studio = Studio()
+    studio.refuse = {f"{FIRST}_l1"}
+    assert run(repo, studio) == 1
+    studio.refuse = set()
+    assert run(repo, studio, "--limit", "0") == 1 and FIRST not in W.lines(repo.ids)
+    monkeypatch.setitem(R.PACES, 1, 180)
+    said = len(studio.said)
+    assert run(repo, studio, "--limit", "0") == 0 and len(studio.said) == said
+    assert FIRST in W.lines(repo.ids)
 
 
 @pytest.mark.parametrize(("given", "sent"), [("abc-123\r", "abc-123"), (" abc-123\r\n", "abc-123")])
@@ -395,7 +444,7 @@ def test_an_answer_cut_short_is_said_plainly(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(urllib.request, "urlopen", answer)
     monkeypatch.setattr(A, "Listener", object)
     with pytest.raises(SystemExit, match="cut short"):
-        R.Studio("not-a-key").speak("zen", "喂。", None)
+        R.Studio("not-a-key").speak("zen", "喂。")
 
 
 @pytest.mark.usefixtures("unchecked")
@@ -407,7 +456,7 @@ def test_a_take_with_no_sound_has_failed(repo: R.Paths) -> None:
     assert SECOND not in W.lines(repo.ids)
     said = len(studio.said)
     assert run(repo, studio, "--limit", "100", "--retake") == 0
-    assert studio.said[said:] == [silent]
+    assert studio.said[said:] == [tagged(silent)]
 
 
 def test_a_second_run_stops_at_once(repo: R.Paths) -> None:
@@ -481,6 +530,28 @@ def test_a_run_without_a_key_stops(repo: R.Paths, monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(R, "Paths", lambda root: repo)
     with pytest.raises(SystemExit, match="ELEVENLABS_API_KEY"):
         R.main([str(repo.root / "takes"), "--limit", "1000"])
+
+
+def pitch(np: Any, x: Any) -> float:
+    """The strongest frequency of the samples."""
+    spectrum = np.abs(np.fft.rfft(x * np.hanning(len(x)), 1 << 20))
+    return float(spectrum.argmax() * 44100 / (1 << 20))
+
+
+@pytest.mark.parametrize("speed", [0.75, 0.83, 0.95])
+def test_slowing_keeps_the_pitch(speed: float) -> None:
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("av")
+    studio = R.Studio.__new__(R.Studio)
+    second = 44100
+    at = np.arange(2 * second) / second
+    tone = 0.2 * np.sin(2 * np.pi * 220 * at) + 0.1 * np.sin(2 * np.pi * 440 * at)
+    quiet = np.zeros(second // 5)
+    slowed, first, last = studio.slow(np.concatenate([quiet, tone, quiet]), speed)
+    assert last - first == pytest.approx(2 / speed, rel=0.03)
+    assert studio.length(slowed) == pytest.approx(2.4 / speed, rel=0.03)
+    speech = slowed[round(first * second) : round(last * second)]
+    assert pitch(np, speech) == pytest.approx(220, rel=0.01)
 
 
 def test_the_real_sound(tmp_path: Path) -> None:
