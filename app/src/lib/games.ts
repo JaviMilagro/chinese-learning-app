@@ -143,7 +143,7 @@ export const decayedPairs = (
 // The tones of the pair mixed up most, and of the second if it counts too, in
 // order. Empty when no pair does.
 export function pairTones(pairs: Pairs): number[] {
-  const worst = PAIRS.map((pair, i) => ({ pair, n: pairs[i] ?? 0 }))
+  const worst = PAIRS.map((pair, i) => ({ pair, n: pairs[i] as number }))
     .filter(({ n }) => n >= COUNTS)
     .sort((a, b) => b.n - a.n)
     .slice(0, 2);

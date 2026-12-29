@@ -149,7 +149,7 @@ async function startWithPartners() {
     await learner.changeGames(withTones((memory) => ({ ...memory, seen })));
   });
   fireEvent.click(screen.getByRole("link", { name: /Games/ }));
-  fireEvent.click(screen.getByRole("link", { name: /Tones/ }));
+  fireEvent.click(screen.getByRole("link", { name: /^Tones/ }));
   await screen.findByRole("button", { name: "Play" });
   // Right answers until one with a partner comes.
   while (!(asked().card.id in PARTNERS)) {
@@ -193,7 +193,7 @@ test("with no connection and no sound on the device, it says so", async () => {
     dispatchEvent(new Event("offline"));
   });
   fireEvent.click(screen.getByRole("link", { name: /Games/ }));
-  fireEvent.click(await screen.findByRole("link", { name: /Tones/ }));
+  fireEvent.click(await screen.findByRole("link", { name: /^Tones/ }));
   expect(
     await screen.findByText("Connect once to get the sounds."),
   ).toBeInTheDocument();

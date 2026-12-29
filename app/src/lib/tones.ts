@@ -156,7 +156,7 @@ export function toneRound(
     memory.step === 3
       ? pool.filter((word) => word.tones.length === 2)
       : memory.step === 2 && mixed.length > 0
-        ? one.filter((word) => mixed.includes(word.tones[0] ?? 0))
+        ? one.filter((word) => mixed.includes(word.tones[0] as number))
         : one;
   // Offline, the step's own words may have no recording here: any that have.
   return chooseRound(wanted.length > 0 ? wanted : pool, {
@@ -164,7 +164,7 @@ export function toneRound(
     size: ROUND,
     history: memory.seen,
     started: (word) => started.has(word.id),
-    ...(random && { random }),
+    random,
   });
 }
 
