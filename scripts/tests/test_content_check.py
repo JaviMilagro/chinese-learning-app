@@ -1128,6 +1128,12 @@ def test_no_game_item_comes_twice(tmp_path: Path, file: str, kind: str) -> None:
     assert any(f"duplicate {kind} id" in e for e in run(tmp_path, docs))
 
 
+def test_a_sentence_does_not_come_twice(tmp_path: Path) -> None:
+    docs = copy.deepcopy(GOOD)
+    docs[GS].append(docs[GS][0] | {"id": "hsk1-s-002"})
+    assert any("the sentence comes twice" in e for e in run(tmp_path, docs))
+
+
 def test_an_empty_sentences_file_fails(tmp_path: Path) -> None:
     docs = copy.deepcopy(GOOD)
     docs[GS] = []

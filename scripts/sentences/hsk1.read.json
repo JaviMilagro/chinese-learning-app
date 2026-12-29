@@ -1,0 +1,6606 @@
+{
+"一个星期 有 七天 | There are seven days in a week.": {
+"judged": {
+"一个星期 七天 有": false,
+"七天 一个星期 有": false,
+"七天 有 一个星期": false,
+"有 一个星期 七天": false,
+"有 七天 一个星期": false
+},
+"listed": [
+"一个星期 有 七天"
+]
+},
+"下午 我 要 去 商店 | I'm going to the shop this afternoon.": {
+"judged": {
+"下午 去 我 要 商店": false,
+"下午 去 要 我 商店": false,
+"下午 商店 我 要 去": false,
+"下午 商店 要 去 我": false,
+"下午 我 去 商店 要": false,
+"下午 我 去 要 商店": false,
+"下午 我 商店 去 要": false,
+"下午 我 商店 要 去": false,
+"下午 我 要 商店 去": false,
+"下午 要 去 商店 我": false,
+"下午 要 去 我 商店": false,
+"下午 要 我 去 商店": false,
+"去 下午 我 要 商店": false,
+"去 下午 要 我 商店": false,
+"去 我 下午 要 商店": false,
+"去 我 要 下午 商店": false,
+"商店 下午 我 要 去": false,
+"商店 下午 要 去 我": false,
+"商店 我 下午 要 去": false,
+"商店 我 要 去 下午": false,
+"我 下午 去 商店 要": false,
+"我 下午 去 要 商店": false,
+"我 下午 商店 去 要": false,
+"我 下午 商店 要 去": false,
+"我 下午 要 商店 去": false,
+"我 去 下午 要 商店": false,
+"我 去 要 下午 商店": false,
+"我 商店 下午 要 去": false,
+"我 商店 要 去 下午": false,
+"我 要 下午 去 商店": false,
+"我 要 去 下午 商店": false,
+"我 要 去 商店 下午": false,
+"要 下午 我 去 商店": false,
+"要 我 下午 去 商店": false
+},
+"listed": [
+"我 下午 要 去 商店",
+"下午 我 要 去 商店"
+]
+},
+"下午 我们 没有 课 | We don't have class this afternoon.": {
+"judged": {
+"下午 我们 课 没有": false,
+"下午 没有 我们 课": false,
+"下午 没有 课 我们": false,
+"下午 课 我们 没有": false,
+"下午 课 没有 我们": false,
+"我们 下午 课 没有": false,
+"我们 没有 下午 课": false,
+"我们 没有 课 下午": false,
+"我们 课 下午 没有": false,
+"我们 课 没有 下午": false,
+"没有 下午 我们 课": false,
+"没有 我们 下午 课": false,
+"课 下午 我们 没有": false,
+"课 下午 没有 我们": false,
+"课 我们 下午 没有": false,
+"课 我们 没有 下午": false
+},
+"listed": [
+"下午 我们 没有 课",
+"我们 下午 没有 课"
+]
+},
+"下星期 我 很忙 | I'm very busy next week.": {
+"judged": {
+"下星期 很忙 我": false,
+"很忙 下星期 我": false,
+"很忙 我 下星期": false,
+"我 很忙 下星期": false
+},
+"listed": [
+"我 下星期 很忙",
+"下星期 我 很忙"
+]
+},
+"下课了 我们 去 玩 吧 | Class is over, let's go and play!": {
+"judged": {
+"下课了 去 我们 玩 吧": false,
+"下课了 去 玩 吧 我们": false,
+"下课了 去 玩 我们 吧": false,
+"下课了 吧 去 玩 我们": false,
+"下课了 吧 我们 去 玩": false,
+"下课了 我们 去 吧 玩": false,
+"下课了 我们 吧 去 玩": false,
+"下课了 我们 吧 玩 去": false,
+"下课了 我们 玩 去 吧": true,
+"下课了 我们 玩 吧 去": false,
+"下课了 玩 去 我们 吧": false,
+"下课了 玩 我们 去 吧": false,
+"去 下课了 我们 玩 吧": false,
+"去 我们 下课了 玩 吧": false,
+"去 我们 玩 吧 下课了": false,
+"去 玩 吧 下课了 我们": false,
+"去 玩 吧 我们 下课了": false,
+"去 玩 我们 吧 下课了": false,
+"吧 下课了 去 玩 我们": false,
+"吧 下课了 我们 去 玩": false,
+"吧 去 玩 我们 下课了": false,
+"吧 我们 下课了 去 玩": false,
+"吧 我们 去 玩 下课了": false,
+"我们 下课了 去 吧 玩": false,
+"我们 下课了 吧 去 玩": false,
+"我们 下课了 吧 玩 去": false,
+"我们 下课了 玩 去 吧": true,
+"我们 下课了 玩 吧 去": false,
+"我们 去 下课了 吧 玩": false,
+"我们 去 下课了 玩 吧": false,
+"我们 去 吧 下课了 玩": false,
+"我们 去 吧 玩 下课了": false,
+"我们 去 玩 下课了 吧": false,
+"我们 吧 下课了 去 玩": false,
+"我们 吧 去 玩 下课了": false,
+"我们 吧 玩 去 下课了": false,
+"我们 玩 下课了 去 吧": false,
+"我们 玩 去 下课了 吧": false,
+"我们 玩 去 吧 下课了": false,
+"我们 玩 吧 下课了 去": false,
+"我们 玩 吧 去 下课了": false,
+"玩 下课了 去 我们 吧": false,
+"玩 下课了 我们 去 吧": false,
+"玩 去 我们 吧 下课了": false,
+"玩 我们 下课了 去 吧": false,
+"玩 我们 去 下课了 吧": false,
+"玩 我们 去 吧 下课了": false
+},
+"listed": [
+"下课了 我们 去 玩 吧",
+"我们 去 玩 吧 下课了",
+"我们 下课了 去 玩 吧"
+]
+},
+"下课了 我们 去玩吧 | Class is over, let's go and play!": {
+"judged": {
+"下课了 去玩吧 我们": false,
+"去玩吧 下课了 我们": false,
+"去玩吧 我们 下课了": false
+},
+"listed": [
+"下课了 我们 去玩吧",
+"我们 去玩吧 下课了",
+"我们 下课了 去玩吧"
+]
+},
+"下课了 我们去 玩吧 | Class is over, let's go and play!": {
+"judged": {
+"下课了 玩吧 我们去": false,
+"我们去 下课了 玩吧": false,
+"玩吧 下课了 我们去": false,
+"玩吧 我们去 下课了": false
+},
+"listed": [
+"下课了 我们去 玩吧",
+"我们去 玩吧 下课了"
+]
+},
+"下课后 我 去 书店 | After class I'm going to the bookstore.": {
+"judged": {
+"下课后 书店 去 我": false,
+"下课后 书店 我 去": false,
+"下课后 去 书店 我": false,
+"下课后 去 我 书店": false,
+"下课后 我 书店 去": false,
+"书店 下课后 去 我": false,
+"书店 下课后 我 去": false,
+"书店 我 下课后 去": false,
+"书店 我 去 下课后": false,
+"去 下课后 我 书店": false,
+"去 我 下课后 书店": false,
+"我 下课后 书店 去": false,
+"我 书店 下课后 去": false,
+"我 书店 去 下课后": false,
+"我 去 下课后 书店": false,
+"我 去 书店 下课后": false
+},
+"listed": [
+"下课后 我 去 书店",
+"我 下课后 去 书店"
+]
+},
+"不客气 大家 都 是 朋友 | You're welcome, we're all friends.": {
+"judged": {
+"不客气 大家 是 朋友 都": false,
+"不客气 大家 是 都 朋友": false,
+"不客气 大家 朋友 是 都": false,
+"不客气 大家 朋友 都 是": false,
+"不客气 大家 都 朋友 是": false,
+"不客气 是 大家 都 朋友": false,
+"不客气 是 都 大家 朋友": false,
+"不客气 朋友 大家 都 是": false,
+"不客气 朋友 都 是 大家": false,
+"不客气 都 大家 是 朋友": false,
+"不客气 都 是 大家 朋友": false,
+"不客气 都 是 朋友 大家": false,
+"大家 不客气 是 朋友 都": false,
+"大家 不客气 都 是 朋友": false,
+"大家 是 朋友 不客气 都": false,
+"大家 是 朋友 都 不客气": false,
+"大家 是 都 朋友 不客气": false,
+"大家 朋友 是 都 不客气": false,
+"大家 朋友 都 是 不客气": false,
+"大家 都 不客气 是 朋友": false,
+"大家 都 不客气 朋友 是": false,
+"大家 都 是 不客气 朋友": false,
+"大家 都 朋友 不客气 是": false,
+"大家 都 朋友 是 不客气": false,
+"是 不客气 大家 都 朋友": false,
+"是 大家 都 不客气 朋友": false,
+"是 大家 都 朋友 不客气": false,
+"是 都 大家 朋友 不客气": false,
+"朋友 不客气 大家 都 是": false,
+"朋友 大家 都 是 不客气": false,
+"朋友 都 是 大家 不客气": false,
+"都 不客气 大家 是 朋友": false,
+"都 大家 不客气 是 朋友": false,
+"都 大家 是 朋友 不客气": false,
+"都 是 大家 朋友 不客气": false,
+"都 是 朋友 不客气 大家": false,
+"都 是 朋友 大家 不客气": false
+},
+"listed": [
+"不客气 大家 都 是 朋友",
+"大家 都 是 朋友 不客气"
+]
+},
+"中午 我 不 回家 | I don't go home at noon.": {
+"judged": {
+"不 中午 我 回家": false,
+"不 我 中午 回家": false,
+"中午 不 回家 我": false,
+"中午 不 我 回家": false,
+"中午 回家 不 我": false,
+"中午 回家 我 不": false,
+"中午 我 回家 不": false,
+"回家 中午 不 我": false,
+"回家 中午 我 不": false,
+"回家 我 不 中午": false,
+"回家 我 中午 不": false,
+"我 不 中午 回家": false,
+"我 不 回家 中午": false,
+"我 中午 回家 不": false,
+"我 回家 不 中午": false,
+"我 回家 中午 不": false
+},
+"listed": [
+"我 中午 不 回家",
+"中午 我 不 回家"
+]
+},
+"中午 我 想 吃面条儿 | I'd like to have noodles for lunch.": {
+"judged": {
+"中午 吃面条儿 想 我": false,
+"中午 吃面条儿 我 想": false,
+"中午 想 吃面条儿 我": false,
+"中午 想 我 吃面条儿": false,
+"中午 我 吃面条儿 想": false,
+"吃面条儿 中午 想 我": false,
+"吃面条儿 中午 我 想": false,
+"吃面条儿 想 中午 我": false,
+"吃面条儿 我 中午 想": false,
+"吃面条儿 我 想 中午": false,
+"想 中午 吃面条儿 我": false,
+"想 中午 我 吃面条儿": false,
+"想 我 中午 吃面条儿": false,
+"我 中午 吃面条儿 想": false,
+"我 吃面条儿 中午 想": false,
+"我 吃面条儿 想 中午": false,
+"我 想 吃面条儿 中午": false
+},
+"listed": [
+"中午 我 想 吃面条儿",
+"我 中午 想 吃面条儿",
+"我 想 中午 吃面条儿"
+]
+},
+"中午 我们 在学校 吃午饭 | At noon we have lunch at school.": {
+"judged": {
+"中午 吃午饭 在学校 我们": false,
+"中午 吃午饭 我们 在学校": false,
+"中午 在学校 吃午饭 我们": false,
+"中午 在学校 我们 吃午饭": false,
+"中午 我们 吃午饭 在学校": false,
+"吃午饭 中午 在学校 我们": false,
+"吃午饭 中午 我们 在学校": false,
+"吃午饭 我们 中午 在学校": false,
+"吃午饭 我们 在学校 中午": false,
+"在学校 中午 我们 吃午饭": false,
+"在学校 我们 中午 吃午饭": false,
+"我们 中午 吃午饭 在学校": false,
+"我们 吃午饭 中午 在学校": false,
+"我们 吃午饭 在学校 中午": false,
+"我们 在学校 中午 吃午饭": false,
+"我们 在学校 吃午饭 中午": false
+},
+"listed": [
+"中午 我们 在学校 吃午饭",
+"我们 中午 在学校 吃午饭"
+]
+},
+"中国的 饺子 很好吃 | Chinese dumplings are delicious.": {
+"judged": {
+"中国的 很好吃 饺子": false,
+"很好吃 中国的 饺子": false,
+"很好吃 饺子 中国的": false,
+"饺子 中国的 很好吃": false,
+"饺子 很好吃 中国的": false
+},
+"listed": [
+"中国的 饺子 很好吃"
+]
+},
+"书店里 有 很多学生 | There are a lot of students in the bookstore.": {
+"judged": {
+"书店里 很多学生 有": false,
+"很多学生 书店里 有": false,
+"很多学生 有 书店里": false,
+"有 书店里 很多学生": false,
+"有 很多学生 书店里": false
+},
+"listed": [
+"书店里 有 很多学生"
+]
+},
+"今天 商店里 人 很少 | There are very few people in the shop today.": {
+"judged": {
+"人 今天 商店里 很少": false,
+"人 商店里 今天 很少": false,
+"今天 人 商店里 很少": false,
+"今天 人 很少 商店里": false,
+"今天 商店里 很少 人": false,
+"今天 很少 人 商店里": false,
+"今天 很少 商店里 人": false,
+"商店里 人 今天 很少": false,
+"商店里 人 很少 今天": false,
+"商店里 今天 很少 人": false,
+"商店里 很少 人 今天": false,
+"商店里 很少 今天 人": false,
+"很少 今天 人 商店里": false,
+"很少 今天 商店里 人": false,
+"很少 商店里 人 今天": false,
+"很少 商店里 今天 人": false
+},
+"listed": [
+"今天 商店里 人 很少",
+"商店里 今天 人 很少"
+]
+},
+"今天 外边 很冷 | It's very cold outside today.": {
+"judged": {
+"今天 很冷 外边": false,
+"外边 很冷 今天": false,
+"很冷 今天 外边": false,
+"很冷 外边 今天": false
+},
+"listed": [
+"今天 外边 很冷",
+"外边 今天 很冷"
+]
+},
+"今天 很冷 你 多 穿 一点儿 | It's cold today, wear a bit more.": {
+"judged": {
+"一点儿 今天 很冷 你 多 穿": false,
+"一点儿 你 多 穿 今天 很冷": false,
+"一点儿 多 穿 你 今天 很冷": false,
+"一点儿 很冷 你 多 穿 今天": false,
+"今天 一点儿 你 多 穿 很冷": false,
+"今天 一点儿 很冷 你 多 穿": false,
+"今天 你 多 很冷 穿 一点儿": false,
+"今天 你 多 穿 一点儿 很冷": true,
+"今天 你 多 穿 很冷 一点儿": false,
+"今天 你 很冷 多 穿 一点儿": false,
+"今天 多 你 很冷 穿 一点儿": false,
+"今天 多 很冷 你 穿 一点儿": false,
+"今天 多 穿 一点儿 你 很冷": false,
+"今天 很冷 一点儿 你 多 穿": false,
+"今天 很冷 一点儿 多 穿 你": false,
+"今天 很冷 你 一点儿 多 穿": false,
+"今天 很冷 你 一点儿 穿 多": false,
+"今天 很冷 你 多 一点儿 穿": false,
+"今天 很冷 你 穿 一点儿 多": false,
+"今天 很冷 你 穿 多 一点儿": false,
+"今天 很冷 多 你 穿 一点儿": false,
+"今天 很冷 多 穿 一点儿 你": false,
+"今天 很冷 多 穿 你 一点儿": false,
+"今天 很冷 穿 你 多 一点儿": false,
+"今天 很冷 穿 多 你 一点儿": false,
+"今天 穿 你 多 很冷 一点儿": false,
+"今天 穿 很冷 你 多 一点儿": false,
+"你 一点儿 多 穿 今天 很冷": false,
+"你 一点儿 穿 多 今天 很冷": false,
+"你 今天 多 穿 一点儿 很冷": true,
+"你 今天 很冷 多 穿 一点儿": false,
+"你 今天 穿 一点儿 多 很冷": false,
+"你 多 一点儿 今天 很冷 穿": false,
+"你 多 一点儿 今天 穿 很冷": false,
+"你 多 一点儿 穿 今天 很冷": false,
+"你 多 今天 一点儿 穿 很冷": false,
+"你 多 今天 穿 一点儿 很冷": false,
+"你 多 很冷 一点儿 今天 穿": false,
+"你 多 很冷 穿 一点儿 今天": false,
+"你 多 穿 一点儿 很冷 今天": false,
+"你 多 穿 今天 一点儿 很冷": false,
+"你 多 穿 今天 很冷 一点儿": false,
+"你 多 穿 很冷 一点儿 今天": false,
+"你 多 穿 很冷 今天 一点儿": false,
+"你 很冷 今天 多 穿 一点儿": false,
+"你 很冷 多 穿 一点儿 今天": false,
+"你 很冷 穿 一点儿 今天 多": false,
+"你 穿 一点儿 今天 多 很冷": false,
+"你 穿 一点儿 今天 很冷 多": false,
+"你 穿 一点儿 多 今天 很冷": false,
+"你 穿 多 一点儿 今天 很冷": false,
+"多 今天 很冷 你 穿 一点儿": false,
+"多 你 穿 一点儿 今天 很冷": false,
+"多 很冷 你 今天 穿 一点儿": false,
+"多 穿 一点儿 今天 你 很冷": false,
+"多 穿 一点儿 今天 很冷 你": false,
+"多 穿 一点儿 你 今天 很冷": false,
+"多 穿 你 一点儿 今天 很冷": false,
+"很冷 今天 你 多 穿 一点儿": false,
+"很冷 你 今天 多 穿 一点儿": false,
+"很冷 你 多 今天 穿 一点儿": false,
+"很冷 你 多 穿 一点儿 今天": false,
+"很冷 你 多 穿 今天 一点儿": false,
+"很冷 多 穿 一点儿 今天 你": false,
+"穿 今天 很冷 你 多 一点儿": false,
+"穿 你 多 一点儿 今天 很冷": false,
+"穿 多 你 一点儿 今天 很冷": false,
+"穿 很冷 你 多 今天 一点儿": false
+},
+"listed": [
+"今天 很冷 你 多 穿 一点儿",
+"你 多 穿 一点儿 今天 很冷"
+]
+},
+"今天 是 几月几号 | What's the date today?": {
+"judged": {
+"今天 几月几号 是": false,
+"几月几号 今天 是": false,
+"几月几号 是 今天": false,
+"是 今天 几月几号": false,
+"是 几月几号 今天": false
+},
+"listed": [
+"今天 是 几月几号"
+]
+},
+"今天 是 我上班的第一天 | Today is my first day at work.": {
+"judged": {
+"今天 我上班的第一天 是": false,
+"我上班的第一天 今天 是": false,
+"我上班的第一天 是 今天": false,
+"是 今天 我上班的第一天": false,
+"是 我上班的第一天 今天": false
+},
+"listed": [
+"今天 是 我上班的第一天"
+]
+},
+"今天 是 星期五 | Today is Friday.": {
+"judged": {
+"今天 星期五 是": false,
+"星期五 今天 是": false,
+"星期五 是 今天": false,
+"是 今天 星期五": false,
+"是 星期五 今天": false
+},
+"listed": [
+"今天 是 星期五"
+]
+},
+"今天 晚饭 我 来做 | I'll make dinner today.": {
+"judged": {
+"今天 我 晚饭 来做": false,
+"今天 晚饭 来做 我": false,
+"今天 来做 我 晚饭": false,
+"今天 来做 晚饭 我": false,
+"我 今天 晚饭 来做": false,
+"我 晚饭 今天 来做": false,
+"我 晚饭 来做 今天": false,
+"我 来做 今天 晚饭": false,
+"我 来做 晚饭 今天": false,
+"晚饭 今天 来做 我": false,
+"晚饭 我 来做 今天": false,
+"晚饭 来做 今天 我": false,
+"晚饭 来做 我 今天": false,
+"来做 今天 我 晚饭": false,
+"来做 今天 晚饭 我": false,
+"来做 我 今天 晚饭": false,
+"来做 晚饭 今天 我": false,
+"来做 晚饭 我 今天": false
+},
+"listed": [
+"今天 我 来做 晚饭",
+"我 今天 来做 晚饭",
+"今天 晚饭 我 来做",
+"晚饭 今天 我 来做",
+"晚饭 我 今天 来做"
+]
+},
+"今天 晚饭 我来做 | I'll make dinner today.": {
+"judged": {
+"我来做 今天 晚饭": false,
+"我来做 晚饭 今天": false,
+"晚饭 我来做 今天": false
+},
+"listed": [
+"晚饭 今天 我来做",
+"今天 晚饭 我来做",
+"今天 我来做 晚饭"
+]
+},
+"今天很冷 你 多 穿 一点儿 | It's cold today, wear a bit more.": {
+"judged": {
+"一点儿 今天很冷 你 多 穿": false,
+"一点儿 你 多 穿 今天很冷": false,
+"一点儿 多 穿 你 今天很冷": false,
+"今天很冷 一点儿 你 多 穿": false,
+"今天很冷 一点儿 多 穿 你": false,
+"今天很冷 你 一点儿 多 穿": false,
+"今天很冷 你 一点儿 穿 多": false,
+"今天很冷 你 多 一点儿 穿": false,
+"今天很冷 你 穿 一点儿 多": false,
+"今天很冷 你 穿 多 一点儿": false,
+"今天很冷 多 你 穿 一点儿": false,
+"今天很冷 多 穿 一点儿 你": false,
+"今天很冷 多 穿 你 一点儿": false,
+"今天很冷 穿 你 多 一点儿": false,
+"今天很冷 穿 多 你 一点儿": false,
+"你 一点儿 多 穿 今天很冷": false,
+"你 一点儿 穿 多 今天很冷": false,
+"你 今天很冷 多 穿 一点儿": false,
+"你 今天很冷 穿 一点儿 多": false,
+"你 多 一点儿 今天很冷 穿": false,
+"你 多 一点儿 穿 今天很冷": false,
+"你 多 今天很冷 一点儿 穿": false,
+"你 多 今天很冷 穿 一点儿": false,
+"你 多 穿 今天很冷 一点儿": false,
+"你 穿 一点儿 今天很冷 多": false,
+"你 穿 一点儿 多 今天很冷": false,
+"你 穿 多 一点儿 今天很冷": false,
+"多 今天很冷 你 穿 一点儿": false,
+"多 你 今天很冷 穿 一点儿": false,
+"多 你 穿 一点儿 今天很冷": false,
+"多 穿 一点儿 今天很冷 你": false,
+"多 穿 一点儿 你 今天很冷": false,
+"多 穿 你 一点儿 今天很冷": false,
+"穿 今天很冷 你 多 一点儿": false,
+"穿 你 多 一点儿 今天很冷": false,
+"穿 你 多 今天很冷 一点儿": false,
+"穿 多 你 一点儿 今天很冷": false
+},
+"listed": [
+"今天很冷 你 多 穿 一点儿",
+"你 多 穿 一点儿 今天很冷"
+]
+},
+"今天的 天气 很好 | Today's weather is very nice.": {
+"judged": {
+"今天的 很好 天气": false,
+"天气 今天的 很好": false,
+"天气 很好 今天的": false,
+"很好 今天的 天气": false,
+"很好 天气 今天的": false
+},
+"listed": [
+"今天的 天气 很好"
+]
+},
+"今天的 雨 太大了 | The rain is so heavy today!": {
+"judged": {
+"今天的 太大了 雨": false,
+"太大了 今天的 雨": false,
+"太大了 雨 今天的": false,
+"雨 今天的 太大了": false,
+"雨 太大了 今天的": false
+},
+"listed": [
+"今天的 雨 太大了"
+]
+},
+"他 一个人 住 | He lives on his own.": {
+"judged": {
+"一个人 他 住": false,
+"一个人 住 他": false,
+"他 住 一个人": false,
+"住 一个人 他": false,
+"住 他 一个人": false
+},
+"listed": [
+"他 一个人 住"
+]
+},
+"他 会 说 一点儿汉语 | He can speak a little Chinese.": {
+"judged": {
+"一点儿汉语 他 会 说": false,
+"一点儿汉语 会 说 他": false,
+"他 一点儿汉语 会 说": false,
+"他 一点儿汉语 说 会": false,
+"他 会 一点儿汉语 说": false,
+"他 说 一点儿汉语 会": false,
+"他 说 会 一点儿汉语": false,
+"会 他 说 一点儿汉语": false,
+"会 说 一点儿汉语 他": false,
+"会 说 他 一点儿汉语": false,
+"说 他 会 一点儿汉语": false,
+"说 会 他 一点儿汉语": false
+},
+"listed": [
+"他 会 说 一点儿汉语"
+]
+},
+"他 是 一个很好的人 | He is a very good person.": {
+"judged": {
+"一个很好的人 他 是": false,
+"一个很好的人 是 他": false,
+"他 一个很好的人 是": false,
+"是 一个很好的人 他": false,
+"是 他 一个很好的人": false
+},
+"listed": [
+"他 是 一个很好的人"
+]
+},
+"他 是 中学老师 | He is a middle school teacher.": {
+"judged": {
+"中学老师 他 是": false,
+"中学老师 是 他": false,
+"他 中学老师 是": false,
+"是 中学老师 他": false,
+"是 他 中学老师": false
+},
+"listed": [
+"他 是 中学老师"
+]
+},
+"他 是 我的同学 | He is my classmate.": {
+"judged": {
+"他 我的同学 是": false,
+"我的同学 他 是": false,
+"我的同学 是 他": false,
+"是 他 我的同学": false,
+"是 我的同学 他": false
+},
+"listed": [
+"他 是 我的同学"
+]
+},
+"他 是 我的好朋友 | He is my good friend.": {
+"judged": {
+"他 我的好朋友 是": false,
+"我的好朋友 他 是": false,
+"我的好朋友 是 他": false,
+"是 他 我的好朋友": false,
+"是 我的好朋友 他": false
+},
+"listed": [
+"他 是 我的好朋友"
+]
+},
+"他 生病了 今天 去 看病 | He's ill, so he's going to see a doctor today.": {
+"judged": {
+"今天 他 去 生病了 看病": false,
+"今天 他 去 看病 生病了": false,
+"今天 他 生病了 看病 去": false,
+"今天 他 看病 去 生病了": false,
+"今天 他 看病 生病了 去": false,
+"今天 去 他 生病了 看病": false,
+"今天 去 生病了 他 看病": false,
+"今天 去 看病 他 生病了": false,
+"今天 生病了 他 去 看病": false,
+"今天 生病了 去 他 看病": false,
+"今天 生病了 去 看病 他": false,
+"今天 看病 他 生病了 去": false,
+"今天 看病 生病了 去 他": false,
+"他 今天 去 生病了 看病": false,
+"他 今天 去 看病 生病了": false,
+"他 今天 生病了 看病 去": false,
+"他 今天 看病 去 生病了": false,
+"他 今天 看病 生病了 去": false,
+"他 去 今天 生病了 看病": false,
+"他 去 生病了 今天 看病": false,
+"他 生病了 今天 看病 去": true,
+"他 生病了 去 今天 看病": false,
+"他 生病了 去 看病 今天": false,
+"他 生病了 看病 今天 去": false,
+"他 生病了 看病 去 今天": false,
+"他 看病 今天 去 生病了": false,
+"他 看病 今天 生病了 去": false,
+"他 看病 生病了 今天 去": false,
+"他 看病 生病了 去 今天": false,
+"去 今天 他 生病了 看病": false,
+"去 今天 生病了 他 看病": false,
+"去 他 今天 生病了 看病": false,
+"去 他 生病了 今天 看病": false,
+"去 生病了 今天 他 看病": false,
+"生病了 今天 他 去 看病": false,
+"生病了 今天 去 他 看病": false,
+"生病了 今天 去 看病 他": false,
+"生病了 他 今天 去 看病": false,
+"看病 今天 他 生病了 去": false,
+"看病 今天 生病了 去 他": false,
+"看病 他 今天 生病了 去": false,
+"看病 他 生病了 今天 去": false,
+"看病 他 生病了 去 今天": false,
+"看病 生病了 今天 去 他": false
+},
+"listed": [
+"他 生病了 今天 去 看病",
+"他 今天 生病了 去 看病",
+"今天 他 生病了 去 看病"
+]
+},
+"他 生病了 今天去看病 | He's ill, so he's going to see a doctor today.": {
+"judged": {
+"今天去看病 他 生病了": false,
+"今天去看病 生病了 他": false,
+"他 今天去看病 生病了": false,
+"生病了 今天去看病 他": false,
+"生病了 他 今天去看病": false
+},
+"listed": [
+"他 生病了 今天去看病"
+]
+},
+"他 病了 两天了 | He has been sick for two days.": {
+"judged": {
+"两天了 他 病了": false,
+"两天了 病了 他": false,
+"他 两天了 病了": false,
+"病了 两天了 他": false,
+"病了 他 两天了": false
+},
+"listed": [
+"他 病了 两天了"
+]
+},
+"他 还 在睡觉 | He is still sleeping.": {
+"judged": {
+"他 在睡觉 还": false,
+"在睡觉 他 还": false,
+"在睡觉 还 他": false,
+"还 他 在睡觉": false,
+"还 在睡觉 他": false
+},
+"listed": [
+"他 还 在睡觉"
+]
+},
+"他们 在饭店 吃 午饭 | They're having lunch at the restaurant.": {
+"judged": {
+"他们 午饭 吃 在饭店": false,
+"他们 午饭 在饭店 吃": true,
+"他们 吃 午饭 在饭店": false,
+"他们 吃 在饭店 午饭": false,
+"他们 在饭店 午饭 吃": false,
+"午饭 他们 吃 在饭店": false,
+"午饭 他们 在饭店 吃": true,
+"午饭 吃 他们 在饭店": false,
+"午饭 吃 在饭店 他们": false,
+"午饭 在饭店 他们 吃": false,
+"午饭 在饭店 吃 他们": false,
+"吃 他们 午饭 在饭店": false,
+"吃 他们 在饭店 午饭": false,
+"吃 午饭 他们 在饭店": false,
+"吃 午饭 在饭店 他们": false,
+"吃 在饭店 他们 午饭": false,
+"在饭店 他们 午饭 吃": false,
+"在饭店 他们 吃 午饭": false,
+"在饭店 午饭 他们 吃": false,
+"在饭店 吃 他们 午饭": false,
+"在饭店 吃 午饭 他们": false
+},
+"listed": [
+"他们 在饭店 吃 午饭"
+]
+},
+"他们 正在 上课 | They're in class right now.": {
+"judged": {
+"上课 他们 正在": false,
+"上课 正在 他们": false,
+"他们 上课 正在": false,
+"正在 上课 他们": false,
+"正在 他们 上课": false
+},
+"listed": [
+"他们 正在 上课"
+]
+},
+"他们 都 是 大学生 | They are all university students.": {
+"judged": {
+"他们 大学生 是 都": false,
+"他们 大学生 都 是": false,
+"他们 是 大学生 都": false,
+"他们 是 都 大学生": false,
+"他们 都 大学生 是": false,
+"大学生 他们 都 是": false,
+"大学生 都 是 他们": false,
+"是 他们 都 大学生": false,
+"是 都 他们 大学生": false,
+"都 他们 是 大学生": false,
+"都 是 他们 大学生": false,
+"都 是 大学生 他们": false
+},
+"listed": [
+"他们 都 是 大学生"
+]
+},
+"他们家 有 三个孩子 | They have three children.": {
+"judged": {
+"三个孩子 他们家 有": false,
+"三个孩子 有 他们家": false,
+"他们家 三个孩子 有": false,
+"有 三个孩子 他们家": false,
+"有 他们家 三个孩子": false
+},
+"listed": [
+"他们家 有 三个孩子"
+]
+},
+"他儿子 今年 五岁 | His son is five this year.": {
+"judged": {
+"五岁 今年 他儿子": false,
+"五岁 他儿子 今年": false,
+"今年 五岁 他儿子": false,
+"他儿子 五岁 今年": false
+},
+"listed": [
+"他儿子 今年 五岁",
+"今年 他儿子 五岁"
+]
+},
+"他女儿 是 大学生 | His daughter is a university student.": {
+"judged": {
+"他女儿 大学生 是": false,
+"大学生 他女儿 是": false,
+"大学生 是 他女儿": false,
+"是 他女儿 大学生": false,
+"是 大学生 他女儿": false
+},
+"listed": [
+"他女儿 是 大学生"
+]
+},
+"他女朋友 是 医生 | His girlfriend is a doctor.": {
+"judged": {
+"他女朋友 医生 是": false,
+"医生 他女朋友 是": false,
+"医生 是 他女朋友": false,
+"是 他女朋友 医生": false,
+"是 医生 他女朋友": false
+},
+"listed": [
+"他女朋友 是 医生"
+]
+},
+"他的 书 真多 | He has so many books!": {
+"judged": {
+"书 他的 真多": false,
+"书 真多 他的": false,
+"他的 真多 书": false,
+"真多 书 他的": false,
+"真多 他的 书": true
+},
+"listed": [
+"他的 书 真多"
+]
+},
+"你 什么时候 回家 | When are you going home?": {
+"judged": {
+"什么时候 你 回家": false,
+"什么时候 回家 你": false,
+"你 回家 什么时候": false,
+"回家 什么时候 你": false,
+"回家 你 什么时候": false
+},
+"listed": [
+"你 什么时候 回家"
+]
+},
+"你 住在 哪儿 | Where do you live?": {
+"judged": {
+"住在 你 哪儿": false,
+"住在 哪儿 你": false,
+"你 哪儿 住在": false,
+"哪儿 住在 你": false,
+"哪儿 你 住在": false
+},
+"listed": [
+"你 住在 哪儿"
+]
+},
+"你 几点 去 上学 | What time do you go to school?": {
+"judged": {
+"上学 你 几点 去": false,
+"上学 几点 你 去": false,
+"上学 几点 去 你": false,
+"你 上学 几点 去": false,
+"你 上学 去 几点": false,
+"你 几点 上学 去": true,
+"你 去 上学 几点": false,
+"你 去 几点 上学": false,
+"几点 上学 你 去": false,
+"几点 上学 去 你": false,
+"几点 你 上学 去": false,
+"几点 你 去 上学": false,
+"几点 去 上学 你": false,
+"几点 去 你 上学": false,
+"去 你 几点 上学": false,
+"去 几点 上学 你": false,
+"去 几点 你 上学": false
+},
+"listed": [
+"你 几点 去 上学"
+]
+},
+"你 去 问老师 吧 | Go and ask the teacher.": {
+"judged": {
+"你 去 吧 问老师": false,
+"你 吧 去 问老师": false,
+"你 吧 问老师 去": false,
+"你 问老师 去 吧": true,
+"你 问老师 吧 去": false,
+"去 你 问老师 吧": false,
+"去 问老师 你 吧": false,
+"去 问老师 吧 你": false,
+"吧 你 去 问老师": false,
+"吧 你 问老师 去": false,
+"吧 去 问老师 你": false,
+"吧 问老师 去 你": false,
+"问老师 你 去 吧": false,
+"问老师 去 你 吧": false,
+"问老师 去 吧 你": false
+},
+"listed": [
+"你 去 问老师 吧"
+]
+},
+"你 去那儿 做 什么 | What are you going there for?": {
+"judged": {
+"什么 你 去那儿 做": false,
+"什么 去那儿 做 你": false,
+"你 什么 做 去那儿": false,
+"你 什么 去那儿 做": false,
+"你 做 什么 去那儿": false,
+"你 做 去那儿 什么": false,
+"你 去那儿 什么 做": false,
+"做 你 去那儿 什么": false,
+"做 去那儿 你 什么": false,
+"去那儿 你 做 什么": false,
+"去那儿 做 什么 你": false,
+"去那儿 做 你 什么": false
+},
+"listed": [
+"你 去那儿 做 什么"
+]
+},
+"你 叫 什么名字 | What's your name?": {
+"judged": {
+"什么名字 你 叫": false,
+"什么名字 叫 你": false,
+"你 什么名字 叫": false,
+"叫 什么名字 你": false,
+"叫 你 什么名字": false
+},
+"listed": [
+"你 叫 什么名字"
+]
+},
+"你 可以 开一下 电视 吗 | Could you turn on the TV?": {
+"judged": {
+"你 可以 吗 开一下 电视": false,
+"你 可以 吗 电视 开一下": false,
+"你 可以 开一下 吗 电视": false,
+"你 可以 电视 吗 开一下": false,
+"你 可以 电视 开一下 吗": false,
+"你 吗 可以 开一下 电视": false,
+"你 吗 开一下 电视 可以": false,
+"你 吗 电视 可以 开一下": false,
+"你 开一下 可以 吗 电视": false,
+"你 开一下 可以 电视 吗": false,
+"你 开一下 吗 可以 电视": false,
+"你 开一下 吗 电视 可以": false,
+"你 开一下 电视 可以 吗": true,
+"你 开一下 电视 吗 可以": false,
+"你 电视 可以 吗 开一下": false,
+"你 电视 可以 开一下 吗": false,
+"你 电视 开一下 可以 吗": false,
+"可以 你 开一下 电视 吗": false,
+"可以 你 电视 开一下 吗": false,
+"可以 开一下 你 电视 吗": false,
+"可以 开一下 电视 你 吗": false,
+"可以 开一下 电视 吗 你": false,
+"可以 电视 你 开一下 吗": false,
+"吗 你 可以 开一下 电视": false,
+"吗 你 开一下 可以 电视": false,
+"吗 你 开一下 电视 可以": false,
+"吗 可以 开一下 电视 你": false,
+"吗 开一下 电视 可以 你": false,
+"吗 电视 你 可以 开一下": false,
+"吗 电视 你 开一下 可以": false,
+"开一下 你 可以 电视 吗": false,
+"开一下 你 电视 可以 吗": false,
+"开一下 可以 你 电视 吗": false,
+"开一下 电视 你 可以 吗": false,
+"开一下 电视 可以 你 吗": false,
+"开一下 电视 可以 吗 你": false,
+"电视 你 可以 吗 开一下": false,
+"电视 你 吗 可以 开一下": false,
+"电视 你 吗 开一下 可以": false,
+"电视 你 开一下 可以 吗": true,
+"电视 你 开一下 吗 可以": false,
+"电视 可以 你 开一下 吗": false,
+"电视 可以 开一下 你 吗": false,
+"电视 可以 开一下 吗 你": false,
+"电视 吗 你 可以 开一下": false,
+"电视 吗 你 开一下 可以": false,
+"电视 吗 可以 开一下 你": false,
+"电视 吗 开一下 可以 你": false,
+"电视 开一下 你 可以 吗": false,
+"电视 开一下 可以 你 吗": false,
+"电视 开一下 可以 吗 你": false
+},
+"listed": [
+"你 可以 开一下 电视 吗",
+"电视 你 可以 开一下 吗"
+]
+},
+"你 吃 早饭 了吗 | Have you had breakfast?": {
+"judged": {
+"了吗 你 吃 早饭": false,
+"了吗 你 早饭 吃": false,
+"了吗 吃 早饭 你": false,
+"了吗 早饭 你 吃": false,
+"了吗 早饭 吃 你": false,
+"你 了吗 吃 早饭": false,
+"你 了吗 早饭 吃": false,
+"你 吃 了吗 早饭": false,
+"你 早饭 了吗 吃": false,
+"吃 你 早饭 了吗": false,
+"吃 早饭 了吗 你": false,
+"吃 早饭 你 了吗": false,
+"早饭 了吗 你 吃": false,
+"早饭 了吗 吃 你": false,
+"早饭 你 了吗 吃": false,
+"早饭 吃 了吗 你": false,
+"早饭 吃 你 了吗": false
+},
+"listed": [
+"你 吃 早饭 了吗",
+"你 早饭 吃 了吗",
+"早饭 你 吃 了吗"
+]
+},
+"你 听 外边 下雨了 | Listen, it's raining outside.": {
+"judged": {
+"下雨了 你 听 外边": false,
+"下雨了 你 外边 听": false,
+"下雨了 听 外边 你": false,
+"下雨了 外边 你 听": false,
+"你 下雨了 听 外边": false,
+"你 下雨了 外边 听": false,
+"你 听 下雨了 外边": false,
+"你 外边 下雨了 听": false,
+"你 外边 听 下雨了": false,
+"听 下雨了 你 外边": false,
+"听 你 外边 下雨了": false,
+"听 外边 下雨了 你": false,
+"听 外边 你 下雨了": false,
+"外边 下雨了 听 你": false,
+"外边 你 下雨了 听": false,
+"外边 你 听 下雨了": false,
+"外边 听 下雨了 你": false,
+"外边 听 你 下雨了": false
+},
+"listed": [
+"你 听 外边 下雨了",
+"外边 下雨了 你 听"
+]
+},
+"你 喜欢 什么水果 | What fruit do you like?": {
+"judged": {
+"什么水果 你 喜欢": false,
+"什么水果 喜欢 你": false,
+"你 什么水果 喜欢": false,
+"喜欢 什么水果 你": false,
+"喜欢 你 什么水果": false
+},
+"listed": [
+"你 喜欢 什么水果"
+]
+},
+"你 喜欢 哪本书 | Which book do you like?": {
+"judged": {
+"你 哪本书 喜欢": false,
+"哪本书 你 喜欢": false,
+"哪本书 喜欢 你": false,
+"喜欢 你 哪本书": false,
+"喜欢 哪本书 你": false
+},
+"listed": [
+"你 喜欢 哪本书"
+]
+},
+"你 喜欢吃 米饭 吗 | Do you like eating rice?": {
+"judged": {
+"你 吗 喜欢吃 米饭": false,
+"你 吗 米饭 喜欢吃": false,
+"你 喜欢吃 吗 米饭": false,
+"你 米饭 吗 喜欢吃": false,
+"你 米饭 喜欢吃 吗": true,
+"吗 你 喜欢吃 米饭": false,
+"吗 你 米饭 喜欢吃": false,
+"吗 喜欢吃 米饭 你": false,
+"吗 米饭 你 喜欢吃": false,
+"吗 米饭 喜欢吃 你": false,
+"喜欢吃 你 米饭 吗": false,
+"喜欢吃 米饭 你 吗": false,
+"喜欢吃 米饭 吗 你": false,
+"米饭 你 吗 喜欢吃": false,
+"米饭 你 喜欢吃 吗": true,
+"米饭 吗 你 喜欢吃": false,
+"米饭 吗 喜欢吃 你": false,
+"米饭 喜欢吃 你 吗": false,
+"米饭 喜欢吃 吗 你": false
+},
+"listed": [
+"你 喜欢吃 米饭 吗"
+]
+},
+"你 多 喝些 水 | Drink some more water.": {
+"judged": {
+"你 喝些 多 水": false,
+"你 喝些 水 多": false,
+"你 多 水 喝些": false,
+"你 水 喝些 多": false,
+"你 水 多 喝些": false,
+"喝些 你 多 水": false,
+"喝些 多 你 水": false,
+"多 你 喝些 水": false,
+"多 喝些 你 水": false,
+"多 喝些 水 你": false,
+"水 你 多 喝些": false,
+"水 多 喝些 你": false
+},
+"listed": [
+"你 多 喝些 水"
+]
+},
+"你 妹妹 真漂亮 | Your younger sister is really pretty!": {
+"judged": {
+"你 真漂亮 妹妹": false,
+"妹妹 你 真漂亮": false,
+"妹妹 真漂亮 你": false,
+"真漂亮 你 妹妹": false,
+"真漂亮 妹妹 你": false
+},
+"listed": [
+"你 妹妹 真漂亮"
+]
+},
+"你 学了 几年 汉语 | How many years have you studied Chinese?": {
+"judged": {
+"你 几年 学了 汉语": false,
+"你 几年 汉语 学了": false,
+"你 学了 汉语 几年": false,
+"你 汉语 几年 学了": false,
+"几年 你 学了 汉语": false,
+"几年 你 汉语 学了": false,
+"几年 学了 你 汉语": false,
+"几年 汉语 你 学了": false,
+"几年 汉语 学了 你": false,
+"学了 你 几年 汉语": false,
+"学了 你 汉语 几年": false,
+"学了 几年 你 汉语": false,
+"学了 几年 汉语 你": false,
+"学了 汉语 你 几年": false,
+"汉语 你 几年 学了": false,
+"汉语 几年 你 学了": false,
+"汉语 几年 学了 你": false,
+"汉语 学了 你 几年": false,
+"汉语 学了 几年 你": false
+},
+"listed": [
+"你 学了 几年 汉语",
+"汉语 你 学了 几年",
+"你 汉语 学了 几年"
+]
+},
+"你 想 买 哪个 | Which one do you want to buy?": {
+"judged": {
+"买 你 想 哪个": false,
+"买 哪个 你 想": false,
+"买 想 你 哪个": false,
+"你 买 哪个 想": false,
+"你 买 想 哪个": false,
+"你 哪个 买 想": false,
+"你 哪个 想 买": false,
+"你 想 哪个 买": false,
+"哪个 买 你 想": false,
+"哪个 买 想 你": false,
+"哪个 你 买 想": false,
+"哪个 你 想 买": false,
+"哪个 想 买 你": false,
+"哪个 想 你 买": false,
+"想 买 你 哪个": false,
+"想 买 哪个 你": false,
+"想 你 买 哪个": false,
+"想 你 哪个 买": false,
+"想 哪个 你 买": false
+},
+"listed": [
+"你 想 买 哪个"
+]
+},
+"你 想 买哪个 | Which one do you want to buy?": {
+"judged": {
+"买哪个 你 想": false,
+"买哪个 想 你": false,
+"你 买哪个 想": false,
+"想 买哪个 你": false,
+"想 你 买哪个": false
+},
+"listed": [
+"你 想 买哪个"
+]
+},
+"你 想 喝 什么 | What would you like to drink?": {
+"judged": {
+"什么 你 想 喝": false,
+"什么 想 喝 你": false,
+"你 什么 喝 想": false,
+"你 什么 想 喝": false,
+"你 喝 什么 想": false,
+"你 喝 想 什么": false,
+"你 想 什么 喝": false,
+"喝 你 想 什么": false,
+"喝 想 你 什么": false,
+"想 你 喝 什么": false,
+"想 喝 什么 你": false,
+"想 喝 你 什么": false
+},
+"listed": [
+"你 想 喝 什么"
+]
+},
+"你 明天 能 来 吗 | Can you come tomorrow?": {
+"judged": {
+"你 吗 明天 来 能": false,
+"你 吗 明天 能 来": false,
+"你 吗 能 明天 来": false,
+"你 吗 能 来 明天": false,
+"你 明天 吗 来 能": false,
+"你 明天 吗 能 来": false,
+"你 明天 来 吗 能": false,
+"你 明天 来 能 吗": false,
+"你 明天 能 吗 来": false,
+"你 来 明天 能 吗": false,
+"你 来 能 明天 吗": false,
+"你 能 吗 明天 来": false,
+"你 能 吗 来 明天": false,
+"你 能 明天 吗 来": false,
+"你 能 来 吗 明天": false,
+"你 能 来 明天 吗": false,
+"吗 你 明天 能 来": false,
+"吗 你 能 明天 来": false,
+"吗 你 能 来 明天": false,
+"吗 明天 你 能 来": false,
+"吗 明天 能 来 你": false,
+"吗 能 明天 来 你": false,
+"明天 你 吗 来 能": false,
+"明天 你 吗 能 来": false,
+"明天 你 来 吗 能": false,
+"明天 你 来 能 吗": false,
+"明天 你 能 吗 来": false,
+"明天 吗 你 能 来": false,
+"明天 吗 能 来 你": false,
+"明天 来 你 能 吗": false,
+"明天 来 能 你 吗": false,
+"明天 能 你 来 吗": false,
+"明天 能 来 你 吗": false,
+"明天 能 来 吗 你": false,
+"来 你 明天 能 吗": false,
+"来 你 能 明天 吗": false,
+"来 明天 你 能 吗": false,
+"来 明天 能 你 吗": false,
+"来 能 明天 你 吗": false,
+"能 你 明天 来 吗": false,
+"能 明天 你 来 吗": false,
+"能 明天 来 你 吗": false,
+"能 明天 来 吗 你": false
+},
+"listed": [
+"你 明天 能 来 吗",
+"明天 你 能 来 吗",
+"你 能 明天 来 吗"
+]
+},
+"你 昨天 买了 哪些东西 | What things did you buy yesterday?": {
+"judged": {
+"买了 你 昨天 哪些东西": false,
+"买了 昨天 你 哪些东西": false,
+"你 买了 哪些东西 昨天": false,
+"你 买了 昨天 哪些东西": false,
+"你 哪些东西 买了 昨天": false,
+"你 哪些东西 昨天 买了": false,
+"你 昨天 哪些东西 买了": false,
+"哪些东西 你 买了 昨天": false,
+"哪些东西 你 昨天 买了": false,
+"哪些东西 昨天 买了 你": false,
+"哪些东西 昨天 你 买了": false,
+"昨天 买了 你 哪些东西": false,
+"昨天 买了 哪些东西 你": false,
+"昨天 你 哪些东西 买了": false,
+"昨天 哪些东西 买了 你": false,
+"昨天 哪些东西 你 买了": false
+},
+"listed": [
+"你 昨天 买了 哪些东西",
+"昨天 你 买了 哪些东西"
+]
+},
+"你 是 哪国人 | Which country are you from?": {
+"judged": {
+"你 哪国人 是": false,
+"哪国人 你 是": false,
+"哪国人 是 你": false,
+"是 你 哪国人": false,
+"是 哪国人 你": false
+},
+"listed": [
+"你 是 哪国人"
+]
+},
+"你 晚饭 想 吃 什么 | What do you want for dinner?": {
+"judged": {
+"什么 你 想 吃 晚饭": false,
+"什么 你 想 晚饭 吃": false,
+"什么 你 晚饭 想 吃": false,
+"什么 想 吃 你 晚饭": false,
+"什么 想 晚饭 吃 你": false,
+"什么 晚饭 你 想 吃": false,
+"什么 晚饭 想 吃 你": false,
+"你 什么 吃 想 晚饭": false,
+"你 什么 想 吃 晚饭": false,
+"你 什么 想 晚饭 吃": false,
+"你 什么 晚饭 吃 想": false,
+"你 什么 晚饭 想 吃": false,
+"你 吃 什么 想 晚饭": false,
+"你 吃 什么 晚饭 想": false,
+"你 吃 想 什么 晚饭": false,
+"你 吃 想 晚饭 什么": false,
+"你 吃 晚饭 想 什么": false,
+"你 想 什么 吃 晚饭": false,
+"你 想 什么 晚饭 吃": false,
+"你 想 吃 什么 晚饭": true,
+"你 想 吃 晚饭 什么": false,
+"你 想 晚饭 什么 吃": false,
+"你 想 晚饭 吃 什么": true,
+"你 晚饭 什么 吃 想": false,
+"你 晚饭 什么 想 吃": false,
+"你 晚饭 吃 什么 想": false,
+"你 晚饭 吃 想 什么": false,
+"你 晚饭 想 什么 吃": false,
+"吃 你 想 什么 晚饭": false,
+"吃 你 想 晚饭 什么": false,
+"吃 你 晚饭 想 什么": false,
+"吃 想 你 什么 晚饭": false,
+"吃 想 晚饭 你 什么": false,
+"吃 晚饭 你 想 什么": false,
+"吃 晚饭 想 你 什么": false,
+"想 你 吃 什么 晚饭": false,
+"想 你 晚饭 吃 什么": false,
+"想 吃 什么 你 晚饭": false,
+"想 吃 什么 晚饭 你": false,
+"想 吃 你 什么 晚饭": false,
+"想 晚饭 你 吃 什么": false,
+"想 晚饭 吃 什么 你": false,
+"想 晚饭 吃 你 什么": false,
+"晚饭 什么 你 想 吃": false,
+"晚饭 什么 想 吃 你": false,
+"晚饭 你 什么 吃 想": false,
+"晚饭 你 什么 想 吃": false,
+"晚饭 你 吃 什么 想": false,
+"晚饭 你 吃 想 什么": false,
+"晚饭 你 想 什么 吃": false,
+"晚饭 吃 你 想 什么": false,
+"晚饭 吃 想 你 什么": false,
+"晚饭 想 你 吃 什么": false,
+"晚饭 想 吃 什么 你": false,
+"晚饭 想 吃 你 什么": false
+},
+"listed": [
+"晚饭 你 想 吃 什么",
+"你 晚饭 想 吃 什么"
+]
+},
+"你 有 几个孩子 | How many children do you have?": {
+"judged": {
+"你 几个孩子 有": false,
+"几个孩子 你 有": false,
+"几个孩子 有 你": false,
+"有 你 几个孩子": false,
+"有 几个孩子 你": false
+},
+"listed": [
+"你 有 几个孩子"
+]
+},
+"你 有 几本汉语书 | How many Chinese books do you have?": {
+"judged": {
+"你 几本汉语书 有": false,
+"几本汉语书 你 有": false,
+"几本汉语书 有 你": false,
+"有 你 几本汉语书": false,
+"有 几本汉语书 你": false
+},
+"listed": [
+"你 有 几本汉语书"
+]
+},
+"你 现在 在 哪儿 | Where are you now?": {
+"judged": {
+"你 哪儿 在 现在": false,
+"你 哪儿 现在 在": false,
+"你 在 哪儿 现在": false,
+"你 在 现在 哪儿": false,
+"你 现在 哪儿 在": false,
+"哪儿 你 在 现在": false,
+"哪儿 你 现在 在": false,
+"哪儿 现在 你 在": false,
+"哪儿 现在 在 你": false,
+"在 你 现在 哪儿": false,
+"在 现在 你 哪儿": false,
+"现在 你 哪儿 在": false,
+"现在 哪儿 你 在": false,
+"现在 哪儿 在 你": false,
+"现在 在 你 哪儿": false,
+"现在 在 哪儿 你": false
+},
+"listed": [
+"你 现在 在 哪儿",
+"现在 你 在 哪儿"
+]
+},
+"你 病了 不要 去上班 了 | You're sick, don't go to work.": {
+"judged": {
+"不要 了 你 去上班 病了": false,
+"不要 了 你 病了 去上班": false,
+"不要 了 去上班 你 病了": false,
+"不要 你 了 去上班 病了": false,
+"不要 你 去上班 了 病了": false,
+"不要 你 病了 去上班 了": false,
+"不要 去上班 了 病了 你": false,
+"不要 去上班 你 了 病了": false,
+"不要 去上班 你 病了 了": false,
+"不要 去上班 病了 了 你": false,
+"不要 去上班 病了 你 了": false,
+"不要 病了 了 你 去上班": false,
+"不要 病了 你 去上班 了": false,
+"不要 病了 去上班 了 你": false,
+"了 不要 去上班 你 病了": false,
+"了 你 不要 去上班 病了": false,
+"了 你 病了 不要 去上班": false,
+"了 去上班 不要 你 病了": false,
+"了 病了 不要 去上班 你": false,
+"了 病了 你 不要 去上班": false,
+"你 不要 去上班 了 病了": false,
+"你 不要 去上班 病了 了": false,
+"你 不要 病了 去上班 了": false,
+"你 了 不要 去上班 病了": false,
+"你 了 病了 不要 去上班": false,
+"你 去上班 不要 病了 了": false,
+"你 去上班 了 不要 病了": false,
+"你 去上班 病了 不要 了": false,
+"你 病了 不要 了 去上班": false,
+"你 病了 了 不要 去上班": false,
+"你 病了 了 去上班 不要": false,
+"你 病了 去上班 不要 了": false,
+"你 病了 去上班 了 不要": false,
+"去上班 不要 了 你 病了": false,
+"去上班 了 不要 你 病了": false,
+"去上班 了 你 不要 病了": false,
+"去上班 了 你 病了 不要": false,
+"去上班 你 不要 病了 了": false,
+"去上班 你 病了 不要 了": false,
+"去上班 病了 不要 你 了": false,
+"去上班 病了 你 不要 了": false,
+"病了 不要 你 去上班 了": false,
+"病了 不要 去上班 了 你": false,
+"病了 不要 去上班 你 了": false,
+"病了 了 不要 去上班 你": false,
+"病了 了 你 不要 去上班": false,
+"病了 你 不要 了 去上班": false,
+"病了 你 不要 去上班 了": true,
+"病了 你 了 不要 去上班": false,
+"病了 你 了 去上班 不要": false,
+"病了 你 去上班 不要 了": false,
+"病了 你 去上班 了 不要": false,
+"病了 去上班 不要 你 了": false,
+"病了 去上班 了 你 不要": false,
+"病了 去上班 你 不要 了": false
+},
+"listed": [
+"你 病了 不要 去上班 了",
+"不要 去上班 了 你 病了"
+]
+},
+"你 看见 我的手机 了吗 | Have you seen my phone?": {
+"judged": {
+"了吗 你 看见 我的手机": false,
+"了吗 我的手机 你 看见": false,
+"了吗 看见 我的手机 你": false,
+"你 了吗 我的手机 看见": false,
+"你 了吗 看见 我的手机": false,
+"你 我的手机 了吗 看见": false,
+"你 我的手机 看见 了吗": false,
+"你 看见 了吗 我的手机": false,
+"我的手机 了吗 你 看见": false,
+"我的手机 了吗 看见 你": false,
+"我的手机 你 了吗 看见": false,
+"我的手机 看见 了吗 你": false,
+"我的手机 看见 你 了吗": false,
+"看见 你 我的手机 了吗": false,
+"看见 我的手机 了吗 你": false,
+"看见 我的手机 你 了吗": false
+},
+"listed": [
+"你 看见 我的手机 了吗",
+"我的手机 你 看见 了吗"
+]
+},
+"你 要 喝 牛奶 吗 | Would you like some milk?": {
+"judged": {
+"你 吗 喝 牛奶 要": false,
+"你 吗 要 喝 牛奶": false,
+"你 喝 牛奶 吗 要": false,
+"你 喝 牛奶 要 吗": false,
+"你 喝 要 牛奶 吗": false,
+"你 牛奶 喝 要 吗": false,
+"你 牛奶 要 喝 吗": false,
+"你 要 吗 喝 牛奶": false,
+"你 要 吗 牛奶 喝": false,
+"你 要 喝 吗 牛奶": false,
+"你 要 牛奶 吗 喝": false,
+"你 要 牛奶 喝 吗": false,
+"吗 你 要 喝 牛奶": false,
+"吗 要 喝 牛奶 你": false,
+"喝 你 要 牛奶 吗": false,
+"喝 要 你 牛奶 吗": false,
+"牛奶 你 要 喝 吗": false,
+"牛奶 要 喝 你 吗": false,
+"要 你 喝 牛奶 吗": false,
+"要 喝 你 牛奶 吗": false,
+"要 喝 牛奶 你 吗": false,
+"要 喝 牛奶 吗 你": false
+},
+"listed": [
+"你 要 喝 牛奶 吗"
+]
+},
+"你 觉得 这件衣服 怎么样 | What do you think of this piece of clothing?": {
+"judged": {
+"你 怎么样 觉得 这件衣服": false,
+"你 怎么样 这件衣服 觉得": false,
+"你 觉得 怎么样 这件衣服": true,
+"你 这件衣服 怎么样 觉得": false,
+"你 这件衣服 觉得 怎么样": false,
+"怎么样 你 觉得 这件衣服": false,
+"怎么样 觉得 你 这件衣服": false,
+"怎么样 觉得 这件衣服 你": false,
+"怎么样 这件衣服 你 觉得": false,
+"觉得 你 怎么样 这件衣服": false,
+"觉得 你 这件衣服 怎么样": false,
+"觉得 怎么样 你 这件衣服": false,
+"觉得 怎么样 这件衣服 你": false,
+"觉得 这件衣服 你 怎么样": false,
+"觉得 这件衣服 怎么样 你": false,
+"这件衣服 你 怎么样 觉得": false,
+"这件衣服 怎么样 你 觉得": false,
+"这件衣服 怎么样 觉得 你": false,
+"这件衣服 觉得 你 怎么样": false,
+"这件衣服 觉得 怎么样 你": false
+},
+"listed": [
+"你 觉得 这件衣服 怎么样",
+"这件衣服 你 觉得 怎么样"
+]
+},
+"你们 几点 下课 | What time do you get out of class?": {
+"judged": {
+"下课 你们 几点": false,
+"下课 几点 你们": false,
+"你们 下课 几点": false,
+"几点 下课 你们": false,
+"几点 你们 下课": false
+},
+"listed": [
+"你们 几点 下课"
+]
+},
+"你们学校 有 多少学生 | How many students does your school have?": {
+"judged": {
+"你们学校 多少学生 有": false,
+"多少学生 你们学校 有": false,
+"多少学生 有 你们学校": false,
+"有 你们学校 多少学生": false,
+"有 多少学生 你们学校": false
+},
+"listed": [
+"你们学校 有 多少学生"
+]
+},
+"你女儿 几岁 了 | How old is your daughter?": {
+"judged": {
+"了 你女儿 几岁": false,
+"了 几岁 你女儿": false,
+"你女儿 了 几岁": false,
+"几岁 了 你女儿": true,
+"几岁 你女儿 了": false
+},
+"listed": [
+"你女儿 几岁 了"
+]
+},
+"你好 我 叫 大卫 | Hello, my name is David.": {
+"judged": {
+"你好 叫 大卫 我": false,
+"你好 叫 我 大卫": false,
+"你好 大卫 叫 我": false,
+"你好 大卫 我 叫": false,
+"你好 我 大卫 叫": false,
+"叫 你好 我 大卫": false,
+"叫 大卫 你好 我": false,
+"叫 大卫 我 你好": false,
+"叫 我 你好 大卫": false,
+"叫 我 大卫 你好": false,
+"大卫 你好 我 叫": false,
+"大卫 叫 我 你好": false,
+"大卫 我 叫 你好": false,
+"我 你好 叫 大卫": false,
+"我 你好 大卫 叫": false,
+"我 叫 你好 大卫": false,
+"我 大卫 你好 叫": false,
+"我 大卫 叫 你好": false
+},
+"listed": [
+"你好 我 叫 大卫",
+"我 叫 大卫 你好"
+]
+},
+"你家 在 哪里 | Where is your home?": {
+"judged": {
+"你家 哪里 在": false,
+"哪里 你家 在": false,
+"哪里 在 你家": false,
+"在 你家 哪里": false,
+"在 哪里 你家": false
+},
+"listed": [
+"你家 在 哪里"
+]
+},
+"你家 有 几口人 | How many people are there in your family?": {
+"judged": {
+"你家 几口人 有": false,
+"几口人 你家 有": false,
+"几口人 有 你家": false,
+"有 你家 几口人": false,
+"有 几口人 你家": false
+},
+"listed": [
+"你家 有 几口人"
+]
+},
+"你家的 狗 真大 | Your dog is really big!": {
+"judged": {
+"你家的 真大 狗": false,
+"狗 你家的 真大": false,
+"狗 真大 你家的": false,
+"真大 你家的 狗": true,
+"真大 狗 你家的": false
+},
+"listed": [
+"你家的 狗 真大"
+]
+},
+"你的 中文 很好 | Your Chinese is very good!": {
+"judged": {
+"中文 你的 很好": false,
+"中文 很好 你的": false,
+"你的 很好 中文": false,
+"很好 中文 你的": false,
+"很好 你的 中文": false
+},
+"listed": [
+"你的 中文 很好"
+]
+},
+"你的 名字 真好听 | Your name sounds lovely!": {
+"judged": {
+"你的 真好听 名字": false,
+"名字 你的 真好听": false,
+"名字 真好听 你的": false,
+"真好听 你的 名字": true,
+"真好听 名字 你的": false
+},
+"listed": [
+"你的 名字 真好听"
+]
+},
+"你的 房间 真漂亮 | Your room is really nice!": {
+"judged": {
+"你的 真漂亮 房间": false,
+"房间 你的 真漂亮": false,
+"房间 真漂亮 你的": false,
+"真漂亮 你的 房间": false,
+"真漂亮 房间 你的": false
+},
+"listed": [
+"你的 房间 真漂亮"
+]
+},
+"你的 手机 真好看 | Your phone looks really nice!": {
+"judged": {
+"你的 真好看 手机": false,
+"手机 你的 真好看": false,
+"手机 真好看 你的": false,
+"真好看 你的 手机": false,
+"真好看 手机 你的": false
+},
+"listed": [
+"你的 手机 真好看"
+]
+},
+"你的东西 都 在 这里 吗 | Are all your things here?": {
+"judged": {
+"你的东西 吗 在 这里 都": false,
+"你的东西 吗 都 在 这里": false,
+"你的东西 在 这里 吗 都": false,
+"你的东西 在 这里 都 吗": false,
+"你的东西 在 都 这里 吗": false,
+"你的东西 这里 在 都 吗": false,
+"你的东西 这里 都 在 吗": false,
+"你的东西 都 吗 在 这里": false,
+"你的东西 都 吗 这里 在": false,
+"你的东西 都 在 吗 这里": false,
+"你的东西 都 这里 吗 在": false,
+"你的东西 都 这里 在 吗": false,
+"吗 你的东西 都 在 这里": false,
+"吗 在 这里 都 你的东西": false,
+"吗 都 在 这里 你的东西": false,
+"在 你的东西 都 这里 吗": false,
+"在 这里 吗 你的东西 都": false,
+"在 这里 吗 都 你的东西": false,
+"在 这里 都 吗 你的东西": false,
+"在 都 你的东西 这里 吗": false,
+"在 都 这里 吗 你的东西": false,
+"这里 你的东西 都 在 吗": false,
+"这里 在 都 吗 你的东西": false,
+"这里 都 在 你的东西 吗": false,
+"这里 都 在 吗 你的东西": false,
+"都 你的东西 在 这里 吗": false,
+"都 你的东西 这里 吗 在": false,
+"都 吗 在 这里 你的东西": false,
+"都 吗 这里 在 你的东西": false,
+"都 在 你的东西 吗 这里": false,
+"都 在 你的东西 这里 吗": false,
+"都 在 吗 你的东西 这里": false,
+"都 在 吗 这里 你的东西": false,
+"都 在 这里 你的东西 吗": false,
+"都 在 这里 吗 你的东西": true,
+"都 这里 吗 你的东西 在": false,
+"都 这里 吗 在 你的东西": false,
+"都 这里 在 吗 你的东西": false
+},
+"listed": [
+"你的东西 都 在 这里 吗"
+]
+},
+"你的书 在 椅子上 | Your book is on the chair.": {
+"judged": {
+"你的书 椅子上 在": false,
+"在 你的书 椅子上": false,
+"在 椅子上 你的书": false,
+"椅子上 你的书 在": false,
+"椅子上 在 你的书": false
+},
+"listed": [
+"你的书 在 椅子上"
+]
+},
+"你的车 在 哪儿 | Where is your car?": {
+"judged": {
+"你的车 哪儿 在": false,
+"哪儿 你的车 在": false,
+"哪儿 在 你的车": false,
+"在 你的车 哪儿": false,
+"在 哪儿 你的车": false
+},
+"listed": [
+"你的车 在 哪儿"
+]
+},
+"先生 您 要 喝 什么 | Sir, what would you like to drink?": {
+"judged": {
+"什么 先生 您 要 喝": false,
+"什么 您 要 喝 先生": false,
+"什么 要 喝 您 先生": false,
+"先生 什么 您 要 喝": false,
+"先生 什么 要 喝 您": false,
+"先生 喝 您 要 什么": false,
+"先生 喝 要 您 什么": false,
+"先生 您 什么 喝 要": false,
+"先生 您 什么 要 喝": false,
+"先生 您 喝 什么 要": false,
+"先生 您 喝 要 什么": false,
+"先生 您 要 什么 喝": false,
+"先生 要 喝 什么 您": false,
+"先生 要 喝 您 什么": false,
+"先生 要 您 喝 什么": false,
+"喝 先生 您 要 什么": false,
+"喝 您 要 什么 先生": false,
+"喝 您 要 先生 什么": false,
+"喝 要 您 什么 先生": false,
+"您 什么 喝 要 先生": false,
+"您 什么 要 喝 先生": false,
+"您 先生 喝 什么 要": false,
+"您 先生 要 喝 什么": false,
+"您 喝 什么 先生 要": false,
+"您 喝 什么 要 先生": false,
+"您 喝 要 什么 先生": false,
+"您 要 什么 先生 喝": false,
+"您 要 什么 喝 先生": false,
+"您 要 先生 什么 喝": false,
+"您 要 先生 喝 什么": false,
+"您 要 喝 什么 先生": true,
+"您 要 喝 先生 什么": false,
+"要 先生 您 喝 什么": false,
+"要 喝 什么 先生 您": false,
+"要 喝 什么 您 先生": false,
+"要 喝 您 什么 先生": false,
+"要 您 先生 喝 什么": false,
+"要 您 喝 什么 先生": false
+},
+"listed": [
+"先生 您 要 喝 什么"
+]
+},
+"医生 说 我 要 多休息 | The doctor says I need to rest more.": {
+"judged": {
+"医生 多休息 我 要 说": false,
+"医生 多休息 要 我 说": false,
+"医生 多休息 说 我 要": false,
+"医生 多休息 说 要 我": false,
+"医生 我 要 多休息 说": false,
+"医生 我 要 说 多休息": false,
+"医生 我 说 要 多休息": false,
+"医生 要 我 多休息 说": false,
+"医生 要 我 说 多休息": false,
+"医生 要 说 我 多休息": false,
+"医生 说 多休息 我 要": false,
+"医生 说 多休息 要 我": false,
+"医生 说 我 多休息 要": false,
+"医生 说 要 多休息 我": false,
+"医生 说 要 我 多休息": true,
+"多休息 医生 说 我 要": false,
+"多休息 医生 说 要 我": false,
+"多休息 说 我 要 医生": false,
+"多休息 说 要 我 医生": false,
+"我 医生 说 要 多休息": false,
+"我 说 医生 要 多休息": false,
+"我 说 要 医生 多休息": false,
+"要 医生 说 我 多休息": false,
+"要 说 医生 我 多休息": false,
+"要 说 我 医生 多休息": false,
+"说 医生 我 要 多休息": false,
+"说 医生 要 我 多休息": false,
+"说 我 医生 要 多休息": false,
+"说 我 要 医生 多休息": false,
+"说 我 要 多休息 医生": false,
+"说 要 医生 我 多休息": false,
+"说 要 我 医生 多休息": false,
+"说 要 我 多休息 医生": false
+},
+"listed": [
+"医生 说 我 要 多休息"
+]
+},
+"医生 说 要 多吃 水果 | The doctor says you should eat more fruit.": {
+"judged": {
+"医生 多吃 水果 要 说": false,
+"医生 多吃 要 说 水果": false,
+"医生 多吃 说 水果 要": false,
+"医生 多吃 说 要 水果": false,
+"医生 水果 要 多吃 说": false,
+"医生 水果 要 说 多吃": false,
+"医生 水果 说 要 多吃": false,
+"医生 要 多吃 水果 说": false,
+"医生 要 多吃 说 水果": false,
+"医生 要 水果 说 多吃": false,
+"医生 要 说 多吃 水果": false,
+"医生 要 说 水果 多吃": false,
+"医生 说 多吃 水果 要": false,
+"医生 说 多吃 要 水果": false,
+"医生 说 水果 多吃 要": false,
+"医生 说 要 水果 多吃": false,
+"多吃 医生 说 水果 要": false,
+"多吃 医生 说 要 水果": false,
+"多吃 说 水果 要 医生": false,
+"多吃 说 要 医生 水果": false,
+"水果 医生 说 要 多吃": false,
+"水果 说 医生 要 多吃": false,
+"水果 说 要 多吃 医生": false,
+"要 医生 说 多吃 水果": false,
+"要 医生 说 水果 多吃": false,
+"要 说 医生 多吃 水果": false,
+"要 说 水果 医生 多吃": false,
+"说 医生 水果 要 多吃": false,
+"说 医生 要 多吃 水果": false,
+"说 水果 医生 要 多吃": false,
+"说 水果 要 医生 多吃": false,
+"说 水果 要 多吃 医生": false,
+"说 要 医生 多吃 水果": false,
+"说 要 多吃 医生 水果": false,
+"说 要 多吃 水果 医生": false
+},
+"listed": [
+"医生 说 要 多吃 水果",
+"医生 说 水果 要 多吃"
+]
+},
+"去年 我 在中国 工作 | Last year I worked in China.": {
+"judged": {
+"去年 在中国 工作 我": false,
+"去年 在中国 我 工作": false,
+"去年 工作 在中国 我": false,
+"去年 工作 我 在中国": false,
+"去年 我 工作 在中国": false,
+"在中国 去年 我 工作": false,
+"在中国 我 去年 工作": false,
+"工作 去年 在中国 我": false,
+"工作 去年 我 在中国": false,
+"工作 我 去年 在中国": false,
+"工作 我 在中国 去年": false,
+"我 去年 工作 在中国": false,
+"我 在中国 去年 工作": false,
+"我 在中国 工作 去年": false,
+"我 工作 去年 在中国": false,
+"我 工作 在中国 去年": false
+},
+"listed": [
+"我 去年 在中国 工作",
+"去年 我 在中国 工作"
+]
+},
+"哥哥 在房间里 看书 | My older brother is reading in his room.": {
+"judged": {
+"哥哥 看书 在房间里": false,
+"在房间里 哥哥 看书": false,
+"在房间里 看书 哥哥": false,
+"看书 哥哥 在房间里": false,
+"看书 在房间里 哥哥": false
+},
+"listed": [
+"哥哥 在房间里 看书"
+]
+},
+"喂 你好 我 是 小王 | Hello? Hi, this is Xiao Wang.": {
+"judged": {
+"你好 喂 我 是 小王": false,
+"你好 我 喂 是 小王": false,
+"你好 我 是 喂 小王": false,
+"你好 我 是 小王 喂": false,
+"喂 你好 小王 我 是": false,
+"喂 你好 小王 是 我": false,
+"喂 你好 我 小王 是": false,
+"喂 你好 是 小王 我": false,
+"喂 你好 是 我 小王": false,
+"喂 小王 你好 我 是": false,
+"喂 小王 我 是 你好": false,
+"喂 小王 是 我 你好": false,
+"喂 我 你好 小王 是": false,
+"喂 我 你好 是 小王": false,
+"喂 我 小王 你好 是": false,
+"喂 我 小王 是 你好": false,
+"喂 我 是 你好 小王": false,
+"喂 是 你好 我 小王": false,
+"喂 是 小王 你好 我": false,
+"喂 是 小王 我 你好": false,
+"喂 是 我 你好 小王": false,
+"喂 是 我 小王 你好": false,
+"小王 你好 我 是 喂": false,
+"小王 喂 你好 我 是": false,
+"小王 喂 我 是 你好": false,
+"小王 我 是 喂 你好": false,
+"我 你好 喂 是 小王": false,
+"我 喂 你好 是 小王": false,
+"我 喂 是 小王 你好": false,
+"我 是 喂 小王 你好": false,
+"我 是 小王 你好 喂": false,
+"我 是 小王 喂 你好": false,
+"是 你好 我 喂 小王": false,
+"是 喂 你好 我 小王": false,
+"是 喂 我 小王 你好": false,
+"是 我 喂 小王 你好": false
+},
+"listed": [
+"喂 你好 我 是 小王",
+"喂 我 是 小王 你好"
+]
+},
+"外边 有 人 找你 | There's someone outside looking for you.": {
+"judged": {
+"人 外边 有 找你": false,
+"人 有 外边 找你": false,
+"外边 人 找你 有": false,
+"外边 人 有 找你": false,
+"外边 找你 人 有": false,
+"外边 找你 有 人": false,
+"外边 有 找你 人": false,
+"找你 外边 有 人": false,
+"找你 有 人 外边": false,
+"有 人 外边 找你": false,
+"有 人 找你 外边": false,
+"有 外边 人 找你": false
+},
+"listed": [
+"外边 有 人 找你"
+]
+},
+"外边 都 是 雪 | There's snow everywhere outside.": {
+"judged": {
+"外边 是 都 雪": false,
+"外边 是 雪 都": false,
+"外边 都 雪 是": false,
+"外边 雪 是 都": false,
+"外边 雪 都 是": false,
+"是 外边 都 雪": false,
+"是 都 外边 雪": false,
+"都 外边 是 雪": false,
+"都 是 外边 雪": false,
+"都 是 雪 外边": false,
+"雪 外边 都 是": false,
+"雪 都 是 外边": false
+},
+"listed": [
+"外边 都 是 雪"
+]
+},
+"大卫 住在 学校外边 | David lives outside the school.": {
+"judged": {
+"住在 大卫 学校外边": false,
+"住在 学校外边 大卫": false,
+"大卫 学校外边 住在": false,
+"学校外边 住在 大卫": false,
+"学校外边 大卫 住在": false
+},
+"listed": [
+"大卫 住在 学校外边"
+]
+},
+"大家 都 坐在 椅子上 | Everyone is sitting on chairs.": {
+"judged": {
+"坐在 大家 都 椅子上": false,
+"坐在 都 大家 椅子上": false,
+"大家 坐在 椅子上 都": false,
+"大家 坐在 都 椅子上": false,
+"大家 椅子上 坐在 都": false,
+"大家 椅子上 都 坐在": false,
+"大家 都 椅子上 坐在": false,
+"椅子上 大家 都 坐在": false,
+"椅子上 都 坐在 大家": false,
+"都 坐在 大家 椅子上": false,
+"都 坐在 椅子上 大家": false,
+"都 大家 坐在 椅子上": false
+},
+"listed": [
+"大家 都 坐在 椅子上"
+]
+},
+"大家好 我 叫 小明 | Hello everyone, my name is Xiao Ming.": {
+"judged": {
+"叫 大家好 我 小明": false,
+"叫 小明 大家好 我": false,
+"叫 小明 我 大家好": false,
+"叫 我 大家好 小明": false,
+"叫 我 小明 大家好": false,
+"大家好 叫 小明 我": false,
+"大家好 叫 我 小明": false,
+"大家好 小明 叫 我": false,
+"大家好 小明 我 叫": false,
+"大家好 我 小明 叫": false,
+"小明 叫 我 大家好": false,
+"小明 大家好 我 叫": false,
+"小明 我 叫 大家好": false,
+"我 叫 大家好 小明": false,
+"我 叫 小明 大家好": false,
+"我 大家好 叫 小明": false,
+"我 大家好 小明 叫": false,
+"我 小明 叫 大家好": false,
+"我 小明 大家好 叫": false
+},
+"listed": [
+"大家好 我 叫 小明"
+]
+},
+"太晚了 我 要 睡了 | It's too late, I'm going to sleep.": {
+"judged": {
+"太晚了 我 睡了 要": false,
+"太晚了 睡了 我 要": false,
+"太晚了 睡了 要 我": false,
+"太晚了 要 我 睡了": false,
+"太晚了 要 睡了 我": false,
+"我 太晚了 睡了 要": false,
+"我 太晚了 要 睡了": false,
+"我 睡了 太晚了 要": false,
+"我 睡了 要 太晚了": false,
+"我 要 太晚了 睡了": false,
+"睡了 太晚了 我 要": false,
+"睡了 我 要 太晚了": false,
+"睡了 要 我 太晚了": false,
+"要 太晚了 我 睡了": false,
+"要 我 太晚了 睡了": false,
+"要 我 睡了 太晚了": false,
+"要 睡了 太晚了 我": false,
+"要 睡了 我 太晚了": false
+},
+"listed": [
+"太晚了 我 要 睡了",
+"我 要 睡了 太晚了"
+]
+},
+"她 很喜欢 唱歌 | She really likes singing.": {
+"judged": {
+"唱歌 她 很喜欢": true,
+"唱歌 很喜欢 她": false,
+"她 唱歌 很喜欢": false,
+"很喜欢 唱歌 她": false,
+"很喜欢 她 唱歌": false
+},
+"listed": [
+"她 很喜欢 唱歌"
+]
+},
+"她 是 我的 汉语老师 | She is my Chinese teacher.": {
+"judged": {
+"她 我的 是 汉语老师": false,
+"她 我的 汉语老师 是": false,
+"她 是 汉语老师 我的": false,
+"她 汉语老师 我的 是": false,
+"她 汉语老师 是 我的": false,
+"我的 她 是 汉语老师": false,
+"我的 是 她 汉语老师": false,
+"是 她 我的 汉语老师": false,
+"是 我的 她 汉语老师": false,
+"是 我的 汉语老师 她": false,
+"汉语老师 她 是 我的": false,
+"汉语老师 是 我的 她": false
+},
+"listed": [
+"她 是 我的 汉语老师"
+]
+},
+"她们 在商店 买 衣服 | They are buying clothes in the shop.": {
+"judged": {
+"买 在商店 她们 衣服": false,
+"买 她们 在商店 衣服": false,
+"在商店 买 她们 衣服": false,
+"在商店 买 衣服 她们": false,
+"在商店 她们 买 衣服": false,
+"她们 买 在商店 衣服": false,
+"她们 买 衣服 在商店": false,
+"她们 在商店 衣服 买": false,
+"她们 衣服 买 在商店": false,
+"她们 衣服 在商店 买": false,
+"衣服 在商店 买 她们": false,
+"衣服 她们 在商店 买": false
+},
+"listed": [
+"她们 在商店 买 衣服"
+]
+},
+"她唱的 歌 很好听 | The songs she sings sound lovely.": {
+"judged": {
+"她唱的 很好听 歌": false,
+"很好听 她唱的 歌": false,
+"很好听 歌 她唱的": false,
+"歌 她唱的 很好听": false,
+"歌 很好听 她唱的": false
+},
+"listed": [
+"她唱的 歌 很好听"
+]
+},
+"妈妈 做了 很多 米饭 | Mom made a lot of rice.": {
+"judged": {
+"做了 妈妈 很多 米饭": false,
+"做了 妈妈 米饭 很多": false,
+"做了 很多 妈妈 米饭": false,
+"做了 很多 米饭 妈妈": false,
+"做了 米饭 妈妈 很多": false,
+"妈妈 做了 米饭 很多": false,
+"妈妈 很多 做了 米饭": false,
+"妈妈 很多 米饭 做了": false,
+"妈妈 米饭 很多 做了": false,
+"很多 做了 妈妈 米饭": false,
+"很多 妈妈 做了 米饭": false,
+"很多 妈妈 米饭 做了": false,
+"很多 米饭 做了 妈妈": false,
+"很多 米饭 妈妈 做了": false,
+"米饭 做了 妈妈 很多": false,
+"米饭 做了 很多 妈妈": false,
+"米饭 妈妈 很多 做了": false,
+"米饭 很多 做了 妈妈": false,
+"米饭 很多 妈妈 做了": false
+},
+"listed": [
+"妈妈 做了 很多 米饭",
+"米饭 妈妈 做了 很多",
+"妈妈 米饭 做了 很多"
+]
+},
+"妈妈 去超市 买菜 了 | Mom went to the supermarket to buy groceries.": {
+"judged": {
+"买菜 去超市 妈妈 了": false,
+"买菜 妈妈 去超市 了": false,
+"了 去超市 买菜 妈妈": false,
+"了 妈妈 去超市 买菜": false,
+"去超市 买菜 了 妈妈": false,
+"去超市 买菜 妈妈 了": false,
+"去超市 妈妈 买菜 了": false,
+"妈妈 买菜 了 去超市": false,
+"妈妈 买菜 去超市 了": false,
+"妈妈 了 买菜 去超市": false,
+"妈妈 了 去超市 买菜": false,
+"妈妈 去超市 了 买菜": false
+},
+"listed": [
+"妈妈 去超市 买菜 了"
+]
+},
+"妈妈做的 饭 很好吃 | The food Mom makes is delicious.": {
+"judged": {
+"妈妈做的 很好吃 饭": false,
+"很好吃 妈妈做的 饭": false,
+"很好吃 饭 妈妈做的": false,
+"饭 妈妈做的 很好吃": false,
+"饭 很好吃 妈妈做的": false
+},
+"listed": [
+"妈妈做的 饭 很好吃"
+]
+},
+"学校外 有 很多饭店 | There are lots of restaurants outside the school.": {
+"judged": {
+"学校外 很多饭店 有": false,
+"很多饭店 学校外 有": false,
+"很多饭店 有 学校外": false,
+"有 学校外 很多饭店": false,
+"有 很多饭店 学校外": false
+},
+"listed": [
+"学校外 有 很多饭店"
+]
+},
+"孩子们 在外边 玩 | The children are playing outside.": {
+"judged": {
+"在外边 孩子们 玩": false,
+"在外边 玩 孩子们": false,
+"孩子们 玩 在外边": false,
+"玩 在外边 孩子们": false,
+"玩 孩子们 在外边": false
+},
+"listed": [
+"孩子们 在外边 玩"
+]
+},
+"安娜 有 男朋友 吗 | Does Anna have a boyfriend?": {
+"judged": {
+"吗 安娜 有 男朋友": false,
+"吗 有 男朋友 安娜": false,
+"安娜 吗 有 男朋友": false,
+"安娜 吗 男朋友 有": false,
+"安娜 有 吗 男朋友": false,
+"安娜 男朋友 吗 有": false,
+"安娜 男朋友 有 吗": false,
+"有 安娜 男朋友 吗": false,
+"有 男朋友 吗 安娜": false,
+"有 男朋友 安娜 吗": false,
+"男朋友 安娜 有 吗": false,
+"男朋友 有 安娜 吗": false
+},
+"listed": [
+"安娜 有 男朋友 吗"
+]
+},
+"家里 没有 牛奶 了 | There's no milk left at home.": {
+"judged": {
+"了 家里 没有 牛奶": false,
+"了 家里 牛奶 没有": false,
+"了 没有 牛奶 家里": false,
+"了 牛奶 没有 家里": false,
+"家里 了 没有 牛奶": false,
+"家里 了 牛奶 没有": false,
+"家里 没有 了 牛奶": false,
+"家里 牛奶 了 没有": false,
+"没有 家里 牛奶 了": false,
+"没有 牛奶 了 家里": false,
+"没有 牛奶 家里 了": false,
+"牛奶 家里 没有 了": true,
+"牛奶 没有 了 家里": false,
+"牛奶 没有 家里 了": false
+},
+"listed": [
+"家里 没有 牛奶 了",
+"家里 牛奶 没有 了"
+]
+},
+"家里 没有牛奶 了 | There's no milk left at home.": {
+"judged": {
+"了 家里 没有牛奶": false,
+"了 没有牛奶 家里": false,
+"家里 了 没有牛奶": false,
+"没有牛奶 了 家里": false,
+"没有牛奶 家里 了": false
+},
+"listed": [
+"家里 没有牛奶 了"
+]
+},
+"对不起 我 不知道 你在这儿 | Sorry, I didn't know you were here.": {
+"judged": {
+"不知道 你在这儿 对不起 我": false,
+"不知道 你在这儿 我 对不起": false,
+"不知道 对不起 我 你在这儿": false,
+"不知道 我 你在这儿 对不起": false,
+"不知道 我 对不起 你在这儿": false,
+"你在这儿 不知道 我 对不起": false,
+"你在这儿 对不起 我 不知道": false,
+"你在这儿 我 不知道 对不起": false,
+"对不起 不知道 你在这儿 我": false,
+"对不起 不知道 我 你在这儿": false,
+"对不起 你在这儿 不知道 我": false,
+"对不起 你在这儿 我 不知道": false,
+"对不起 我 你在这儿 不知道": false,
+"我 不知道 对不起 你在这儿": false,
+"我 你在这儿 不知道 对不起": false,
+"我 你在这儿 对不起 不知道": false,
+"我 对不起 不知道 你在这儿": false,
+"我 对不起 你在这儿 不知道": false
+},
+"listed": [
+"对不起 我 不知道 你在这儿",
+"我 不知道 你在这儿 对不起"
+]
+},
+"对不起 我 来晚了 | Sorry, I'm late.": {
+"judged": {
+"对不起 来晚了 我": false,
+"我 对不起 来晚了": false,
+"来晚了 对不起 我": false,
+"来晚了 我 对不起": false
+},
+"listed": [
+"对不起 我 来晚了",
+"我 来晚了 对不起"
+]
+},
+"小张 生病了 今天 在 医院 | Xiao Zhang is ill and is in hospital today.": {
+"judged": {
+"今天 医院 小张 生病了 在": false,
+"今天 医院 生病了 在 小张": false,
+"今天 在 医院 小张 生病了": false,
+"今天 在 小张 生病了 医院": false,
+"今天 在 生病了 小张 医院": false,
+"今天 小张 医院 在 生病了": false,
+"今天 小张 医院 生病了 在": false,
+"今天 小张 在 医院 生病了": false,
+"今天 小张 在 生病了 医院": false,
+"今天 小张 生病了 医院 在": false,
+"今天 生病了 在 医院 小张": false,
+"今天 生病了 在 小张 医院": false,
+"今天 生病了 小张 在 医院": false,
+"医院 今天 小张 生病了 在": false,
+"医院 今天 生病了 在 小张": false,
+"医院 小张 今天 生病了 在": false,
+"医院 小张 生病了 今天 在": false,
+"医院 小张 生病了 在 今天": false,
+"医院 生病了 今天 在 小张": false,
+"在 今天 小张 生病了 医院": false,
+"在 今天 生病了 小张 医院": false,
+"在 小张 今天 生病了 医院": false,
+"在 小张 生病了 今天 医院": false,
+"在 生病了 今天 小张 医院": false,
+"小张 今天 医院 在 生病了": false,
+"小张 今天 医院 生病了 在": false,
+"小张 今天 在 医院 生病了": false,
+"小张 今天 在 生病了 医院": false,
+"小张 今天 生病了 医院 在": false,
+"小张 医院 今天 在 生病了": false,
+"小张 医院 今天 生病了 在": false,
+"小张 医院 生病了 今天 在": false,
+"小张 医院 生病了 在 今天": false,
+"小张 在 今天 生病了 医院": false,
+"小张 在 生病了 今天 医院": false,
+"小张 生病了 今天 医院 在": false,
+"小张 生病了 医院 今天 在": false,
+"小张 生病了 医院 在 今天": false,
+"小张 生病了 在 今天 医院": false,
+"小张 生病了 在 医院 今天": false,
+"生病了 今天 在 医院 小张": false,
+"生病了 今天 在 小张 医院": false,
+"生病了 今天 小张 在 医院": false,
+"生病了 小张 今天 在 医院": false
+},
+"listed": [
+"小张 今天 生病了 在 医院",
+"今天 小张 生病了 在 医院",
+"小张 生病了 今天 在 医院"
+]
+},
+"小张 生病了 今天在医院 | Xiao Zhang is ill and is in hospital today.": {
+"judged": {
+"今天在医院 小张 生病了": false,
+"今天在医院 生病了 小张": false,
+"生病了 今天在医院 小张": false,
+"生病了 小张 今天在医院": false
+},
+"listed": [
+"小张 生病了 今天在医院",
+"小张 今天在医院 生病了"
+]
+},
+"小明 生病了 今天 没有 来上课 | Xiao Ming is ill and didn't come to class today.": {
+"judged": {
+"今天 小明 来上课 没有 生病了": false,
+"今天 小明 来上课 生病了 没有": false,
+"今天 小明 没有 生病了 来上课": false,
+"今天 小明 生病了 来上课 没有": false,
+"今天 来上课 小明 没有 生病了": false,
+"今天 来上课 小明 生病了 没有": false,
+"今天 来上课 没有 小明 生病了": false,
+"今天 来上课 生病了 没有 小明": false,
+"今天 没有 小明 来上课 生病了": false,
+"今天 没有 小明 生病了 来上课": false,
+"今天 没有 来上课 小明 生病了": false,
+"今天 没有 来上课 生病了 小明": false,
+"今天 没有 生病了 小明 来上课": false,
+"今天 生病了 小明 没有 来上课": false,
+"今天 生病了 没有 小明 来上课": false,
+"今天 生病了 没有 来上课 小明": false,
+"小明 今天 来上课 没有 生病了": false,
+"小明 今天 来上课 生病了 没有": false,
+"小明 今天 没有 生病了 来上课": false,
+"小明 今天 生病了 来上课 没有": false,
+"小明 来上课 今天 没有 生病了": false,
+"小明 来上课 今天 生病了 没有": false,
+"小明 来上课 没有 今天 生病了": false,
+"小明 来上课 生病了 今天 没有": false,
+"小明 来上课 生病了 没有 今天": false,
+"小明 没有 今天 来上课 生病了": false,
+"小明 没有 今天 生病了 来上课": false,
+"小明 没有 来上课 今天 生病了": false,
+"小明 没有 来上课 生病了 今天": false,
+"小明 没有 生病了 今天 来上课": false,
+"小明 生病了 今天 来上课 没有": false,
+"小明 生病了 来上课 今天 没有": false,
+"小明 生病了 来上课 没有 今天": false,
+"小明 生病了 没有 今天 来上课": false,
+"小明 生病了 没有 来上课 今天": false,
+"来上课 今天 小明 没有 生病了": false,
+"来上课 今天 小明 生病了 没有": false,
+"来上课 今天 没有 小明 生病了": false,
+"来上课 今天 生病了 没有 小明": false,
+"来上课 小明 今天 没有 生病了": false,
+"来上课 小明 今天 生病了 没有": false,
+"来上课 小明 没有 今天 生病了": false,
+"来上课 小明 生病了 今天 没有": false,
+"来上课 小明 生病了 没有 今天": false,
+"来上课 生病了 今天 没有 小明": false,
+"没有 今天 小明 来上课 生病了": false,
+"没有 今天 小明 生病了 来上课": false,
+"没有 今天 生病了 小明 来上课": false,
+"没有 小明 今天 来上课 生病了": false,
+"没有 小明 今天 生病了 来上课": false,
+"没有 小明 生病了 今天 来上课": false,
+"没有 生病了 今天 小明 来上课": false,
+"生病了 今天 小明 没有 来上课": false,
+"生病了 今天 没有 小明 来上课": false,
+"生病了 今天 没有 来上课 小明": false,
+"生病了 小明 今天 没有 来上课": false,
+"生病了 小明 没有 来上课 今天": false
+},
+"listed": [
+"小明 生病了 今天 没有 来上课",
+"小明 今天 生病了 没有 来上课",
+"今天 小明 生病了 没有 来上课",
+"小明 今天 没有 来上课 生病了",
+"今天 小明 没有 来上课 生病了"
+]
+},
+"小明 生病了 今天没有来上课 | Xiao Ming is ill and didn't come to class today.": {
+"judged": {
+"今天没有来上课 小明 生病了": false,
+"今天没有来上课 生病了 小明": false,
+"生病了 今天没有来上课 小明": false,
+"生病了 小明 今天没有来上课": false
+},
+"listed": [
+"小明 今天没有来上课 生病了",
+"小明 生病了 今天没有来上课"
+]
+},
+"小朋友 你 今年 几岁了 | Little one, how old are you?": {
+"judged": {
+"今年 你 小朋友 几岁了": false,
+"今年 几岁了 你 小朋友": false,
+"今年 几岁了 小朋友 你": false,
+"今年 小朋友 你 几岁了": false,
+"今年 小朋友 几岁了 你": false,
+"你 今年 小朋友 几岁了": false,
+"你 几岁了 今年 小朋友": false,
+"你 几岁了 小朋友 今年": false,
+"你 小朋友 今年 几岁了": false,
+"你 小朋友 几岁了 今年": false,
+"几岁了 今年 你 小朋友": false,
+"几岁了 你 今年 小朋友": false,
+"几岁了 小朋友 今年 你": false,
+"几岁了 小朋友 你 今年": false,
+"小朋友 今年 几岁了 你": false,
+"小朋友 你 几岁了 今年": false,
+"小朋友 几岁了 今年 你": false,
+"小朋友 几岁了 你 今年": false
+},
+"listed": [
+"小朋友 你 今年 几岁了",
+"小朋友 今年 你 几岁了",
+"你 今年 几岁了 小朋友",
+"今年 你 几岁了 小朋友"
+]
+},
+"小狗 在吃 东西 | The puppy is eating.": {
+"judged": {
+"东西 在吃 小狗": false,
+"东西 小狗 在吃": false,
+"在吃 东西 小狗": false,
+"在吃 小狗 东西": false,
+"小狗 东西 在吃": false
+},
+"listed": [
+"小狗 在吃 东西"
+]
+},
+"小王 今天 不 来上班 | Xiao Wang isn't coming to work today.": {
+"judged": {
+"不 今天 小王 来上班": false,
+"不 小王 今天 来上班": false,
+"今天 不 小王 来上班": false,
+"今天 不 来上班 小王": false,
+"今天 小王 来上班 不": false,
+"今天 来上班 不 小王": false,
+"今天 来上班 小王 不": false,
+"小王 不 今天 来上班": false,
+"小王 不 来上班 今天": false,
+"小王 今天 来上班 不": false,
+"小王 来上班 不 今天": false,
+"小王 来上班 今天 不": false,
+"来上班 今天 不 小王": false,
+"来上班 今天 小王 不": false,
+"来上班 小王 不 今天": false,
+"来上班 小王 今天 不": false
+},
+"listed": [
+"小王 今天 不 来上班",
+"今天 小王 不 来上班"
+]
+},
+"小王 你 来 一下 | Xiao Wang, come here for a moment.": {
+"judged": {
+"一下 你 来 小王": false,
+"一下 小王 你 来": false,
+"一下 来 你 小王": false,
+"你 一下 小王 来": false,
+"你 一下 来 小王": false,
+"你 小王 一下 来": false,
+"你 小王 来 一下": false,
+"你 来 一下 小王": true,
+"你 来 小王 一下": false,
+"小王 一下 你 来": false,
+"小王 一下 来 你": false,
+"小王 你 一下 来": false,
+"小王 来 一下 你": false,
+"小王 来 你 一下": false,
+"来 一下 你 小王": false,
+"来 一下 小王 你": false,
+"来 你 一下 小王": false,
+"来 你 小王 一下": false,
+"来 小王 你 一下": false
+},
+"listed": [
+"小王 你 来 一下"
+]
+},
+"小王 在 学校 吗 | Is Xiao Wang at school?": {
+"judged": {
+"吗 在 学校 小王": false,
+"吗 小王 在 学校": false,
+"在 学校 吗 小王": false,
+"在 学校 小王 吗": false,
+"在 小王 学校 吗": false,
+"学校 在 小王 吗": false,
+"学校 小王 在 吗": false,
+"小王 吗 在 学校": false,
+"小王 吗 学校 在": false,
+"小王 在 吗 学校": false,
+"小王 学校 吗 在": false,
+"小王 学校 在 吗": false
+},
+"listed": [
+"小王 在 学校 吗"
+]
+},
+"小王 很喜欢 狗 | Xiao Wang really likes dogs.": {
+"judged": {
+"小王 狗 很喜欢": false,
+"很喜欢 小王 狗": false,
+"很喜欢 狗 小王": false,
+"狗 小王 很喜欢": false,
+"狗 很喜欢 小王": false
+},
+"listed": [
+"小王 很喜欢 狗"
+]
+},
+"小王的 病 好了 吗 | Has Xiao Wang recovered from his illness?": {
+"judged": {
+"吗 小王的 病 好了": false,
+"吗 病 好了 小王的": false,
+"好了 小王的 病 吗": false,
+"好了 病 小王的 吗": false,
+"小王的 吗 好了 病": false,
+"小王的 吗 病 好了": false,
+"小王的 好了 吗 病": false,
+"小王的 好了 病 吗": false,
+"小王的 病 吗 好了": false,
+"病 好了 吗 小王的": false,
+"病 好了 小王的 吗": false,
+"病 小王的 好了 吗": false
+},
+"listed": [
+"小王的 病 好了 吗"
+]
+},
+"很多中学生 都 有 手机 | Many middle school students have mobile phones.": {
+"judged": {
+"很多中学生 手机 有 都": false,
+"很多中学生 手机 都 有": false,
+"很多中学生 有 手机 都": false,
+"很多中学生 有 都 手机": false,
+"很多中学生 都 手机 有": false,
+"手机 很多中学生 都 有": false,
+"手机 都 有 很多中学生": false,
+"有 很多中学生 都 手机": false,
+"有 都 很多中学生 手机": false,
+"都 很多中学生 有 手机": false,
+"都 有 很多中学生 手机": false,
+"都 有 手机 很多中学生": false
+},
+"listed": [
+"很多中学生 都 有 手机"
+]
+},
+"我 上午 去医院 看病 | I'm going to see a doctor this morning.": {
+"judged": {
+"上午 去医院 我 看病": false,
+"上午 去医院 看病 我": false,
+"上午 我 看病 去医院": false,
+"上午 看病 去医院 我": false,
+"上午 看病 我 去医院": false,
+"去医院 上午 我 看病": false,
+"去医院 我 上午 看病": false,
+"我 上午 看病 去医院": false,
+"我 去医院 上午 看病": false,
+"我 去医院 看病 上午": false,
+"我 看病 上午 去医院": false,
+"我 看病 去医院 上午": false,
+"看病 上午 去医院 我": false,
+"看病 上午 我 去医院": false,
+"看病 我 上午 去医院": false,
+"看病 我 去医院 上午": false
+},
+"listed": [
+"我 上午 去医院 看病",
+"上午 我 去医院 看病"
+]
+},
+"我 下个月 去 中国 | I'm going to China next month.": {
+"judged": {
+"下个月 中国 去 我": false,
+"下个月 中国 我 去": false,
+"下个月 去 中国 我": false,
+"下个月 去 我 中国": false,
+"下个月 我 中国 去": false,
+"中国 下个月 去 我": false,
+"中国 下个月 我 去": false,
+"中国 我 下个月 去": false,
+"中国 我 去 下个月": false,
+"去 下个月 我 中国": false,
+"去 我 下个月 中国": false,
+"我 下个月 中国 去": false,
+"我 中国 下个月 去": false,
+"我 中国 去 下个月": false,
+"我 去 下个月 中国": false,
+"我 去 中国 下个月": false
+},
+"listed": [
+"我 下个月 去 中国",
+"下个月 我 去 中国"
+]
+},
+"我 下个月 去中国 | I'm going to China next month.": {
+"judged": {
+"下个月 去中国 我": false,
+"去中国 下个月 我": false,
+"去中国 我 下个月": false,
+"我 去中国 下个月": false
+},
+"listed": [
+"下个月 我 去中国",
+"我 下个月 去中国"
+]
+},
+"我 不知道 他的名字 | I don't know his name.": {
+"judged": {
+"不知道 他的名字 我": false,
+"不知道 我 他的名字": false,
+"他的名字 不知道 我": false,
+"我 他的名字 不知道": false
+},
+"listed": [
+"我 不知道 他的名字",
+"他的名字 我 不知道"
+]
+},
+"我 买了 一些水果 | I bought some fruit.": {
+"judged": {
+"一些水果 买了 我": false,
+"一些水果 我 买了": false,
+"买了 一些水果 我": false,
+"买了 我 一些水果": false,
+"我 一些水果 买了": false
+},
+"listed": [
+"我 买了 一些水果"
+]
+},
+"我 买了 一本中文书 | I bought a Chinese book.": {
+"judged": {
+"一本中文书 买了 我": false,
+"一本中文书 我 买了": false,
+"买了 一本中文书 我": false,
+"买了 我 一本中文书": false,
+"我 一本中文书 买了": false
+},
+"listed": [
+"我 买了 一本中文书"
+]
+},
+"我 今天 不想 上班 | I don't want to go to work today.": {
+"judged": {
+"上班 不想 今天 我": false,
+"上班 今天 不想 我": false,
+"上班 今天 我 不想": false,
+"上班 我 不想 今天": false,
+"上班 我 今天 不想": false,
+"不想 今天 上班 我": false,
+"不想 今天 我 上班": false,
+"不想 我 今天 上班": false,
+"今天 上班 不想 我": false,
+"今天 上班 我 不想": false,
+"今天 不想 上班 我": false,
+"今天 不想 我 上班": false,
+"今天 我 上班 不想": false,
+"我 上班 不想 今天": false,
+"我 上班 今天 不想": false,
+"我 不想 上班 今天": false,
+"我 不想 今天 上班": true,
+"我 今天 上班 不想": false
+},
+"listed": [
+"我 今天 不想 上班",
+"今天 我 不想 上班"
+]
+},
+"我 今天 买了 两件衣服 | I bought two pieces of clothing today.": {
+"judged": {
+"两件衣服 今天 买了 我": false,
+"两件衣服 今天 我 买了": false,
+"两件衣服 我 买了 今天": false,
+"两件衣服 我 今天 买了": false,
+"买了 今天 我 两件衣服": false,
+"买了 我 今天 两件衣服": false,
+"今天 两件衣服 买了 我": false,
+"今天 两件衣服 我 买了": false,
+"今天 买了 两件衣服 我": false,
+"今天 买了 我 两件衣服": false,
+"今天 我 两件衣服 买了": false,
+"我 两件衣服 买了 今天": false,
+"我 两件衣服 今天 买了": false,
+"我 买了 两件衣服 今天": false,
+"我 买了 今天 两件衣服": false,
+"我 今天 两件衣服 买了": false
+},
+"listed": [
+"我 今天 买了 两件衣服",
+"今天 我 买了 两件衣服"
+]
+},
+"我 今天 学了 十个汉字 | Today I learned ten Chinese characters.": {
+"judged": {
+"今天 十个汉字 学了 我": false,
+"今天 十个汉字 我 学了": false,
+"今天 学了 十个汉字 我": false,
+"今天 学了 我 十个汉字": false,
+"今天 我 十个汉字 学了": false,
+"十个汉字 今天 学了 我": false,
+"十个汉字 今天 我 学了": false,
+"十个汉字 我 今天 学了": false,
+"十个汉字 我 学了 今天": false,
+"学了 今天 我 十个汉字": false,
+"学了 我 今天 十个汉字": false,
+"我 今天 十个汉字 学了": false,
+"我 十个汉字 今天 学了": false,
+"我 十个汉字 学了 今天": false,
+"我 学了 今天 十个汉字": false,
+"我 学了 十个汉字 今天": false
+},
+"listed": [
+"今天 我 学了 十个汉字",
+"我 今天 学了 十个汉字"
+]
+},
+"我 今天 非常忙 | I'm extremely busy today.": {
+"judged": {
+"今天 非常忙 我": false,
+"我 非常忙 今天": false,
+"非常忙 今天 我": false,
+"非常忙 我 今天": false
+},
+"listed": [
+"我 今天 非常忙",
+"今天 我 非常忙"
+]
+},
+"我 今天下午 有事 | I have something on this afternoon.": {
+"judged": {
+"今天下午 有事 我": false,
+"我 有事 今天下午": false,
+"有事 今天下午 我": false,
+"有事 我 今天下午": false
+},
+"listed": [
+"我 今天下午 有事",
+"今天下午 我 有事"
+]
+},
+"我 今年 十八岁 | I'm eighteen this year.": {
+"judged": {
+"今年 十八岁 我": false,
+"十八岁 今年 我": false,
+"十八岁 我 今年": false,
+"我 十八岁 今年": false
+},
+"listed": [
+"我 今年 十八岁",
+"今年 我 十八岁"
+]
+},
+"我 可以 坐 这里 吗 | May I sit here?": {
+"judged": {
+"可以 坐 我 这里 吗": false,
+"可以 坐 这里 吗 我": false,
+"可以 坐 这里 我 吗": false,
+"可以 我 坐 这里 吗": false,
+"可以 我 这里 坐 吗": false,
+"可以 这里 我 坐 吗": false,
+"吗 可以 坐 这里 我": false,
+"吗 我 可以 坐 这里": false,
+"吗 这里 我 可以 坐": false,
+"坐 可以 我 这里 吗": false,
+"坐 我 可以 这里 吗": false,
+"坐 这里 我 可以 吗": false,
+"我 可以 吗 坐 这里": false,
+"我 可以 吗 这里 坐": false,
+"我 可以 坐 吗 这里": false,
+"我 可以 这里 吗 坐": false,
+"我 可以 这里 坐 吗": false,
+"我 吗 可以 坐 这里": false,
+"我 吗 坐 这里 可以": false,
+"我 坐 可以 这里 吗": false,
+"我 坐 这里 可以 吗": true,
+"我 坐 这里 吗 可以": false,
+"我 这里 可以 坐 吗": false,
+"我 这里 坐 可以 吗": false,
+"这里 可以 坐 吗 我": false,
+"这里 可以 坐 我 吗": false,
+"这里 可以 我 坐 吗": false,
+"这里 吗 可以 坐 我": false,
+"这里 吗 我 可以 坐": false,
+"这里 坐 可以 我 吗": false,
+"这里 坐 我 可以 吗": false,
+"这里 我 可以 吗 坐": false,
+"这里 我 吗 可以 坐": false,
+"这里 我 吗 坐 可以": false,
+"这里 我 坐 可以 吗": false,
+"这里 我 坐 吗 可以": false
+},
+"listed": [
+"我 可以 坐 这里 吗",
+"这里 我 可以 坐 吗"
+]
+},
+"我 可以 坐这里 吗 | May I sit here?": {
+"judged": {
+"可以 坐这里 吗 我": false,
+"可以 坐这里 我 吗": false,
+"可以 我 坐这里 吗": false,
+"吗 可以 坐这里 我": false,
+"吗 坐这里 可以 我": false,
+"吗 我 可以 坐这里": false,
+"吗 我 坐这里 可以": false,
+"坐这里 可以 吗 我": false,
+"坐这里 可以 我 吗": false,
+"坐这里 我 可以 吗": false,
+"我 可以 吗 坐这里": false,
+"我 吗 可以 坐这里": false,
+"我 吗 坐这里 可以": false,
+"我 坐这里 吗 可以": false
+},
+"listed": [
+"我 可以 坐这里 吗",
+"我 坐这里 可以 吗"
+]
+},
+"我 吃了 两个苹果 | I ate two apples.": {
+"judged": {
+"两个苹果 吃了 我": false,
+"两个苹果 我 吃了": false,
+"吃了 两个苹果 我": false,
+"吃了 我 两个苹果": false,
+"我 两个苹果 吃了": false
+},
+"listed": [
+"我 吃了 两个苹果"
+]
+},
+"我 和同学 在学校 吃午饭 | I have lunch with my classmates at school.": {
+"judged": {
+"吃午饭 和同学 在学校 我": false,
+"吃午饭 在学校 和同学 我": false,
+"吃午饭 在学校 我 和同学": false,
+"吃午饭 我 和同学 在学校": false,
+"吃午饭 我 在学校 和同学": false,
+"和同学 在学校 吃午饭 我": false,
+"和同学 在学校 我 吃午饭": false,
+"和同学 我 在学校 吃午饭": false,
+"在学校 吃午饭 和同学 我": false,
+"在学校 吃午饭 我 和同学": false,
+"在学校 和同学 吃午饭 我": false,
+"在学校 和同学 我 吃午饭": false,
+"在学校 我 吃午饭 和同学": false,
+"我 吃午饭 和同学 在学校": false,
+"我 吃午饭 在学校 和同学": false,
+"我 和同学 吃午饭 在学校": false,
+"我 在学校 吃午饭 和同学": false
+},
+"listed": [
+"我 在学校 和同学 吃午饭",
+"我 和同学 在学校 吃午饭",
+"在学校 我 和同学 吃午饭"
+]
+},
+"我 和家人 住在 中国 | I live in China with my family.": {
+"judged": {
+"中国 和家人 住在 我": false,
+"中国 我 和家人 住在": false,
+"住在 和家人 我 中国": false,
+"住在 我 和家人 中国": false,
+"和家人 住在 中国 我": false,
+"和家人 住在 我 中国": false,
+"和家人 我 住在 中国": false,
+"我 中国 住在 和家人": false,
+"我 中国 和家人 住在": false,
+"我 住在 中国 和家人": false,
+"我 住在 和家人 中国": false,
+"我 和家人 中国 住在": false
+},
+"listed": [
+"我 和家人 住在 中国"
+]
+},
+"我 在中国 住了 两年 | I lived in China for two years.": {
+"judged": {
+"两年 在中国 住了 我": false,
+"两年 在中国 我 住了": false,
+"两年 我 住了 在中国": false,
+"两年 我 在中国 住了": false,
+"住了 在中国 我 两年": false,
+"住了 我 在中国 两年": false,
+"在中国 两年 住了 我": false,
+"在中国 两年 我 住了": false,
+"在中国 住了 两年 我": false,
+"在中国 住了 我 两年": false,
+"在中国 我 两年 住了": false,
+"我 两年 住了 在中国": false,
+"我 两年 在中国 住了": false,
+"我 住了 两年 在中国": false,
+"我 住了 在中国 两年": false,
+"我 在中国 两年 住了": false
+},
+"listed": [
+"我 在中国 住了 两年",
+"在中国 我 住了 两年"
+]
+},
+"我 在学校 学习 汉语 | I study Chinese at school.": {
+"judged": {
+"在学校 学习 我 汉语": false,
+"在学校 学习 汉语 我": false,
+"在学校 我 汉语 学习": false,
+"在学校 汉语 学习 我": false,
+"在学校 汉语 我 学习": false,
+"学习 在学校 我 汉语": false,
+"学习 我 在学校 汉语": false,
+"我 在学校 汉语 学习": false,
+"我 学习 在学校 汉语": false,
+"我 学习 汉语 在学校": false,
+"我 汉语 在学校 学习": false,
+"我 汉语 学习 在学校": false,
+"汉语 在学校 学习 我": false,
+"汉语 在学校 我 学习": false,
+"汉语 我 在学校 学习": false,
+"汉语 我 学习 在学校": false
+},
+"listed": [
+"我 在学校 学习 汉语",
+"在学校 我 学习 汉语"
+]
+},
+"我 在找 我的 手机 | I'm looking for my phone.": {
+"judged": {
+"在找 我 我的 手机": false,
+"在找 我的 我 手机": false,
+"在找 我的 手机 我": false,
+"我 在找 手机 我的": false,
+"我 我的 在找 手机": false,
+"我 我的 手机 在找": false,
+"我 手机 在找 我的": false,
+"我 手机 我的 在找": false,
+"我的 在找 我 手机": false,
+"我的 我 在找 手机": false,
+"手机 在找 我的 我": false,
+"手机 我 在找 我的": false
+},
+"listed": [
+"我 在找 我的 手机"
+]
+},
+"我 在这儿 住了 两年 | I've lived here for two years.": {
+"judged": {
+"两年 在这儿 住了 我": false,
+"两年 在这儿 我 住了": false,
+"两年 我 住了 在这儿": false,
+"两年 我 在这儿 住了": false,
+"住了 在这儿 我 两年": false,
+"住了 我 在这儿 两年": false,
+"在这儿 两年 住了 我": false,
+"在这儿 两年 我 住了": false,
+"在这儿 住了 两年 我": false,
+"在这儿 住了 我 两年": false,
+"在这儿 我 两年 住了": false,
+"我 两年 住了 在这儿": false,
+"我 两年 在这儿 住了": false,
+"我 住了 两年 在这儿": false,
+"我 住了 在这儿 两年": false,
+"我 在这儿 两年 住了": false
+},
+"listed": [
+"我 在这儿 住了 两年",
+"在这儿 我 住了 两年"
+]
+},
+"我 很喜欢 中国电影 | I really like Chinese films.": {
+"judged": {
+"中国电影 很喜欢 我": false,
+"很喜欢 中国电影 我": false,
+"很喜欢 我 中国电影": false,
+"我 中国电影 很喜欢": false
+},
+"listed": [
+"我 很喜欢 中国电影",
+"中国电影 我 很喜欢"
+]
+},
+"我 很喜欢 喝牛奶 | I really like drinking milk.": {
+"judged": {
+"喝牛奶 很喜欢 我": false,
+"喝牛奶 我 很喜欢": true,
+"很喜欢 喝牛奶 我": false,
+"很喜欢 我 喝牛奶": false,
+"我 喝牛奶 很喜欢": false
+},
+"listed": [
+"我 很喜欢 喝牛奶"
+]
+},
+"我 很喜欢吃 饺子 | I really like eating dumplings.": {
+"judged": {
+"很喜欢吃 我 饺子": false,
+"很喜欢吃 饺子 我": false,
+"我 饺子 很喜欢吃": false,
+"饺子 很喜欢吃 我": false
+},
+"listed": [
+"我 很喜欢吃 饺子",
+"饺子 我 很喜欢吃"
+]
+},
+"我 很好 你 呢 | I'm fine, and you?": {
+"judged": {
+"你 呢 我 很好": false,
+"你 很好 我 呢": false,
+"你 我 很好 呢": false,
+"呢 很好 你 我": false,
+"呢 我 很好 你": false,
+"很好 你 呢 我": false,
+"很好 你 我 呢": false,
+"很好 我 你 呢": false,
+"我 你 呢 很好": false,
+"我 你 很好 呢": false,
+"我 呢 你 很好": false,
+"我 呢 很好 你": false,
+"我 很好 呢 你": false
+},
+"listed": [
+"我 很好 你 呢"
+]
+},
+"我 想 买 两个苹果 | I want to buy two apples.": {
+"judged": {
+"两个苹果 想 买 我": false,
+"两个苹果 我 想 买": false,
+"买 想 我 两个苹果": false,
+"买 我 想 两个苹果": false,
+"想 买 两个苹果 我": false,
+"想 买 我 两个苹果": false,
+"想 我 买 两个苹果": false,
+"我 两个苹果 买 想": false,
+"我 两个苹果 想 买": false,
+"我 买 两个苹果 想": false,
+"我 买 想 两个苹果": false,
+"我 想 两个苹果 买": false
+},
+"listed": [
+"我 想 买 两个苹果"
+]
+},
+"我 想 买 新衣服 | I want to buy new clothes.": {
+"judged": {
+"买 想 我 新衣服": false,
+"买 我 想 新衣服": false,
+"买 新衣服 我 想": false,
+"想 买 我 新衣服": false,
+"想 买 新衣服 我": false,
+"想 我 买 新衣服": false,
+"想 我 新衣服 买": false,
+"想 新衣服 我 买": false,
+"我 买 想 新衣服": false,
+"我 买 新衣服 想": false,
+"我 想 新衣服 买": false,
+"我 新衣服 买 想": false,
+"我 新衣服 想 买": false,
+"新衣服 买 想 我": false,
+"新衣服 买 我 想": false,
+"新衣服 想 买 我": false,
+"新衣服 想 我 买": false,
+"新衣服 我 买 想": false,
+"新衣服 我 想 买": false
+},
+"listed": [
+"我 想 买 新衣服"
+]
+},
+"我 想 买新衣服 | I want to buy new clothes.": {
+"judged": {
+"买新衣服 想 我": false,
+"买新衣服 我 想": false,
+"想 买新衣服 我": false,
+"想 我 买新衣服": false,
+"我 买新衣服 想": false
+},
+"listed": [
+"我 想 买新衣服"
+]
+},
+"我 想 再 吃 一个包子 | I want to eat one more steamed bun.": {
+"judged": {
+"一个包子 想 再 吃 我": false,
+"一个包子 我 想 再 吃": false,
+"再 想 我 吃 一个包子": false,
+"再 我 想 吃 一个包子": false,
+"吃 想 再 我 一个包子": false,
+"吃 我 想 再 一个包子": false,
+"想 再 吃 一个包子 我": false,
+"想 再 吃 我 一个包子": false,
+"想 再 我 吃 一个包子": false,
+"想 我 再 吃 一个包子": false,
+"我 一个包子 再 吃 想": false,
+"我 一个包子 想 再 吃": false,
+"我 再 吃 一个包子 想": false,
+"我 再 吃 想 一个包子": false,
+"我 再 想 吃 一个包子": false,
+"我 吃 再 想 一个包子": false,
+"我 吃 想 再 一个包子": false,
+"我 想 一个包子 再 吃": false,
+"我 想 一个包子 吃 再": false,
+"我 想 再 一个包子 吃": false,
+"我 想 吃 一个包子 再": false,
+"我 想 吃 再 一个包子": false
+},
+"listed": [
+"我 想 再 吃 一个包子"
+]
+},
+"我 想 喝 一点儿水 | I want to drink a little water.": {
+"judged": {
+"一点儿水 想 喝 我": false,
+"一点儿水 我 想 喝": false,
+"喝 想 我 一点儿水": false,
+"喝 我 想 一点儿水": false,
+"想 喝 一点儿水 我": false,
+"想 喝 我 一点儿水": false,
+"想 我 喝 一点儿水": false,
+"我 一点儿水 喝 想": false,
+"我 一点儿水 想 喝": false,
+"我 喝 一点儿水 想": false,
+"我 喝 想 一点儿水": false,
+"我 想 一点儿水 喝": false
+},
+"listed": [
+"我 想 喝 一点儿水"
+]
+},
+"我 想 学 做饭 | I want to learn to cook.": {
+"judged": {
+"做饭 想 学 我": false,
+"做饭 我 想 学": false,
+"学 想 我 做饭": false,
+"学 我 想 做饭": false,
+"想 学 做饭 我": false,
+"想 学 我 做饭": false,
+"想 我 学 做饭": false,
+"我 做饭 学 想": false,
+"我 做饭 想 学": false,
+"我 学 做饭 想": false,
+"我 学 想 做饭": false,
+"我 想 做饭 学": false
+},
+"listed": [
+"我 想 学 做饭"
+]
+},
+"我 想 学习 中文 | I want to learn Chinese.": {
+"judged": {
+"中文 学习 想 我": false,
+"中文 学习 我 想": false,
+"中文 想 学习 我": false,
+"中文 想 我 学习": false,
+"中文 我 学习 想": false,
+"中文 我 想 学习": false,
+"学习 中文 我 想": false,
+"学习 想 我 中文": false,
+"学习 我 想 中文": false,
+"想 中文 我 学习": false,
+"想 学习 中文 我": false,
+"想 学习 我 中文": false,
+"想 我 中文 学习": false,
+"想 我 学习 中文": false,
+"我 中文 学习 想": false,
+"我 中文 想 学习": false,
+"我 学习 中文 想": false,
+"我 学习 想 中文": false,
+"我 想 中文 学习": false
+},
+"listed": [
+"我 想 学习 中文"
+]
+},
+"我 想 学习中文 | I want to learn Chinese.": {
+"judged": {
+"学习中文 想 我": false,
+"学习中文 我 想": false,
+"想 学习中文 我": false,
+"想 我 学习中文": false,
+"我 学习中文 想": false
+},
+"listed": [
+"我 想 学习中文"
+]
+},
+"我 早上七点 起床 | I get up at seven in the morning.": {
+"judged": {
+"我 起床 早上七点": false,
+"早上七点 起床 我": false,
+"起床 我 早上七点": false,
+"起床 早上七点 我": false
+},
+"listed": [
+"我 早上七点 起床",
+"早上七点 我 起床"
+]
+},
+"我 早上九点 上班 | I start work at nine in the morning.": {
+"judged": {
+"上班 我 早上九点": false,
+"上班 早上九点 我": false,
+"我 上班 早上九点": false,
+"早上九点 上班 我": false
+},
+"listed": [
+"我 早上九点 上班",
+"早上九点 我 上班"
+]
+},
+"我 早饭 吃了 一个鸡蛋 | I had an egg for breakfast.": {
+"judged": {
+"一个鸡蛋 我 吃了 早饭": false,
+"一个鸡蛋 我 早饭 吃了": false,
+"一个鸡蛋 早饭 吃了 我": false,
+"一个鸡蛋 早饭 我 吃了": false,
+"吃了 我 早饭 一个鸡蛋": false,
+"吃了 早饭 我 一个鸡蛋": false,
+"我 一个鸡蛋 吃了 早饭": false,
+"我 一个鸡蛋 早饭 吃了": false,
+"我 吃了 一个鸡蛋 早饭": false,
+"我 吃了 早饭 一个鸡蛋": false,
+"我 早饭 一个鸡蛋 吃了": false,
+"早饭 一个鸡蛋 吃了 我": false,
+"早饭 一个鸡蛋 我 吃了": false,
+"早饭 吃了 一个鸡蛋 我": false,
+"早饭 吃了 我 一个鸡蛋": false,
+"早饭 我 一个鸡蛋 吃了": false
+},
+"listed": [
+"我 早饭 吃了 一个鸡蛋",
+"早饭 我 吃了 一个鸡蛋"
+]
+},
+"我 昨天 睡了 八个小时 | I slept for eight hours yesterday.": {
+"judged": {
+"八个小时 我 昨天 睡了": false,
+"八个小时 我 睡了 昨天": false,
+"八个小时 昨天 我 睡了": false,
+"八个小时 昨天 睡了 我": false,
+"我 八个小时 昨天 睡了": false,
+"我 八个小时 睡了 昨天": false,
+"我 昨天 八个小时 睡了": false,
+"我 睡了 八个小时 昨天": false,
+"我 睡了 昨天 八个小时": false,
+"昨天 八个小时 我 睡了": false,
+"昨天 八个小时 睡了 我": false,
+"昨天 我 八个小时 睡了": false,
+"昨天 睡了 八个小时 我": false,
+"昨天 睡了 我 八个小时": false,
+"睡了 我 昨天 八个小时": false,
+"睡了 昨天 我 八个小时": false
+},
+"listed": [
+"我 昨天 睡了 八个小时",
+"昨天 我 睡了 八个小时"
+]
+},
+"我 是 这个学校的 学生 | I'm a student at this school.": {
+"judged": {
+"学生 我 是 这个学校的": false,
+"学生 是 这个学校的 我": false,
+"我 学生 是 这个学校的": false,
+"我 学生 这个学校的 是": false,
+"我 是 学生 这个学校的": false,
+"我 这个学校的 学生 是": false,
+"我 这个学校的 是 学生": false,
+"是 我 这个学校的 学生": false,
+"是 这个学校的 学生 我": false,
+"是 这个学校的 我 学生": false,
+"这个学校的 我 是 学生": false,
+"这个学校的 是 我 学生": false
+},
+"listed": [
+"我 是 这个学校的 学生"
+]
+},
+"我 晚上八点 去 看电影 | I am going to see a film at eight this evening.": {
+"judged": {
+"去 我 晚上八点 看电影": false,
+"去 我 看电影 晚上八点": false,
+"去 晚上八点 我 看电影": false,
+"去 晚上八点 看电影 我": false,
+"我 去 晚上八点 看电影": false,
+"我 去 看电影 晚上八点": false,
+"我 晚上八点 看电影 去": true,
+"我 看电影 去 晚上八点": false,
+"我 看电影 晚上八点 去": false,
+"晚上八点 去 我 看电影": false,
+"晚上八点 去 看电影 我": false,
+"晚上八点 我 看电影 去": true,
+"晚上八点 看电影 去 我": false,
+"晚上八点 看电影 我 去": false,
+"看电影 我 去 晚上八点": false,
+"看电影 我 晚上八点 去": false,
+"看电影 晚上八点 去 我": false,
+"看电影 晚上八点 我 去": false
+},
+"listed": [
+"我 晚上八点 去 看电影",
+"晚上八点 我 去 看电影"
+]
+},
+"我 晚上六点 回家 | I go home at six in the evening.": {
+"judged": {
+"回家 我 晚上六点": false,
+"回家 晚上六点 我": false,
+"我 回家 晚上六点": false,
+"晚上六点 回家 我": false
+},
+"listed": [
+"我 晚上六点 回家",
+"晚上六点 我 回家"
+]
+},
+"我 晚上十点 睡觉 | I go to bed at 10 p.m.": {
+"judged": {
+"我 睡觉 晚上十点": false,
+"晚上十点 睡觉 我": false,
+"睡觉 我 晚上十点": false,
+"睡觉 晚上十点 我": false
+},
+"listed": [
+"我 晚上十点 睡觉",
+"晚上十点 我 睡觉"
+]
+},
+"我 有 一个哥哥 | I have an older brother.": {
+"judged": {
+"一个哥哥 我 有": false,
+"一个哥哥 有 我": false,
+"我 一个哥哥 有": false,
+"有 一个哥哥 我": false,
+"有 我 一个哥哥": false
+},
+"listed": [
+"我 有 一个哥哥"
+]
+},
+"我 有 一个妹妹 | I have a younger sister.": {
+"judged": {
+"一个妹妹 我 有": false,
+"一个妹妹 有 我": false,
+"我 一个妹妹 有": false,
+"有 一个妹妹 我": false,
+"有 我 一个妹妹": false
+},
+"listed": [
+"我 有 一个妹妹"
+]
+},
+"我 有 一个姐姐 和 一个弟弟 | I have an older sister and a younger brother.": {
+"judged": {
+"一个姐姐 我 有 一个弟弟 和": false,
+"一个姐姐 我 有 和 一个弟弟": false,
+"一个姐姐 有 一个弟弟 和 我": false,
+"一个姐姐 有 我 和 一个弟弟": false,
+"一个弟弟 我 有 一个姐姐 和": false,
+"一个弟弟 我 有 和 一个姐姐": false,
+"一个弟弟 有 一个姐姐 和 我": false,
+"一个弟弟 有 我 和 一个姐姐": false,
+"和 我 有 一个姐姐 一个弟弟": false,
+"和 我 有 一个弟弟 一个姐姐": false,
+"和 有 一个姐姐 我 一个弟弟": false,
+"和 有 一个弟弟 我 一个姐姐": false,
+"我 一个姐姐 一个弟弟 和 有": false,
+"我 一个姐姐 和 一个弟弟 有": false,
+"我 一个姐姐 和 有 一个弟弟": false,
+"我 一个姐姐 有 一个弟弟 和": false,
+"我 一个姐姐 有 和 一个弟弟": false,
+"我 一个弟弟 一个姐姐 和 有": false,
+"我 一个弟弟 和 一个姐姐 有": false,
+"我 一个弟弟 和 有 一个姐姐": false,
+"我 一个弟弟 有 一个姐姐 和": false,
+"我 一个弟弟 有 和 一个姐姐": false,
+"我 和 一个姐姐 有 一个弟弟": false,
+"我 和 一个弟弟 有 一个姐姐": false,
+"我 和 有 一个姐姐 一个弟弟": false,
+"我 和 有 一个弟弟 一个姐姐": false,
+"我 有 一个姐姐 一个弟弟 和": false,
+"我 有 一个弟弟 一个姐姐 和": false,
+"我 有 和 一个姐姐 一个弟弟": false,
+"我 有 和 一个弟弟 一个姐姐": false,
+"有 一个姐姐 和 一个弟弟 我": false,
+"有 一个姐姐 和 我 一个弟弟": false,
+"有 一个姐姐 我 和 一个弟弟": false,
+"有 一个弟弟 和 一个姐姐 我": false,
+"有 一个弟弟 和 我 一个姐姐": false,
+"有 一个弟弟 我 和 一个姐姐": false,
+"有 我 一个姐姐 和 一个弟弟": false,
+"有 我 一个弟弟 和 一个姐姐": false
+},
+"listed": [
+"我 有 一个姐姐 和 一个弟弟",
+"我 有 一个弟弟 和 一个姐姐"
+]
+},
+"我 有 二十块钱 | I have twenty yuan.": {
+"judged": {
+"二十块钱 我 有": false,
+"二十块钱 有 我": false,
+"我 二十块钱 有": false,
+"有 二十块钱 我": false,
+"有 我 二十块钱": false
+},
+"listed": [
+"我 有 二十块钱"
+]
+},
+"我 没事 谢谢你 | I'm fine, thank you.": {
+"judged": {
+"我 谢谢你 没事": false,
+"没事 我 谢谢你": false,
+"没事 谢谢你 我": false,
+"谢谢你 没事 我": false
+},
+"listed": [
+"我 没事 谢谢你",
+"谢谢你 我 没事"
+]
+},
+"我 没有 去 学校 | I did not go to school.": {
+"judged": {
+"去 我 没有 学校": false,
+"去 没有 我 学校": false,
+"学校 我 没有 去": true,
+"学校 没有 去 我": false,
+"我 去 学校 没有": false,
+"我 去 没有 学校": false,
+"我 学校 去 没有": false,
+"我 学校 没有 去": true,
+"我 没有 学校 去": false,
+"没有 去 学校 我": false,
+"没有 去 我 学校": false,
+"没有 我 去 学校": false
+},
+"listed": [
+"我 没有 去 学校"
+]
+},
+"我 没有 去学校 | I did not go to school.": {
+"judged": {
+"去学校 我 没有": false,
+"去学校 没有 我": false,
+"我 去学校 没有": false,
+"没有 去学校 我": false,
+"没有 我 去学校": false
+},
+"listed": [
+"我 没有 去学校"
+]
+},
+"我 没有 听见 你说什么 | I didn't hear what you said.": {
+"judged": {
+"你说什么 听见 我 没有": false,
+"你说什么 听见 没有 我": false,
+"你说什么 我 听见 没有": false,
+"你说什么 没有 听见 我": false,
+"你说什么 没有 我 听见": false,
+"听见 你说什么 我 没有": false,
+"听见 我 没有 你说什么": false,
+"听见 没有 我 你说什么": false,
+"我 你说什么 听见 没有": false,
+"我 你说什么 没有 听见": false,
+"我 听见 你说什么 没有": false,
+"我 听见 没有 你说什么": false,
+"我 没有 你说什么 听见": false,
+"没有 你说什么 我 听见": false,
+"没有 听见 你说什么 我": false,
+"没有 听见 我 你说什么": false,
+"没有 我 你说什么 听见": false,
+"没有 我 听见 你说什么": false
+},
+"listed": [
+"我 没有 听见 你说什么",
+"你说什么 我 没有 听见"
+]
+},
+"我 爱 我的家人 | I love my family.": {
+"judged": {
+"我 我的家人 爱": false,
+"我的家人 我 爱": false,
+"我的家人 爱 我": false,
+"爱 我 我的家人": false,
+"爱 我的家人 我": false
+},
+"listed": [
+"我 爱 我的家人"
+]
+},
+"我 要 两个包子 | I'd like two steamed buns.": {
+"judged": {
+"两个包子 我 要": false,
+"两个包子 要 我": false,
+"我 两个包子 要": false,
+"要 两个包子 我": false,
+"要 我 两个包子": false
+},
+"listed": [
+"我 要 两个包子"
+]
+},
+"我 认识 他的 女朋友 | I know his girlfriend.": {
+"judged": {
+"他的 女朋友 认识 我": false,
+"他的 我 女朋友 认识": false,
+"他的 我 认识 女朋友": false,
+"他的 认识 女朋友 我": false,
+"他的 认识 我 女朋友": false,
+"女朋友 他的 我 认识": false,
+"女朋友 我 他的 认识": false,
+"女朋友 我 认识 他的": false,
+"女朋友 认识 他的 我": false,
+"我 他的 女朋友 认识": false,
+"我 他的 认识 女朋友": false,
+"我 女朋友 他的 认识": false,
+"我 女朋友 认识 他的": false,
+"我 认识 女朋友 他的": false,
+"认识 他的 女朋友 我": false,
+"认识 他的 我 女朋友": false,
+"认识 女朋友 我 他的": false,
+"认识 我 他的 女朋友": false
+},
+"listed": [
+"我 认识 他的 女朋友",
+"他的 女朋友 我 认识"
+]
+},
+"我们 上午八点 上课 | We start class at eight in the morning.": {
+"judged": {
+"上午八点 上课 我们": false,
+"上课 上午八点 我们": false,
+"上课 我们 上午八点": false,
+"我们 上课 上午八点": false
+},
+"listed": [
+"我们 上午八点 上课",
+"上午八点 我们 上课"
+]
+},
+"我们 下午 去商店 买东西 | We're going to the store this afternoon to buy some things.": {
+"judged": {
+"下午 买东西 去商店 我们": false,
+"下午 买东西 我们 去商店": false,
+"下午 去商店 买东西 我们": false,
+"下午 去商店 我们 买东西": false,
+"下午 我们 买东西 去商店": false,
+"买东西 下午 去商店 我们": false,
+"买东西 下午 我们 去商店": false,
+"买东西 我们 下午 去商店": false,
+"买东西 我们 去商店 下午": false,
+"去商店 下午 我们 买东西": false,
+"去商店 我们 下午 买东西": false,
+"我们 下午 买东西 去商店": false,
+"我们 买东西 下午 去商店": false,
+"我们 买东西 去商店 下午": false,
+"我们 去商店 下午 买东西": false,
+"我们 去商店 买东西 下午": false
+},
+"listed": [
+"我们 下午 去商店 买东西",
+"下午 我们 去商店 买东西"
+]
+},
+"我们 几点 回 学校 | What time are we going back to school?": {
+"judged": {
+"几点 回 学校 我们": false,
+"几点 回 我们 学校": false,
+"几点 我们 回 学校": false,
+"回 几点 我们 学校": false,
+"回 我们 几点 学校": false,
+"学校 几点 回 我们": false,
+"学校 我们 几点 回": false,
+"我们 几点 学校 回": false,
+"我们 回 几点 学校": false,
+"我们 回 学校 几点": false,
+"我们 学校 几点 回": false,
+"我们 学校 回 几点": false
+},
+"listed": [
+"我们 几点 回 学校"
+]
+},
+"我们 去超市 买水果 吧 | Let's go to the supermarket to buy some fruit.": {
+"judged": {
+"买水果 去超市 我们 吧": false,
+"买水果 我们 去超市 吧": false,
+"去超市 买水果 吧 我们": false,
+"去超市 买水果 我们 吧": false,
+"去超市 我们 买水果 吧": false,
+"吧 去超市 买水果 我们": false,
+"吧 我们 去超市 买水果": false,
+"我们 买水果 去超市 吧": false,
+"我们 买水果 吧 去超市": false,
+"我们 去超市 吧 买水果": false,
+"我们 吧 买水果 去超市": false,
+"我们 吧 去超市 买水果": false
+},
+"listed": [
+"我们 去超市 买水果 吧"
+]
+},
+"我们 坐了 十个小时的 飞机 | We were on the plane for ten hours.": {
+"judged": {
+"十个小时的 坐了 我们 飞机": false,
+"十个小时的 我们 坐了 飞机": false,
+"坐了 十个小时的 我们 飞机": false,
+"坐了 十个小时的 飞机 我们": false,
+"坐了 我们 十个小时的 飞机": false,
+"我们 十个小时的 坐了 飞机": false,
+"我们 十个小时的 飞机 坐了": false,
+"我们 坐了 飞机 十个小时的": false,
+"我们 飞机 十个小时的 坐了": false,
+"我们 飞机 坐了 十个小时的": false,
+"飞机 坐了 十个小时的 我们": false,
+"飞机 我们 坐了 十个小时的": false
+},
+"listed": [
+"我们 坐了 十个小时的 飞机"
+]
+},
+"我们 坐出租车 去 医院 | We go to the hospital by taxi.": {
+"judged": {
+"医院 坐出租车 去 我们": false,
+"医院 我们 坐出租车 去": true,
+"去 坐出租车 我们 医院": false,
+"去 我们 坐出租车 医院": false,
+"坐出租车 去 医院 我们": false,
+"坐出租车 去 我们 医院": false,
+"坐出租车 我们 去 医院": false,
+"我们 医院 去 坐出租车": false,
+"我们 医院 坐出租车 去": false,
+"我们 去 医院 坐出租车": true,
+"我们 去 坐出租车 医院": false,
+"我们 坐出租车 医院 去": false
+},
+"listed": [
+"我们 坐出租车 去 医院"
+]
+},
+"我们 坐出租车 去 医院 吧 | Let's take a taxi to the hospital.": {
+"judged": {
+"医院 去 我们 坐出租车 吧": false,
+"医院 坐出租车 去 我们 吧": false,
+"医院 我们 去 坐出租车 吧": false,
+"医院 我们 坐出租车 去 吧": false,
+"医院 我们 坐出租车 吧 去": false,
+"去 医院 吧 坐出租车 我们": false,
+"去 医院 吧 我们 坐出租车": false,
+"去 医院 坐出租车 吧 我们": false,
+"去 医院 坐出租车 我们 吧": false,
+"去 医院 我们 吧 坐出租车": false,
+"去 吧 医院 我们 坐出租车": false,
+"去 吧 我们 坐出租车 医院": false,
+"去 坐出租车 医院 我们 吧": false,
+"去 坐出租车 我们 医院 吧": false,
+"去 我们 医院 坐出租车 吧": false,
+"去 我们 坐出租车 医院 吧": false,
+"去 我们 坐出租车 吧 医院": false,
+"吧 医院 我们 坐出租车 去": false,
+"吧 去 医院 我们 坐出租车": false,
+"吧 坐出租车 去 医院 我们": false,
+"吧 我们 坐出租车 去 医院": false,
+"坐出租车 医院 我们 去 吧": false,
+"坐出租车 去 医院 吧 我们": false,
+"坐出租车 去 医院 我们 吧": false,
+"坐出租车 去 我们 医院 吧": false,
+"坐出租车 我们 去 医院 吧": false,
+"我们 医院 去 坐出租车 吧": false,
+"我们 医院 坐出租车 去 吧": false,
+"我们 去 医院 吧 坐出租车": false,
+"我们 去 医院 坐出租车 吧": false,
+"我们 去 坐出租车 医院 吧": false,
+"我们 吧 去 医院 坐出租车": false,
+"我们 吧 坐出租车 去 医院": false,
+"我们 坐出租车 医院 去 吧": false,
+"我们 坐出租车 医院 吧 去": false,
+"我们 坐出租车 去 吧 医院": false,
+"我们 坐出租车 吧 医院 去": false,
+"我们 坐出租车 吧 去 医院": false
+},
+"listed": [
+"我们 坐出租车 去 医院 吧",
+"去 医院 我们 坐出租车 吧"
+]
+},
+"我们 坐出租车 去医院吧 | Let's take a taxi to the hospital.": {
+"judged": {
+"去医院吧 坐出租车 我们": false,
+"去医院吧 我们 坐出租车": false,
+"坐出租车 去医院吧 我们": false,
+"坐出租车 我们 去医院吧": false,
+"我们 去医院吧 坐出租车": false
+},
+"listed": [
+"我们 坐出租车 去医院吧"
+]
+},
+"我们 坐飞机 去 中国 | We're flying to China.": {
+"judged": {
+"中国 坐飞机 去 我们": false,
+"中国 我们 坐飞机 去": false,
+"去 坐飞机 我们 中国": false,
+"去 我们 坐飞机 中国": false,
+"坐飞机 去 中国 我们": false,
+"坐飞机 去 我们 中国": false,
+"坐飞机 我们 去 中国": false,
+"我们 中国 去 坐飞机": false,
+"我们 中国 坐飞机 去": false,
+"我们 去 中国 坐飞机": false,
+"我们 去 坐飞机 中国": false,
+"我们 坐飞机 中国 去": false
+},
+"listed": [
+"我们 坐飞机 去 中国"
+]
+},
+"我们 明天下午 三点 见 | Let's meet at three tomorrow afternoon.": {
+"judged": {
+"三点 我们 明天下午 见": false,
+"三点 我们 见 明天下午": false,
+"三点 明天下午 我们 见": false,
+"我们 三点 明天下午 见": false,
+"我们 三点 见 明天下午": false,
+"我们 明天下午 见 三点": false,
+"我们 见 三点 明天下午": false,
+"我们 见 明天下午 三点": false,
+"明天下午 三点 见 我们": false,
+"明天下午 我们 见 三点": false,
+"明天下午 见 三点 我们": false,
+"明天下午 见 我们 三点": false,
+"见 三点 我们 明天下午": false,
+"见 我们 三点 明天下午": false,
+"见 我们 明天下午 三点": false,
+"见 明天下午 三点 我们": false,
+"见 明天下午 我们 三点": false
+},
+"listed": [
+"我们 明天下午 三点 见",
+"明天下午 我们 三点 见",
+"明天下午 三点 我们 见"
+]
+},
+"我们 明天八点 见 吧 | Let's meet at eight tomorrow.": {
+"judged": {
+"吧 我们 明天八点 见": false,
+"吧 我们 见 明天八点": false,
+"吧 明天八点 我们 见": false,
+"吧 明天八点 见 我们": false,
+"我们 吧 明天八点 见": false,
+"我们 吧 见 明天八点": false,
+"我们 明天八点 吧 见": false,
+"我们 见 吧 明天八点": false,
+"我们 见 明天八点 吧": false,
+"明天八点 吧 我们 见": false,
+"明天八点 吧 见 我们": false,
+"明天八点 我们 吧 见": false,
+"明天八点 见 吧 我们": false,
+"明天八点 见 我们 吧": false,
+"见 我们 明天八点 吧": false,
+"见 明天八点 我们 吧": false
+},
+"listed": [
+"我们 明天八点 见 吧",
+"明天八点 我们 见 吧"
+]
+},
+"我们 都 是 中国人 | We are all Chinese.": {
+"judged": {
+"中国人 我们 都 是": false,
+"中国人 都 是 我们": false,
+"我们 中国人 是 都": false,
+"我们 中国人 都 是": false,
+"我们 是 中国人 都": false,
+"我们 是 都 中国人": false,
+"我们 都 中国人 是": false,
+"是 我们 都 中国人": false,
+"是 都 我们 中国人": false,
+"都 我们 是 中国人": false,
+"都 是 中国人 我们": false,
+"都 是 我们 中国人": false
+},
+"listed": [
+"我们 都 是 中国人"
+]
+},
+"我们学校 有 两千个 学生 | Our school has two thousand students.": {
+"judged": {
+"两千个 学生 有 我们学校": false,
+"两千个 我们学校 学生 有": false,
+"两千个 我们学校 有 学生": false,
+"两千个 有 我们学校 学生": false,
+"学生 我们学校 有 两千个": false,
+"学生 有 两千个 我们学校": false,
+"学生 有 我们学校 两千个": false,
+"我们学校 两千个 学生 有": false,
+"我们学校 两千个 有 学生": false,
+"我们学校 学生 两千个 有": false,
+"我们学校 学生 有 两千个": true,
+"我们学校 有 学生 两千个": false,
+"有 两千个 学生 我们学校": false,
+"有 两千个 我们学校 学生": false,
+"有 学生 我们学校 两千个": false,
+"有 我们学校 两千个 学生": false,
+"有 我们学校 学生 两千个": false
+},
+"listed": [
+"我们学校 有 两千个 学生"
+]
+},
+"我们家的 电视 是新的 | Our TV is new.": {
+"judged": {
+"我们家的 是新的 电视": false,
+"是新的 我们家的 电视": false,
+"是新的 电视 我们家的": false,
+"电视 我们家的 是新的": false,
+"电视 是新的 我们家的": false
+},
+"listed": [
+"我们家的 电视 是新的"
+]
+},
+"我们的 时间 不多了 | We don't have much time left.": {
+"judged": {
+"不多了 我们的 时间": false,
+"不多了 时间 我们的": false,
+"我们的 不多了 时间": false,
+"时间 不多了 我们的": false,
+"时间 我们的 不多了": false
+},
+"listed": [
+"我们的 时间 不多了"
+]
+},
+"我儿子 是 小学生 | My son is a primary school pupil.": {
+"judged": {
+"小学生 我儿子 是": false,
+"小学生 是 我儿子": false,
+"我儿子 小学生 是": false,
+"是 小学生 我儿子": false,
+"是 我儿子 小学生": false
+},
+"listed": [
+"我儿子 是 小学生"
+]
+},
+"我和妹妹 都 喜欢 猫 | My younger sister and I both like cats.": {
+"judged": {
+"喜欢 我和妹妹 都 猫": false,
+"喜欢 猫 我和妹妹 都": false,
+"喜欢 都 我和妹妹 猫": false,
+"我和妹妹 喜欢 猫 都": false,
+"我和妹妹 喜欢 都 猫": false,
+"我和妹妹 猫 喜欢 都": false,
+"我和妹妹 猫 都 喜欢": false,
+"我和妹妹 都 猫 喜欢": false,
+"猫 喜欢 我和妹妹 都": false,
+"猫 喜欢 都 我和妹妹": false,
+"猫 我和妹妹 喜欢 都": false,
+"猫 我和妹妹 都 喜欢": true,
+"猫 都 喜欢 我和妹妹": false,
+"猫 都 我和妹妹 喜欢": false,
+"都 喜欢 我和妹妹 猫": false,
+"都 喜欢 猫 我和妹妹": false,
+"都 我和妹妹 喜欢 猫": false,
+"都 我和妹妹 猫 喜欢": false,
+"都 猫 我和妹妹 喜欢": false
+},
+"listed": [
+"我和妹妹 都 喜欢 猫"
+]
+},
+"我和弟弟 都 喜欢 狗 | My younger brother and I both like dogs.": {
+"judged": {
+"喜欢 我和弟弟 都 狗": false,
+"喜欢 狗 我和弟弟 都": false,
+"喜欢 都 我和弟弟 狗": false,
+"我和弟弟 喜欢 狗 都": false,
+"我和弟弟 喜欢 都 狗": false,
+"我和弟弟 狗 喜欢 都": false,
+"我和弟弟 狗 都 喜欢": false,
+"我和弟弟 都 狗 喜欢": false,
+"狗 喜欢 我和弟弟 都": false,
+"狗 喜欢 都 我和弟弟": false,
+"狗 我和弟弟 喜欢 都": false,
+"狗 我和弟弟 都 喜欢": true,
+"狗 都 喜欢 我和弟弟": false,
+"狗 都 我和弟弟 喜欢": false,
+"都 喜欢 我和弟弟 狗": false,
+"都 喜欢 狗 我和弟弟": false,
+"都 我和弟弟 喜欢 狗": false,
+"都 我和弟弟 狗 喜欢": false,
+"都 狗 我和弟弟 喜欢": false
+},
+"listed": [
+"我和弟弟 都 喜欢 狗"
+]
+},
+"我哥哥 是 大学老师 | My older brother is a university teacher.": {
+"judged": {
+"大学老师 我哥哥 是": false,
+"大学老师 是 我哥哥": false,
+"我哥哥 大学老师 是": false,
+"是 大学老师 我哥哥": false,
+"是 我哥哥 大学老师": false
+},
+"listed": [
+"我哥哥 是 大学老师"
+]
+},
+"我女儿 在大学 读书 | My daughter studies at university.": {
+"judged": {
+"在大学 我女儿 读书": false,
+"在大学 读书 我女儿": false,
+"我女儿 读书 在大学": false,
+"读书 在大学 我女儿": false,
+"读书 我女儿 在大学": false
+},
+"listed": [
+"我女儿 在大学 读书"
+]
+},
+"我妈妈 也 喜欢 喝茶 | My mom likes drinking tea too.": {
+"judged": {
+"也 喜欢 喝茶 我妈妈": false,
+"也 喜欢 我妈妈 喝茶": false,
+"也 喝茶 我妈妈 喜欢": false,
+"也 我妈妈 喜欢 喝茶": false,
+"也 我妈妈 喝茶 喜欢": false,
+"喜欢 也 我妈妈 喝茶": false,
+"喜欢 喝茶 也 我妈妈": false,
+"喜欢 喝茶 我妈妈 也": false,
+"喜欢 我妈妈 也 喝茶": false,
+"喜欢 我妈妈 喝茶 也": false,
+"喝茶 也 喜欢 我妈妈": false,
+"喝茶 也 我妈妈 喜欢": false,
+"喝茶 喜欢 也 我妈妈": false,
+"喝茶 喜欢 我妈妈 也": false,
+"喝茶 我妈妈 也 喜欢": true,
+"喝茶 我妈妈 喜欢 也": false,
+"我妈妈 也 喝茶 喜欢": false,
+"我妈妈 喜欢 也 喝茶": false,
+"我妈妈 喜欢 喝茶 也": false,
+"我妈妈 喝茶 也 喜欢": true,
+"我妈妈 喝茶 喜欢 也": false
+},
+"listed": [
+"我妈妈 也 喜欢 喝茶"
+]
+},
+"我妈妈 在医院 工作 | My mom works at a hospital.": {
+"judged": {
+"在医院 工作 我妈妈": false,
+"在医院 我妈妈 工作": false,
+"工作 在医院 我妈妈": false,
+"工作 我妈妈 在医院": false,
+"我妈妈 工作 在医院": false
+},
+"listed": [
+"我妈妈 在医院 工作"
+]
+},
+"我妈妈 开车 去上班 | My mom drives to work.": {
+"judged": {
+"去上班 开车 我妈妈": false,
+"去上班 我妈妈 开车": false,
+"开车 去上班 我妈妈": false,
+"开车 我妈妈 去上班": false,
+"我妈妈 去上班 开车": false
+},
+"listed": [
+"我妈妈 开车 去上班"
+]
+},
+"我妈妈 想 去 医院 | My mother wants to go to the hospital.": {
+"judged": {
+"医院 想 去 我妈妈": false,
+"医院 我妈妈 想 去": false,
+"去 想 我妈妈 医院": false,
+"去 我妈妈 想 医院": false,
+"想 去 医院 我妈妈": false,
+"想 去 我妈妈 医院": false,
+"想 我妈妈 去 医院": false,
+"我妈妈 医院 去 想": false,
+"我妈妈 医院 想 去": false,
+"我妈妈 去 医院 想": false,
+"我妈妈 去 想 医院": false,
+"我妈妈 想 医院 去": false
+},
+"listed": [
+"我妈妈 想 去 医院"
+]
+},
+"我妹妹 今年 七岁了 | My younger sister is seven this year.": {
+"judged": {
+"七岁了 今年 我妹妹": false,
+"七岁了 我妹妹 今年": false,
+"今年 七岁了 我妹妹": false,
+"我妹妹 七岁了 今年": false
+},
+"listed": [
+"我妹妹 今年 七岁了",
+"今年 我妹妹 七岁了"
+]
+},
+"我妹妹 会 做饭 | My younger sister can cook.": {
+"judged": {
+"会 做饭 我妹妹": false,
+"会 我妹妹 做饭": false,
+"做饭 会 我妹妹": false,
+"做饭 我妹妹 会": true,
+"我妹妹 做饭 会": false
+},
+"listed": [
+"我妹妹 会 做饭"
+]
+},
+"我妹妹 明年 上小学 | My younger sister starts primary school next year.": {
+"judged": {
+"上小学 我妹妹 明年": false,
+"上小学 明年 我妹妹": false,
+"我妹妹 上小学 明年": false,
+"明年 上小学 我妹妹": false
+},
+"listed": [
+"我妹妹 明年 上小学",
+"明年 我妹妹 上小学"
+]
+},
+"我家 有 两只狗 | My family has two dogs.": {
+"judged": {
+"两只狗 我家 有": false,
+"两只狗 有 我家": false,
+"我家 两只狗 有": false,
+"有 两只狗 我家": false,
+"有 我家 两只狗": false
+},
+"listed": [
+"我家 有 两只狗"
+]
+},
+"我家 有 两只猫 | We have two cats at home.": {
+"judged": {
+"两只猫 我家 有": false,
+"两只猫 有 我家": false,
+"我家 两只猫 有": false,
+"有 两只猫 我家": false,
+"有 我家 两只猫": false
+},
+"listed": [
+"我家 有 两只猫"
+]
+},
+"我家 有 两只猫 它们 都 很漂亮 | We have two cats at home, and they're both beautiful.": {
+"judged": {
+"两只猫 我家 有 它们 都 很漂亮": false,
+"两只猫 有 我家 它们 都 很漂亮": false,
+"它们 我家 有 两只猫 都 很漂亮": false,
+"它们 有 两只猫 我家 都 很漂亮": false,
+"它们 都 很漂亮 我家 有 两只猫": false,
+"很漂亮 我家 有 两只猫 它们 都": false,
+"很漂亮 有 两只猫 它们 都 我家": false,
+"我家 两只猫 它们 有 都 很漂亮": false,
+"我家 两只猫 它们 都 很漂亮 有": false,
+"我家 两只猫 它们 都 有 很漂亮": false,
+"我家 两只猫 有 它们 都 很漂亮": false,
+"我家 它们 两只猫 有 都 很漂亮": false,
+"我家 它们 有 两只猫 都 很漂亮": false,
+"我家 很漂亮 两只猫 它们 都 有": false,
+"我家 很漂亮 有 两只猫 它们 都": false,
+"我家 有 两只猫 它们 很漂亮 都": false,
+"我家 有 两只猫 很漂亮 它们 都": false,
+"我家 有 两只猫 很漂亮 都 它们": false,
+"我家 有 两只猫 都 它们 很漂亮": false,
+"我家 有 两只猫 都 很漂亮 它们": false,
+"我家 有 它们 两只猫 都 很漂亮": false,
+"我家 有 它们 都 两只猫 很漂亮": false,
+"我家 有 它们 都 很漂亮 两只猫": false,
+"我家 有 很漂亮 两只猫 它们 都": false,
+"我家 有 很漂亮 它们 都 两只猫": false,
+"我家 有 都 两只猫 它们 很漂亮": false,
+"我家 有 都 它们 两只猫 很漂亮": false,
+"我家 都 两只猫 它们 有 很漂亮": false,
+"我家 都 有 两只猫 它们 很漂亮": false,
+"有 两只猫 它们 我家 都 很漂亮": false,
+"有 两只猫 它们 都 很漂亮 我家": false,
+"有 两只猫 它们 都 我家 很漂亮": false,
+"有 两只猫 我家 它们 都 很漂亮": false,
+"有 我家 两只猫 它们 都 很漂亮": false,
+"都 我家 有 两只猫 它们 很漂亮": false,
+"都 有 两只猫 它们 我家 很漂亮": false
+},
+"listed": [
+"我家 有 两只猫 它们 都 很漂亮"
+]
+},
+"我家 有 四口人 | There are four people in my family.": {
+"judged": {
+"四口人 我家 有": false,
+"四口人 有 我家": false,
+"我家 四口人 有": false,
+"有 四口人 我家": false,
+"有 我家 四口人": false
+},
+"listed": [
+"我家 有 四口人"
+]
+},
+"我弟弟 今年 上小学 | My younger brother starts primary school this year.": {
+"judged": {
+"上小学 今年 我弟弟": false,
+"上小学 我弟弟 今年": false,
+"今年 上小学 我弟弟": false,
+"我弟弟 上小学 今年": false
+},
+"listed": [
+"我弟弟 今年 上小学",
+"今年 我弟弟 上小学"
+]
+},
+"我爸爸 会 开车 | My dad can drive.": {
+"judged": {
+"会 开车 我爸爸": false,
+"会 我爸爸 开车": false,
+"开车 会 我爸爸": false,
+"开车 我爸爸 会": false,
+"我爸爸 开车 会": false
+},
+"listed": [
+"我爸爸 会 开车"
+]
+},
+"我爸爸 在医院 工作 | My dad works at a hospital.": {
+"judged": {
+"在医院 工作 我爸爸": false,
+"在医院 我爸爸 工作": false,
+"工作 在医院 我爸爸": false,
+"工作 我爸爸 在医院": false,
+"我爸爸 工作 在医院": false
+},
+"listed": [
+"我爸爸 在医院 工作"
+]
+},
+"我爸爸 早上八点 上班 | My dad starts work at eight in the morning.": {
+"judged": {
+"上班 我爸爸 早上八点": false,
+"上班 早上八点 我爸爸": false,
+"我爸爸 上班 早上八点": false,
+"早上八点 上班 我爸爸": false
+},
+"listed": [
+"我爸爸 早上八点 上班",
+"早上八点 我爸爸 上班"
+]
+},
+"我爸爸 是 医生 | My dad is a doctor.": {
+"judged": {
+"医生 我爸爸 是": false,
+"医生 是 我爸爸": false,
+"我爸爸 医生 是": false,
+"是 医生 我爸爸": false,
+"是 我爸爸 医生": false
+},
+"listed": [
+"我爸爸 是 医生"
+]
+},
+"我的 房间号 是 三零八 | My room number is 308.": {
+"judged": {
+"三零八 我的 房间号 是": false,
+"三零八 房间号 是 我的": false,
+"我的 三零八 房间号 是": false,
+"我的 三零八 是 房间号": false,
+"我的 房间号 三零八 是": false,
+"我的 是 三零八 房间号": false,
+"我的 是 房间号 三零八": false,
+"房间号 我的 是 三零八": false,
+"房间号 是 三零八 我的": false,
+"房间号 是 我的 三零八": false,
+"是 我的 房间号 三零八": false,
+"是 房间号 我的 三零八": false
+},
+"listed": [
+"我的 房间号 是 三零八"
+]
+},
+"我的 手机 是新的 | My mobile phone is new.": {
+"judged": {
+"我的 是新的 手机": false,
+"手机 我的 是新的": false,
+"手机 是新的 我的": false,
+"是新的 我的 手机": false,
+"是新的 手机 我的": false
+},
+"listed": [
+"我的 手机 是新的"
+]
+},
+"我的手机 在 桌子上 | My phone is on the table.": {
+"judged": {
+"在 我的手机 桌子上": false,
+"在 桌子上 我的手机": false,
+"我的手机 桌子上 在": false,
+"桌子上 在 我的手机": false,
+"桌子上 我的手机 在": false
+},
+"listed": [
+"我的手机 在 桌子上"
+]
+},
+"我的手机 在 电脑边上 | My phone is next to the computer.": {
+"judged": {
+"在 我的手机 电脑边上": false,
+"在 电脑边上 我的手机": false,
+"我的手机 电脑边上 在": false,
+"电脑边上 在 我的手机": false,
+"电脑边上 我的手机 在": false
+},
+"listed": [
+"我的手机 在 电脑边上"
+]
+},
+"我的猫 在椅子上 睡觉 | My cat is sleeping on the chair.": {
+"judged": {
+"在椅子上 我的猫 睡觉": false,
+"在椅子上 睡觉 我的猫": false,
+"我的猫 睡觉 在椅子上": false,
+"睡觉 在椅子上 我的猫": false,
+"睡觉 我的猫 在椅子上": false
+},
+"listed": [
+"我的猫 在椅子上 睡觉"
+]
+},
+"我的电脑 在 桌子上 | My computer is on the table.": {
+"judged": {
+"在 我的电脑 桌子上": false,
+"在 桌子上 我的电脑": false,
+"我的电脑 桌子上 在": false,
+"桌子上 在 我的电脑": false,
+"桌子上 我的电脑 在": false
+},
+"listed": [
+"我的电脑 在 桌子上"
+]
+},
+"早上 我 吃了 一块面包 | I ate a piece of bread this morning.": {
+"judged": {
+"一块面包 我 吃了 早上": false,
+"一块面包 我 早上 吃了": false,
+"一块面包 早上 吃了 我": false,
+"一块面包 早上 我 吃了": false,
+"吃了 我 早上 一块面包": false,
+"吃了 早上 我 一块面包": false,
+"我 一块面包 吃了 早上": false,
+"我 一块面包 早上 吃了": false,
+"我 吃了 一块面包 早上": false,
+"我 吃了 早上 一块面包": false,
+"我 早上 一块面包 吃了": false,
+"早上 一块面包 吃了 我": false,
+"早上 一块面包 我 吃了": false,
+"早上 吃了 一块面包 我": false,
+"早上 吃了 我 一块面包": false,
+"早上 我 一块面包 吃了": false
+},
+"listed": [
+"早上 我 吃了 一块面包",
+"我 早上 吃了 一块面包"
+]
+},
+"时间 不早了 我们 回家 吧 | It's getting late, let's go home.": {
+"judged": {
+"不早了 回家 吧 时间 我们": false,
+"不早了 我们 回家 吧 时间": false,
+"不早了 我们 回家 时间 吧": false,
+"不早了 我们 时间 回家 吧": false,
+"不早了 时间 我们 回家 吧": false,
+"吧 不早了 我们 回家 时间": false,
+"吧 回家 我们 时间 不早了": false,
+"吧 我们 回家 时间 不早了": false,
+"吧 时间 不早了 我们 回家": false,
+"回家 不早了 我们 时间 吧": false,
+"回家 吧 我们 时间 不早了": false,
+"回家 吧 时间 不早了 我们": false,
+"回家 吧 时间 我们 不早了": false,
+"回家 我们 吧 时间 不早了": false,
+"回家 时间 不早了 我们 吧": false,
+"我们 不早了 吧 时间 回家": false,
+"我们 不早了 回家 吧 时间": false,
+"我们 不早了 时间 回家 吧": false,
+"我们 吧 回家 时间 不早了": false,
+"我们 吧 时间 不早了 回家": false,
+"我们 吧 时间 回家 不早了": false,
+"我们 回家 不早了 吧 时间": false,
+"我们 回家 不早了 时间 吧": false,
+"我们 回家 吧 不早了 时间": false,
+"我们 回家 时间 不早了 吧": false,
+"我们 回家 时间 吧 不早了": false,
+"我们 时间 不早了 回家 吧": false,
+"我们 时间 吧 回家 不早了": false,
+"我们 时间 回家 吧 不早了": false,
+"时间 不早了 吧 回家 我们": false,
+"时间 不早了 吧 我们 回家": false,
+"时间 不早了 回家 吧 我们": false,
+"时间 不早了 回家 我们 吧": false,
+"时间 不早了 我们 吧 回家": false,
+"时间 吧 不早了 我们 回家": false,
+"时间 吧 我们 回家 不早了": false,
+"时间 回家 不早了 我们 吧": false,
+"时间 回家 吧 我们 不早了": false,
+"时间 回家 我们 不早了 吧": false,
+"时间 我们 不早了 回家 吧": false,
+"时间 我们 回家 不早了 吧": false,
+"时间 我们 回家 吧 不早了": false
+},
+"listed": [
+"时间 不早了 我们 回家 吧",
+"我们 回家 吧 时间 不早了"
+]
+},
+"明天 会 下雨 吗 | Will it rain tomorrow?": {
+"judged": {
+"下雨 会 明天 吗": false,
+"下雨 明天 会 吗": false,
+"会 下雨 吗 明天": false,
+"会 下雨 明天 吗": false,
+"会 明天 下雨 吗": false,
+"吗 会 下雨 明天": false,
+"吗 明天 会 下雨": false,
+"明天 下雨 会 吗": false,
+"明天 下雨 吗 会": false,
+"明天 会 吗 下雨": false,
+"明天 吗 下雨 会": false,
+"明天 吗 会 下雨": false
+},
+"listed": [
+"明天 会 下雨 吗"
+]
+},
+"明天 你 来 我家 吧 | Come to my place tomorrow.": {
+"judged": {
+"你 吧 明天 来 我家": false,
+"你 吧 来 我家 明天": false,
+"你 我家 明天 来 吧": false,
+"你 我家 来 明天 吧": false,
+"你 明天 吧 我家 来": false,
+"你 明天 吧 来 我家": false,
+"你 明天 我家 吧 来": false,
+"你 明天 我家 来 吧": false,
+"你 明天 来 吧 我家": false,
+"你 来 我家 吧 明天": false,
+"你 来 我家 明天 吧": false,
+"你 来 明天 我家 吧": false,
+"吧 你 明天 来 我家": false,
+"吧 你 来 我家 明天": false,
+"吧 明天 你 来 我家": false,
+"吧 明天 来 我家 你": false,
+"我家 你 明天 来 吧": false,
+"我家 你 来 明天 吧": false,
+"我家 明天 你 来 吧": false,
+"我家 明天 来 你 吧": false,
+"明天 你 吧 我家 来": false,
+"明天 你 吧 来 我家": false,
+"明天 你 我家 吧 来": false,
+"明天 你 我家 来 吧": false,
+"明天 你 来 吧 我家": false,
+"明天 吧 你 来 我家": false,
+"明天 吧 来 我家 你": false,
+"明天 我家 你 来 吧": false,
+"明天 我家 来 你 吧": false,
+"明天 来 你 我家 吧": false,
+"明天 来 我家 你 吧": false,
+"明天 来 我家 吧 你": false,
+"来 你 明天 我家 吧": false,
+"来 明天 你 我家 吧": false
+},
+"listed": [
+"你 明天 来 我家 吧",
+"明天 你 来 我家 吧"
+]
+},
+"明天 去 看电影 怎么样 | How about going to see a movie tomorrow?": {
+"judged": {
+"去 明天 看电影 怎么样": false,
+"去 看电影 怎么样 明天": false,
+"去 看电影 明天 怎么样": false,
+"怎么样 去 看电影 明天": false,
+"怎么样 明天 去 看电影": false,
+"明天 去 怎么样 看电影": false,
+"明天 怎么样 去 看电影": false,
+"明天 怎么样 看电影 去": false,
+"明天 看电影 去 怎么样": true,
+"明天 看电影 怎么样 去": false,
+"看电影 去 明天 怎么样": false,
+"看电影 明天 去 怎么样": false
+},
+"listed": [
+"明天 去 看电影 怎么样"
+]
+},
+"明天 是 三月八日 | Tomorrow is March 8th.": {
+"judged": {
+"三月八日 明天 是": false,
+"三月八日 是 明天": false,
+"明天 三月八日 是": false,
+"是 三月八日 明天": false,
+"是 明天 三月八日": false
+},
+"listed": [
+"明天 是 三月八日"
+]
+},
+"星期六 我们 去 看电影 | On Saturday we're going to see a movie.": {
+"judged": {
+"去 我们 星期六 看电影": false,
+"去 我们 看电影 星期六": false,
+"去 星期六 我们 看电影": false,
+"去 星期六 看电影 我们": false,
+"我们 去 星期六 看电影": false,
+"我们 去 看电影 星期六": false,
+"我们 星期六 看电影 去": true,
+"我们 看电影 去 星期六": false,
+"我们 看电影 星期六 去": false,
+"星期六 去 我们 看电影": false,
+"星期六 去 看电影 我们": false,
+"星期六 我们 看电影 去": true,
+"星期六 看电影 去 我们": false,
+"星期六 看电影 我们 去": false,
+"看电影 我们 去 星期六": false,
+"看电影 我们 星期六 去": false,
+"看电影 星期六 去 我们": false,
+"看电影 星期六 我们 去": false
+},
+"listed": [
+"星期六 我们 去 看电影",
+"我们 星期六 去 看电影"
+]
+},
+"星期天 你 想 做 什么 | What do you want to do on Sunday?": {
+"judged": {
+"什么 你 想 做 星期天": false,
+"什么 你 想 星期天 做": false,
+"什么 你 星期天 想 做": false,
+"什么 想 星期天 做 你": false,
+"什么 星期天 你 想 做": false,
+"什么 星期天 想 做 你": false,
+"你 什么 想 做 星期天": false,
+"你 什么 想 星期天 做": false,
+"你 什么 星期天 做 想": false,
+"你 什么 星期天 想 做": false,
+"你 做 想 星期天 什么": false,
+"你 做 星期天 想 什么": false,
+"你 想 什么 做 星期天": false,
+"你 想 什么 星期天 做": false,
+"你 想 做 什么 星期天": false,
+"你 想 做 星期天 什么": false,
+"你 想 星期天 什么 做": false,
+"你 想 星期天 做 什么": true,
+"你 星期天 什么 做 想": false,
+"你 星期天 什么 想 做": false,
+"你 星期天 做 什么 想": false,
+"你 星期天 做 想 什么": false,
+"你 星期天 想 什么 做": false,
+"做 你 想 星期天 什么": false,
+"做 你 星期天 想 什么": false,
+"做 想 星期天 你 什么": false,
+"做 星期天 你 想 什么": false,
+"做 星期天 想 你 什么": false,
+"想 你 星期天 做 什么": false,
+"想 星期天 你 做 什么": false,
+"想 星期天 做 什么 你": false,
+"想 星期天 做 你 什么": false,
+"星期天 什么 你 想 做": false,
+"星期天 什么 想 做 你": false,
+"星期天 你 什么 做 想": false,
+"星期天 你 什么 想 做": false,
+"星期天 你 做 什么 想": false,
+"星期天 你 做 想 什么": false,
+"星期天 你 想 什么 做": false,
+"星期天 做 你 想 什么": false,
+"星期天 做 想 你 什么": false,
+"星期天 想 你 做 什么": false,
+"星期天 想 做 什么 你": false,
+"星期天 想 做 你 什么": false
+},
+"listed": [
+"你 星期天 想 做 什么",
+"星期天 你 想 做 什么"
+]
+},
+"星期天 我 不想 起床 | On Sundays I don't want to get up.": {
+"judged": {
+"不想 我 星期天 起床": false,
+"不想 星期天 我 起床": false,
+"我 不想 星期天 起床": false,
+"我 不想 起床 星期天": false,
+"我 星期天 起床 不想": false,
+"我 起床 不想 星期天": false,
+"我 起床 星期天 不想": false,
+"星期天 不想 我 起床": false,
+"星期天 不想 起床 我": false,
+"星期天 我 起床 不想": false,
+"星期天 起床 不想 我": false,
+"星期天 起床 我 不想": false,
+"起床 我 不想 星期天": false,
+"起床 我 星期天 不想": false,
+"起床 星期天 不想 我": false,
+"起床 星期天 我 不想": false
+},
+"listed": [
+"星期天 我 不想 起床",
+"我 星期天 不想 起床"
+]
+},
+"星期天 我 在家 休息 | On Sundays I rest at home.": {
+"judged": {
+"休息 我 在家 星期天": false,
+"休息 我 星期天 在家": false,
+"休息 星期天 在家 我": false,
+"休息 星期天 我 在家": false,
+"在家 我 星期天 休息": false,
+"在家 星期天 我 休息": false,
+"我 休息 在家 星期天": false,
+"我 休息 星期天 在家": false,
+"我 在家 休息 星期天": false,
+"我 在家 星期天 休息": false,
+"我 星期天 休息 在家": false,
+"星期天 休息 在家 我": false,
+"星期天 休息 我 在家": false,
+"星期天 在家 休息 我": false,
+"星期天 在家 我 休息": false,
+"星期天 我 休息 在家": false
+},
+"listed": [
+"星期天 我 在家 休息",
+"我 星期天 在家 休息"
+]
+},
+"星期日 学校 没有 课 | There are no classes at school on Sunday.": {
+"judged": {
+"学校 星期日 课 没有": false,
+"学校 没有 星期日 课": false,
+"学校 没有 课 星期日": false,
+"学校 课 星期日 没有": false,
+"学校 课 没有 星期日": false,
+"星期日 学校 课 没有": false,
+"星期日 没有 学校 课": false,
+"星期日 没有 课 学校": false,
+"星期日 课 学校 没有": false,
+"星期日 课 没有 学校": false,
+"没有 学校 星期日 课": false,
+"没有 星期日 学校 课": false,
+"课 学校 星期日 没有": false,
+"课 学校 没有 星期日": false,
+"课 星期日 学校 没有": false,
+"课 星期日 没有 学校": false
+},
+"listed": [
+"星期日 学校 没有 课",
+"学校 星期日 没有 课"
+]
+},
+"昨天 我 没有 去 学校 | I didn't go to school yesterday.": {
+"judged": {
+"去 我 昨天 没有 学校": false,
+"去 我 没有 昨天 学校": false,
+"去 昨天 我 没有 学校": false,
+"去 昨天 没有 我 学校": false,
+"学校 我 昨天 没有 去": false,
+"学校 我 没有 去 昨天": false,
+"学校 昨天 我 没有 去": false,
+"学校 昨天 没有 去 我": false,
+"我 去 昨天 没有 学校": false,
+"我 去 没有 昨天 学校": false,
+"我 学校 昨天 没有 去": false,
+"我 学校 没有 去 昨天": false,
+"我 昨天 去 学校 没有": false,
+"我 昨天 去 没有 学校": false,
+"我 昨天 学校 去 没有": false,
+"我 昨天 学校 没有 去": false,
+"我 昨天 没有 学校 去": false,
+"我 没有 去 学校 昨天": false,
+"我 没有 去 昨天 学校": false,
+"我 没有 昨天 去 学校": false,
+"昨天 去 我 没有 学校": false,
+"昨天 去 没有 我 学校": false,
+"昨天 学校 我 没有 去": false,
+"昨天 学校 没有 去 我": false,
+"昨天 我 去 学校 没有": false,
+"昨天 我 去 没有 学校": false,
+"昨天 我 学校 去 没有": false,
+"昨天 我 学校 没有 去": false,
+"昨天 我 没有 学校 去": false,
+"昨天 没有 去 学校 我": false,
+"昨天 没有 去 我 学校": false,
+"昨天 没有 我 去 学校": false,
+"没有 我 昨天 去 学校": false,
+"没有 昨天 我 去 学校": false
+},
+"listed": [
+"我 昨天 没有 去 学校",
+"昨天 我 没有 去 学校"
+]
+},
+"晚上 我 和朋友 去 电影院 | In the evening I'm going to the cinema with a friend.": {
+"judged": {
+"去 和朋友 晚上 我 电影院": false,
+"去 我 和朋友 晚上 电影院": false,
+"去 我 晚上 和朋友 电影院": false,
+"去 晚上 和朋友 我 电影院": false,
+"去 晚上 我 和朋友 电影院": false,
+"和朋友 我 晚上 去 电影院": false,
+"和朋友 晚上 去 我 电影院": false,
+"和朋友 晚上 去 电影院 我": false,
+"和朋友 晚上 我 去 电影院": false,
+"我 去 和朋友 晚上 电影院": false,
+"我 去 晚上 和朋友 电影院": false,
+"我 和朋友 去 晚上 电影院": false,
+"我 和朋友 去 电影院 晚上": false,
+"我 和朋友 晚上 电影院 去": false,
+"我 和朋友 电影院 去 晚上": false,
+"我 和朋友 电影院 晚上 去": false,
+"我 晚上 去 和朋友 电影院": false,
+"我 晚上 去 电影院 和朋友": false,
+"我 晚上 和朋友 电影院 去": false,
+"我 晚上 电影院 去 和朋友": false,
+"我 晚上 电影院 和朋友 去": false,
+"我 电影院 和朋友 去 晚上": false,
+"我 电影院 和朋友 晚上 去": false,
+"我 电影院 晚上 去 和朋友": false,
+"我 电影院 晚上 和朋友 去": false,
+"晚上 去 和朋友 我 电影院": false,
+"晚上 去 我 和朋友 电影院": false,
+"晚上 和朋友 去 我 电影院": false,
+"晚上 和朋友 去 电影院 我": false,
+"晚上 和朋友 我 去 电影院": false,
+"晚上 我 去 和朋友 电影院": false,
+"晚上 我 去 电影院 和朋友": false,
+"晚上 我 和朋友 电影院 去": false,
+"晚上 我 电影院 去 和朋友": false,
+"晚上 我 电影院 和朋友 去": false,
+"晚上 电影院 和朋友 去 我": false,
+"晚上 电影院 我 和朋友 去": false,
+"电影院 和朋友 晚上 去 我": false,
+"电影院 我 和朋友 去 晚上": false,
+"电影院 我 和朋友 晚上 去": false,
+"电影院 我 晚上 和朋友 去": false,
+"电影院 晚上 和朋友 去 我": false,
+"电影院 晚上 我 和朋友 去": false
+},
+"listed": [
+"晚上 我 和朋友 去 电影院",
+"我 晚上 和朋友 去 电影院",
+"我 和朋友 晚上 去 电影院"
+]
+},
+"晚上 我 喜欢 看电视 | In the evening I like watching TV.": {
+"judged": {
+"喜欢 我 晚上 看电视": false,
+"喜欢 晚上 我 看电视": false,
+"喜欢 晚上 看电视 我": false,
+"我 喜欢 看电视 晚上": false,
+"我 晚上 看电视 喜欢": false,
+"我 看电视 喜欢 晚上": false,
+"我 看电视 晚上 喜欢": false,
+"晚上 喜欢 我 看电视": false,
+"晚上 喜欢 看电视 我": false,
+"晚上 我 看电视 喜欢": false,
+"晚上 看电视 喜欢 我": false,
+"晚上 看电视 我 喜欢": false,
+"看电视 喜欢 晚上 我": false,
+"看电视 我 喜欢 晚上": false,
+"看电视 我 晚上 喜欢": false,
+"看电视 晚上 喜欢 我": false,
+"看电视 晚上 我 喜欢": false
+},
+"listed": [
+"晚上 我 喜欢 看电视",
+"我 晚上 喜欢 看电视",
+"我 喜欢 晚上 看电视"
+]
+},
+"晚上 我 在家 看书 | In the evening I read at home.": {
+"judged": {
+"在家 我 晚上 看书": false,
+"在家 晚上 我 看书": false,
+"我 在家 晚上 看书": false,
+"我 在家 看书 晚上": false,
+"我 晚上 看书 在家": false,
+"我 看书 在家 晚上": false,
+"我 看书 晚上 在家": false,
+"晚上 在家 我 看书": false,
+"晚上 在家 看书 我": false,
+"晚上 我 看书 在家": false,
+"晚上 看书 在家 我": false,
+"晚上 看书 我 在家": false,
+"看书 我 在家 晚上": false,
+"看书 我 晚上 在家": false,
+"看书 晚上 在家 我": false,
+"看书 晚上 我 在家": false
+},
+"listed": [
+"我 晚上 在家 看书",
+"晚上 我 在家 看书"
+]
+},
+"晚上 我 给妈妈 打电话 | In the evening I call my mom.": {
+"judged": {
+"我 打电话 晚上 给妈妈": false,
+"我 打电话 给妈妈 晚上": false,
+"我 给妈妈 打电话 晚上": false,
+"我 给妈妈 晚上 打电话": false,
+"打电话 我 晚上 给妈妈": false,
+"打电话 我 给妈妈 晚上": false,
+"打电话 晚上 我 给妈妈": false,
+"打电话 晚上 给妈妈 我": false,
+"晚上 打电话 我 给妈妈": false,
+"晚上 打电话 给妈妈 我": false,
+"晚上 给妈妈 我 打电话": false,
+"晚上 给妈妈 打电话 我": false,
+"给妈妈 我 打电话 晚上": false,
+"给妈妈 我 晚上 打电话": false,
+"给妈妈 晚上 我 打电话": false,
+"给妈妈 晚上 打电话 我": false
+},
+"listed": [
+"晚上 我 给妈妈 打电话",
+"我 晚上 给妈妈 打电话",
+"晚上 我 打电话 给妈妈",
+"我 晚上 打电话 给妈妈"
+]
+},
+"晚上 我 给妈妈打电话 | In the evening I call my mom.": {
+"judged": {
+"我 给妈妈打电话 晚上": false,
+"晚上 给妈妈打电话 我": false,
+"给妈妈打电话 我 晚上": false,
+"给妈妈打电话 晚上 我": false
+},
+"listed": [
+"我 晚上 给妈妈打电话",
+"晚上 我 给妈妈打电话"
+]
+},
+"有些字 我 不认识 | There are some characters I don't know.": {
+"judged": {
+"不认识 我 有些字": false,
+"不认识 有些字 我": false,
+"我 不认识 有些字": false,
+"有些字 不认识 我": false
+},
+"listed": [
+"有些字 我 不认识",
+"我 有些字 不认识"
+]
+},
+"有的学生 在家 吃 午饭 | Some students have lunch at home.": {
+"judged": {
+"午饭 在家 吃 有的学生": false,
+"午饭 在家 有的学生 吃": false,
+"午饭 有的学生 在家 吃": false,
+"吃 午饭 在家 有的学生": false,
+"吃 在家 有的学生 午饭": false,
+"吃 有的学生 午饭 在家": false,
+"吃 有的学生 在家 午饭": false,
+"在家 午饭 有的学生 吃": false,
+"在家 吃 午饭 有的学生": false,
+"在家 吃 有的学生 午饭": false,
+"在家 有的学生 午饭 吃": false,
+"在家 有的学生 吃 午饭": false,
+"有的学生 午饭 吃 在家": false,
+"有的学生 午饭 在家 吃": true,
+"有的学生 吃 午饭 在家": false,
+"有的学生 吃 在家 午饭": false,
+"有的学生 在家 午饭 吃": false
+},
+"listed": [
+"有的学生 在家 吃 午饭"
+]
+},
+"李老师 您的 电话 | Teacher Li, there's a phone call for you!": {
+"judged": {
+"您的 李老师 电话": false,
+"您的 电话 李老师": true,
+"李老师 电话 您的": false,
+"电话 您的 李老师": false,
+"电话 李老师 您的": false
+},
+"listed": [
+"李老师 您的 电话"
+]
+},
+"杯子里 还 有 水 吗 | Is there still water in the cup?": {
+"judged": {
+"吗 杯子里 水 还 有": false,
+"吗 杯子里 还 有 水": false,
+"吗 水 还 有 杯子里": false,
+"吗 还 有 水 杯子里": false,
+"有 杯子里 水 还 吗": false,
+"有 杯子里 还 水 吗": false,
+"有 水 还 杯子里 吗": false,
+"有 还 杯子里 水 吗": false,
+"杯子里 吗 有 水 还": false,
+"杯子里 吗 水 还 有": false,
+"杯子里 吗 还 有 水": false,
+"杯子里 有 水 吗 还": false,
+"杯子里 有 水 还 吗": false,
+"杯子里 有 还 水 吗": false,
+"杯子里 水 吗 有 还": false,
+"杯子里 水 吗 还 有": false,
+"杯子里 水 有 吗 还": false,
+"杯子里 水 有 还 吗": false,
+"杯子里 水 还 吗 有": false,
+"杯子里 水 还 有 吗": true,
+"杯子里 还 吗 有 水": false,
+"杯子里 还 吗 水 有": false,
+"杯子里 还 有 吗 水": false,
+"杯子里 还 水 吗 有": false,
+"杯子里 还 水 有 吗": false,
+"水 杯子里 还 有 吗": false,
+"水 还 有 吗 杯子里": false,
+"水 还 有 杯子里 吗": false,
+"水 还 杯子里 有 吗": false,
+"还 有 杯子里 水 吗": false,
+"还 有 水 吗 杯子里": false,
+"还 有 水 杯子里 吗": false,
+"还 杯子里 有 水 吗": false,
+"还 杯子里 水 有 吗": false,
+"还 水 杯子里 有 吗": false
+},
+"listed": [
+"杯子里 还 有 水 吗"
+]
+},
+"桌子上 有 三个苹果 | There are three apples on the table.": {
+"judged": {
+"三个苹果 有 桌子上": false,
+"三个苹果 桌子上 有": false,
+"有 三个苹果 桌子上": false,
+"有 桌子上 三个苹果": false,
+"桌子上 三个苹果 有": false
+},
+"listed": [
+"桌子上 有 三个苹果"
+]
+},
+"椅子上 有 一只猫 | There's a cat on the chair.": {
+"judged": {
+"一只猫 有 椅子上": false,
+"一只猫 椅子上 有": false,
+"有 一只猫 椅子上": false,
+"有 椅子上 一只猫": false,
+"椅子上 一只猫 有": false
+},
+"listed": [
+"椅子上 有 一只猫"
+]
+},
+"水 太热了 我 不想 喝 | The water is too hot, I don't want to drink it.": {
+"judged": {
+"不想 喝 我 水 太热了": false,
+"不想 喝 水 太热了 我": false,
+"不想 喝 水 我 太热了": false,
+"不想 太热了 我 水 喝": false,
+"不想 我 喝 水 太热了": false,
+"不想 水 太热了 我 喝": false,
+"喝 不想 我 水 太热了": false,
+"喝 太热了 我 不想 水": false,
+"喝 我 不想 水 太热了": false,
+"喝 水 太热了 我 不想": false,
+"太热了 不想 喝 水 我": false,
+"太热了 我 不想 喝 水": false,
+"太热了 我 不想 水 喝": false,
+"太热了 我 水 不想 喝": false,
+"太热了 水 我 不想 喝": false,
+"我 不想 喝 太热了 水": false,
+"我 不想 太热了 喝 水": false,
+"我 不想 太热了 水 喝": false,
+"我 不想 水 喝 太热了": false,
+"我 不想 水 太热了 喝": false,
+"我 喝 不想 水 太热了": false,
+"我 喝 水 不想 太热了": false,
+"我 喝 水 太热了 不想": false,
+"我 太热了 不想 喝 水": false,
+"我 太热了 喝 水 不想": false,
+"我 太热了 水 不想 喝": false,
+"我 水 不想 喝 太热了": false,
+"我 水 喝 不想 太热了": false,
+"我 水 太热了 不想 喝": false,
+"水 不想 喝 我 太热了": false,
+"水 不想 太热了 我 喝": false,
+"水 不想 我 太热了 喝": false,
+"水 喝 太热了 我 不想": false,
+"水 喝 我 不想 太热了": false,
+"水 太热了 不想 喝 我": false,
+"水 太热了 不想 我 喝": false,
+"水 太热了 喝 不想 我": false,
+"水 太热了 喝 我 不想": false,
+"水 太热了 我 喝 不想": false,
+"水 我 不想 喝 太热了": false,
+"水 我 不想 太热了 喝": false,
+"水 我 太热了 不想 喝": false
+},
+"listed": [
+"水 太热了 我 不想 喝",
+"我 不想 喝 水 太热了"
+]
+},
+"没关系 我们 明天 再 去 吧 | Never mind, let's go tomorrow instead.": {
+"judged": {
+"再 我们 明天 去 吧 没关系": false,
+"再 我们 明天 没关系 去 吧": false,
+"再 明天 我们 去 吧 没关系": false,
+"再 明天 我们 没关系 去 吧": false,
+"再 没关系 我们 明天 去 吧": false,
+"再 没关系 明天 我们 去 吧": false,
+"去 我们 再 明天 吧 没关系": false,
+"去 我们 明天 再 吧 没关系": false,
+"去 我们 明天 再 没关系 吧": false,
+"去 明天 再 我们 吧 没关系": false,
+"去 明天 我们 再 吧 没关系": false,
+"去 明天 我们 再 没关系 吧": false,
+"去 没关系 我们 明天 再 吧": false,
+"去 没关系 明天 我们 再 吧": false,
+"吧 我们 再 去 明天 没关系": false,
+"吧 我们 明天 再 去 没关系": false,
+"吧 明天 再 去 我们 没关系": false,
+"吧 明天 我们 再 去 没关系": false,
+"吧 没关系 我们 明天 再 去": false,
+"吧 没关系 明天 我们 再 去": false,
+"我们 再 去 吧 明天 没关系": false,
+"我们 再 去 吧 没关系 明天": false,
+"我们 再 去 明天 吧 没关系": false,
+"我们 再 明天 去 吧 没关系": false,
+"我们 去 再 明天 吧 没关系": false,
+"我们 去 明天 再 吧 没关系": false,
+"我们 吧 再 去 明天 没关系": false,
+"我们 吧 明天 再 去 没关系": false,
+"我们 明天 再 去 没关系 吧": false,
+"我们 明天 再 吧 去 没关系": false,
+"我们 明天 再 吧 没关系 去": false,
+"我们 明天 再 没关系 去 吧": false,
+"我们 明天 再 没关系 吧 去": false,
+"我们 明天 去 再 吧 没关系": false,
+"我们 明天 去 吧 再 没关系": false,
+"我们 明天 去 吧 没关系 再": false,
+"我们 明天 吧 再 去 没关系": false,
+"我们 明天 吧 去 再 没关系": false,
+"我们 明天 没关系 再 去 吧": false,
+"我们 明天 没关系 去 吧 再": false,
+"我们 没关系 再 去 吧 明天": false,
+"我们 没关系 明天 再 去 吧": false,
+"明天 再 去 吧 我们 没关系": false,
+"明天 再 去 吧 没关系 我们": false,
+"明天 再 去 我们 吧 没关系": false,
+"明天 再 我们 去 吧 没关系": false,
+"明天 去 再 我们 吧 没关系": false,
+"明天 去 我们 再 吧 没关系": false,
+"明天 吧 再 去 我们 没关系": false,
+"明天 吧 我们 再 去 没关系": false,
+"明天 我们 再 去 没关系 吧": false,
+"明天 我们 再 吧 去 没关系": false,
+"明天 我们 再 吧 没关系 去": false,
+"明天 我们 再 没关系 去 吧": false,
+"明天 我们 再 没关系 吧 去": false,
+"明天 我们 去 再 吧 没关系": false,
+"明天 我们 去 吧 再 没关系": false,
+"明天 我们 去 吧 没关系 再": false,
+"明天 我们 吧 再 去 没关系": false,
+"明天 我们 吧 去 再 没关系": false,
+"明天 我们 没关系 再 去 吧": false,
+"明天 我们 没关系 去 吧 再": false,
+"明天 没关系 再 去 吧 我们": false,
+"明天 没关系 我们 再 去 吧": false,
+"没关系 再 我们 明天 去 吧": false,
+"没关系 再 明天 我们 去 吧": false,
+"没关系 去 我们 再 明天 吧": false,
+"没关系 去 我们 明天 再 吧": false,
+"没关系 去 明天 再 我们 吧": false,
+"没关系 去 明天 我们 再 吧": false,
+"没关系 吧 我们 再 去 明天": false,
+"没关系 吧 我们 明天 再 去": false,
+"没关系 吧 明天 再 去 我们": false,
+"没关系 吧 明天 我们 再 去": false,
+"没关系 我们 再 去 吧 明天": false,
+"没关系 我们 再 去 明天 吧": false,
+"没关系 我们 再 明天 去 吧": false,
+"没关系 我们 去 再 明天 吧": false,
+"没关系 我们 去 明天 再 吧": false,
+"没关系 我们 吧 再 去 明天": false,
+"没关系 我们 吧 明天 再 去": false,
+"没关系 我们 明天 再 吧 去": false,
+"没关系 我们 明天 去 再 吧": false,
+"没关系 我们 明天 去 吧 再": false,
+"没关系 我们 明天 吧 再 去": false,
+"没关系 我们 明天 吧 去 再": false,
+"没关系 明天 再 去 吧 我们": false,
+"没关系 明天 再 去 我们 吧": false,
+"没关系 明天 再 我们 去 吧": false,
+"没关系 明天 去 再 我们 吧": false,
+"没关系 明天 去 我们 再 吧": false,
+"没关系 明天 吧 再 去 我们": false,
+"没关系 明天 吧 我们 再 去": false,
+"没关系 明天 我们 再 吧 去": false,
+"没关系 明天 我们 去 再 吧": false,
+"没关系 明天 我们 去 吧 再": false,
+"没关系 明天 我们 吧 再 去": false,
+"没关系 明天 我们 吧 去 再": false
+},
+"listed": [
+"没关系 我们 明天 再 去 吧",
+"没关系 明天 我们 再 去 吧",
+"我们 明天 再 去 吧 没关系",
+"明天 我们 再 去 吧 没关系"
+]
+},
+"火车 五分钟后 开 | The train leaves in five minutes.": {
+"judged": {
+"五分钟后 开 火车": false,
+"开 五分钟后 火车": false,
+"开 火车 五分钟后": false,
+"火车 开 五分钟后": false
+},
+"listed": [
+"火车 五分钟后 开",
+"五分钟后 火车 开"
+]
+},
+"火车 几点 到 | What time does the train arrive?": {
+"judged": {
+"几点 到 火车": false,
+"几点 火车 到": false,
+"到 几点 火车": false,
+"到 火车 几点": false,
+"火车 到 几点": false
+},
+"listed": [
+"火车 几点 到"
+]
+},
+"火车上 人 很多 | There are a lot of people on the train.": {
+"judged": {
+"人 很多 火车上": false,
+"人 火车上 很多": false,
+"很多 人 火车上": false,
+"很多 火车上 人": false
+},
+"listed": [
+"火车上 人 很多",
+"火车上 很多 人"
+]
+},
+"爸爸 很会 做饭 | Dad is a really good cook.": {
+"judged": {
+"做饭 很会 爸爸": false,
+"做饭 爸爸 很会": false,
+"很会 做饭 爸爸": false,
+"很会 爸爸 做饭": false,
+"爸爸 做饭 很会": false
+},
+"listed": [
+"爸爸 很会 做饭"
+]
+},
+"爸爸 晚上七点 下班 | Dad gets off work at seven in the evening.": {
+"judged": {
+"下班 晚上七点 爸爸": false,
+"下班 爸爸 晚上七点": false,
+"晚上七点 下班 爸爸": false,
+"爸爸 下班 晚上七点": false
+},
+"listed": [
+"爸爸 晚上七点 下班",
+"晚上七点 爸爸 下班"
+]
+},
+"爸爸的 工作 很忙 | Dad's job keeps him very busy.": {
+"judged": {
+"工作 很忙 爸爸的": false,
+"工作 爸爸的 很忙": false,
+"很忙 工作 爸爸的": false,
+"很忙 爸爸的 工作": false,
+"爸爸的 很忙 工作": false
+},
+"listed": [
+"爸爸的 工作 很忙"
+]
+},
+"王老师 有 两个孩子 | Teacher Wang has two children.": {
+"judged": {
+"两个孩子 有 王老师": false,
+"两个孩子 王老师 有": false,
+"有 两个孩子 王老师": false,
+"有 王老师 两个孩子": false,
+"王老师 两个孩子 有": false
+},
+"listed": [
+"王老师 有 两个孩子"
+]
+},
+"玛丽 会 唱 中国歌 | Mary can sing Chinese songs.": {
+"judged": {
+"中国歌 会 唱 玛丽": false,
+"中国歌 会 玛丽 唱": false,
+"中国歌 唱 会 玛丽": false,
+"中国歌 唱 玛丽 会": false,
+"中国歌 玛丽 会 唱": true,
+"中国歌 玛丽 唱 会": false,
+"会 中国歌 玛丽 唱": false,
+"会 唱 中国歌 玛丽": false,
+"会 唱 玛丽 中国歌": false,
+"会 玛丽 中国歌 唱": false,
+"会 玛丽 唱 中国歌": false,
+"唱 中国歌 会 玛丽": false,
+"唱 中国歌 玛丽 会": true,
+"唱 会 中国歌 玛丽": false,
+"唱 会 玛丽 中国歌": false,
+"唱 玛丽 中国歌 会": false,
+"唱 玛丽 会 中国歌": false,
+"玛丽 中国歌 会 唱": false,
+"玛丽 中国歌 唱 会": false,
+"玛丽 会 中国歌 唱": false,
+"玛丽 唱 中国歌 会": false,
+"玛丽 唱 会 中国歌": false
+},
+"listed": [
+"玛丽 会 唱 中国歌"
+]
+},
+"玛丽 会 说中文 | Mary can speak Chinese.": {
+"judged": {
+"会 玛丽 说中文": false,
+"会 说中文 玛丽": false,
+"玛丽 说中文 会": false,
+"说中文 会 玛丽": false,
+"说中文 玛丽 会": false
+},
+"listed": [
+"玛丽 会 说中文"
+]
+},
+"现在 九点 五分 | It's five past nine now.": {
+"judged": {
+"九点 五分 现在": false,
+"九点 现在 五分": false,
+"五分 九点 现在": false,
+"五分 现在 九点": false,
+"现在 五分 九点": false
+},
+"listed": [
+"现在 九点 五分"
+]
+},
+"现在 是 八点半 | It's half past eight now.": {
+"judged": {
+"八点半 是 现在": false,
+"八点半 现在 是": false,
+"是 八点半 现在": false,
+"是 现在 八点半": false,
+"现在 八点半 是": false
+},
+"listed": [
+"现在 是 八点半"
+]
+},
+"现在 还 很早 你 再 睡一下 吧 | It's still early, sleep a little longer.": {
+"judged": {
+"你 再 吧 现在 睡一下 还 很早": false,
+"你 再 吧 现在 还 很早 睡一下": false,
+"你 再 吧 现在 还 睡一下 很早": false,
+"你 再 吧 睡一下 现在 还 很早": false,
+"你 再 很早 吧 现在 还 睡一下": false,
+"你 再 很早 睡一下 吧 现在 还": false,
+"你 再 现在 吧 睡一下 还 很早": false,
+"你 再 现在 睡一下 吧 还 很早": false,
+"你 再 睡一下 吧 很早 现在 还": false,
+"你 再 睡一下 吧 很早 还 现在": false,
+"你 再 睡一下 吧 现在 很早 还": false,
+"你 再 睡一下 吧 还 很早 现在": false,
+"你 再 睡一下 吧 还 现在 很早": false,
+"你 再 睡一下 很早 吧 现在 还": false,
+"你 再 睡一下 很早 现在 还 吧": false,
+"你 再 睡一下 现在 吧 还 很早": false,
+"你 再 睡一下 现在 还 吧 很早": false,
+"你 再 睡一下 现在 还 很早 吧": false,
+"你 再 睡一下 还 吧 现在 很早": false,
+"你 再 睡一下 还 现在 吧 很早": false,
+"你 再 还 吧 现在 睡一下 很早": false,
+"你 再 还 睡一下 吧 现在 很早": false,
+"你 吧 再 睡一下 现在 还 很早": false,
+"你 吧 睡一下 再 现在 还 很早": false,
+"你 很早 再 睡一下 吧 现在 还": false,
+"你 很早 睡一下 吧 现在 还 再": false,
+"你 现在 再 睡一下 吧 还 很早": false,
+"你 现在 睡一下 吧 再 还 很早": false,
+"你 现在 还 很早 再 睡一下 吧": false,
+"你 睡一下 再 吧 现在 还 很早": false,
+"你 睡一下 吧 再 现在 还 很早": false,
+"你 睡一下 吧 现在 再 还 很早": false,
+"你 睡一下 吧 现在 还 再 很早": false,
+"你 睡一下 吧 现在 还 很早 再": false,
+"你 还 再 睡一下 吧 现在 很早": false,
+"你 还 很早 现在 再 睡一下 吧": false,
+"你 还 睡一下 吧 现在 再 很早": false,
+"再 你 睡一下 吧 现在 还 很早": false,
+"再 现在 还 很早 你 睡一下 吧": false,
+"再 睡一下 你 吧 现在 还 很早": false,
+"再 睡一下 吧 你 现在 还 很早": false,
+"再 睡一下 吧 现在 你 还 很早": false,
+"再 睡一下 吧 现在 还 你 很早": false,
+"再 睡一下 吧 现在 还 很早 你": false,
+"再 还 很早 你 现在 睡一下 吧": false,
+"吧 你 再 睡一下 现在 还 很早": false,
+"吧 再 睡一下 你 现在 还 很早": false,
+"吧 现在 还 很早 你 再 睡一下": false,
+"吧 还 很早 你 再 睡一下 现在": false,
+"很早 你 再 睡一下 吧 现在 还": false,
+"很早 再 睡一下 吧 现在 还 你": false,
+"很早 现在 还 你 再 睡一下 吧": false,
+"很早 还 现在 你 再 睡一下 吧": false,
+"现在 你 再 睡一下 吧 还 很早": false,
+"现在 你 很早 还 再 睡一下 吧": false,
+"现在 你 还 很早 再 睡一下 吧": false,
+"现在 再 很早 你 还 睡一下 吧": false,
+"现在 再 睡一下 吧 你 还 很早": false,
+"现在 再 还 很早 你 睡一下 吧": false,
+"现在 吧 很早 你 再 睡一下 还": false,
+"现在 吧 还 很早 你 再 睡一下": false,
+"现在 很早 你 再 睡一下 吧 还": false,
+"现在 很早 你 再 睡一下 还 吧": false,
+"现在 很早 你 再 还 睡一下 吧": false,
+"现在 很早 你 还 再 睡一下 吧": false,
+"现在 很早 还 你 再 睡一下 吧": false,
+"现在 睡一下 很早 你 再 还 吧": false,
+"现在 睡一下 还 很早 你 再 吧": false,
+"现在 还 你 再 很早 睡一下 吧": false,
+"现在 还 你 再 睡一下 吧 很早": false,
+"现在 还 你 再 睡一下 很早 吧": false,
+"现在 还 你 很早 再 睡一下 吧": false,
+"现在 还 再 你 很早 睡一下 吧": false,
+"现在 还 再 很早 你 睡一下 吧": false,
+"现在 还 吧 你 再 睡一下 很早": false,
+"现在 还 吧 很早 你 再 睡一下": false,
+"现在 还 很早 你 再 吧 睡一下": false,
+"现在 还 很早 你 吧 再 睡一下": false,
+"现在 还 很早 你 吧 睡一下 再": false,
+"现在 还 很早 你 睡一下 再 吧": false,
+"现在 还 很早 你 睡一下 吧 再": false,
+"现在 还 很早 再 你 睡一下 吧": false,
+"现在 还 很早 再 睡一下 你 吧": false,
+"现在 还 很早 再 睡一下 吧 你": false,
+"现在 还 很早 吧 你 再 睡一下": false,
+"现在 还 很早 吧 再 睡一下 你": false,
+"现在 还 很早 睡一下 你 再 吧": false,
+"现在 还 很早 睡一下 再 你 吧": false,
+"现在 还 睡一下 你 再 很早 吧": false,
+"现在 还 睡一下 很早 你 再 吧": false,
+"睡一下 你 再 吧 现在 还 很早": false,
+"睡一下 再 你 吧 现在 还 很早": false,
+"睡一下 现在 还 很早 你 再 吧": false,
+"睡一下 还 很早 你 再 现在 吧": false,
+"还 你 再 睡一下 吧 现在 很早": false,
+"还 再 睡一下 吧 现在 你 很早": false,
+"还 很早 你 再 现在 睡一下 吧": false,
+"还 很早 你 再 睡一下 吧 现在": false,
+"还 很早 你 再 睡一下 现在 吧": false,
+"还 很早 你 现在 再 睡一下 吧": false,
+"还 很早 现在 你 再 睡一下 吧": false,
+"还 现在 很早 你 再 睡一下 吧": false
+},
+"listed": [
+"现在 还 很早 你 再 睡一下 吧",
+"你 再 睡一下 吧 现在 还 很早"
+]
+},
+"现在 还 很早 你 再睡一下 吧 | It's still early, sleep a little longer.": {
+"judged": {
+"你 再睡一下 吧 很早 现在 还": false,
+"你 再睡一下 吧 很早 还 现在": false,
+"你 再睡一下 吧 现在 很早 还": false,
+"你 再睡一下 吧 还 很早 现在": false,
+"你 再睡一下 吧 还 现在 很早": false,
+"你 再睡一下 很早 吧 现在 还": false,
+"你 再睡一下 很早 现在 还 吧": false,
+"你 再睡一下 现在 吧 还 很早": false,
+"你 再睡一下 现在 还 吧 很早": false,
+"你 再睡一下 现在 还 很早 吧": false,
+"你 再睡一下 还 吧 现在 很早": false,
+"你 再睡一下 还 现在 吧 很早": false,
+"你 吧 再睡一下 现在 还 很早": false,
+"你 吧 现在 再睡一下 还 很早": false,
+"你 吧 现在 还 再睡一下 很早": false,
+"你 吧 现在 还 很早 再睡一下": false,
+"你 很早 再睡一下 吧 现在 还": false,
+"你 很早 吧 现在 还 再睡一下": false,
+"你 现在 再睡一下 吧 还 很早": true,
+"你 现在 吧 再睡一下 还 很早": false,
+"你 现在 还 很早 再睡一下 吧": false,
+"你 还 再睡一下 吧 现在 很早": false,
+"你 还 吧 现在 再睡一下 很早": false,
+"你 还 很早 现在 再睡一下 吧": false,
+"再睡一下 你 吧 现在 还 很早": false,
+"再睡一下 吧 你 现在 还 很早": false,
+"再睡一下 吧 现在 你 还 很早": false,
+"再睡一下 吧 现在 还 你 很早": false,
+"再睡一下 吧 现在 还 很早 你": false,
+"再睡一下 现在 还 很早 你 吧": false,
+"再睡一下 还 很早 你 现在 吧": false,
+"吧 你 再睡一下 现在 还 很早": false,
+"吧 再睡一下 你 现在 还 很早": false,
+"吧 现在 还 很早 你 再睡一下": false,
+"吧 还 很早 你 再睡一下 现在": false,
+"很早 你 再睡一下 吧 现在 还": false,
+"很早 再睡一下 吧 现在 还 你": false,
+"很早 现在 还 你 再睡一下 吧": false,
+"很早 还 现在 你 再睡一下 吧": false,
+"现在 你 再睡一下 吧 还 很早": true,
+"现在 你 很早 还 再睡一下 吧": false,
+"现在 你 还 很早 再睡一下 吧": false,
+"现在 再睡一下 吧 你 还 很早": false,
+"现在 再睡一下 很早 你 还 吧": false,
+"现在 再睡一下 还 很早 你 吧": false,
+"现在 吧 很早 你 再睡一下 还": false,
+"现在 吧 还 很早 你 再睡一下": false,
+"现在 很早 你 再睡一下 吧 还": false,
+"现在 很早 你 再睡一下 还 吧": false,
+"现在 很早 你 还 再睡一下 吧": false,
+"现在 很早 还 你 再睡一下 吧": false,
+"现在 还 你 再睡一下 吧 很早": false,
+"现在 还 你 再睡一下 很早 吧": false,
+"现在 还 你 很早 再睡一下 吧": false,
+"现在 还 再睡一下 你 很早 吧": false,
+"现在 还 再睡一下 很早 你 吧": false,
+"现在 还 吧 你 再睡一下 很早": false,
+"现在 还 吧 很早 你 再睡一下": false,
+"现在 还 很早 你 吧 再睡一下": false,
+"现在 还 很早 再睡一下 你 吧": false,
+"现在 还 很早 再睡一下 吧 你": false,
+"现在 还 很早 吧 你 再睡一下": false,
+"现在 还 很早 吧 再睡一下 你": false,
+"还 你 再睡一下 吧 现在 很早": false,
+"还 再睡一下 吧 现在 你 很早": false,
+"还 很早 你 再睡一下 吧 现在": false,
+"还 很早 你 再睡一下 现在 吧": false,
+"还 很早 你 现在 再睡一下 吧": true,
+"还 很早 现在 你 再睡一下 吧": true,
+"还 现在 很早 你 再睡一下 吧": false
+},
+"listed": [
+"现在 还 很早 你 再睡一下 吧",
+"你 再睡一下 吧 现在 还 很早"
+]
+},
+"现在还很早 你 再睡一下 吧 | It's still early, sleep a little longer.": {
+"judged": {
+"你 再睡一下 现在还很早 吧": false,
+"你 吧 再睡一下 现在还很早": false,
+"你 吧 现在还很早 再睡一下": false,
+"你 现在还很早 再睡一下 吧": false,
+"你 现在还很早 吧 再睡一下": false,
+"再睡一下 你 吧 现在还很早": false,
+"再睡一下 你 现在还很早 吧": false,
+"再睡一下 吧 你 现在还很早": false,
+"再睡一下 吧 现在还很早 你": false,
+"再睡一下 现在还很早 你 吧": false,
+"吧 你 再睡一下 现在还很早": false,
+"吧 再睡一下 你 现在还很早": false,
+"吧 现在还很早 你 再睡一下": false,
+"现在还很早 你 吧 再睡一下": false,
+"现在还很早 再睡一下 你 吧": false,
+"现在还很早 再睡一下 吧 你": false,
+"现在还很早 吧 你 再睡一下": false,
+"现在还很早 吧 再睡一下 你": false
+},
+"listed": [
+"现在还很早 你 再睡一下 吧",
+"你 再睡一下 吧 现在还很早"
+]
+},
+"白天 很热 晚上 很冷 | It's hot during the day and cold at night.": {
+"judged": {
+"很冷 很热 晚上 白天": false,
+"很冷 晚上 白天 很热": false,
+"很冷 白天 很热 晚上": false,
+"很冷 白天 晚上 很热": false,
+"很热 很冷 白天 晚上": false,
+"很热 晚上 很冷 白天": false,
+"很热 晚上 白天 很冷": false,
+"很热 白天 晚上 很冷": false,
+"晚上 很冷 很热 白天": false,
+"晚上 很热 很冷 白天": false,
+"晚上 很热 白天 很冷": false,
+"晚上 白天 很冷 很热": false,
+"晚上 白天 很热 很冷": false,
+"白天 很冷 很热 晚上": false,
+"白天 很冷 晚上 很热": false,
+"白天 很热 很冷 晚上": false,
+"白天 晚上 很冷 很热": false,
+"白天 晚上 很热 很冷": false
+},
+"listed": [
+"白天 很热 晚上 很冷",
+"晚上 很冷 白天 很热"
+]
+},
+"睡觉前 我 喜欢 看书 | I like to read before going to bed.": {
+"judged": {
+"喜欢 我 睡觉前 看书": false,
+"喜欢 睡觉前 我 看书": false,
+"喜欢 睡觉前 看书 我": false,
+"我 喜欢 看书 睡觉前": false,
+"我 看书 喜欢 睡觉前": false,
+"我 看书 睡觉前 喜欢": false,
+"我 睡觉前 看书 喜欢": false,
+"看书 喜欢 睡觉前 我": false,
+"看书 我 喜欢 睡觉前": false,
+"看书 我 睡觉前 喜欢": false,
+"看书 睡觉前 喜欢 我": false,
+"看书 睡觉前 我 喜欢": false,
+"睡觉前 喜欢 我 看书": false,
+"睡觉前 喜欢 看书 我": false,
+"睡觉前 我 看书 喜欢": false,
+"睡觉前 看书 喜欢 我": false,
+"睡觉前 看书 我 喜欢": false
+},
+"listed": [
+"我 喜欢 睡觉前 看书",
+"我 睡觉前 喜欢 看书",
+"睡觉前 我 喜欢 看书"
+]
+},
+"老师 再见 明天 见 | Goodbye, teacher, see you tomorrow!": {
+"judged": {
+"再见 明天 老师 见": false,
+"再见 明天 见 老师": true,
+"再见 老师 明天 见": true,
+"再见 见 老师 明天": false,
+"明天 再见 老师 见": false,
+"明天 再见 见 老师": false,
+"明天 老师 再见 见": false,
+"明天 老师 见 再见": false,
+"明天 见 再见 老师": true,
+"老师 再见 见 明天": false,
+"老师 明天 再见 见": false,
+"老师 见 再见 明天": false,
+"老师 见 明天 再见": false,
+"见 再见 明天 老师": false,
+"见 明天 老师 再见": false,
+"见 老师 再见 明天": false,
+"见 老师 明天 再见": false
+},
+"listed": [
+"老师 再见 明天 见",
+"老师 明天 见 再见",
+"明天 见 老师 再见"
+]
+},
+"老师 您 明天 来学校 吗 | Teacher, are you coming to school tomorrow?": {
+"judged": {
+"吗 您 明天 来学校 老师": false,
+"吗 您 来学校 明天 老师": false,
+"吗 明天 您 来学校 老师": false,
+"吗 明天 来学校 您 老师": false,
+"吗 明天 老师 您 来学校": false,
+"吗 老师 您 明天 来学校": false,
+"吗 老师 您 来学校 明天": false,
+"吗 老师 明天 您 来学校": false,
+"您 吗 明天 来学校 老师": false,
+"您 吗 来学校 明天 老师": false,
+"您 明天 吗 来学校 老师": false,
+"您 明天 吗 老师 来学校": false,
+"您 明天 来学校 吗 老师": true,
+"您 明天 来学校 老师 吗": false,
+"您 明天 老师 吗 来学校": false,
+"您 明天 老师 来学校 吗": false,
+"您 来学校 吗 明天 老师": false,
+"您 来学校 吗 老师 明天": false,
+"您 来学校 明天 吗 老师": false,
+"您 老师 明天 来学校 吗": false,
+"您 老师 来学校 吗 明天": false,
+"明天 吗 您 来学校 老师": false,
+"明天 吗 来学校 您 老师": false,
+"明天 吗 老师 您 来学校": false,
+"明天 您 吗 来学校 老师": false,
+"明天 您 吗 老师 来学校": false,
+"明天 您 来学校 吗 老师": true,
+"明天 您 来学校 老师 吗": false,
+"明天 您 老师 吗 来学校": false,
+"明天 您 老师 来学校 吗": false,
+"明天 来学校 吗 您 老师": false,
+"明天 来学校 吗 老师 您": false,
+"明天 来学校 您 吗 老师": false,
+"明天 来学校 您 老师 吗": false,
+"明天 来学校 老师 您 吗": false,
+"明天 老师 吗 您 来学校": false,
+"明天 老师 吗 来学校 您": false,
+"明天 老师 您 吗 来学校": false,
+"明天 老师 您 来学校 吗": true,
+"明天 老师 来学校 吗 您": false,
+"明天 老师 来学校 您 吗": false,
+"来学校 您 明天 吗 老师": false,
+"来学校 您 明天 老师 吗": false,
+"来学校 明天 您 吗 老师": false,
+"来学校 明天 您 老师 吗": false,
+"来学校 明天 老师 您 吗": false,
+"来学校 老师 您 明天 吗": false,
+"来学校 老师 明天 您 吗": false,
+"老师 吗 您 明天 来学校": false,
+"老师 吗 您 来学校 明天": false,
+"老师 吗 明天 您 来学校": false,
+"老师 吗 明天 来学校 您": false,
+"老师 您 吗 明天 来学校": false,
+"老师 您 吗 来学校 明天": false,
+"老师 您 明天 吗 来学校": false,
+"老师 您 来学校 吗 明天": false,
+"老师 您 来学校 明天 吗": false,
+"老师 明天 吗 您 来学校": false,
+"老师 明天 吗 来学校 您": false,
+"老师 明天 您 吗 来学校": false,
+"老师 明天 来学校 吗 您": false,
+"老师 明天 来学校 您 吗": false,
+"老师 来学校 您 明天 吗": false,
+"老师 来学校 明天 您 吗": false
+},
+"listed": [
+"老师 您 明天 来学校 吗",
+"老师 明天 您 来学校 吗"
+]
+},
+"老师 我 有 一个问题 | Teacher, I have a question.": {
+"judged": {
+"一个问题 我 有 老师": false,
+"一个问题 有 我 老师": false,
+"一个问题 老师 我 有": false,
+"我 一个问题 有 老师": false,
+"我 一个问题 老师 有": false,
+"我 有 老师 一个问题": false,
+"我 老师 一个问题 有": false,
+"我 老师 有 一个问题": false,
+"有 一个问题 我 老师": false,
+"有 一个问题 老师 我": false,
+"有 我 一个问题 老师": false,
+"有 我 老师 一个问题": false,
+"有 老师 我 一个问题": false,
+"老师 一个问题 我 有": false,
+"老师 一个问题 有 我": false,
+"老师 我 一个问题 有": false,
+"老师 有 一个问题 我": false,
+"老师 有 我 一个问题": false
+},
+"listed": [
+"老师 我 有 一个问题",
+"我 有 一个问题 老师"
+]
+},
+"老师 请 您 明天上午 来 | Teacher, please come tomorrow morning.": {
+"judged": {
+"您 明天上午 来 老师 请": false,
+"您 明天上午 来 请 老师": false,
+"您 明天上午 请 来 老师": false,
+"您 明天上午 请 老师 来": false,
+"您 老师 明天上午 请 来": false,
+"您 老师 请 明天上午 来": false,
+"您 请 明天上午 来 老师": false,
+"您 请 老师 明天上午 来": false,
+"明天上午 您 来 老师 请": false,
+"明天上午 您 来 请 老师": false,
+"明天上午 您 请 来 老师": false,
+"明天上午 来 您 请 老师": false,
+"明天上午 来 请 您 老师": false,
+"明天上午 老师 您 来 请": false,
+"明天上午 老师 请 您 来": false,
+"明天上午 请 您 来 老师": true,
+"明天上午 请 您 老师 来": false,
+"明天上午 请 来 您 老师": false,
+"明天上午 请 来 老师 您": false,
+"明天上午 请 老师 您 来": false,
+"明天上午 请 老师 来 您": false,
+"来 您 明天上午 请 老师": false,
+"来 明天上午 请 您 老师": false,
+"来 老师 明天上午 请 您": false,
+"来 老师 请 您 明天上午": false,
+"来 请 您 明天上午 老师": false,
+"老师 您 明天上午 来 请": false,
+"老师 您 明天上午 请 来": false,
+"老师 您 请 明天上午 来": false,
+"老师 明天上午 您 来 请": false,
+"老师 明天上午 您 请 来": false,
+"老师 明天上午 来 您 请": false,
+"老师 明天上午 来 请 您": false,
+"老师 明天上午 请 来 您": false,
+"老师 来 您 明天上午 请": false,
+"老师 来 明天上午 请 您": false,
+"老师 来 请 您 明天上午": false,
+"老师 请 您 来 明天上午": false,
+"老师 请 明天上午 您 来": false,
+"老师 请 明天上午 来 您": false,
+"老师 请 来 您 明天上午": false,
+"老师 请 来 明天上午 您": false,
+"请 您 明天上午 来 老师": true,
+"请 您 明天上午 老师 来": false,
+"请 您 来 明天上午 老师": false,
+"请 您 来 老师 明天上午": false,
+"请 您 老师 明天上午 来": false,
+"请 您 老师 来 明天上午": false,
+"请 明天上午 您 来 老师": false,
+"请 明天上午 来 您 老师": false,
+"请 明天上午 来 老师 您": false,
+"请 明天上午 老师 您 来": false,
+"请 来 您 明天上午 老师": false,
+"请 来 明天上午 您 老师": false,
+"请 老师 您 明天上午 来": false,
+"请 老师 明天上午 您 来": false,
+"请 老师 明天上午 来 您": false
+},
+"listed": [
+"老师 请 您 明天上午 来",
+"老师 明天上午 请 您 来"
+]
+},
+"见到 你 很高兴 | I'm so happy to see you!": {
+"judged": {
+"你 很高兴 见到": false,
+"你 见到 很高兴": false,
+"很高兴 你 见到": false,
+"见到 很高兴 你": false
+},
+"listed": [
+"见到 你 很高兴",
+"很高兴 见到 你"
+]
+},
+"请 不要 在这里 说话 | Please do not talk here.": {
+"judged": {
+"不要 在这里 说话 请": false,
+"不要 在这里 请 说话": false,
+"不要 请 在这里 说话": false,
+"在这里 不要 说话 请": false,
+"在这里 不要 请 说话": false,
+"在这里 说话 不要 请": false,
+"在这里 说话 请 不要": false,
+"在这里 请 说话 不要": false,
+"说话 不要 在这里 请": false,
+"说话 在这里 请 不要": false,
+"说话 请 不要 在这里": false,
+"请 不要 说话 在这里": false,
+"请 在这里 不要 说话": false,
+"请 在这里 说话 不要": false,
+"请 说话 不要 在这里": false,
+"请 说话 在这里 不要": false
+},
+"listed": [
+"请 不要 在这里 说话",
+"在这里 请 不要 说话"
+]
+},
+"请 到那边 坐一下 | Please go over there and have a seat.": {
+"judged": {
+"到那边 坐一下 请": false,
+"到那边 请 坐一下": false,
+"坐一下 到那边 请": false,
+"坐一下 请 到那边": false,
+"请 坐一下 到那边": false
+},
+"listed": [
+"请 到那边 坐一下"
+]
+},
+"请 喝 一杯热茶 | Please have a cup of hot tea.": {
+"judged": {
+"一杯热茶 喝 请": false,
+"一杯热茶 请 喝": false,
+"喝 一杯热茶 请": false,
+"喝 请 一杯热茶": false,
+"请 一杯热茶 喝": false
+},
+"listed": [
+"请 喝 一杯热茶"
+]
+},
+"请 在这里 写 你的名字 | Please write your name here.": {
+"judged": {
+"你的名字 写 在这里 请": false,
+"你的名字 写 请 在这里": false,
+"你的名字 在这里 写 请": false,
+"你的名字 在这里 请 写": false,
+"你的名字 请 在这里 写": true,
+"写 你的名字 请 在这里": false,
+"写 在这里 请 你的名字": false,
+"写 请 你的名字 在这里": false,
+"写 请 在这里 你的名字": false,
+"在这里 你的名字 请 写": false,
+"在这里 写 你的名字 请": false,
+"在这里 写 请 你的名字": false,
+"在这里 请 你的名字 写": false,
+"在这里 请 写 你的名字": false,
+"请 你的名字 写 在这里": false,
+"请 你的名字 在这里 写": false,
+"请 写 你的名字 在这里": false,
+"请 写 在这里 你的名字": false,
+"请 在这里 你的名字 写": false
+},
+"listed": [
+"请 在这里 写 你的名字",
+"你的名字 请 写 在这里"
+]
+},
+"请 给 我 一点儿水 | Please give me a little water.": {
+"judged": {
+"一点儿水 给 我 请": false,
+"一点儿水 请 给 我": false,
+"我 给 请 一点儿水": false,
+"我 请 给 一点儿水": false,
+"给 我 一点儿水 请": false,
+"给 我 请 一点儿水": false,
+"给 请 我 一点儿水": false,
+"请 一点儿水 我 给": false,
+"请 一点儿水 给 我": false,
+"请 我 一点儿水 给": false,
+"请 我 给 一点儿水": false,
+"请 给 一点儿水 我": false
+},
+"listed": [
+"请 给 我 一点儿水"
+]
+},
+"请问 医院 在 哪里 | Excuse me, where is the hospital?": {
+"judged": {
+"医院 哪里 在 请问": false,
+"医院 哪里 请问 在": false,
+"医院 在 哪里 请问": false,
+"医院 在 请问 哪里": false,
+"医院 请问 哪里 在": false,
+"医院 请问 在 哪里": true,
+"哪里 医院 在 请问": false,
+"哪里 医院 请问 在": false,
+"哪里 请问 医院 在": false,
+"哪里 请问 在 医院": false,
+"在 医院 请问 哪里": false,
+"在 请问 医院 哪里": false,
+"请问 医院 哪里 在": false,
+"请问 哪里 医院 在": false,
+"请问 哪里 在 医院": false,
+"请问 在 医院 哪里": false,
+"请问 在 哪里 医院": false
+},
+"listed": [
+"请问 医院 在 哪里"
+]
+},
+"谁 是 你的老师 | Who is your teacher?": {
+"judged": {
+"你的老师 谁 是": false,
+"是 你的老师 谁": false,
+"是 谁 你的老师": false,
+"谁 你的老师 是": false
+},
+"listed": [
+"你的老师 是 谁",
+"谁 是 你的老师"
+]
+},
+"谢谢你 来看 我 | Thank you for coming to see me.": {
+"judged": {
+"我 来看 谢谢你": false,
+"我 谢谢你 来看": false,
+"来看 我 谢谢你": false,
+"来看 谢谢你 我": false,
+"谢谢你 我 来看": false
+},
+"listed": [
+"谢谢你 来看 我"
+]
+},
+"这 是 什么菜 | What dish is this?": {
+"judged": {
+"什么菜 是 这": false,
+"什么菜 这 是": false,
+"是 什么菜 这": false,
+"是 这 什么菜": false,
+"这 什么菜 是": false
+},
+"listed": [
+"这 是 什么菜"
+]
+},
+"这 是 我同学的 电脑 | This is my classmate's computer.": {
+"judged": {
+"我同学的 是 这 电脑": false,
+"我同学的 这 是 电脑": false,
+"是 我同学的 电脑 这": false,
+"是 我同学的 这 电脑": false,
+"是 这 我同学的 电脑": false,
+"电脑 是 我同学的 这": false,
+"电脑 这 是 我同学的": false,
+"这 我同学的 是 电脑": false,
+"这 我同学的 电脑 是": false,
+"这 是 电脑 我同学的": false,
+"这 电脑 我同学的 是": false,
+"这 电脑 是 我同学的": true
+},
+"listed": [
+"这 是 我同学的 电脑"
+]
+},
+"这 是 我妈妈的 手机 | This is my mom's phone.": {
+"judged": {
+"我妈妈的 是 这 手机": false,
+"我妈妈的 这 是 手机": false,
+"手机 是 我妈妈的 这": false,
+"手机 这 是 我妈妈的": false,
+"是 我妈妈的 手机 这": false,
+"是 我妈妈的 这 手机": false,
+"是 这 我妈妈的 手机": false,
+"这 我妈妈的 手机 是": false,
+"这 我妈妈的 是 手机": false,
+"这 手机 我妈妈的 是": false,
+"这 手机 是 我妈妈的": true,
+"这 是 手机 我妈妈的": false
+},
+"listed": [
+"这 是 我妈妈的 手机"
+]
+},
+"这 是 我的狗 它 两岁了 | This is my dog; it's two years old.": {
+"judged": {
+"两岁了 是 我的狗 它 这": false,
+"两岁了 这 是 我的狗 它": false,
+"它 两岁了 这 是 我的狗": false,
+"它 是 我的狗 这 两岁了": false,
+"它 这 是 我的狗 两岁了": false,
+"我的狗 是 这 它 两岁了": false,
+"我的狗 这 是 它 两岁了": false,
+"是 我的狗 它 两岁了 这": false,
+"是 我的狗 它 这 两岁了": false,
+"是 我的狗 这 它 两岁了": false,
+"是 这 我的狗 它 两岁了": false,
+"这 两岁了 我的狗 它 是": false,
+"这 两岁了 是 我的狗 它": false,
+"这 它 我的狗 是 两岁了": false,
+"这 它 是 我的狗 两岁了": false,
+"这 我的狗 它 两岁了 是": false,
+"这 我的狗 它 是 两岁了": false,
+"这 我的狗 是 它 两岁了": false,
+"这 是 两岁了 它 我的狗": false,
+"这 是 两岁了 我的狗 它": false,
+"这 是 它 两岁了 我的狗": false,
+"这 是 它 我的狗 两岁了": false,
+"这 是 我的狗 两岁了 它": false
+},
+"listed": [
+"这 是 我的狗 它 两岁了"
+]
+},
+"这两本书 都 很好看 | These two books are both good.": {
+"judged": {
+"很好看 这两本书 都": false,
+"很好看 都 这两本书": false,
+"这两本书 很好看 都": false,
+"都 很好看 这两本书": false,
+"都 这两本书 很好看": false
+},
+"listed": [
+"这两本书 都 很好看"
+]
+},
+"这个医生 是 女的 | This doctor is a woman.": {
+"judged": {
+"女的 是 这个医生": false,
+"女的 这个医生 是": false,
+"是 女的 这个医生": false,
+"是 这个医生 女的": false,
+"这个医生 女的 是": false
+},
+"listed": [
+"这个医生 是 女的"
+]
+},
+"这个名字 真 好听 | What a lovely name!": {
+"judged": {
+"好听 真 这个名字": false,
+"好听 这个名字 真": false,
+"真 好听 这个名字": false,
+"真 这个名字 好听": false,
+"这个名字 好听 真": false
+},
+"listed": [
+"这个名字 真 好听"
+]
+},
+"这个商店 卖 水果 吗 | Does this shop sell fruit?": {
+"judged": {
+"卖 水果 吗 这个商店": false,
+"卖 水果 这个商店 吗": false,
+"卖 这个商店 水果 吗": false,
+"吗 卖 水果 这个商店": false,
+"吗 这个商店 卖 水果": false,
+"水果 卖 这个商店 吗": false,
+"水果 这个商店 卖 吗": false,
+"这个商店 卖 吗 水果": false,
+"这个商店 吗 卖 水果": false,
+"这个商店 吗 水果 卖": false,
+"这个商店 水果 卖 吗": false,
+"这个商店 水果 吗 卖": false
+},
+"listed": [
+"这个商店 卖 水果 吗"
+]
+},
+"这个大学的 男学生 很多 | This university has a lot of male students.": {
+"judged": {
+"很多 男学生 这个大学的": false,
+"很多 这个大学的 男学生": false,
+"男学生 很多 这个大学的": false,
+"男学生 这个大学的 很多": false,
+"这个大学的 很多 男学生": false
+},
+"listed": [
+"这个大学的 男学生 很多"
+]
+},
+"这个字 怎么 读 | How do you read this character?": {
+"judged": {
+"怎么 读 这个字": true,
+"怎么 这个字 读": false,
+"读 怎么 这个字": false,
+"读 这个字 怎么": false,
+"这个字 读 怎么": false
+},
+"listed": [
+"这个字 怎么 读"
+]
+},
+"这个字 我 写对了 吗 | Did I write this character correctly?": {
+"judged": {
+"写对了 我 这个字 吗": false,
+"写对了 这个字 吗 我": false,
+"写对了 这个字 我 吗": false,
+"吗 写对了 这个字 我": false,
+"吗 我 写对了 这个字": false,
+"吗 我 这个字 写对了": false,
+"吗 这个字 写对了 我": false,
+"吗 这个字 我 写对了": false,
+"我 写对了 吗 这个字": false,
+"我 吗 写对了 这个字": false,
+"我 吗 这个字 写对了": false,
+"我 这个字 吗 写对了": false,
+"这个字 写对了 吗 我": false,
+"这个字 写对了 我 吗": false,
+"这个字 吗 写对了 我": false,
+"这个字 吗 我 写对了": false,
+"这个字 我 吗 写对了": false
+},
+"listed": [
+"这个字 我 写对了 吗",
+"我 这个字 写对了 吗",
+"我 写对了 这个字 吗"
+]
+},
+"这个房间 太小 了 | This room is too small.": {
+"judged": {
+"了 太小 这个房间": false,
+"了 这个房间 太小": false,
+"太小 了 这个房间": true,
+"太小 这个房间 了": false,
+"这个房间 了 太小": false
+},
+"listed": [
+"这个房间 太小 了"
+]
+},
+"这个星期 我 工作了 六天 | I worked six days this week.": {
+"judged": {
+"六天 我 工作了 这个星期": false,
+"六天 我 这个星期 工作了": false,
+"六天 这个星期 工作了 我": false,
+"六天 这个星期 我 工作了": false,
+"工作了 我 这个星期 六天": false,
+"工作了 这个星期 我 六天": false,
+"我 六天 工作了 这个星期": false,
+"我 六天 这个星期 工作了": false,
+"我 工作了 六天 这个星期": false,
+"我 工作了 这个星期 六天": false,
+"我 这个星期 六天 工作了": false,
+"这个星期 六天 工作了 我": false,
+"这个星期 六天 我 工作了": false,
+"这个星期 工作了 六天 我": false,
+"这个星期 工作了 我 六天": false,
+"这个星期 我 六天 工作了": false
+},
+"listed": [
+"我 这个星期 工作了 六天",
+"这个星期 我 工作了 六天"
+]
+},
+"这个月 我 没有 钱 了 | I have no money left this month.": {
+"judged": {
+"了 我 没有 钱 这个月": false,
+"了 我 这个月 没有 钱": false,
+"了 这个月 我 没有 钱": false,
+"了 这个月 没有 钱 我": false,
+"我 了 没有 钱 这个月": false,
+"我 了 这个月 没有 钱": false,
+"我 没有 这个月 钱 了": false,
+"我 没有 钱 了 这个月": false,
+"我 没有 钱 这个月 了": false,
+"我 这个月 了 没有 钱": false,
+"我 这个月 了 钱 没有": false,
+"我 这个月 没有 了 钱": false,
+"我 这个月 钱 了 没有": false,
+"我 这个月 钱 没有 了": true,
+"我 钱 没有 这个月 了": false,
+"我 钱 这个月 没有 了": false,
+"没有 我 这个月 钱 了": false,
+"没有 这个月 我 钱 了": false,
+"这个月 了 我 没有 钱": false,
+"这个月 了 没有 钱 我": false,
+"这个月 我 了 没有 钱": false,
+"这个月 我 了 钱 没有": false,
+"这个月 我 没有 了 钱": false,
+"这个月 我 钱 了 没有": false,
+"这个月 我 钱 没有 了": true,
+"这个月 没有 我 钱 了": false,
+"这个月 没有 钱 了 我": false,
+"这个月 没有 钱 我 了": false,
+"这个月 钱 我 没有 了": false,
+"这个月 钱 没有 我 了": false,
+"钱 我 没有 这个月 了": false,
+"钱 我 这个月 没有 了": false,
+"钱 这个月 我 没有 了": false,
+"钱 这个月 没有 我 了": false
+},
+"listed": [
+"这个月 我 没有 钱 了",
+"我 这个月 没有 钱 了"
+]
+},
+"这个月 我 没有钱了 | I have no money left this month.": {
+"judged": {
+"我 没有钱了 这个月": false,
+"没有钱了 我 这个月": false,
+"没有钱了 这个月 我": false,
+"这个月 没有钱了 我": false
+},
+"listed": [
+"我 这个月 没有钱了",
+"这个月 我 没有钱了"
+]
+},
+"这个杯子 是 你的 吗 | Is this cup yours?": {
+"judged": {
+"你的 是 这个杯子 吗": false,
+"你的 这个杯子 是 吗": false,
+"吗 是 你的 这个杯子": false,
+"吗 这个杯子 是 你的": false,
+"是 你的 吗 这个杯子": false,
+"是 你的 这个杯子 吗": false,
+"是 这个杯子 你的 吗": false,
+"这个杯子 你的 吗 是": false,
+"这个杯子 你的 是 吗": false,
+"这个杯子 吗 你的 是": false,
+"这个杯子 吗 是 你的": false,
+"这个杯子 是 吗 你的": false
+},
+"listed": [
+"这个杯子 是 你的 吗"
+]
+},
+"这个电影 很 好看 | This movie is really good.": {
+"judged": {
+"好看 很 这个电影": false,
+"好看 这个电影 很": false,
+"很 好看 这个电影": false,
+"很 这个电影 好看": false,
+"这个电影 好看 很": false
+},
+"listed": [
+"这个电影 很 好看"
+]
+},
+"这个苹果 不太 好吃 | This apple isn't very tasty.": {
+"judged": {
+"不太 好吃 这个苹果": false,
+"不太 这个苹果 好吃": false,
+"好吃 不太 这个苹果": false,
+"好吃 这个苹果 不太": false,
+"这个苹果 好吃 不太": false
+},
+"listed": [
+"这个苹果 不太 好吃"
+]
+},
+"这个苹果 很 便宜 | This apple is very cheap.": {
+"judged": {
+"便宜 很 这个苹果": false,
+"便宜 这个苹果 很": false,
+"很 便宜 这个苹果": false,
+"很 这个苹果 便宜": false,
+"这个苹果 便宜 很": false
+},
+"listed": [
+"这个苹果 很 便宜"
+]
+},
+"这个苹果 我 吃了 一半 | I ate half of this apple.": {
+"judged": {
+"一半 我 吃了 这个苹果": false,
+"一半 我 这个苹果 吃了": false,
+"一半 这个苹果 吃了 我": false,
+"一半 这个苹果 我 吃了": false,
+"吃了 我 这个苹果 一半": false,
+"吃了 这个苹果 我 一半": false,
+"我 一半 吃了 这个苹果": false,
+"我 一半 这个苹果 吃了": false,
+"我 吃了 一半 这个苹果": false,
+"我 吃了 这个苹果 一半": false,
+"我 这个苹果 一半 吃了": false,
+"我 这个苹果 吃了 一半": true,
+"这个苹果 一半 吃了 我": false,
+"这个苹果 一半 我 吃了": false,
+"这个苹果 吃了 一半 我": false,
+"这个苹果 吃了 我 一半": false,
+"这个苹果 我 一半 吃了": false
+},
+"listed": [
+"这个苹果 我 吃了 一半"
+]
+},
+"这个菜 怎么 做 | How do you make this dish?": {
+"judged": {
+"做 怎么 这个菜": false,
+"做 这个菜 怎么": false,
+"怎么 这个菜 做": false,
+"这个菜 做 怎么": false
+},
+"listed": [
+"这个菜 怎么 做",
+"怎么 做 这个菜"
+]
+},
+"这个面包 三块 钱 | This bread is three yuan.": {
+"judged": {
+"三块 这个面包 钱": false,
+"三块 钱 这个面包": false,
+"这个面包 钱 三块": false,
+"钱 三块 这个面包": false,
+"钱 这个面包 三块": false
+},
+"listed": [
+"这个面包 三块 钱"
+]
+},
+"这个饭店的 菜 很好吃 | The food at this restaurant is delicious.": {
+"judged": {
+"很好吃 菜 这个饭店的": false,
+"很好吃 这个饭店的 菜": false,
+"菜 很好吃 这个饭店的": false,
+"菜 这个饭店的 很好吃": false,
+"这个饭店的 很好吃 菜": false
+},
+"listed": [
+"这个饭店的 菜 很好吃"
+]
+},
+"这些汉字 我 都 认识 | I know all of these characters.": {
+"judged": {
+"我 认识 这些汉字 都": false,
+"我 认识 都 这些汉字": false,
+"我 这些汉字 认识 都": false,
+"我 都 认识 这些汉字": false,
+"我 都 这些汉字 认识": false,
+"认识 我 这些汉字 都": false,
+"认识 我 都 这些汉字": false,
+"认识 这些汉字 我 都": false,
+"认识 这些汉字 都 我": false,
+"认识 都 我 这些汉字": false,
+"这些汉字 我 认识 都": false,
+"这些汉字 认识 我 都": false,
+"这些汉字 认识 都 我": false,
+"这些汉字 都 我 认识": false,
+"这些汉字 都 认识 我": false,
+"都 我 认识 这些汉字": false,
+"都 我 这些汉字 认识": false,
+"都 认识 我 这些汉字": false,
+"都 认识 这些汉字 我": false,
+"都 这些汉字 我 认识": false
+},
+"listed": [
+"这些汉字 我 都 认识",
+"我 这些汉字 都 认识"
+]
+},
+"这件事 我 来做 | I'll do this.": {
+"judged": {
+"我 这件事 来做": false,
+"来做 我 这件事": false,
+"来做 这件事 我": false,
+"这件事 来做 我": false
+},
+"listed": [
+"这件事 我 来做",
+"我 来做 这件事"
+]
+},
+"这件衣服 太贵 了 | This piece of clothing is too expensive.": {
+"judged": {
+"了 太贵 这件衣服": false,
+"了 这件衣服 太贵": false,
+"太贵 了 这件衣服": false,
+"太贵 这件衣服 了": false,
+"这件衣服 了 太贵": false
+},
+"listed": [
+"这件衣服 太贵 了"
+]
+},
+"这件衣服 很 漂亮 | This piece of clothing is very pretty.": {
+"judged": {
+"很 漂亮 这件衣服": false,
+"很 这件衣服 漂亮": false,
+"漂亮 很 这件衣服": false,
+"漂亮 这件衣服 很": false,
+"这件衣服 漂亮 很": false
+},
+"listed": [
+"这件衣服 很 漂亮"
+]
+},
+"这只小狗 真 好玩儿 | This puppy is so much fun!": {
+"judged": {
+"好玩儿 真 这只小狗": false,
+"好玩儿 这只小狗 真": false,
+"真 好玩儿 这只小狗": false,
+"真 这只小狗 好玩儿": false,
+"这只小狗 好玩儿 真": false
+},
+"listed": [
+"这只小狗 真 好玩儿"
+]
+},
+"这家店的 包子 很好吃 | The baozi at this shop are delicious.": {
+"judged": {
+"包子 很好吃 这家店的": false,
+"包子 这家店的 很好吃": false,
+"很好吃 包子 这家店的": false,
+"很好吃 这家店的 包子": false,
+"这家店的 很好吃 包子": false
+},
+"listed": [
+"这家店的 包子 很好吃"
+]
+},
+"这家饭店的 菜 很贵 | The food at this restaurant is expensive.": {
+"judged": {
+"很贵 菜 这家饭店的": false,
+"很贵 这家饭店的 菜": false,
+"菜 很贵 这家饭店的": false,
+"菜 这家饭店的 很贵": false,
+"这家饭店的 很贵 菜": false
+},
+"listed": [
+"这家饭店的 菜 很贵"
+]
+},
+"这是 我同学的 电脑 | This is my classmate's computer.": {
+"judged": {
+"我同学的 电脑 这是": false,
+"我同学的 这是 电脑": false,
+"电脑 我同学的 这是": false,
+"电脑 这是 我同学的": false,
+"这是 电脑 我同学的": false
+},
+"listed": [
+"这是 我同学的 电脑"
+]
+},
+"这是 我妈妈的 手机 | This is my mom's phone.": {
+"judged": {
+"我妈妈的 手机 这是": false,
+"我妈妈的 这是 手机": false,
+"手机 我妈妈的 这是": false,
+"手机 这是 我妈妈的": false,
+"这是 手机 我妈妈的": false
+},
+"listed": [
+"这是 我妈妈的 手机"
+]
+},
+"这本书的 字 太小了 | The characters in this book are too small.": {
+"judged": {
+"太小了 字 这本书的": false,
+"太小了 这本书的 字": false,
+"字 太小了 这本书的": false,
+"字 这本书的 太小了": false,
+"这本书的 太小了 字": false
+},
+"listed": [
+"这本书的 字 太小了"
+]
+},
+"这边 人 太多了 | There are too many people over here.": {
+"judged": {
+"人 太多了 这边": false,
+"人 这边 太多了": false,
+"太多了 人 这边": false,
+"太多了 这边 人": false,
+"这边 太多了 人": false
+},
+"listed": [
+"这边 人 太多了"
+]
+},
+"这里 是 我的房间 | This is my room.": {
+"judged": {
+"我的房间 是 这里": false,
+"我的房间 这里 是": false,
+"是 我的房间 这里": false,
+"是 这里 我的房间": false,
+"这里 我的房间 是": false
+},
+"listed": [
+"这里 是 我的房间"
+]
+},
+"这里的 水 不能 喝 | The water here isn't safe to drink.": {
+"judged": {
+"不能 水 这里的 喝": false,
+"不能 这里的 水 喝": false,
+"喝 水 不能 这里的": false,
+"喝 这里的 水 不能": false,
+"水 不能 喝 这里的": false,
+"水 不能 这里的 喝": false,
+"水 这里的 不能 喝": false,
+"这里的 不能 喝 水": false,
+"这里的 不能 水 喝": false,
+"这里的 喝 不能 水": false,
+"这里的 喝 水 不能": false,
+"这里的 水 喝 不能": false
+},
+"listed": [
+"这里的 水 不能 喝"
+]
+},
+"这里的 水果 贵 吗 | Is fruit expensive here?": {
+"judged": {
+"吗 水果 贵 这里的": false,
+"吗 这里的 水果 贵": false,
+"水果 贵 吗 这里的": false,
+"水果 贵 这里的 吗": false,
+"水果 这里的 贵 吗": false,
+"贵 水果 这里的 吗": false,
+"贵 这里的 水果 吗": false,
+"这里的 吗 水果 贵": false,
+"这里的 吗 贵 水果": false,
+"这里的 水果 吗 贵": false,
+"这里的 贵 吗 水果": false,
+"这里的 贵 水果 吗": false
+},
+"listed": [
+"这里的 水果 贵 吗"
+]
+},
+"这里的 菜 真好吃 | The food here is really delicious!": {
+"judged": {
+"真好吃 菜 这里的": false,
+"真好吃 这里的 菜": true,
+"菜 真好吃 这里的": false,
+"菜 这里的 真好吃": false,
+"这里的 真好吃 菜": false
+},
+"listed": [
+"这里的 菜 真好吃"
+]
+},
+"那 是 你的 杯子 吗 | Is that your cup?": {
+"judged": {
+"你的 是 那 杯子 吗": false,
+"你的 杯子 是 那 吗": false,
+"你的 那 是 杯子 吗": false,
+"你的 那 杯子 是 吗": false,
+"吗 是 你的 杯子 那": false,
+"吗 杯子 是 你的 那": false,
+"吗 那 是 你的 杯子": false,
+"吗 那 杯子 是 你的": false,
+"是 你的 杯子 吗 那": false,
+"是 你的 杯子 那 吗": false,
+"是 你的 那 杯子 吗": false,
+"是 杯子 那 你的 吗": false,
+"是 那 你的 杯子 吗": false,
+"是 那 杯子 你的 吗": false,
+"杯子 是 你的 吗 那": false,
+"杯子 是 你的 那 吗": false,
+"杯子 是 那 你的 吗": false,
+"杯子 那 是 你的 吗": false,
+"那 你的 是 杯子 吗": false,
+"那 你的 杯子 吗 是": false,
+"那 你的 杯子 是 吗": false,
+"那 吗 你的 杯子 是": false,
+"那 吗 是 你的 杯子": false,
+"那 吗 杯子 是 你的": false,
+"那 是 你的 吗 杯子": false,
+"那 是 吗 你的 杯子": false,
+"那 是 吗 杯子 你的": false,
+"那 是 杯子 你的 吗": false,
+"那 是 杯子 吗 你的": false,
+"那 杯子 你的 吗 是": false,
+"那 杯子 你的 是 吗": false,
+"那 杯子 吗 你的 是": false,
+"那 杯子 吗 是 你的": false,
+"那 杯子 是 你的 吗": true,
+"那 杯子 是 吗 你的": false
+},
+"listed": [
+"那 是 你的 杯子 吗"
+]
+},
+"那个人 是 我哥哥 | That person is my older brother.": {
+"judged": {
+"我哥哥 是 那个人": false,
+"我哥哥 那个人 是": false,
+"是 我哥哥 那个人": false,
+"是 那个人 我哥哥": false,
+"那个人 我哥哥 是": false
+},
+"listed": [
+"那个人 是 我哥哥"
+]
+},
+"那个商店里 有 很多人 | There are a lot of people in that shop.": {
+"judged": {
+"很多人 有 那个商店里": false,
+"很多人 那个商店里 有": false,
+"有 很多人 那个商店里": false,
+"有 那个商店里 很多人": false,
+"那个商店里 很多人 有": false
+},
+"listed": [
+"那个商店里 有 很多人"
+]
+},
+"那些书 都 是我的 | Those books are all mine.": {
+"judged": {
+"是我的 那些书 都": false,
+"是我的 都 那些书": false,
+"那些书 是我的 都": false,
+"都 是我的 那些书": false,
+"都 那些书 是我的": false
+},
+"listed": [
+"那些书 都 是我的"
+]
+},
+"那里的 东西 很便宜 | Things there are very cheap.": {
+"judged": {
+"东西 很便宜 那里的": false,
+"东西 那里的 很便宜": false,
+"很便宜 东西 那里的": false,
+"很便宜 那里的 东西": false,
+"那里的 很便宜 东西": false
+},
+"listed": [
+"那里的 东西 很便宜"
+]
+}
+}

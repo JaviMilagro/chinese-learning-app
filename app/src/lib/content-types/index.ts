@@ -528,7 +528,9 @@ export interface GameSentence {
       | "把 + thing"
       | "被 + who"
       | "Than"
-      | "Ending";
+      | "Ending"
+      | "Call"
+      | "To whom";
     /**
      * Index into clauses
      */

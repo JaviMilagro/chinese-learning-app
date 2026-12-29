@@ -101,7 +101,7 @@ The files of `talk/` are reviewed by hand, converted once from the prototypes. I
   - `tiles[]` are `{ hanzi, pinyin, role, clause }`, with `clause` 0 or 1. No two tiles of a sentence have the same text.
   - `orders[]` are arrays of 0-based tile indexes, every right order, the recorded or main one first.
   - `clauses[]` has one `{ label, ruleId }` for each clause. `label` names the block when there are two ("Although", "But") and is `null` when there is one.
-  - `role` is one of: Who, When, Where, With whom, How, Does, Goes, Happens, Is, Not, Want/can, What, Where to, How long, How often, How much, Link, Still, Also, 把 + thing, 被 + who, Than, Ending. The list is tried on the first batch and fixed before the rest.
+  - `role` is one of: Who, When, Where, With whom, How, Does, Goes, Happens, Is, Not, Want/can, What, Where to, How long, How often, How much, Link, Still, Also, 把 + thing, 被 + who, Than, Ending, Call (a greeting, or who is spoken to), To whom.
 - A sentence cut from a card's example takes its pinyin from that card, and its tiles rebuild the recorded text.
 
 ## Quiz and exam items
