@@ -111,6 +111,10 @@ let asked = "";
 let sounding = false;
 // Its sound is held until more of the file arrives.
 let stalled = false;
+// Seconds into the clip, as of the element's last event. The hooks read this and
+// never the element: in WebKit its time moves between two reads of one render,
+// which React cannot settle, and the screen crashes.
+let at = 0;
 const EVENTS = [
   ...["play", "pause", "ended", "error", "claim", "timeupdate"],
   ...["waiting", "playing", "canplay"],
@@ -118,6 +122,10 @@ const EVENTS = [
 
 // Added first, so they have run by the time a hook reads.
 function follow(audio: HTMLAudioElement) {
+  for (const event of EVENTS)
+    audio.addEventListener(event, () => {
+      at = audio.currentTime;
+    });
   audio.addEventListener("waiting", () => {
     stalled = true;
   });
@@ -202,7 +210,7 @@ export function useAudio(shown?: string) {
   });
   // Seconds into the clip, told a few times a second while it plays.
   const position = useSyncExternalStore(subscribe, () =>
-    own() && !player().error ? player().currentTime : 0,
+    own() && !player().error ? at : 0,
   );
   // Whether the file of this hook's clip broke after it had begun to sound. One
   // that would not start is told by play().

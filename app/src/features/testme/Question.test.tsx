@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
+import { fakeMedia, tap } from "../../lib/test-media";
 import type { MockStimulus, TestItem } from "../../lib/content-types";
 import { Question } from "./Question";
 import { quizOfLevel } from "./quizFile";
@@ -109,6 +110,16 @@ test("I’m not sure shows the answer and its explanation", async () => {
   expect(verdict("The answer")).toBeInTheDocument();
   expect(main()).toContain("Books are counted with 本 (běn).");
   expect(option(/本/)).toHaveTextContent("Correct");
+});
+
+// WebKit: the time of a playing clip moves at every read.
+test("a recording plays while its time moves at every read", async () => {
+  const media = fakeMedia();
+  media.moving = true;
+  await ask(HEARD);
+  await tap("Listen: the recording");
+  media.reach(1);
+  button("Playing…: the recording");
 });
 
 test("a listening question has both speeds, and its words come after", async () => {
