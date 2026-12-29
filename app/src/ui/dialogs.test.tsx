@@ -13,6 +13,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Disclosure } from "./Disclosure";
 import { SETTLE_MS } from "./press";
+import { fingerTap } from "../lib/test-touch";
 import { Sheet } from "./Sheet";
 import { TOAST_MS, useToast } from "./Toast";
 import { standInForDialog } from "./test-dialog";
@@ -495,22 +496,30 @@ test("a sheet stays while a confirm inside it is busy", () => {
   expect(document.activeElement).toBe(screen.getByText("Working…"));
 });
 
+// A sheet, open or closed, over a button.
+const overButton = (pressed: () => void) => {
+  function view(open: boolean) {
+    return (
+      <>
+        <button type="button" onClick={pressed}>
+          Under
+        </button>
+        {open && (
+          <Sheet title="Topics" onClose={() => undefined}>
+            Words
+          </Sheet>
+        )}
+      </>
+    );
+  }
+  return view;
+};
+
 // The sheet closes under the first tap of a double tap: the second would press
 // what was beneath it.
 test("the second click of a double tap on a closing sheet is not heard", () => {
   const pressed = vi.fn();
-  const view = (open: boolean) => (
-    <>
-      <button type="button" onClick={pressed}>
-        Under
-      </button>
-      {open && (
-        <Sheet title="Topics" onClose={() => undefined}>
-          Words
-        </Sheet>
-      )}
-    </>
-  );
+  const view = overButton(pressed);
   const { rerender } = render(view(true));
   rerender(view(false));
   const under = screen.getByRole("button", { name: "Under" });
@@ -523,4 +532,17 @@ test("the second click of a double tap on a closing sheet is not heard", () => {
   });
   fireEvent.click(under, { detail: 2 });
   expect(pressed).toHaveBeenCalledTimes(2);
+});
+
+test("a finger's second tap on a closing sheet is not heard", () => {
+  const pressed = vi.fn();
+  const view = overButton(pressed);
+  const { rerender } = render(view(true));
+  // The tap that closes the sheet.
+  fingerTap(screen.getByText("Words"), 10_000);
+  rerender(view(false));
+  fingerTap(button("Under"), 10_150);
+  expect(pressed).not.toHaveBeenCalled();
+  fingerTap(button("Under"), 10_600);
+  expect(pressed).toHaveBeenCalledOnce();
 });

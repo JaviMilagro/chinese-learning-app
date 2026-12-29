@@ -11,7 +11,9 @@ let finger = false;
 let previous = -Infinity;
 let latest = -Infinity;
 
-// The browser tests read this folder's constants in Node, where there is none.
+// One clock for the whole app: a click on a button that never asks counts too.
+// The browser tests import ui/press, and so this file, in Node, where there is
+// no window.
 /* v8 ignore else */
 if (typeof window !== "undefined") {
   window.addEventListener(

@@ -43,6 +43,7 @@ export function Order({
   // A tile that is placed, taken back or cleared goes from under the focus, so
   // the focus is sent on: to a word's place, or else to the sentence.
   const next = useRef<number | "sentence">(undefined);
+  const touched = useRef(false);
   useEffect(() => {
     const to = next.current;
     next.current = undefined;
@@ -51,6 +52,7 @@ export function Order({
       pool.current?.querySelectorAll("button")[to]?.focus();
   }, [placed]);
   const move = (tiles: readonly number[], to: number | "sentence") => {
+    touched.current = true;
     next.current = to;
     onPlace(tiles);
   };
@@ -96,7 +98,8 @@ export function Order({
               className={styles.tile}
               aria-label={`Remove ${tile.hanzi}`}
               onClick={(event) => {
-                if (event.detail < 2)
+                // The next tile slides under the finger: another button.
+                if (tapCounts(event.detail))
                   move(
                     placed.filter((other) => other !== i),
                     i,
@@ -132,9 +135,10 @@ export function Order({
                 onClick={(event) => {
                   if (
                     !placed.includes(i) &&
-                    // Before the first tile, a double tap on "Next" may have
-                    // landed here. After it, tiles may be tapped quickly.
-                    (placed.length > 0
+                    // While the question is untouched, a double tap on "Next"
+                    // may have landed here. After that, tiles may be tapped
+                    // quickly.
+                    (touched.current
                       ? event.detail < 2
                       : tapCounts(event.detail))
                   )

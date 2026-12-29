@@ -5,6 +5,7 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import cards1 from "../../../../data/content/words/hsk1.json";
 import cards3 from "../../../../data/content/words/hsk3.json";
+import { fingerTap } from "../../lib/test-touch";
 import { pickTasks, tasksOf, usesWord } from "./sentenceTasks";
 import { button, click, open, param } from "./testing";
 
@@ -356,4 +357,13 @@ test("below HSK 3 the card says it is optional", async () => {
   expect(
     await screen.findByRole("link", { name: /^Sentences Optional practice/ }),
   ).toBeVisible();
+});
+
+test("a finger's second tap on Back stays", async () => {
+  await at(3);
+  // The tap that led here.
+  fingerTap(document.body, 10_000);
+  fingerTap(button("Back to Writing"), 10_150);
+  await act(() => Promise.resolve());
+  expect(window.location.pathname).toBe("/writing/sentences");
 });
