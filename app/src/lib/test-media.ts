@@ -14,6 +14,12 @@ export const tap = async (name: string | RegExp) => {
   });
 };
 
+// The element's own, kept before any spy stands in for it.
+const time = Object.getOwnPropertyDescriptor(
+  HTMLMediaElement.prototype,
+  "currentTime",
+);
+
 // jsdom plays nothing. This stands in for the media element: what was asked to
 // play, and the events of a clip that ends, breaks or is paused from outside.
 export function fakeMedia() {
@@ -22,6 +28,8 @@ export function fakeMedia() {
     paused: true,
     ended: false,
     broken: false,
+    // As WebKit: while a clip plays, its time has moved at every read.
+    moving: false,
     // The clips asked for, by their path, in order.
     played: [] as string[],
     emit(event: string, change: () => void) {
@@ -54,6 +62,13 @@ export function fakeMedia() {
     },
   };
   const proto = HTMLMediaElement.prototype;
+  let moved = 0;
+  vi.spyOn(proto, "currentTime", "get").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    const at = time?.get?.call(this) as number;
+    return media.moving && !media.paused ? at + (moved += 0.001) : at;
+  });
   vi.spyOn(proto, "paused", "get").mockImplementation(() => media.paused);
   vi.spyOn(proto, "ended", "get").mockImplementation(() => media.ended);
   // Not there to spy on.

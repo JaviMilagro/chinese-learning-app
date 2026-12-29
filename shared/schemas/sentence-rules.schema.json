@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SentenceRuleFile",
+  "description": "The reviewed why-lines of Build the sentence",
+  "type": "array", "items": { "$ref": "#/$defs/sentenceRule" }, "minItems": 1,
+  "$defs": {
+    "sentenceRule": {
+      "title": "SentenceRule", "type": "object", "additionalProperties": false,
+      "required": ["id", "line"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "line": { "$ref": "defs.schema.json#/$defs/text" }
+      }
+    }
+  }
+}

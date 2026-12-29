@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GameSentenceFile",
+  "description": "Sentences of the game Build the sentence, one file per level",
+  "type": "array", "items": { "$ref": "#/$defs/gameSentence" }, "minItems": 1,
+  "$defs": {
+    "gameSentence": {
+      "title": "GameSentence", "type": "object", "additionalProperties": false,
+      "required": ["id", "level", "step", "wordId", "english", "tiles", "orders", "clauses", "audio"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^hsk[1-3]-s-[0-9]{3,}$" },
+        "level": { "$ref": "defs.schema.json#/$defs/level" },
+        "step": { "description": "Step of difficulty", "type": "integer", "minimum": 1, "maximum": 6 },
+        "wordId": { "description": "Word card the sentence belongs to, null for none", "anyOf": [{ "$ref": "words.schema.json#/$defs/wordCard/properties/id" }, { "type": "null" }] },
+        "english": { "$ref": "defs.schema.json#/$defs/text" },
+        "tiles": {
+          "type": "array", "minItems": 3, "maxItems": 10,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["hanzi", "pinyin", "role", "clause"],
+            "properties": {
+              "hanzi": { "$ref": "defs.schema.json#/$defs/text" },
+              "pinyin": { "$ref": "defs.schema.json#/$defs/text" },
+              "role": { "enum": ["Who", "When", "Where", "With whom", "How", "Does", "Goes", "Happens", "Is", "Not", "Want/can", "What", "Where to", "How long", "How often", "How much", "Link", "Still", "Also", "把 + thing", "被 + who", "Than", "Ending"] },
+              "clause": { "description": "Index into clauses", "type": "integer", "minimum": 0, "maximum": 1 }
+            }
+          }
+        },
+        "orders": {
+          "description": "Every right order as indexes of tiles, the recorded or main one first",
+          "type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true,
+          "items": { "type": "array", "minItems": 3, "maxItems": 10, "uniqueItems": true, "items": { "type": "integer", "minimum": 0, "maximum": 9 } }
+        },
+        "clauses": {
+          "type": "array", "minItems": 1, "maxItems": 2,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "ruleId"],
+            "properties": {
+              "label": { "description": "Name of the block when there are two clauses, else null", "anyOf": [{ "$ref": "defs.schema.json#/$defs/text" }, { "type": "null" }] },
+              "ruleId": { "$ref": "sentence-rules.schema.json#/$defs/sentenceRule/properties/id" }
+            }
+          }
+        },
+        "audio": { "$ref": "defs.schema.json#/$defs/audio" }
+      }
+    }
+  }
+}
