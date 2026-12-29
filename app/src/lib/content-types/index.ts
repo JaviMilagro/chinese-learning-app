@@ -14,9 +14,25 @@ export type Tokens =
 export type GrammarIds = string[];
 export type ClipFile = ClipDocument[];
 /**
+ * The reviewed why-lines of Build the sentence
+ *
+ * @minItems 1
+ */
+export type SentenceRuleFile = SentenceRule[];
+/**
+ * Sentences of the game Build the sentence, one file per level
+ */
+export type GameSentenceFile = GameSentence[];
+/**
  * Word ids never offered as each other's wrong option
  */
 export type SynonymGroups = string[][];
+/**
+ * The words of the Tones game with their spoken tones
+ *
+ * @minItems 1
+ */
+export type ToneWordFile = ToneWord[];
 export type WordFile = WordCard[];
 export type WritingSentenceFile = WritingSentenceTask[];
 
@@ -28,9 +44,12 @@ export interface ContentFiles {
   "groups.schema.json": CharacterGroups;
   "listening-clips.schema.json": ClipFile;
   "quiz.schema.json": QuizFile;
+  "sentence-rules.schema.json": SentenceRuleFile;
+  "sentences.schema.json": GameSentenceFile;
   "speaking.schema.json": SpeakingSet;
   "synonyms.schema.json": SynonymGroups;
   "talk.schema.json": TalkFile;
+  "tones.schema.json": ToneWordFile;
   "words.schema.json": WordFile;
   "writing-sentences.schema.json": WritingSentenceFile;
 }
@@ -461,6 +480,81 @@ export interface QuizFile {
    */
   items: TestItem[];
 }
+export interface SentenceRule {
+  id: string;
+  line: string;
+}
+export interface GameSentence {
+  id: string;
+  level: Level;
+  /**
+   * Step of difficulty
+   */
+  step: number;
+  /**
+   * Word card the sentence belongs to, null for none
+   */
+  wordId: string | null;
+  english: string;
+  /**
+   * @minItems 3
+   * @maxItems 10
+   */
+  tiles: {
+    hanzi: string;
+    pinyin: string;
+    role:
+      | "Who"
+      | "When"
+      | "Where"
+      | "With whom"
+      | "How"
+      | "Does"
+      | "Goes"
+      | "Happens"
+      | "Is"
+      | "Not"
+      | "Want/can"
+      | "What"
+      | "Where to"
+      | "How long"
+      | "How often"
+      | "How much"
+      | "Link"
+      | "Still"
+      | "Also"
+      | "把 + thing"
+      | "被 + who"
+      | "Than"
+      | "Ending";
+    /**
+     * Index into clauses
+     */
+    clause: number;
+  }[];
+  /**
+   * Every right order as indexes of tiles, the recorded or main one first
+   *
+   * @minItems 1
+   * @maxItems 6
+   */
+  orders: number[][];
+  /**
+   * @minItems 1
+   * @maxItems 2
+   */
+  clauses: {
+    /**
+     * Name of the block when there are two clauses, else null
+     */
+    label: string | null;
+    ruleId: string;
+  }[];
+  /**
+   * null when nothing is recorded
+   */
+  audio: string | null;
+}
 export interface SpeakingSet {
   setId: string;
   level: Level;
@@ -540,6 +634,17 @@ export interface Topic {
   scene: string;
   targetGrammarIds: GrammarIds;
   firstMessage: Line;
+}
+export interface ToneWord {
+  wordId: string;
+  /**
+   * Spoken tone of each syllable
+   *
+   * @minItems 1
+   * @maxItems 2
+   */
+  tones: number[];
+  note: null | "bu" | "yi" | "low3";
 }
 export interface WordCard {
   id: string;

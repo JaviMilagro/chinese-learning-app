@@ -113,6 +113,16 @@ GOOD: dict[str, Any] = {
         "questions": [{"id": f"hsk3-1/S3/{n}", "hanzi": text}
                       for n, text in ((1, "你喜欢喝茶吗？"), (2, "你喝茶吗？"))],
     },
+    "games/sentences/rules.json": [{"id": "who-does-what", "line": "Who, does, what."}],
+    "games/sentences/hsk1.json": [
+        {"id": "hsk1-s-001", "level": 1, "step": 1, "wordId": "喝|hē", "english": "I drink tea.",
+         "tiles": [{"hanzi": "我", "pinyin": "wǒ", "role": "Who", "clause": 0},
+                   {"hanzi": "喝", "pinyin": "hē", "role": "Does", "clause": 0},
+                   {"hanzi": "茶", "pinyin": "chá", "role": "What", "clause": 0}],
+         "orders": [[0, 1, 2]], "clauses": [{"label": None, "ruleId": "who-does-what"}],
+         "audio": "w.mp4"}
+    ],
+    "games/tones.json": [{"wordId": "喝|hē", "tones": [1], "note": None}],
 }  # fmt: skip
 
 
@@ -210,6 +220,7 @@ def put(file: str, *path: str | int, value: Any) -> Change:
 
 
 W = "words/hsk1.json"
+GS, GT = "games/sentences/hsk1.json", "games/tones.json"
 T, L, S = "talk/hsk1.json", "listening/clips.json", "speaking/hsk3-1.json"
 BAD: list[tuple[str, Change, str]] = [
     # schema: levels are integers 1..7, ids have a pattern, null only where allowed
@@ -803,6 +814,17 @@ RULES: list[tuple[str, Change, str]] = [
     # docs/listening.md §4.2
     ("clip id and level", put(L, 0, "id", value="hsk2-tea"), "id and level differ"),
     ("evidence line", put(L, 0, "questions", 0, "evidenceLineIds", value=[9]), "no such line"),
+    # the games
+    ("sentence twice", put(GS, 0, "id", value="hsk2-s-001"), "hsk2-s-001: level"),
+    ("sentence word", put(GS, 0, "wordId", value="水|shuǐ"), "no word card"),
+    ("order twice over", put(GS, 0, "orders", value=[[0, 1, 1]]), "non-unique"),
+    ("order short of a tile", put(GS, 0, "orders", value=[[0, 1, 3]]), "not of the tiles"),
+    ("clause without tiles", put(GS, 0, "tiles", 0, "clause", value=1), "tile clauses"),
+    ("label on one clause", put(GS, 0, "clauses", 0, "label", value="So"), "clause label"),
+    ("unknown rule", put(GS, 0, "clauses", 0, "ruleId", value="none"), "no rule none"),
+    ("unknown role", put(GS, 0, "tiles", 0, "role", value="Which"), "not one of"),
+    ("tone word", put(GT, 0, "wordId", value="水|shuǐ"), "no word card"),
+    ("tone five", put(GT, 0, "tones", value=[5]), "greater than the maximum"),
     # docs/test-me.md §5.5 rule 4
     ("word grammar", put(W, 0, "grammarId", value="G3-029"), "G3-029 is not grammar"),
     ("clip grammar", put(L, 0, "grammarIds", value=["G3-029"]), "G3-029 is not grammar"),

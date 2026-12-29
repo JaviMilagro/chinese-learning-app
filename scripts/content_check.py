@@ -107,6 +107,9 @@ FILES = [
     (r"speaking/([^/]+)\.json", "speaking"),
     (r"quiz/hsk([1-3])\.json", "quiz"),
     (r"exams/([^/]+)\.json", "exam"),
+    (r"games/sentences/rules\.json", "sentence-rules"),
+    (r"games/sentences/hsk([1-3])\.json", "sentences"),
+    (r"games/tones\.json", "tones"),
 ]
 
 
@@ -271,6 +274,7 @@ class Checker:
         self.alike: list[list[str]] = []  # the synonym groups
         self.formats: dict[int, Any] = {}
         self.topics: dict[int, set[str]] = {}
+        self.sentence_rule_ids: set[str] = set()
         self.recorded = W.recordings(assets / "audio")
         # who reads each clip: the README's column, and Yun for every clip of r11/
         self.readers = {
@@ -502,6 +506,38 @@ class Checker:
         self.alike = doc
         for word_id in (i for group in doc for i in group):
             self.need(word_id in self.words, f"no word card {word_id}")
+
+    # docs/vocabulary.md, games: the why-lines, read before the sentences that name them
+    def sentence_rules(self, doc: Any, _: str) -> None:
+        for rule in doc:
+            self.unique("sentence rule", rule["id"])
+            self.sentence_rule_ids.add(rule["id"])
+
+    def sentences(self, doc: Any, level: str) -> None:
+        for s in doc:
+            item = s["id"]
+            self.unique("sentence", item)
+            self.need(
+                s["level"] == int(level) and item.startswith(f"hsk{level}-"), f"{item}: level"
+            )
+            self.need(s["wordId"] is None or s["wordId"] in self.words, f"{item}: no word card")
+            count, clauses = len(s["tiles"]), len(s["clauses"])
+            every = list(range(count))
+            self.need(
+                all(sorted(o) == every for o in s["orders"]),
+                f"{item}: an order is not of the tiles",
+            )
+            self.need(
+                {t["clause"] for t in s["tiles"]} == set(range(clauses)), f"{item}: tile clauses"
+            )
+            for c in s["clauses"]:
+                self.need((c["label"] is None) == (clauses == 1), f"{item}: clause label")
+                self.need(c["ruleId"] in self.sentence_rule_ids, f"{item}: no rule {c['ruleId']}")
+
+    def tones(self, doc: Any, _: str) -> None:
+        for t in doc:
+            self.unique("tone word", t["wordId"])
+            self.need(t["wordId"] in self.words, f"no word card {t['wordId']}")
 
     def characters(self, doc: Any, level: str) -> None:
         for c in doc:
