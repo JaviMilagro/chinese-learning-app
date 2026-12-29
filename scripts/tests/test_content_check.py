@@ -120,7 +120,7 @@ GOOD: dict[str, Any] = {
                    {"hanzi": "喝", "pinyin": "hē", "role": "Does", "clause": 0},
                    {"hanzi": "茶", "pinyin": "chá", "role": "What", "clause": 0}],
          "orders": [[0, 1, 2]], "clauses": [{"label": None, "ruleId": "who-does-what"}],
-         "audio": "w.mp4"}
+         "audio": None}
     ],
     "games/tones.json": [{"wordId": "喝|hē", "tones": [1], "note": None}],
 }  # fmt: skip
@@ -815,7 +815,16 @@ RULES: list[tuple[str, Change, str]] = [
     ("clip id and level", put(L, 0, "id", value="hsk2-tea"), "id and level differ"),
     ("evidence line", put(L, 0, "questions", 0, "evidenceLineIds", value=[9]), "no such line"),
     # the games
-    ("sentence twice", put(GS, 0, "id", value="hsk2-s-001"), "hsk2-s-001: level"),
+    ("sentence id of another level", put(GS, 0, "id", value="hsk2-s-001"), "id of another level"),
+    ("level against the file", put(GS, 0, "level", value=2), "level 2 in the file of 1"),
+    ("sentence word above", put("words/hsk1.json", 0, "level", value=2), "喝|hē is above"),
+    ("latin tile", put(GS, 0, "tiles", 2, "hanzi", value="tea"), "not one tile of words"),
+    ("digit tile", put(GS, 0, "tiles", 2, "hanzi", value="3"), "not one tile of words"),
+    ("punctuation tile", put(GS, 0, "tiles", 2, "hanzi", value="。"), "not one tile of words"),
+    ("hard tile", put(GS, 0, "tiles", 2, "hanzi", value="锻炼"), "锻炼 is above HSK 1"),
+    ("tile pinyin", put(GS, 0, "tiles", 2, "pinyin", value="hē"), "for 茶; dictionary"),
+    ("tiles alike", put(GS, 0, "tiles", 2, "hanzi", value="喝"), "two tiles with the same text"),
+    ("wrong step", put(GS, 0, "step", value=2), "the step is 1, not 2"),
     ("sentence word", put(GS, 0, "wordId", value="水|shuǐ"), "no word card"),
     ("order twice over", put(GS, 0, "orders", value=[[0, 1, 1]]), "non-unique"),
     ("order short of a tile", put(GS, 0, "orders", value=[[0, 1, 3]]), "not of the tiles"),
@@ -1107,3 +1116,38 @@ def test_in_a_paper_another_split_passes_only_where_it_is_the_true_one(
     checker.paper = True
     checker.text(2 if errors == 0 else 1, text)
     assert len(checker.errors) == errors and not checker.resplit
+
+
+@pytest.mark.parametrize(
+    ("file", "kind"),
+    [("games/sentences/rules.json", "sentence rule"), (GS, "sentence"), (GT, "tone word")],
+)
+def test_no_game_item_comes_twice(tmp_path: Path, file: str, kind: str) -> None:
+    docs = copy.deepcopy(GOOD)
+    docs[file].append(copy.deepcopy(docs[file][0]))
+    assert any(f"duplicate {kind} id" in e for e in run(tmp_path, docs))
+
+
+def test_an_empty_sentences_file_fails(tmp_path: Path) -> None:
+    docs = copy.deepcopy(GOOD)
+    docs[GS] = []
+    assert any("non-empty" in e or "too short" in e for e in run(tmp_path, docs))
+
+
+def test_a_sentence_recording_says_its_first_order(tmp_path: Path) -> None:
+    """SAID holds "我喝茶。": the tiles 我 喝 茶 say it, punctuation aside, and 茶喝我 does not."""
+    docs = copy.deepcopy(GOOD)
+    docs[GS][0]["audio"] = "w.mp4"
+    assert run(tmp_path / "a", docs) == []
+    docs[GS][0]["orders"] = [[2, 1, 0]]
+    assert any("w.mp4 does not say 茶喝我" in e for e in run(tmp_path / "b", docs))
+
+
+@pytest.mark.parametrize(
+    ("chars", "tiles", "clauses", "step"),
+    [(8, 4, 1, 1), (9, 3, 1, 2), (8, 5, 1, 2), (15, 6, 1, 3), (18, 7, 1, 4), (18, 7, 2, 5)],
+)
+def test_the_step_holds_the_tiles_and_the_characters(
+    chars: int, tiles: int, clauses: int, step: int
+) -> None:
+    assert C.step_for(chars, tiles, clauses) == step

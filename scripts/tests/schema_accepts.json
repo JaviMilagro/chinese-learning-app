@@ -865,7 +865,6 @@
   "twice"
  ],
  "sentences: ": [
-  "empty",
   "first only",
   "first repeated",
   "one more"
@@ -879,7 +878,9 @@
   "one more"
  ],
  "sentences: *.clauses.*.label": [
-  "text"
+  "junk",
+  "null",
+  "twice"
  ],
  "sentences: *.clauses.*.ruleId": [
   "twice"
@@ -1050,6 +1051,9 @@
   "first only",
   "first repeated",
   "one more"
+ ],
+ "tones: *.note": [
+  "null"
  ],
  "tones: *.tones": [
   "first only",

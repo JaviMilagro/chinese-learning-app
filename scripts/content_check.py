@@ -80,6 +80,9 @@ TRUE_SPLITS = {
 }
 # a Chinese character the level rules would not see: they read HAN alone
 UNREAD = ("CJK UNIFIED", "CJK COMPATIBILITY IDEOGRAPH", "CJK RADICAL", "KANGXI RADICAL")
+# docs/vocabulary.md §5.7: the most tiles and characters of each step, the last step of each level
+STEPS = {1: (4, 8), 2: (5, 11), 3: (6, 15), 4: (7, 19), 5: (8, 25), 6: (10, 34)}
+PLAYED = {1: 3, 2: 5, 3: 6}
 # the English words a grammar pattern leaves open
 PLACEHOLDERS = {"A", "B", "adj.", "verb", "noun", "number", "place", "direction"}
 # docs/listening.md 4.2: the listening parts whose items are a spoken question with printed options.
@@ -246,6 +249,15 @@ def webp_size(data: bytes) -> tuple[int, int] | None:
         w, h = int.from_bytes(data[24:27], "little"), int.from_bytes(data[27:30], "little")
         return w + 1, h + 1
     return None
+
+
+def step_for(chars: int, tiles: int, clauses: int) -> int:
+    """The lowest step that holds so many tiles and characters (docs/vocabulary.md §5.7)."""
+    for step, (most_tiles, most_chars) in STEPS.items():
+        if tiles <= most_tiles and chars <= most_chars:
+            # 18 characters are enough for step 5 with two clauses
+            return 5 if step == 4 and clauses == 2 and chars >= 18 else step
+    raise ValueError(f"{tiles} tiles and {chars} characters fit no step")
 
 
 def toneless(word_id: str) -> str:
@@ -507,7 +519,7 @@ class Checker:
         for word_id in (i for group in doc for i in group):
             self.need(word_id in self.words, f"no word card {word_id}")
 
-    # docs/vocabulary.md, games: the why-lines, read before the sentences that name them
+    # docs/contracts/content.md, "Games": the why-lines are read before the sentences naming them
     def sentence_rules(self, doc: Any, _: str) -> None:
         for rule in doc:
             self.unique("sentence rule", rule["id"])
@@ -518,21 +530,52 @@ class Checker:
             item = s["id"]
             self.unique("sentence", item)
             self.need(
-                s["level"] == int(level) and item.startswith(f"hsk{level}-"), f"{item}: level"
+                s["level"] == int(level), f"{item}: level {s['level']} in the file of {level}"
             )
-            self.need(s["wordId"] is None or s["wordId"] in self.words, f"{item}: no word card")
+            self.need(item.startswith(f"hsk{level}-"), f"{item}: id of another level")
             count, clauses = len(s["tiles"]), len(s["clauses"])
             every = list(range(count))
-            self.need(
-                all(sorted(o) == every for o in s["orders"]),
-                f"{item}: an order is not of the tiles",
-            )
+            ordered = all(sorted(o) == every for o in s["orders"])
+            self.need(ordered, f"{item}: an order is not of the tiles")
             self.need(
                 {t["clause"] for t in s["tiles"]} == set(range(clauses)), f"{item}: tile clauses"
             )
             for c in s["clauses"]:
                 self.need((c["label"] is None) == (clauses == 1), f"{item}: clause label")
                 self.need(c["ruleId"] in self.sentence_rule_ids, f"{item}: no rule {c['ruleId']}")
+            if ordered:
+                self.sentence(int(level), s)
+
+    # the words, pinyin, word card, recording and step of one sentence
+    def sentence(self, level: int, s: Any) -> None:
+        item, tiles = s["id"], s["tiles"]
+        words = [t["hanzi"] for t in tiles]
+        self.need(len(set(words)) == len(words), f"{item}: two tiles with the same text")
+        for word in words:
+            rest = word
+            for lettered in LETTER_WORDS:
+                rest = rest.replace(lettered, "")
+            self.need(
+                all(V.HAN.match(c) for c in rest), f"{item}: {word!r} is not one tile of words"
+            )
+        said = "".join(words[i] for i in s["orders"][0])
+        self.text(level, said)
+        self.pinyin(said, " ".join(tiles[i]["pinyin"] for i in s["orders"][0]))
+        if s["wordId"] is not None:
+            card = self.words.get(s["wordId"])
+            self.need(card is not None, f"{item}: no word card {s['wordId']}")
+            self.need(card is None or card["level"] <= level, f"{item}: {s['wordId']} is above")
+        if audio := s["audio"]:
+            heard = {"".join(V.HAN.findall(text)) for text in self.recorded.get(audio, ())}
+            self.need(said in heard, f"{item}: {audio} does not say {said}")
+        most = PLAYED[level]
+        try:
+            step = step_for(len(said), len(tiles), len(s["clauses"]))
+        except ValueError as why:
+            self.need(False, f"{item}: {why}")
+            return
+        self.need(s["step"] == step, f"{item}: the step is {step}, not {s['step']}")
+        self.need(step <= most, f"{item}: HSK {level} plays up to step {most}")
 
     def tones(self, doc: Any, _: str) -> None:
         for t in doc:

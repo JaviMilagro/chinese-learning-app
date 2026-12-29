@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "GameSentenceFile",
   "description": "Sentences of the game Build the sentence, one file per level",
-  "type": "array", "items": { "$ref": "#/$defs/gameSentence" },
+  "type": "array", "items": { "$ref": "#/$defs/gameSentence" }, "minItems": 1,
   "$defs": {
     "gameSentence": {
       "title": "GameSentence", "type": "object", "additionalProperties": false,
