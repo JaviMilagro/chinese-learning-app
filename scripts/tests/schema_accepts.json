@@ -852,6 +852,68 @@
   "null",
   "twice"
  ],
+ "sentence-rules: ": [
+  "first only",
+  "first repeated",
+  "one more"
+ ],
+ "sentence-rules: *.id": [
+  "twice"
+ ],
+ "sentence-rules: *.line": [
+  "junk",
+  "twice"
+ ],
+ "sentences: ": [
+  "first only",
+  "first repeated",
+  "one more"
+ ],
+ "sentences: *.audio": [
+  "null"
+ ],
+ "sentences: *.clauses": [
+  "first only",
+  "first repeated",
+  "one more"
+ ],
+ "sentences: *.clauses.*.label": [
+  "junk",
+  "null",
+  "twice"
+ ],
+ "sentences: *.clauses.*.ruleId": [
+  "twice"
+ ],
+ "sentences: *.english": [
+  "junk",
+  "twice"
+ ],
+ "sentences: *.orders": [
+  "first only",
+  "first repeated"
+ ],
+ "sentences: *.orders.*.*": [
+  "zero"
+ ],
+ "sentences: *.tiles": [
+  "first repeated",
+  "one more"
+ ],
+ "sentences: *.tiles.*.clause": [
+  "zero"
+ ],
+ "sentences: *.tiles.*.hanzi": [
+  "junk",
+  "twice"
+ ],
+ "sentences: *.tiles.*.pinyin": [
+  "junk",
+  "twice"
+ ],
+ "sentences: *.wordId": [
+  "null"
+ ],
  "speaking: pictures": [
   "first only",
   "first repeated",
@@ -984,6 +1046,19 @@
  "talk: topics.*.title": [
   "junk",
   "twice"
+ ],
+ "tones: ": [
+  "first only",
+  "first repeated",
+  "one more"
+ ],
+ "tones: *.note": [
+  "null"
+ ],
+ "tones: *.tones": [
+  "first only",
+  "first repeated",
+  "one more"
  ],
  "words: ": [
   "empty",
