@@ -80,6 +80,20 @@ TRUE_SPLITS = {
     "唱歌唱": "唱歌 and the verb again before 得: not 歌唱",
     "有时间": "有 and 时间: not 有时",
     "走就是": "就 and 是 after 往前走: not 就是",
+    "天下午": "天 and 下午, as in 明天下午: not 天下",
+    "天上班": "天 and 上班, as in 第一天上班: not 天上",
+    "一个人": "一个 and 人: not 个人",
+    "两个人": "两个 and 人: not 个人",
+    "三个人": "三个 and 人: not 个人",
+    "六个人": "六个 and 人: not 个人",
+    "每个人": "每个 and 人: not 个人",
+    "找个人": "找 and 个人 is 一个人: not 个人",
+    "把手机": "把 and 手机: not 把手",
+    "不安静": "不 and 安静: not 不安",
+    "写作业": "写 and 作业: not 写作",
+    "要不要": "要, 不 and 要: not 要不",
+    "环境也好": "也 and 好 after 对环境: not 也好",
+    "很少见面": "很少 and 见面: not 少见",
 }
 # a Chinese character the level rules would not see: they read HAN alone
 UNREAD = ("CJK UNIFIED", "CJK COMPATIBILITY IDEOGRAPH", "CJK RADICAL", "KANGXI RADICAL")
