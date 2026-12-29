@@ -1,0 +1,222 @@
+[
+  {
+    "wordId": "买|mǎi",
+    "tones": [3],
+    "note": null
+  },
+  {
+    "wordId": "卖|mài",
+    "tones": [4],
+    "note": null
+  },
+  {
+    "wordId": "书|shū",
+    "tones": [1],
+    "note": null
+  },
+  {
+    "wordId": "十|shí",
+    "tones": [2],
+    "note": null
+  },
+  {
+    "wordId": "是|shì",
+    "tones": [4],
+    "note": null
+  },
+  {
+    "wordId": "四|sì",
+    "tones": [4],
+    "note": null
+  },
+  {
+    "wordId": "大|dà",
+    "tones": [4],
+    "note": null
+  },
+  {
+    "wordId": "打|dǎ",
+    "tones": [3],
+    "note": null
+  },
+  {
+    "wordId": "喝|hē",
+    "tones": [1],
+    "note": null
+  },
+  {
+    "wordId": "和|hé",
+    "tones": [2],
+    "note": null
+  },
+  {
+    "wordId": "看|kàn",
+    "tones": [4],
+    "note": null
+  },
+  {
+    "wordId": "天|tiān",
+    "tones": [1],
+    "note": null
+  },
+  {
+    "wordId": "听|tīng",
+    "tones": [1],
+    "note": null
+  },
+  {
+    "wordId": "问|wèn",
+    "tones": [4],
+    "note": null
+  },
+  {
+    "wordId": "吃|chī",
+    "tones": [1],
+    "note": null
+  },
+  {
+    "wordId": "水|shuǐ",
+    "tones": [3],
+    "note": null
+  },
+  {
+    "wordId": "去|qù",
+    "tones": [4],
+    "note": null
+  },
+  {
+    "wordId": "车|chē",
+    "tones": [1],
+    "note": null
+  },
+  {
+    "wordId": "钱|qián",
+    "tones": [2],
+    "note": null
+  },
+  {
+    "wordId": "门|mén",
+    "tones": [2],
+    "note": null
+  },
+  {
+    "wordId": "高|gāo",
+    "tones": [1],
+    "note": null
+  },
+  {
+    "wordId": "走|zǒu",
+    "tones": [3],
+    "note": null
+  },
+  {
+    "wordId": "坐|zuò",
+    "tones": [4],
+    "note": null
+  },
+  {
+    "wordId": "做|zuò",
+    "tones": [4],
+    "note": null
+  },
+  {
+    "wordId": "学|xué",
+    "tones": [2],
+    "note": null
+  },
+  {
+    "wordId": "雪|xuě",
+    "tones": [3],
+    "note": null
+  },
+  {
+    "wordId": "学习|xuéxí",
+    "tones": [2, 2],
+    "note": null
+  },
+  {
+    "wordId": "今天|jīntiān",
+    "tones": [1, 1],
+    "note": null
+  },
+  {
+    "wordId": "明天|míngtiān",
+    "tones": [2, 1],
+    "note": null
+  },
+  {
+    "wordId": "中国|Zhōngguó",
+    "tones": [1, 2],
+    "note": null
+  },
+  {
+    "wordId": "老师|lǎoshī",
+    "tones": [3, 1],
+    "note": "low3"
+  },
+  {
+    "wordId": "再见|zàijiàn",
+    "tones": [4, 4],
+    "note": null
+  },
+  {
+    "wordId": "电话|diànhuà",
+    "tones": [4, 4],
+    "note": null
+  },
+  {
+    "wordId": "天气|tiānqì",
+    "tones": [1, 4],
+    "note": null
+  },
+  {
+    "wordId": "工作|gōngzuò",
+    "tones": [1, 4],
+    "note": null
+  },
+  {
+    "wordId": "飞机|fēijī",
+    "tones": [1, 1],
+    "note": null
+  },
+  {
+    "wordId": "汉语|Hànyǔ",
+    "tones": [4, 3],
+    "note": null
+  },
+  {
+    "wordId": "咖啡|kāfēi",
+    "tones": [1, 1],
+    "note": null
+  },
+  {
+    "wordId": "一起|yìqǐ",
+    "tones": [4, 3],
+    "note": "yi"
+  },
+  {
+    "wordId": "手机|shǒujī",
+    "tones": [3, 1],
+    "note": "low3"
+  },
+  {
+    "wordId": "医院|yīyuàn",
+    "tones": [1, 4],
+    "note": null
+  },
+  {
+    "wordId": "商店|shāngdiàn",
+    "tones": [1, 4],
+    "note": null
+  },
+  {
+    "wordId": "时间|shíjiān",
+    "tones": [2, 1],
+    "note": null
+  },
+  {
+    "wordId": "电影|diànyǐng",
+    "tones": [4, 3],
+    "note": null
+  }
+]
