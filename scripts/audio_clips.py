@@ -12,6 +12,12 @@ The voices read fast, so a take is slowed when it is trimmed, its pitch kept, to
 clip's level (PACES, in Chinese characters a minute from the first to the last sound), and never
 below FLOOR of its own speed. ElevenLabs' `speed` setting does nothing on eleven_v4.
 
+  python scripts/audio_clips.py TAKES --rebuild [CLIP ...]        build released clips again
+
+--rebuild makes the recordings, times, bars and question lengths of released clips again from the
+saved takes at the present pace and hears them as a release does. It keeps ids and texts and spends
+nothing. A released clip with no takes in the folder is left as it is and named.
+
 TAKES is a folder kept outside the repository. A take is saved there as soon as it arrives, under
 its voice and a hash of its voice and the text sent, so a run that stops is run again and records
 nothing twice, and a line that two clips share is recorded once. A take is kept as it came: another
@@ -375,6 +381,9 @@ class Takes:
         part.replace(self.folder / f"{key}.{max(self.of(key), default=0) + 1}.mp3")
 
     def passes(self, text: str, heard: list[str]) -> bool:
+        # the comparison reads Chinese only: a tag read aloud ("Slowly, ...") would pass it
+        if not re.search("[A-Za-z]", text) and any(re.search("[A-Za-z]", h) for h in heard):
+            return False
         return A.is_ok(f"{FOLDER}/take", [text], heard, self.reading)
 
     def refused(self, line: Said) -> bool:
@@ -421,11 +430,11 @@ class Takes:
         return found[R.choose(line.text, good, self.reading)[0]] if good else None
 
 
-def release(
+def build(
     paths: Paths, clip: Clip, chosen: dict[str, Path], studio: Studio, takes: Takes
-) -> bool:
+) -> Clip | None:
     """Build the clip's recordings aside and hear them; if each passes, or its take was picked by
-    hand, put them in place and move the clip from the drafts with what was measured."""
+    hand, put them in place and return the clip with what was measured."""
     cid, level = clip["id"], clip["level"]
     with tempfile.TemporaryDirectory() as aside:
         staged = Path(aside)
@@ -467,6 +476,7 @@ def release(
 
         asked = []
         for q in clip["questions"]:
+            q = {k: v for k, v in q.items() if k != "spoken"}  # a rebuilt clip has one
             if q["format"] == "spoken_mcq":
                 own = said(ASKER, q["promptZh"], level)
                 samples, _, _ = cut(own)
@@ -494,8 +504,10 @@ def release(
             print(f"{cid}: the recording {name} of {' '.join(keys)} was heard as {found}")
             if len(keys) == 1:  # the take is at fault: --retake records another
                 takes.hear(chosen[keys[0]], found, PACES.get(level))
+            else:
+                print(f"{cid}: if each line is right, pick a take of one of them in picks.json")
         if refused:
-            return False
+            return None
 
         paths.manifest.parent.mkdir(parents=True, exist_ok=True)
         for name, _, _ in built:
@@ -503,10 +515,21 @@ def release(
 
     moved: Clip = {}
     for field, value in clip.items():
+        if field == "audio":
+            continue
         if field == "lines":
             moved["audio"] = audio
         moved[field] = value
-    moved |= {"lines": lines, "questions": asked}
+    return moved | {"lines": lines, "questions": asked}
+
+
+def release(
+    paths: Paths, clip: Clip, chosen: dict[str, Path], studio: Studio, takes: Takes
+) -> bool:
+    """Move the clip from the drafts, if its recordings pass."""
+    moved = build(paths, clip, chosen, studio, takes)
+    if moved is None:
+        return False
     write(paths.released, one_per_line([*read(paths.released), moved]))
     settle(paths)
     return True
@@ -519,6 +542,47 @@ def check_recordings(paths: Paths, studio: Studio, reading: A.Reading) -> list[s
     record = A.listen(record, reading, folder, paths.released, studio.listener)
     write(paths.record, A.render(record))
     return A.problems(folder, record, reading, paths.released)
+
+
+def rebuild(paths: Paths, args: argparse.Namespace, takes: Takes, make_studio: Any) -> int:
+    """The released clips again from their takes, each in its place."""
+    released = {c["id"]: c for c in read(paths.released)}
+    unknown = [i for i in args.clips if i not in released]
+    if unknown:
+        sys.exit(f"no such released clip: {', '.join(unknown)}")
+    batch = []
+    for cid in dict.fromkeys(args.clips or released):
+        clip = released[cid]
+        recorded = clip.get("audio", {}).get("full", "").startswith(f"{FOLDER}/")
+        if recorded and all(takes.of(s.key) for s in of_clip(clip)):
+            batch.append(clip)
+        else:
+            print(f"{cid}: no takes in the folder, left as it is")
+    stray = takes.stray([c for p in draft_files(paths) for c in read(p)] + [*released.values()])
+    if stray:
+        sys.exit(f"picks.json: no line of a clip has the key {', '.join(stray)}")
+
+    studio = make_studio()
+    held = 0
+    for clip in batch:
+        for s in of_clip(clip):
+            takes.listen(s, studio)
+        found = {s.key: takes.chosen(s) for s in of_clip(clip)}
+        chosen = {key: path for key, path in found.items() if path is not None}
+        moved = build(paths, clip, chosen, studio, takes) if len(chosen) == len(found) else None
+        if moved is None:
+            held += 1
+            print(f"{clip['id']}: left as it was; no take of each line passes at this pace")
+            continue
+        now = [moved if c["id"] == moved["id"] else c for c in read(paths.released)]
+        write(paths.released, one_per_line(now))
+        print(f"rebuilt {clip['id']}", flush=True)
+
+    unjudged = check_recordings(paths, studio, takes.reading)
+    errors = draft_errors(paths)
+    print("\n".join([*unjudged, *errors]))
+    print(f"{len(batch) - held} clips rebuilt, {held} left as they were.")
+    return 1 if held or unjudged or errors else 0
 
 
 @contextlib.contextmanager
@@ -559,6 +623,8 @@ def record(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
     takes = Takes(args.takes, A.pinyin_reading())
     if not args.plan:
         settle(paths)
+    if args.rebuild:  # not stopped by errors: it may be what mends a rebuild that was stopped
+        return rebuild(paths, args, takes, make_studio)
     errors = draft_errors(paths)
     if errors:
         print("\n".join(errors))
@@ -574,9 +640,10 @@ def record(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
     if stray:
         sys.exit(f"picks.json: no line of a clip has the key {', '.join(stray)}")
 
-    wanted = [
-        s for s in lines.values() if not takes.of(s.key) or (args.retake and takes.refused(s))
-    ]
+    # two clips may share a text and read it at different paces
+    uses = [s for clip in batch for s in of_clip(clip)]
+    again = {s.key for s in uses if args.retake and takes.refused(s)}
+    wanted = [s for s in lines.values() if not takes.of(s.key) or s.key in again]
     credits = sum(len(s.sent) for s in wanted)
     print(
         f"{len(batch)} clips, {len(lines)} recordings: {len(wanted)} takes to record, "
@@ -631,10 +698,15 @@ def clean_key(found: str | None) -> str:
 def arguments(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="audio_clips.py", allow_abbrev=False)
     parser.add_argument("takes", type=Path, help="folder of the takes, outside the repository")
-    parser.add_argument("clips", nargs="*", help="draft clips; all of them when none is named")
+    parser.add_argument(
+        "clips",
+        nargs="*",
+        help="draft clips (released ones with --rebuild); all when none is named",
+    )
     spend = parser.add_mutually_exclusive_group(required=True)
     spend.add_argument("--plan", action="store_true", help="only say what a run would spend")
     spend.add_argument("--limit", type=int, help="the most credits this run may spend")
+    spend.add_argument("--rebuild", action="store_true", help="build released clips again")
     parser.add_argument("--retake", action="store_true", help="one more take of a refused line")
     return parser.parse_intermixed_args(argv)
 
@@ -643,7 +715,9 @@ def main(argv: list[str]) -> int:
     args = arguments(argv)
 
     def studio() -> Studio:
-        return Studio(clean_key(os.environ.get("ELEVENLABS_API_KEY")))
+        # a rebuild asks the service for nothing
+        key = "" if args.rebuild else clean_key(os.environ.get("ELEVENLABS_API_KEY"))
+        return Studio(key)
 
     return run(Paths(C.ROOT), args, studio)
 

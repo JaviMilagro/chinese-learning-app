@@ -12,6 +12,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -530,6 +531,85 @@ def test_a_run_without_a_key_stops(repo: R.Paths, monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(R, "Paths", lambda root: repo)
     with pytest.raises(SystemExit, match="ELEVENLABS_API_KEY"):
         R.main([str(repo.root / "takes"), "--limit", "1000"])
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_rebuild_makes_released_clips_at_the_present_pace(
+    repo: R.Paths, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    assert run(repo, Studio()) == 0
+    before = R.read(repo.released)
+    monkeypatch.setitem(R.PACES, 1, 100)
+    studio = Studio()
+    capsys.readouterr()
+    assert run(repo, studio, "--rebuild") == 0, capsys.readouterr().out
+    printed = capsys.readouterr().out
+    after = R.read(repo.released)
+    assert studio.said == [] and f"rebuilt {FIRST}" in printed
+    assert f"{before[0]['id']}: no takes" in printed and after[:NINE] == before[:NINE]
+    old, new = before[NINE], after[NINE]
+    assert new["lines"][-1]["endSec"] > old["lines"][-1]["endSec"]
+    assert [n["zh"] for n in new["lines"]] == [n["zh"] for n in old["lines"]]
+    assert [q["id"] for q in new["questions"]] == [q["id"] for q in old["questions"]]
+    assert new["questions"][0]["spoken"]["sec"] >= old["questions"][0]["spoken"]["sec"]
+    assert list(new) == list(old) and [c["id"] for c in after] == [c["id"] for c in before]
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_rebuild_that_is_not_heard_changes_nothing(
+    repo: R.Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert run(repo, Studio()) == 0
+    before = repo.released.read_bytes()
+    monkeypatch.setitem(R.PACES, 1, 100)
+    studio = Studio()
+    studio.refuse = {f"{FIRST}_l1"}
+    assert run(repo, studio, "--rebuild", FIRST) == 1
+    assert repo.released.read_bytes() == before
+    with pytest.raises(SystemExit, match="no such released clip"):
+        run(repo, studio, "--rebuild", "hsk1-nothing")
+
+
+def test_a_tag_read_aloud_does_not_pass(tmp_path: Path) -> None:
+    takes = R.Takes(tmp_path, A.pinyin_reading())
+    assert takes.passes("你好吗？", ["你好吗？", "你好吗？"])
+    assert not takes.passes("你好吗？", ["Slowly, 你好吗？", "你好吗？"])
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_whole_clip_not_heard_says_what_helps(repo: R.Paths, capsys: Any) -> None:
+    studio = Studio()
+    studio.refuse = {FIRST}
+    assert run(repo, studio) == 1
+    assert "pick a take of one of them" in capsys.readouterr().out
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_text_shared_by_two_levels_keeps_each_pace(repo: R.Paths) -> None:
+    path = repo.drafts / "listening" / "one.json"
+    clips = R.read(path)
+    clips[0]["level"], clips[1]["level"] = 2, 3
+    prompt = clips[0]["questions"][0]["promptZh"]
+    clips[1]["questions"][0]["promptZh"] = prompt
+    R.write(path, R.one_per_line(clips))
+    studio = Studio()
+    studio.refuse = {f"{FIRST}_q1", f"{SECOND}_l1"}
+    assert run(repo, studio) == 1
+    said = len(studio.said)
+    assert run(repo, studio, "--limit", "1000", "--retake") == 1
+    assert prompt in studio.said[said:]
+
+
+def test_the_key_is_not_repeated_from_the_services_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    def answer(request: Any, timeout: int) -> io.BytesIO:
+        body = io.BytesIO(b"the key invented-key is not valid")
+        raise urllib.error.HTTPError(request.full_url, 401, "no", None, body)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(urllib.request, "urlopen", answer)
+    monkeypatch.setattr(A, "Listener", object)
+    with pytest.raises(SystemExit) as stopped:
+        R.Studio("invented-key").speak("zen", "喂。")
+    assert "invented-key" not in str(stopped.value) and "***" in str(stopped.value)
 
 
 def pitch(np: Any, x: Any) -> float:
