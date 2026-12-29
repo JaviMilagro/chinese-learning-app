@@ -1,0 +1,26 @@
+[
+  {
+    "id": "who-does-what",
+    "line": "Who comes first, then what they do, then the thing."
+  },
+  {
+    "id": "when-where-first",
+    "line": "When and where go before the action."
+  },
+  {
+    "id": "reason-first",
+    "line": "因为 … 所以: the reason comes first."
+  },
+  {
+    "id": "not-before-action",
+    "line": "没有 goes right before the action."
+  },
+  {
+    "id": "although-but",
+    "line": "虽然 … 但是: the reason against, then what happens anyway."
+  },
+  {
+    "id": "where-then-what",
+    "line": "Where you go comes before what you do there."
+  }
+]

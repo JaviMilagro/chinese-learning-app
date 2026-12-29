@@ -12,6 +12,7 @@ import { useScreenHeading } from "../../ui/focus";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { RatingPill } from "../../ui/RatingPill";
 import { SegmentedTabs } from "../../ui/SegmentedTabs";
+import { tapCounts } from "../../lib/once";
 import { needsHelp, type Recalled, type Traced } from "./attempt";
 import { cards } from "./cards";
 import styles from "./practise.module.css";
@@ -194,7 +195,7 @@ export function Summary({
       {tricky.length > 0 && (
         <Button
           onClick={(clicks) => {
-            if (clicks < 2)
+            if (tapCounts(clicks))
               void navigate(practiseAddress(tricky.map(({ char }) => char)), {
                 replace: true,
               });

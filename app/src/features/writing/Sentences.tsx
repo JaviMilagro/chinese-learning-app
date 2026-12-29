@@ -19,6 +19,7 @@ import { ProgressHeader } from "../../ui/ProgressHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
+import { tapCounts } from "../../lib/once";
 import {
   isOptional,
   pickTasks,
@@ -181,14 +182,14 @@ function Task({
               variant="secondary"
               onClick={(clicks) => {
                 // The second tap of a double tap lands on what took its place.
-                if (clicks < 2) setComparing(false);
+                if (tapCounts(clicks)) setComparing(false);
               }}
             >
               Edit my sentence
             </Button>
             <Button
               onClick={(clicks) => {
-                if (clicks < 2) onNext();
+                if (tapCounts(clicks)) onNext();
               }}
             >
               {last ? "Finish" : "Next"}
@@ -200,7 +201,7 @@ function Task({
           <Button
             unavailable={!written}
             onClick={(clicks) => {
-              if (clicks > 1) return;
+              if (!tapCounts(clicks)) return;
               setAsked(!written);
               if (!written) return;
               setComparing(true);
@@ -272,7 +273,7 @@ function Session({ level }: { level: number }) {
         backLabel="Back to Writing"
         onBack={(clicks) => {
           // The second tap of a double tap would leave more than the session.
-          if (clicks < 2) leave();
+          if (tapCounts(clicks)) leave();
         }}
         label={`SENTENCES · ${byId(level).label}`}
         current={Math.min(at + 1, tasks.length)}
@@ -307,14 +308,14 @@ function Session({ level }: { level: number }) {
             <Button
               variant="secondary"
               onClick={(clicks) => {
-                if (clicks < 2) fresh();
+                if (tapCounts(clicks)) fresh();
               }}
             >
               Practise again
             </Button>
             <Button
               onClick={(clicks) => {
-                if (clicks < 2) leave();
+                if (tapCounts(clicks)) leave();
               }}
             >
               Back to Writing

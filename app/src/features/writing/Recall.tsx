@@ -16,6 +16,7 @@ import { Clips } from "../../ui/Clips";
 import { Disclosure } from "../../ui/Disclosure";
 import { useScreenHeading } from "../../ui/focus";
 import { useHanziWriter } from "../../ui/useHanziWriter";
+import { tapCounts } from "../../lib/once";
 import { aroundTheGaps, strokeOf, type Recalled } from "./attempt";
 import styles from "./practise.module.css";
 import { WritingPad } from "./WritingPad";
@@ -193,7 +194,7 @@ export function Recall({
             variant="neutral"
             disabled={phase !== "writing" || writer.state !== "ready"}
             onClick={(clicks) => {
-              if (clicks > 1) return;
+              if (!tapCounts(clicks)) return;
               writer.reveal();
               setPhase("revealed");
               setPractice(recalled.stored !== null);
@@ -224,7 +225,7 @@ export function Recall({
           ref={onward}
           disabled={!recalled.stored}
           onClick={(clicks) => {
-            if (clicks < 2) onNext();
+            if (tapCounts(clicks)) onNext();
           }}
         >
           {next}

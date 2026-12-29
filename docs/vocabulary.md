@@ -274,7 +274,7 @@ Two games, **Build the sentence** and **Tones**. Bubbles and Pairs come later. T
 
 A sentence's step is the lowest one that holds both its tiles and its characters. A sentence of HSK 2 or 3 below that level's lowest step is allowed, and is used only as an easier item.
 
-A level starts at its lowest step. **Up:** two rounds in a row with at least 80 % right at the first try. **Down:** one round with 40 % or less. No count is shown: the end says only `Next round: longer sentences` or `Next round: shorter sentences`.
+A level starts at its lowest step. **Up:** two rounds in a row with at least 80 % right at the first try. **Down:** one round with 40 % or less. No count is shown: the end says only `Next round: longer sentences`, `Next round: shorter sentences` or, where the step stays, `Next round: new sentences`. A step with too few sentences for a round is filled from the nearest steps, the shorter first. The end stamps each sentence with its card's word, or else with its verb.
 
 #### Tones
 - A word sounds. The screen shows a speaker button (`Tap to hear`) and four tone shapes on a five-line pitch grid, captioned `1st · high`, `2nd · rising`, `3rd · dipping`, `4th · falling`. **No character or pinyin shows before the answer.** The tones can be tapped once the word has begun to sound. One tap answers one syllable; two syllables fill two slots, and tapping a filled slot (`×`) changes it. Then come the character, pinyin and meaning.

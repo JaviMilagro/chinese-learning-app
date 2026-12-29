@@ -13,6 +13,7 @@ import { ProgressHeader } from "../../ui/ProgressHeader";
 import { RATINGS } from "../../ui/RatingBar";
 import { RatingPill } from "../../ui/RatingPill";
 import { WordRow } from "../../ui/WordRow";
+import { tapCounts } from "../../lib/once";
 import { dailyWords, learnLabel } from "./daily";
 import { Done, Leave, WordList } from "./Done";
 import styles from "./review.module.css";
@@ -97,7 +98,7 @@ export function ReviewSummary({
             onClick={(clicks) => {
               // In this screen's place, unless the app was opened on the
               // review: Back would then leave the app.
-              if (clicks < 2)
+              if (tapCounts(clicks))
                 void navigate("/vocabulary/learn", {
                   replace: key !== "default",
                 });

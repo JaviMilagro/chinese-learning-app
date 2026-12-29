@@ -23,6 +23,7 @@ import styles from "./mock.module.css";
 import { MOCK_NAMES } from "./paper";
 import { loadPaper } from "./papers";
 import { useOnline } from "../../ui/useOnline";
+import { tapCounts } from "../../lib/once";
 import { useMarking } from "./results/marking";
 import { restore } from "./session";
 
@@ -143,7 +144,7 @@ function Offered({ level, change }: { level: number; change: Change }) {
         <Button
           onClick={(clicks) => {
             // A second click would open it twice.
-            if (clicks < 2) void navigate(`/test/mock/${length}`);
+            if (tapCounts(clicks)) void navigate(`/test/mock/${length}`);
           }}
         >
           Start {mockName(level, length)}
@@ -169,7 +170,8 @@ export function MockTab({ level, change }: { level: number; change: Change }) {
               </p>
               <Button
                 onClick={(clicks) => {
-                  if (clicks < 2) void navigate(`/test/mock/${form.length}`);
+                  if (tapCounts(clicks))
+                    void navigate(`/test/mock/${form.length}`);
                 }}
               >
                 Continue your mock
