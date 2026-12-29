@@ -1648,13 +1648,13 @@
    "promptZh": "问：医生认为男的头疼是因为什么？",
    "options": [
     {
-     "text": "吃了不干净的东西"
+     "text": "看手机看得太多"
     },
     {
      "text": "吃饭的时间不对"
     },
     {
-     "text": "喝了太多冷水"
+     "text": "晚上睡得太少"
     }
    ],
    "correct": 1,
@@ -1934,16 +1934,16 @@
   {
    "id": 1,
    "speaker": "A",
-   "zh": "周末爬山要带的东西，你都放好了吗？",
-   "pinyin": "Zhōumò pá shān yào dài de dōngxi, nǐ dōu fàng hǎo le ma?",
-   "english": "Have you packed what you need for the mountain walk this weekend?"
+   "zh": "周末爬山要带的东西，你都准备好了吗？",
+   "pinyin": "Zhōumò pá shān yào dài de dōngxi, nǐ dōu zhǔnbèi hǎo le ma?",
+   "english": "Have you got ready what you need for the mountain walk this weekend?"
   },
   {
    "id": 2,
    "speaker": "B",
-   "zh": "都放好了。水、面包、照相机，都在包里了。",
-   "pinyin": "Dōu fàng hǎo le. Shuǐ, miànbāo, zhàoxiàng jī, dōu zài bāo lǐ le.",
-   "english": "All packed. Water, bread and camera are all in my bag."
+   "zh": "都准备好了。水、面包、照相机，都在包里了。",
+   "pinyin": "Dōu zhǔnbèi hǎo le. Shuǐ, miànbāo, zhàoxiàng jī, dōu zài bāo lǐ le.",
+   "english": "All ready. Water, bread and camera are all in my bag."
   },
   {
    "id": 3,
@@ -2635,9 +2635,9 @@
   {
    "id": 4,
    "speaker": "A",
-   "zh": "要拿大东西上楼的，请今天晚上拿，或者后天再拿。",
-   "pinyin": "Yào ná dà dōngxi shàng lóu de, qǐng jīntiān wǎnshang ná, huòzhě hòutiān zài ná.",
-   "english": "If you have anything big to carry up, please do it this evening, or wait until the day after tomorrow."
+   "zh": "要搬大东西上楼的，请今天晚上搬，或者明天下午四点以后再搬。",
+   "pinyin": "Yào bān dà dōngxi shàng lóu de, qǐng jīntiān wǎnshang bān, huòzhě míngtiān xiàwǔ sì diǎn yǐhòu zài bān.",
+   "english": "If you have anything big to carry up, please do it this evening, or after four tomorrow afternoon."
   },
   {
    "id": 5,
@@ -2700,7 +2700,7 @@
    "promptZh": "问：谁可以请办公室帮忙送东西？",
    "options": [
     {
-     "text": "住在一层的人"
+     "text": "工作很忙的人"
     },
     {
      "text": "家里有老人的人"
@@ -2728,16 +2728,16 @@
    "id": "hsk3-lift-check-notice/q3",
    "examPart": "L3",
    "format": "spoken_mcq",
-   "promptZh": "问：要拿大东西上楼，应该什么时候拿？",
+   "promptZh": "问：要搬大东西上楼，可以什么时候搬？",
    "options": [
     {
-     "text": "明天上午"
+     "text": "明天上午九点以后"
     },
     {
-     "text": "明天下午"
+     "text": "明天中午"
     },
     {
-     "text": "今天晚上或者后天"
+     "text": "今天晚上或者明天四点以后"
     }
    ],
    "correct": 2,
@@ -2746,14 +2746,14 @@
    ],
    "evidenceRange": [
     9,
-    22
+    28
    ],
-   "evidenceQuotePy": "qǐng jīntiān wǎnshang ná, huòzhě hòutiān zài ná",
+   "evidenceQuotePy": "qǐng jīntiān wǎnshang bān, huòzhě míngtiān xiàwǔ sì diǎn yǐhòu zài bān",
    "grammarIds": [
     "G3-029"
    ],
    "grammarSummary": "或者 (huòzhě)",
-   "explanation": "Not tomorrow, while the lift is off."
+   "explanation": "Before the check starts or after it ends."
   }
  ]
 },
@@ -3927,7 +3927,7 @@
      "text": "马上不让儿子上课了"
     },
     {
-     "text": "给儿子换一个游泳老师"
+     "text": "学期结束后让儿子学唱歌"
     },
     {
      "text": "学期结束后让儿子学画画儿"
@@ -4170,8 +4170,8 @@
   {
    "id": 4,
    "speaker": "B",
-   "zh": "我下午拿到卖电脑的店里去看看，明天上午一定发到您的邮箱。",
-   "pinyin": "Wǒ xiàwǔ ná dào mài diànnǎo de diàn lǐ qù kànkan, míngtiān shàngwǔ yídìng fā dào nín de yóuxiāng.",
+   "zh": "我下午拿到电脑店去看看，明天上午一定发到您的邮箱。",
+   "pinyin": "Wǒ xiàwǔ ná dào diànnǎo diàn qù kànkan, míngtiān shàngwǔ yídìng fā dào nín de yóuxiāng.",
    "english": "I'll take it to a computer shop this afternoon, and I'll certainly send it to your email tomorrow morning."
   },
   {
@@ -4221,7 +4221,7 @@
    "promptZh": "问：小李打算什么时候把作业发给老师？",
    "options": [
     {
-     "text": "今天晚上"
+     "text": "明天晚上"
     },
     {
      "text": "下个星期"
@@ -4235,8 +4235,8 @@
     4
    ],
    "evidenceRange": [
-    15,
-    27
+    12,
+    24
    ],
    "evidenceQuotePy": "míngtiān shàngwǔ yídìng fā dào nín de yóuxiāng",
    "grammarIds": [
@@ -4684,9 +4684,9 @@
   {
    "id": 3,
    "speaker": "A",
-   "zh": "照片在我办公室的电脑里，名字叫“新房子”。",
-   "pinyin": "Zhàopiàn zài wǒ bàngōngshì de diànnǎo lǐ, míngzi jiào “xīn fángzi”.",
-   "english": "The photos are on my office computer, under the name “new houses”."
+   "zh": "照片都在我办公室的电脑里，找“新房子”就能看到。",
+   "pinyin": "Zhàopiàn dōu zài wǒ bàngōngshì de diànnǎo lǐ, zhǎo “xīn fángzi” jiù néng kàn dào.",
+   "english": "The photos are all on my office computer. Look for “new houses” and you'll see them."
   },
   {
    "id": 4,
@@ -6106,8 +6106,8 @@
   {
    "id": 7,
    "speaker": "A",
-   "zh": "把它放到我的桌子上吧，那儿太阳好，我来照顾它。",
-   "pinyin": "Bǎ tā fàng dào wǒ de zhuōzi shàng ba, nàr tàiyáng hǎo, wǒ lái zhàogù tā.",
+   "zh": "把它放到我的桌子上吧，那儿能照到太阳，我来照顾它。",
+   "pinyin": "Bǎ tā fàng dào wǒ de zhuōzi shàng ba, nàr néng zhào dào tàiyáng, wǒ lái zhàogù tā.",
    "english": "Put it on my desk. It gets good sun there, and I'll look after it."
   },
   {
@@ -7831,16 +7831,16 @@
   {
    "id": 5,
    "speaker": "B",
-   "zh": "您是外国人，来的时候请带上护照。",
-   "pinyin": "Nín shì wàiguó rén, lái de shíhou qǐng dài shàng hùzhào.",
-   "english": "As you're a foreign national, please bring your passport with you."
+   "zh": "外国人要用护照，来的时候请别忘了带。",
+   "pinyin": "Wàiguó rén yào yòng hùzhào, lái de shíhou qǐng bié wàng le dài.",
+   "english": "We need to see a foreigner's passport, so please bring yours."
   },
   {
    "id": 6,
    "speaker": "B",
-   "zh": "如果您自己不能来，也可以让朋友来，但是要带着两个人的护照。",
-   "pinyin": "Rúguǒ nín zìjǐ bù néng lái, yě kěyǐ ràng péngyou lái, dànshì yào dài zhe liǎng gè rén de hùzhào.",
-   "english": "If you can't come yourself, a friend may come, but they must bring both passports."
+   "zh": "如果您自己不能来，也可以让朋友来，但是他得带着您的护照。",
+   "pinyin": "Rúguǒ nín zìjǐ bù néng lái, yě kěyǐ ràng péngyou lái, dànshì tā de dài zhe nín de hùzhào.",
+   "english": "If you can't come yourself, a friend may come, but they must bring your passport with them."
   }
  ],
  "questions": [
@@ -7913,7 +7913,7 @@
    "promptZh": "问：如果让朋友来拿，朋友要注意什么？",
    "options": [
     {
-     "text": "带两个人的护照"
+     "text": "带着安娜的护照"
     },
     {
      "text": "先给安娜打电话"
@@ -7928,14 +7928,14 @@
    ],
    "evidenceRange": [
     17,
-    28
+    27
    ],
-   "evidenceQuotePy": "dànshì yào dài zhe liǎng gè rén de hùzhào",
+   "evidenceQuotePy": "dànshì tā de dài zhe nín de hùzhào",
    "grammarIds": [
     "G2-032"
    ],
    "grammarSummary": "带着 + noun (dài zhe noun)",
-   "explanation": "Both people's passports are needed."
+   "explanation": "The friend must bring Anna's passport."
   }
  ]
 },
@@ -8456,10 +8456,10 @@
      "text": "很早就开始准备过年了"
     },
     {
-     "text": "今年不打算准备过年"
+     "text": "想让女的晚几天回去"
     },
     {
-     "text": "过年的时候才开始准备"
+     "text": "打算到北方来过年"
     }
    ],
    "correct": 0,
