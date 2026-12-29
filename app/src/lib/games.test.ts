@@ -147,26 +147,11 @@ test("sentences: a level begins at its lowest step", () => {
   expect(sentenceStep(9, 4)).toBe(1);
 });
 
-test("the words started or due", () => {
-  const item = (
-    itemKey: string,
-    startedAt: string | null,
-    dueAt: string | null,
-  ) => ({
-    itemKey,
-    startedAt,
-    dueAt,
-  });
-  const now = Date.parse("2026-12-29T00:00:00Z");
+test("the words started", () => {
   expect(
-    startedKeys(
-      [
-        item("started", "2026-12-01", null),
-        item("due", null, "2026-12-28T00:00:00Z"),
-        item("later", null, "2027-01-01T00:00:00Z"),
-        item("saved", null, null),
-      ],
-      now,
-    ),
-  ).toEqual(new Set(["started", "due"]));
+    startedKeys([
+      { itemKey: "started", startedAt: "2026-12-01" },
+      { itemKey: "saved", startedAt: null },
+    ]),
+  ).toEqual(new Set(["started"]));
 });

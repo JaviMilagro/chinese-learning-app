@@ -365,7 +365,7 @@ function make(
   const round = sentenceRound(sentences, {
     level,
     memory,
-    started: startedKeys(items, Date.now()),
+    started: startedKeys(items),
   });
   void prefetchClips(round.map((sentence) => sentence.audio));
   return round;

@@ -17,11 +17,15 @@ export function AudioButton({
   slow = false,
   compact = false,
   small = false,
+  couldNot = false,
 }: {
   src: string;
   // What is heard, such as "学 xué".
   label: string;
   slow?: boolean;
+  // The clip was tried, by what plays it on its own, and could not be played.
+  // Read as the button appears: give it another key to tell it again.
+  couldNot?: boolean;
 } & ( // The round button of a list row, without words. It has one size.
   | { compact: true; small?: never }
   // Small: beside a sentence or an answer rather than under the word.
@@ -30,7 +34,7 @@ export function AudioButton({
   // Another `src` is another clip: the old one does not sound on under its name.
   const { playing, broken, play, stop } = useAudio(src);
   // The clip that could not be played. Another one starts clean.
-  const [failure, setFailure] = useState<string>();
+  const [failure, setFailure] = useState(couldNot ? src : undefined);
   const failed = failure === src;
   // Its file can still break half way, when play() has long answered.
   if (broken && !failed) setFailure(src);

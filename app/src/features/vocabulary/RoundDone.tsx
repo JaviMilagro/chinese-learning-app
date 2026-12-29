@@ -4,6 +4,7 @@
 import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
 import styles from "./games.module.css";
+import { once } from "./once";
 
 export function RoundDone({
   stamps,
@@ -13,34 +14,35 @@ export function RoundDone({
 }: {
   stamps: readonly { id: string; word: string }[];
   next: string;
-  onAgain: () => void;
+  // Without it there was nothing to score: the line and "Done" alone.
+  onAgain: (() => void) | undefined;
   onDone: () => void;
 }) {
   const heading = useScreenHeading("Round done");
   return (
     <>
       <div className={styles.end}>
-        <h1 ref={heading} tabIndex={-1} className={styles.endTitle}>
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className={onAgain ? styles.endTitle : styles.unseen}
+        >
           Round done
         </h1>
-        <ul className={styles.stamps} aria-label="This round">
-          {stamps.map(({ id, word }) => (
-            <li key={id} lang="zh-CN">
-              {word}
-            </li>
-          ))}
-        </ul>
+        {onAgain && (
+          <ul className={styles.stamps} aria-label="This round">
+            {stamps.map(({ id, word }) => (
+              <li key={id} lang="zh-CN">
+                {word}
+              </li>
+            ))}
+          </ul>
+        )}
         <p className={styles.next}>{next}</p>
       </div>
       <div className={styles.foot}>
-        <Button
-          onClick={(clicks) => {
-            if (clicks < 2) onAgain();
-          }}
-        >
-          Play again
-        </Button>
-        <Button variant="neutral" onClick={onDone}>
+        {onAgain && <Button onClick={once(onAgain)}>Play again</Button>}
+        <Button variant="neutral" onClick={once(onDone)}>
           Done
         </Button>
       </div>
