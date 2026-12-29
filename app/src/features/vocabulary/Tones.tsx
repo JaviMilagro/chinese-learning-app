@@ -11,6 +11,7 @@ import {
   type ReviewItem,
 } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
+import type { ToneWord as Entry } from "../../lib/content-types";
 import { chime } from "../../lib/chime";
 import { toneList } from "../../lib/gameFiles";
 import { turnOf } from "../../lib/games";
@@ -30,7 +31,6 @@ import {
   toneRound,
   toneWords,
   withTones,
-  type ToneEntry,
   type ToneMemory,
   type ToneWord,
 } from "../../lib/tones";
@@ -62,7 +62,7 @@ const tonesWord = (tones: readonly number[]) =>
 type Prepared = () => ReturnType<typeof prepare>;
 
 async function prepare(
-  entries: readonly ToneEntry[],
+  entries: readonly Entry[],
   cards: readonly Card[],
   level: number,
   memory: ToneMemory,
@@ -435,7 +435,7 @@ function Session({
 }: {
   level: number;
   cards: readonly Card[];
-  entries: readonly ToneEntry[];
+  entries: readonly Entry[];
   items: readonly ReviewItem[];
   memory: ToneMemory;
   onSave: (change: (memory: ToneMemory) => ToneMemory) => void;

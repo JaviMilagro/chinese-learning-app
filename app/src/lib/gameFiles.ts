@@ -2,7 +2,7 @@
 // file may not be there yet: its game is then not listed. `@games` is that
 // folder, or in the tests one of made-up files (vite.config.ts).
 
-import type { ToneEntry } from "./tones";
+import type { ToneWord } from "./content-types";
 
 export function listFile<T>(files: Record<string, () => Promise<T[]>>) {
   const [load] = Object.values(files);
@@ -13,5 +13,5 @@ export function listFile<T>(files: Record<string, () => Promise<T[]>>) {
 }
 
 export const toneList = listFile(
-  import.meta.glob<ToneEntry[]>("@games/tones.json", { import: "default" }),
+  import.meta.glob<ToneWord[]>("@games/tones.json", { import: "default" }),
 );
