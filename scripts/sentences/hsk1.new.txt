@@ -56,3 +56,19 @@
 1055 | 我今天中午只吃了一个包子。 | wǒ jīntiān zhōngwǔ zhǐ chī le yí gè bāozi | I only ate one steamed bun at noon today.
 1056 | 我早上起床后喜欢喝一杯茶。 | wǒ zǎoshang qǐchuáng hòu xǐhuan hē yì bēi chá | In the morning, after getting up, I like to drink a cup of tea.
 1057 | 我和哥哥星期日上午去看电影。 | wǒ hé gēge xīngqīrì shàngwǔ qù kàn diànyǐng | On Sunday morning my older brother and I are going to see a film.
+1058 | 妈妈下午要去医院看病。 | māma xiàwǔ yào qù yīyuàn kànbìng | Mom has to go to the hospital to see a doctor this afternoon.
+1059 | 爸爸昨天买了一个新电脑。 | bàba zuótiān mǎi le yí gè xīn diànnǎo | Dad bought a new computer yesterday.
+1060 | 我们明天在饭店吃饭。 | wǒmen míngtiān zài fàndiàn chī fàn | We are eating at a restaurant tomorrow.
+1061 | 弟弟早上不想喝牛奶。 | dìdi zǎoshang bù xiǎng hē niúnǎi | My younger brother doesn't want to drink milk in the morning.
+1062 | 姐姐在商店买了一件衣服。 | jiějie zài shāngdiàn mǎi le yí jiàn yīfu | My older sister bought a piece of clothing at the shop.
+1063 | 老师上午在学校看书。 | lǎoshī shàngwǔ zài xuéxiào kàn shū | The teacher reads at school in the morning.
+1064 | 我们坐火车去你家吧。 | wǒmen zuò huǒchē qù nǐ jiā ba | Let's take the train to your home.
+1065 | 他下午给朋友打电话。 | tā xiàwǔ gěi péngyou dǎ diànhuà | He is going to phone a friend this afternoon.
+1066 | 你今天想吃什么水果？ | nǐ jīntiān xiǎng chī shénme shuǐguǒ | What fruit would you like to eat today?
+1067 | 妈妈在房间里睡觉呢。 | māma zài fángjiān lǐ shuìjiào ne | Mom is sleeping in the room.
+1068 | 我们星期一上午有汉语课。 | wǒmen xīngqīyī shàngwǔ yǒu Hànyǔ kè | We have a Chinese class on Monday morning.
+1069 | 那个小孩子很喜欢小猫。 | nàge xiǎoháizi hěn xǐhuan xiǎo māo | That little child really likes kittens.
+1070 | 先生，请问现在几点了？ | xiānsheng qǐngwèn xiànzài jǐ diǎn le | Excuse me, sir, what time is it now?
+1071 | 明天天气很热，多喝水。 | míngtiān tiānqì hěn rè duō hē shuǐ | The weather will be hot tomorrow, so drink more water.
+1072 | 他们星期天在朋友家看电影。 | tāmen xīngqītiān zài péngyou jiā kàn diànyǐng | They watch a film at a friend's home on Sunday.
+1073 | 我想给爸爸买一个新手机。 | wǒ xiǎng gěi bàba mǎi yí gè xīn shǒujī | I want to buy Dad a new phone.
