@@ -31,6 +31,9 @@ data/content/
   listening/clips.json
   talk/hsk1.json … hsk3.json   opener, starters, topics
   quiz/hsk1.json … hsk3.json   Quick Quiz items
+  games/sentences/hsk1.json … hsk3.json   Build the sentence
+  games/sentences/rules.json   the why lines
+  games/tones.json             the words of Tones
   exams/<formId>.json          one mock form: stimuli + items
   speaking/hsk3-1.json         one HSK Speaking set
 ```
@@ -48,6 +51,7 @@ A speaking set's pictures are under `assets/images/speaking/`, WebP of 1024 x 76
 | Topic | existing slug | `l1_food` |
 | Talk line | `f1` or `f1_l<level>` for an opener, `s<level>_<n>` for a starter, `<topicId>_open` for a first message | `f1_l1`, `s1_1`, `l1_food_open` |
 | Quiz item | `hskN-qq-<slug>` | `hsk3-qq-g3029-01` |
+| Game sentence | `hskN-s-NNN`, never used again | `hsk2-s-014` |
 | Writing task | `hskN-<pinyin of the word>`, no tones, ü written v, without spaces, apostrophes or hyphens; `-2`, `-3` for a further word spelt the same | `hsk3-ku` |
 | Mock form | `hskN-<full\|mini>-<n>` | `hsk2-full-1` |
 | Mock item, stimulus | `<formId>/<part>/<n>`, `<formId>/<part>/s<n>` | `hsk2-full-1/W1/3` |
@@ -88,6 +92,19 @@ A clip written but not yet recorded is a draft in `data/drafts/listening/clips.j
 ## Talk To Me
 
 The files of `talk/` are reviewed by hand, converted once from the prototypes. In-call help comes from the agent, so the prototypes' `HELP_BY_*` samples are not exported.
+
+## Games
+
+`docs/vocabulary.md` §5.7 says how they are played and how the orders are checked.
+
+- `games/tones.json` is a list of `{ wordId, tones, note }`. `tones` is the spoken tone of each syllable, one or two numbers from 1 to 4. `note` is `null`, `"bu"`, `"yi"` or `"low3"`. The partner offered after a miss is worked out by the app.
+- `games/sentences/rules.json` is a list of `{ id, line }`: about 20 reviewed English lines that say why, such as `{ "id": "when-where-first", "line": "When and where go before the action." }`.
+- `games/sentences/hskN.json` is a list of `{ id, level, step, wordId, english, tiles, orders, clauses, audio }`. `wordId` is a word card or `null`. `audio` is a path under `assets/audio/`, or `null`.
+  - `tiles[]` are `{ hanzi, pinyin, role, clause }`, with `clause` 0 or 1. No two tiles of a sentence have the same text.
+  - `orders[]` are arrays of 0-based tile indexes, every right order, the recorded or main one first.
+  - `clauses[]` has one `{ label, ruleId }` for each clause. `label` names the block when there are two ("Although", "But") and is `null` when there is one.
+  - `role` is one of: Who, When, Where, With whom, How, Does, Goes, Happens, Is, Not, Want/can, What, Where to, How long, How often, How much, Link, Still, Also, 把 + thing, 被 + who, Than, Ending. The list is tried on the first batch and fixed before the rest.
+- A sentence cut from a card's example takes its pinyin from that card, and its tiles rebuild the recorded text.
 
 ## Quiz and exam items
 
