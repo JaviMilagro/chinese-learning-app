@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { CLIP_LIMIT_MS } from "./config";
 import {
+  clipsKept,
   prefetchImages,
   downloadMedia,
   imageUrl,
@@ -291,4 +292,15 @@ test("a round's pictures are fetched ahead, each once", async () => {
   });
   await prefetchImages(["a.webp", null, undefined, "a.webp", "b.webp"]);
   expect(asked).toEqual(["/images/a.webp", "/images/b.webp"]);
+});
+
+test("which clips are on the device, so that they play with no connection", async () => {
+  store.add("/audio/a/2.mp4");
+  await expect(clipsKept(media.audio)).resolves.toEqual(new Set(["a/2.mp4"]));
+});
+
+test("a page that keeps nothing has no clip", async () => {
+  // As on a page that is not secure.
+  vi.unstubAllGlobals();
+  await expect(clipsKept(media.audio)).resolves.toEqual(new Set());
 });

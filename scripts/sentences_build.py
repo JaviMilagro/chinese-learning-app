@@ -1,0 +1,500 @@
+"""Assemble data/content/games/sentences/ from the cuts of scripts/sentences/ and the word cards.
+
+usage: python scripts/sentences_build.py              write hsk<N>.json for every level with cuts
+       python scripts/sentences_build.py --sources N  the sentences of level N still to be cut
+       python scripts/sentences_build.py --variants N where the second reader and the writer differ
+       (exit 1 on any error)
+
+docs: the cut format and the two lists of orders are in scripts/sentences/README.md. `orders` are
+the neutral written ones that the writer (the cut file) and the second reader (hsk<N>.read.json,
+from sentences_read.py) both accept. `spoken` are made from those by one shape only: a place or the
+thing the action is done to, put in front as the topic; the writer marks where that is odd, with
+the reason. Every other order is wrong. Nothing is written for a sentence the reader has not been
+asked about.
+released.json keeps the word and text of every id ever written, so that no id changes its sentence.
+"""
+
+import json
+import re
+import sys
+from collections.abc import Iterable, Sequence
+from pathlib import Path
+from typing import Any, NamedTuple
+
+import vocab_check as V
+from console import utf8_output
+from content_check import PLAYED, read, step_for
+
+ROOT = Path(__file__).resolve().parent.parent
+CUTS = ROOT / "scripts" / "sentences"
+CONTENT = ROOT / "data" / "content"
+OUT = CONTENT / "games" / "sentences"
+
+ROLES = {
+    "Who": "Who", "When": "When", "Where": "Where", "With": "With whom", "How": "How",
+    "Does": "Does", "Goes": "Goes", "Happens": "Happens", "Is": "Is", "Not": "Not",
+    "Can": "Want/can", "What": "What", "To": "Where to", "Long": "How long",
+    "Often": "How often", "Much": "How much", "Link": "Link", "Still": "Still",
+    "Also": "Also", "Ba": "把 + thing", "Bei": "被 + who", "Than": "Than", "End": "Ending",
+    "Call": "Call", "For": "To whom", "Whose": "Whose", "Which": "Which",
+}  # fmt: skip
+MAX_ORDERS = 6
+VERBS = {"Does", "Goes", "Happens", "Is"}
+# a question word is no topic, and 有 and 是 do nothing to what follows them
+ASKING = ("什么", "谁", "哪", "几", "多少")
+NO_ACTION = ("有", "是")
+OPENERS = {"Link", "Call"}  # these stay in front of a topic
+BOUND = {"Whose", "Which", "How much"}  # what follows one of these cannot leave it
+# a number with its measure word, or another amount, inside a tile
+AMOUNT = re.compile(
+    "很多|许多|[一二两三四五六七八九十百千万几半][个件本只块口杯张条辆位名瓶双些点斤碗封次]"
+)
+
+
+class Source(NamedTuple):
+    """A sentence there is to cut."""
+
+    key: str  # the card's word, or the quiz item's id behind @
+    hanzi: str  # without punctuation
+    text: str  # as written
+    pinyin: str
+    english: str
+    word_id: str | None
+    audio: str | None
+
+
+class Tile(NamedTuple):
+    hanzi: str
+    pinyin: str
+    role: str
+    clause: int
+
+
+class Cut(NamedTuple):
+    number: int
+    key: str
+    tiles: list[Tile]  # in the order of the source sentence
+    orders: list[tuple[int, ...]]  # the neutral orders the writer accepts, the source's first
+    kept_back: dict[int, str]  # tiles that would be odd in front, and why
+    rules: list[tuple[str, str | None]]  # (ruleId, label) of each clause
+    source: Source
+
+
+def hanzi_of(text: str) -> str:
+    return "".join(V.HAN.findall(text))
+
+
+def sources(level: int, content: Path = CONTENT) -> dict[str, Source]:
+    """The recorded examples of the level's word cards, then its order_words quiz items."""
+    found: dict[str, Source] = {}
+    cards = read(content / "words" / f"hsk{level}.json")
+    for card in cards:
+        example = card["example"]
+        text = example["before"] + card["word"] + example["after"]
+        key = card["word"] + (f"@{card['sense']}" if card["sense"] else "")
+        if key in found:  # two cards of one word (长 cháng and zhǎng)
+            key = card["id"]
+        found[key] = Source(
+            key, hanzi_of(text), text, example["pinyin"], example["english"], card["id"],
+            card["audio"]["example"],
+        )  # fmt: skip
+    recorded = {s.hanzi for s in found.values()}
+    quiz = content / "quiz" / f"hsk{level}.json"
+    for item in read(quiz)["items"] if quiz.is_file() else []:
+        if item["type"] != "order_words":
+            continue
+        by_text = {t["hanzi"]: t["pinyin"] for t in item["prompt"]["tiles"]}
+        order = item["answer"]["correctOrder"]
+        text = "".join(order)
+        if hanzi_of(text) not in recorded:  # else it is cut from the recording
+            found[f"@{item['itemId']}"] = Source(
+                f"@{item['itemId']}", hanzi_of(text), text, " ".join(by_text[t] for t in order),
+                item["prompt"]["english"], None, None,
+            )  # fmt: skip
+    return found
+
+
+def proper_names(content: Path = CONTENT) -> set[str]:
+    """Hanzi that keep their capital inside a sentence: what the cards write so mid-sentence."""
+    names = set(V.NAMES) | {"中秋"}
+    for level in (1, 2, 3):
+        names |= {c["word"] for c in read(content / "words" / f"hsk{level}.json")
+                  if c["pinyin"][:1].isupper()}  # fmt: skip
+    return names
+
+
+def spans(pinyin: str) -> list[tuple[int, int]]:
+    """Where each syllable of a pinyin string starts and ends in it."""
+    out, at = [], 0
+    for syllable in V.tokenize(pinyin):
+        start = pinyin.lower().index(syllable.lower(), at)
+        at = start + len(syllable)
+        out.append((start, at))
+    return out
+
+
+def split_pinyin(source: Source, parts: Sequence[str], names: set[str]) -> list[str]:
+    """The source's own pinyin cut where the tiles are cut."""
+    where = spans(source.pinyin)
+    if len(where) != len(source.hanzi):
+        raise ValueError(f"{len(where)} syllables for {len(source.hanzi)} characters")
+    out, i = [], 0
+    for part in parts:
+        piece = source.pinyin[where[i][0] : where[i + len(part) - 1][1]]
+        piece = " ".join(re.sub(r"[^\w\s'’\-]", " ", piece).split())
+        if not any(part.startswith(name) for name in names):
+            piece = piece[:1].lower() + piece[1:]
+        if part.endswith("了"):  # written apart, as most cards do
+            piece = re.sub(r"(?<=\S)le$", " le", piece)
+        out.append(piece)
+        i += len(part)
+    return out
+
+
+LINE = re.compile(r"^(\d{3,}) (\S+) = (.+?) % ([^|]+?)((?: \| [^|]+)*)$")
+
+
+def parse(level: int, content: Path = CONTENT, cuts: Path = CUTS) -> tuple[list[Cut], list[str]]:
+    """The cut file of a level: its sentences (dropped ones left out) and what is wrong with it."""
+    known, names = sources(level, content), proper_names(content)
+    found: list[Cut] = []
+    errors: list[str] = []
+    seen: set[str] = set()
+    numbers: set[int] = set()
+    path = cuts / f"hsk{level}.txt"
+    for row, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        where = f"{path.name}:{row}"
+        dropped = re.match(r"^(\d{3,}) (\S+) drop: \S", line)
+        match = None if dropped else LINE.match(line)
+        if not (dropped or match):
+            errors.append(f"{where}: cannot read the line")
+            continue
+        number, key = int((dropped or match)[1]), (dropped or match)[2]  # type: ignore[index]
+        if number in numbers or key in seen or key not in known:
+            errors.append(f"{where}: {number} {key}: repeated, or no such sentence")
+            continue
+        numbers.add(number)
+        seen.add(key)
+        if match:
+            try:
+                found.append(_cut(known[key], number, match, names))
+            except (ValueError, KeyError) as why:
+                errors.append(f"{where}: {key}: {why}")
+    errors += [f"{path.name}: {key} is neither cut nor dropped" for key in known.keys() - seen]
+    return found, errors
+
+
+def _cut(source: Source, number: int, match: re.Match[str], names: set[str]) -> Cut:
+    clauses = [c.split() for c in match[3].split(" // ")]
+    roles, parts, clause_of = [], [], []
+    for clause, words in enumerate(clauses):
+        for word in words:
+            role, _, part = word.partition(":")
+            roles.append(ROLES[role])
+            parts.append(part)
+            clause_of.append(clause)
+    if "".join(parts) != source.hanzi:
+        raise ValueError(f"tiles spell {''.join(parts)}, the sentence is {source.hanzi}")
+    if len(set(parts)) != len(parts) or len(parts) < 3:
+        raise ValueError("three tiles at least, and no two with the same text")
+    pinyin = split_pinyin(source, parts, names)
+    tiles = [Tile(*t) for t in zip(parts, pinyin, roles, clause_of, strict=True)]
+    rules = []
+    for field in match[4].split(", "):
+        rule, _, label = field.strip().partition("@")
+        rules.append((rule, label or None))
+    if len(rules) != len(clauses) or len(clauses) > 2:
+        raise ValueError("one why-line per clause, two clauses at most")
+    orders = [tuple(range(len(parts)))]
+    kept_back: dict[int, str] = {}
+    for extra in match[5].split(" | ")[1:]:
+        if extra.startswith("no "):
+            part, _, why = extra[3:].partition(": ")
+            if (
+                part not in parts
+                or parts.index(part) not in fronts(tiles, source.text)
+                or not why.strip()
+            ):
+                raise ValueError(f"{extra}: no part that could go in front, or no reason")
+            kept_back[parts.index(part)] = why.strip()
+            continue
+        order = tuple(int(c) for c in extra)
+        if sorted(order) != list(range(len(parts))) or order in orders:
+            raise ValueError(f"{extra} is not another order of the tiles")
+        orders.append(order)
+    if len(orders) > MAX_ORDERS:
+        raise ValueError(f"more than {MAX_ORDERS} right orders: cut it again")
+    return Cut(number, source.key, tiles, orders, kept_back, rules, source)
+
+
+def candidates(tiles: Sequence[Tile], text: str) -> list[tuple[tuple[int, ...], str | None]]:
+    """Every part that could be put in front of its clause as the topic (a place, a destination,
+    an object with the words saying whose or which), each with why it may not, or None."""
+    out = []
+    for i, tile in enumerate(tiles):
+        clause = [j for j, t in enumerate(tiles) if t.clause == tile.clause]
+        verbs = [j for j in clause if tiles[j].role in VERBS]
+        if tile.role not in ("Where", "Where to", "What", "Who"):
+            continue
+        if tile.role == "Who" and not (verbs and i > verbs[0]):
+            continue  # who does it, not what it is done to
+        start = i
+        while tile.role != "Where" and start - 1 in clause and tiles[start - 1].role in BOUND:
+            start -= 1
+        block = tuple(range(start, i + 1))
+        out.append((block, refusal(tiles, block, clause, verbs, text)))
+    return out
+
+
+def refusal(
+    tiles: Sequence[Tile], block: tuple[int, ...], clause: list[int], verbs: list[int], text: str
+) -> str | None:
+    """Why the block may not stand in front of its clause, whatever the sentence."""
+    head = tiles[block[-1]]
+    if not verbs:
+        return "its clause has no verb"
+    if any(tiles[j].role == "How much" or AMOUNT.search(tiles[j].hanzi) for j in block):
+        return "a number of them stays with its verb"
+    if "？" in text and any(word in tiles[j].hanzi for j in block for word in ASKING):
+        return "it asks the question"
+    if head.role == "Where":
+        if block[0] - 1 in clause and tiles[block[0] - 1].role in BOUND:
+            return "it would be cut off from the word saying whose or which"
+        if block[-1] > verbs[0]:
+            return "this place belongs behind the verb"
+        if not any(j > verbs[0] and tiles[j].role != "Ending" for j in clause):
+            return "nothing is left after the verb, so the place alone in front sounds unfinished"
+    elif head.role != "Where to":
+        if tiles[verbs[0]].role != "Does":
+            return "nothing is done to it"
+        if any(word in tiles[verbs[0]].hanzi for word in NO_ACTION):
+            return "有 and 是 do nothing to it"
+    return None
+
+
+def fronts(tiles: Sequence[Tile], text: str) -> dict[int, tuple[int, ...]]:
+    """The blocks that may go in front, by the tile that names them."""
+    return {block[-1]: block for block, why in candidates(tiles, text) if why is None}
+
+
+def fronted(cut: Cut, order: tuple[int, ...], block: tuple[int, ...]) -> tuple[int, ...]:
+    """The order with the block first in its clause, after a greeting or a link."""
+    clause = cut.tiles[block[-1]].clause
+    at = next(n for n, i in enumerate(order) if cut.tiles[i].clause == clause)
+    while cut.tiles[order[at]].role in OPENERS:
+        at += 1
+    rest = [i for i in order if i not in block]
+    return (*rest[:at], *block, *rest[at:])
+
+
+def not_here(cut: Cut, order: tuple[int, ...], block: tuple[int, ...]) -> str | None:
+    """Why the block may not go in front in this one order."""
+    clause = cut.tiles[block[-1]].clause
+    said_in = [i for i in order if cut.tiles[i].clause == clause]
+    first = next(i for i in said_in if cut.tiles[i].role not in OPENERS)
+    if cut.tiles[first].role in ("Where", "Where to"):
+        return "a place is the topic there already: one topic only"
+    if cut.tiles[block[-1]].role == "Where":
+        verb = next(n for n, i in enumerate(said_in) if cut.tiles[i].role in VERBS)
+        if said_in.index(block[-1]) > verb:
+            return "this place is behind the verb there"
+    at = order.index(block[0])
+    if order[at : at + len(block)] != block:
+        return "its words are not together there"
+    return None
+
+
+def topics(cut: Cut, orders: Iterable[tuple[int, ...]]) -> list[tuple[int, ...]]:
+    """The spoken orders: each right order with a part in front, where the writer did not say
+    that it is odd there."""
+    right = list(orders)
+    found = fronts(cut.tiles, cut.source.text)
+    blocks = [block for head, block in found.items() if head not in cut.kept_back]
+    out = {fronted(cut, o, b) for o in right for b in blocks if not not_here(cut, o, b)}
+    out -= set(right)
+    return sorted(out, key=lambda o: said(cut, o))
+
+
+def said(cut: Cut, order: Iterable[int]) -> str:
+    """An order as the text the readers compare."""
+    return " ".join(cut.tiles[i].hanzi for i in order)
+
+
+def read_key(cut: Cut) -> str:
+    """What the second reader was asked about: a change to it means asking again."""
+    return f"{' '.join(t.hanzi for t in cut.tiles)} | {cut.source.english}"
+
+
+def variants(cut: Cut, orders: Iterable[str]) -> list[str]:
+    """Every one-tile move and swap of the orders, and the two clauses the other way round."""
+    place = {t.hanzi: i for i, t in enumerate(cut.tiles)}
+    listed = {tuple(place[w] for w in order.split()) for order in orders}
+    out: set[tuple[int, ...]] = set()
+    for order in listed:
+        for i in range(len(order)):
+            for j in range(len(order)):
+                moved = list(order)
+                moved.insert(j, moved.pop(i))
+                swapped = list(order)
+                swapped[i], swapped[j] = swapped[j], swapped[i]
+                out |= {tuple(moved), tuple(swapped)}
+        if len(cut.rules) == 2:
+            out.add(tuple(sorted(order, key=lambda i: -cut.tiles[i].clause)))
+    return sorted(said(cut, o) for o in out - listed)
+
+
+def reader_of(level: int, cuts: Path = CUTS) -> dict[str, Any]:
+    path = cuts / f"hsk{level}.read.json"
+    return read(path) if path.is_file() else {}
+
+
+def verdicts(read: dict[str, Any]) -> dict[str, str]:
+    """What the second reader said of each order; only "neutral" counts as right."""
+    return {**read["listed"], **read["judged"]}
+
+
+def unasked(cut: Cut, read: dict[str, Any]) -> list[str]:
+    """The orders the second reader still has to judge: the moves of what either calls neutral."""
+    said_by = verdicts(read)
+    orders = {said(cut, o) for o in cut.orders}
+    orders |= {o for o, verdict in said_by.items() if verdict == "neutral"}
+    return sorted((orders | set(variants(cut, orders))) - set(said_by))
+
+
+def split(cut: Cut, read: dict[str, Any]) -> tuple[list[tuple[int, ...]], list[tuple[int, ...]]]:
+    """The two lists that are written. The sentence as written is right without being asked."""
+    said_by = verdicts(read)
+    orders = [cut.orders[0]]
+    orders += [o for o in cut.orders[1:] if said_by.get(said(cut, o)) == "neutral"]
+    return orders, topics(cut, orders)
+
+
+def differences(cut: Cut, read: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """Orders the second reader calls neutral and the writer did not list, and the neutral orders
+    of the writer it does not take as neutral."""
+    said_by = verdicts(read)
+    listed = {said(cut, o) for o in cut.orders}
+    theirs = [o for o, verdict in said_by.items() if verdict == "neutral" and o not in listed]
+    mine = [said(cut, o) for o in cut.orders[1:] if said_by.get(said(cut, o)) != "neutral"]
+    return sorted(theirs), sorted(mine)
+
+
+def entry(level: int, cut: Cut, read: dict[str, Any]) -> dict[str, Any]:
+    chars = len(cut.source.hanzi)
+    orders, spoken = split(cut, read)
+    return {
+        "id": f"hsk{level}-s-{cut.number:03}",
+        "level": level,
+        "step": step_for(chars, len(cut.tiles), len(cut.rules)),
+        "wordId": cut.source.word_id,
+        "english": cut.source.english,
+        "tiles": [t._asdict() for t in cut.tiles],
+        "orders": [list(o) for o in orders],
+        "spoken": [list(o) for o in spoken],
+        "clauses": [{"label": label, "ruleId": rule} for rule, label in cut.rules],
+        "audio": cut.source.audio,
+    }
+
+
+def released(cuts: Path = CUTS) -> dict[str, str]:
+    """What each released id stands for: the card's word and the sentence."""
+    path = cuts / "released.json"
+    found: dict[str, str] = read(path) if path.is_file() else {}
+    return found
+
+
+def stands_for(cut: Cut) -> str:
+    """What an id is released for: a changed example needs a new id."""
+    return f"{cut.key} {cut.source.hanzi}"
+
+
+def moved(ids: dict[str, str], new: str, what: str) -> str | None:
+    """Why the id `new` may not stand for `what`."""
+    if ids.get(new, what) != what:
+        return f"{new} was released for {ids[new]}"
+    level = new.split("-")[0]
+    other = [i for i, w in ids.items() if w == what and i != new and i.startswith(f"{level}-")]
+    return f"released as {other[0]}" if other else None
+
+
+def build(level: int, content: Path = CONTENT, cuts: Path = CUTS) -> tuple[str, list[str]]:
+    """The file of a level as text, and why it cannot be written."""
+    found, errors = parse(level, content, cuts)
+    reader, ids = reader_of(level, cuts), released(cuts)
+    entries = []
+    for cut in sorted(found, key=lambda c: c.number):
+        answers = reader.get(read_key(cut))
+        if answers is None or unasked(cut, answers):
+            errors.append(f"{cut.key}: the second reader has not been asked (sentences_read.py)")
+            continue
+        try:
+            made = entry(level, cut, answers)
+        except ValueError as why:
+            errors.append(f"{cut.key}: {why}")
+            continue
+        if made["step"] > PLAYED[level]:
+            errors.append(f"{cut.key}: HSK {level} plays up to step {PLAYED[level]}")
+        elif why_not := moved(ids, made["id"], stands_for(cut)):
+            errors.append(f"{cut.key}: {why_not}")
+        else:
+            entries.append(made)
+    lines = ",\n".join(json.dumps(e, ensure_ascii=False) for e in entries)
+    return f"[\n{lines}\n]\n", errors
+
+
+def levels(cuts: Path = CUTS) -> list[int]:
+    return [n for n in PLAYED if (cuts / f"hsk{n}.txt").is_file()]
+
+
+def release(level: int, text: str, cuts: Path = CUTS) -> None:
+    """Keep the id of every sentence that is written."""
+    found = {f"hsk{level}-s-{c.number:03}": stands_for(c) for c in parse(level, cuts=cuts)[0]}
+    ids = released(cuts) | {e["id"]: found[e["id"]] for e in json.loads(text)}
+    text = json.dumps(ids, ensure_ascii=False, indent=0, sort_keys=True)
+    (cuts / "released.json").write_text(text + "\n", encoding="utf-8", newline="\n")
+
+
+def to_cut(level: int, content: Path = CONTENT, cuts: Path = CUTS) -> list[str]:
+    """The sentences neither cut nor dropped, numbered by their place among the sources."""
+    path = cuts / f"hsk{level}.txt"
+    lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+    done = {line.split()[1] for line in lines if line[:1].isdigit()}
+    found = enumerate(sources(level, content).values(), 1)
+    return [f"{n:03} {s.key} = {s.text} | {s.english}" for n, s in found if s.key not in done]
+
+
+def main(args: list[str]) -> int:
+    if args[:1] == ["--sources"]:
+        print("\n".join(to_cut(int(args[1]))))
+        return 0
+    if args[:1] == ["--variants"]:
+        level = int(args[1])
+        found, errors = parse(level)
+        reader = reader_of(level)
+        for c in found:
+            answers = reader.get(read_key(c))
+            if answers and any(differences(c, answers)):
+                theirs, mine = differences(c, answers)
+                print(f"{c.number:03} {c.source.english} | second only {theirs} | mine {mine}")
+        print("\n".join(errors))
+        return 1 if errors else 0
+    failed = 0
+    OUT.mkdir(parents=True, exist_ok=True)
+    for level in levels():
+        text, errors = build(level)
+        for error in errors:
+            print(f"HSK {level}: {error}")
+        failed += len(errors)
+        (OUT / f"hsk{level}.json").write_text(text, encoding="utf-8", newline="\n")
+        if not errors:
+            release(level, text, CUTS)
+        print(f"HSK {level}: {text.count(chr(10)) - 2} sentences, {len(errors)} errors")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    utf8_output()
+    sys.exit(main(sys.argv[1:]))
