@@ -130,7 +130,7 @@ What the pilot taught. Vocabulary is the example to read.
 
 ## Recorded audio
 
-A clip's address is `audioUrl(path)` from `lib/audio`, where `path` is what the content file holds. `useAudio()` and `AudioButton` take that address.
+A clip's address is `audioUrl(path)` from `lib/audio`, where `path` is what the content file holds. `useAudio()` and `AudioButton` take that address. The `position` of `useAudio()` is where the clip was at the player's last event (a few times a second while it plays), never the player read as a screen is drawn: in WebKit its time moves between two reads, which crashes the screen. A test of a screen that plays sound sets `moving` of `fakeMedia()` to have that.
 
 A clip is stored on the device from its first use and then plays without a connection; one that has not arrived in 30 seconds is given up. A screen that starts a session calls `prefetchClips(paths)` from `lib/audio` with the session's paths (a `null` is passed over): it fetches them ahead, and does nothing when the browser asks to save data. It never fails; a clip that could not be fetched is fetched when it is played. The stored clips stay across new versions until a clip changes; a release that adds or removes a clip empties the store too. On the very first visit, a clip used before the app has been stored is not kept, and the development server keeps none.
 
