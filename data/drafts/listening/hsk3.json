@@ -2737,7 +2737,7 @@
      "text": "明天中午"
     },
     {
-     "text": "今天晚上或者明天四点以后"
+     "text": "今天晚上或者明天下午四点以后"
     }
    ],
    "correct": 2,
@@ -4684,9 +4684,9 @@
   {
    "id": 3,
    "speaker": "A",
-   "zh": "照片都在我办公室的电脑里，找“新房子”就能看到。",
-   "pinyin": "Zhàopiàn dōu zài wǒ bàngōngshì de diànnǎo lǐ, zhǎo “xīn fángzi” jiù néng kàn dào.",
-   "english": "The photos are all on my office computer. Look for “new houses” and you'll see them."
+   "zh": "照片都在我办公室的电脑里，找名字叫“新房子”的就能看到。",
+   "pinyin": "Zhàopiàn dōu zài wǒ bàngōngshì de diànnǎo lǐ, zhǎo míngzi jiào “xīn fángzi” de jiù néng kàn dào.",
+   "english": "The photos are all on my office computer. Look for the ones named “new houses” and you'll see them."
   },
   {
    "id": 4,
@@ -7839,7 +7839,7 @@
    "id": 6,
    "speaker": "B",
    "zh": "如果您自己不能来，也可以让朋友来，但是他得带着您的护照。",
-   "pinyin": "Rúguǒ nín zìjǐ bù néng lái, yě kěyǐ ràng péngyou lái, dànshì tā de dài zhe nín de hùzhào.",
+   "pinyin": "Rúguǒ nín zìjǐ bù néng lái, yě kěyǐ ràng péngyou lái, dànshì tā děi dài zhe nín de hùzhào.",
    "english": "If you can't come yourself, a friend may come, but they must bring your passport with them."
   }
  ],
@@ -7930,7 +7930,7 @@
     17,
     27
    ],
-   "evidenceQuotePy": "dànshì tā de dài zhe nín de hùzhào",
+   "evidenceQuotePy": "dànshì tā děi dài zhe nín de hùzhào",
    "grammarIds": [
     "G2-032"
    ],
