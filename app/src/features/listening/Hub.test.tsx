@@ -10,6 +10,13 @@ import { duration, rate } from "../../lib/format";
 import { clipsOfLevel, recordingsOf, typesOf } from "./clips";
 import { completed, open, shell } from "./testing";
 
+// These tests are about the hub, over the nine clips whose titles they name:
+// scripts/audio_clips.py releases more.
+vi.mock("../../../../data/content/listening/clips.json", async (original) => {
+  const file = await original<{ default: unknown[] }>();
+  return { default: file.default.slice(0, 9) };
+});
+
 const DAY = 86_400_000;
 const daysFromNow = (days: number) =>
   new Date(Date.now() + days * DAY).toISOString();
@@ -81,12 +88,15 @@ test.each([
   }
 });
 
-test("every level with content has clips, all of them recorded", () => {
+test("every level with content has clips, all of them recorded", async () => {
+  const { default: released } = await vi.importActual<{
+    default: typeof content;
+  }>("../../../../data/content/listening/clips.json");
+  for (const clip of released) expect(clip.audio.full).toMatch(/\.mp4$/);
   for (let level = 1; level <= CONTENT_MAX_LEVEL; level++) {
     const clips = clipsOfLevel(level);
     expect(clips).toHaveLength(3);
     expect(typesOf(clips).length).toBeGreaterThan(1);
-    for (const clip of clips) expect(clip.audio.full).toMatch(/\.mp4$/);
   }
 });
 
