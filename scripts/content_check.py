@@ -560,6 +560,8 @@ class Checker:
             self.need(
                 all(V.HAN.match(c) for c in rest), f"{item}: {word!r} is not one tile of words"
             )
+        for tile in tiles:
+            self.tile_pinyin(item, tile["hanzi"], tile["pinyin"])
         said = "".join(words[i] for i in s["orders"][0])
         self.text(level, said)
         self.pinyin(said, " ".join(tiles[i]["pinyin"] for i in s["orders"][0]))
@@ -578,6 +580,16 @@ class Checker:
             return
         self.need(s["step"] == step, f"{item}: the step is {step}, not {s['step']}")
         self.need(step <= most, f"{item}: HSK {level} plays up to step {most}")
+
+    def tile_pinyin(self, item: str, hanzi: str, pinyin: str) -> None:
+        """One syllable for each character of the tile; the joined sentence checks the readings."""
+        if any(word in hanzi for word in LETTER_WORDS):
+            return
+        try:
+            syllables = len(V.tokenize(pinyin))
+        except ValueError:
+            syllables = 0
+        self.need(syllables == len(hanzi), f"{item}: the pinyin {pinyin!r} does not fit {hanzi}")
 
     def tones(self, doc: Any, _: str) -> None:
         for t in doc:
