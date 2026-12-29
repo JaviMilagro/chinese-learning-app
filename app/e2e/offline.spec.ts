@@ -2,6 +2,7 @@
 // served by a server of this file's own, which can be stopped or given a newer
 // version.
 
+import { buildRound } from "./buildGame";
 import {
   chromium,
   expect,
@@ -298,6 +299,29 @@ test("a round of Tones is played with no connection", async () => {
     await expect(
       page.getByRole("heading", { name: "Round done" }),
     ).toBeVisible();
+  } finally {
+    await context.close();
+    await start();
+  }
+});
+
+test("a round of Build the sentence is played with no connection", async () => {
+  const context = await open(profile());
+  try {
+    const page = await context.newPage();
+    await listen(page);
+    await page.goto("/");
+    await home(page);
+    await stored(page);
+    await stop();
+    await context.setOffline(true);
+    await page.goto("/vocabulary/games/sentences");
+    await buildRound(page);
+    await expect(
+      page.getByRole("heading", { name: "Round done" }),
+    ).toBeVisible();
+    // A sentence whose clip is not on the device says so.
+    await expect(page.getByRole("log")).toBeAttached();
   } finally {
     await context.close();
     await start();

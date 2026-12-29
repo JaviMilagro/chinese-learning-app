@@ -1,6 +1,7 @@
 // The Vocabulary games in a real browser (docs/vocabulary.md 5.7).
 
 import { expect, test } from "@playwright/test";
+import { answer, askedSentence, buildRound, tapTile } from "./buildGame";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
 import {
@@ -33,7 +34,7 @@ for (const width of [390, 320])
   }) => {
     await page.setViewportSize({ width, height: 640 });
     await page.goto("/vocabulary");
-    await page.getByRole("link", { name: "Games Tones" }).click();
+    await page.getByRole("link", { name: "Games Sentences · Tones" }).click();
     await fits(page);
     await page.getByRole("link", { name: /^Tones/ }).click();
     await expect(page.getByText("TONES · HSK 2")).toBeVisible();
@@ -75,4 +76,53 @@ test("a miss with a partner plays two clips one after the other", async ({
   const [first, , second] = await since();
   expect(second?.src).not.toBe(first?.src);
   expect(second?.taps).toBe(first?.taps);
+});
+
+for (const width of [390, 320])
+  test(`a whole round of Build the sentence, ${String(width)} wide`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto("/vocabulary/games");
+    await page.getByRole("link", { name: /^Build the sentence/ }).click();
+    await expect(page.getByText("BUILD · HSK 2")).toBeVisible();
+    await fits(page);
+    const sentence = await askedSentence(page);
+    const [first] = sentence.tiles;
+    await tapTile(page, "Words", first?.hanzi ?? "");
+    // The tile's place shows neither its characters nor its pinyin.
+    const words = page.getByRole("group", { name: "Words" });
+    await expect(words.getByText(first?.hanzi ?? "")).toBeHidden();
+    await expect(words.getByText(first?.pinyin ?? "")).toBeHidden();
+    // Check is at the foot, in view.
+    await expect(page.getByRole("button", { name: "Check" })).toBeInViewport();
+    await tapTile(page, "Your sentence", first?.hanzi ?? "");
+    await answer(page);
+    await expect(page.getByText("✓ Correct")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next" })).toBeInViewport();
+    await fits(page);
+    await page.getByRole("button", { name: "Next" }).click();
+    // Nine more, and the missed one once more.
+    expect(await buildRound(page, 1)).toBe(10);
+    await expect(page.getByRole("listitem")).toHaveCount(10);
+    await fits(page);
+  });
+
+test("a right order is heard without a tap of its own", async ({ page }) => {
+  await page.goto("/vocabulary/games/sentences");
+  let sentence = await askedSentence(page);
+  while (!sentence.audio) {
+    await answer(page);
+    await page.getByRole("button", { name: "Next" }).click();
+    sentence = await askedSentence(page);
+  }
+  await answer(page);
+  await expect
+    .poll(async () =>
+      (await heard(page)).some(
+        (h) => h.src === sentence.audio && h.event === "ended",
+      ),
+    )
+    .toBe(true);
+  await expect(page.getByRole("button", { name: /^Listen/ })).toBeVisible();
 });
