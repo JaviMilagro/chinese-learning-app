@@ -92,6 +92,23 @@ test("the line being heard is marked in the transcript", async () => {
   expect(within(third).getByText("Speaker A:")).toBeInTheDocument();
 });
 
+// WebKit: the time of a playing clip moves at every read.
+test.each([
+  ["practice", false, "Play clip", "Pause clip"],
+  ["exam", true, "Start exam playback", "Playing in exam conditions, no pause"],
+])(
+  "a clip plays while its time moves at every read: %s",
+  async (_, strict, play, playing) => {
+    media.moving = true;
+    await clip("hsk1-rest");
+    if (strict)
+      fireEvent.click(screen.getByRole("switch", { name: "Exam conditions" }));
+    await tap(play);
+    media.reach(rest?.lines[2]?.startSec ?? 0);
+    button(playing);
+  },
+);
+
 test("Exam conditions hide the text until the plays finish", async () => {
   await clip("hsk1-rest");
   await tap("Show Hanzi");

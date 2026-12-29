@@ -542,3 +542,21 @@ test("a shared recording is named before the question's own", () => {
   ]);
   expect(recordingsOf(undefined, undefined)).toEqual([]);
 });
+
+// WebKit: the time of a playing clip moves between two reads of one render.
+test("a time that moves at every read is told as of the last event", async () => {
+  media.moving = true;
+  const { result } = renderHook(useAudio);
+  await act(() => result.current.play("a.mp3", { from: 2 }));
+  expect(result.current.position).toBeCloseTo(2, 1);
+  media.reach(4);
+  expect(result.current.position).toBeCloseTo(4, 1);
+  act(() => {
+    result.current.seek(1);
+  });
+  expect(result.current.position).toBeCloseTo(1, 1);
+  act(() => {
+    result.current.stop();
+  });
+  expect(result.current.position).toBe(1);
+});
