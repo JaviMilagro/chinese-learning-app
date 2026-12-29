@@ -42,6 +42,10 @@ def full_examples() -> dict[str, Any]:
     talk = docs["talk/hsk1.json"]
     for line in (talk["opener"], talk["starters"][0], talk["topics"][0]["firstMessage"]):
         line["audio"] = "w.mp4"
+    sentence = docs["games/sentences/hsk1.json"][0]
+    sentence["audio"] = "w.mp4"
+    sentence["clauses"][0]["label"] = "So"
+    docs["games/tones.json"][0]["note"] = "low3"
     repeat = docs["speaking/hsk3-1.json"]["repeat"][0]
     repeat.update(audio="w.mp4", grammarIds=["G1-001"])
     formats = docs["exam-formats.json"]["levels"]
