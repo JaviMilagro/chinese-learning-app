@@ -93,7 +93,7 @@ export function Today({
   const { done, words } = dailyWords(cards, level, items, now);
   const { total, mastered, learning } = progress(cards, items);
   const first = !items.some((item) => item.startedAt !== null);
-  const games = listedGames();
+  const games = listedGames(level);
   const quiz = Math.min(ROUND, metWords(cards, level, items).length);
   const queue = reviewWords(items, level, cards, now);
   const waiting = queue.length > 0;

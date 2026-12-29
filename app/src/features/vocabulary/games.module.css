@@ -42,6 +42,13 @@ h1.unseen {
   background: var(--accent-wash);
 }
 
+.samples > .sampleTile {
+  width: auto;
+  padding: 6px 12px;
+  font-family: var(--font-chinese);
+  font-size: 18px;
+}
+
 /* A tone's picture. */
 .shape {
   display: block;

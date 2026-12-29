@@ -82,13 +82,7 @@
 }
 
 .tile {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--tap);
-  min-height: var(--tap);
-  padding: 4px 13px;
+  composes: wordTile from "../../ui/shared.module.css";
   border: 1.5px solid var(--accent-edge);
   border-radius: var(--radius-control);
   background: var(--card);
