@@ -14,6 +14,7 @@ import {
   type Pairs,
   type ToneStep,
 } from "./games";
+import type { ToneWord as Entry } from "./content-types";
 import { toneless } from "./pinyin";
 import type { Card } from "./words";
 
@@ -25,13 +26,6 @@ export const TONES = [
 ] as const;
 
 export const ordinalOf = (tone: number) => TONES[tone - 1]?.ordinal ?? "";
-
-// One entry of data/content/games/tones.json: the spoken tone of each syllable.
-export interface ToneEntry {
-  wordId: string;
-  tones: readonly number[];
-  note: "bu" | "yi" | "low3" | null;
-}
 
 export const NOTES = {
   bu: "不 is bù, but bú before a 4th tone.",
@@ -49,13 +43,13 @@ export interface ToneWord {
   // The path of the word's recording.
   audio: string;
   tones: readonly number[];
-  note: ToneEntry["note"];
+  note: Entry["note"];
 }
 
 // The words of the list up to `level`, with their cards. One without a
 // recording, or of three syllables or more, is not used.
 export function toneWords(
-  entries: readonly ToneEntry[],
+  entries: readonly Entry[],
   cards: readonly Card[],
   level: number,
 ): ToneWord[] {

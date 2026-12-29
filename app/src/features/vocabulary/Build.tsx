@@ -4,6 +4,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReviewItem } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
+import type {
+  GameSentence as Sentence,
+  SentenceRule as Rule,
+} from "../../lib/content-types";
 import { chime } from "../../lib/chime";
 import { sentenceList } from "../../lib/gameFiles";
 import { startedKeys, turnOf } from "../../lib/games";
@@ -24,9 +28,6 @@ import {
   whyLines,
   withBuild,
   type BuildMemory,
-  type Rule,
-  type Sentence,
-  type Tile,
 } from "../../lib/sentences";
 import { AnswerCard, Verdict } from "../../ui/AnswerCard";
 import { AudioButton } from "../../ui/AudioButton";
@@ -39,6 +40,8 @@ import { RoundDone } from "./RoundDone";
 import { useInTurn } from "./useInTurn";
 
 const TITLE = "Build the sentence";
+
+type Tile = Sentence["tiles"][number];
 
 // The tiles of the answer by their clause, each part with its label.
 function Pattern({

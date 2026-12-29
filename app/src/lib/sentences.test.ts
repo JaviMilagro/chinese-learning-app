@@ -15,10 +15,14 @@ import {
   stepOf,
   whyLines,
   withBuild,
-  type Sentence,
 } from "./sentences";
+import type { GameSentence as Sentence } from "./content-types";
 
-const tile = (hanzi: string, clause = 0, role = "Who") => ({
+const tile = (
+  hanzi: string,
+  clause = 0,
+  role: Sentence["tiles"][number]["role"] = "Who",
+) => ({
   hanzi,
   pinyin: hanzi,
   role,
@@ -37,7 +41,7 @@ const sentence = (id: string, over: Partial<Sentence> = {}): Sentence => ({
   ...over,
 });
 
-const some = (step: number, n: number, level = 1) =>
+const some = (step: number, n: number, level: Sentence["level"] = 1) =>
   Array.from({ length: n }, (_, i) =>
     sentence(`${String(level)}-${String(step)}-${String(i)}`, { step, level }),
   );

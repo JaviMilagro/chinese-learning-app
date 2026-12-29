@@ -1,6 +1,10 @@
 // The game Build the sentence (docs/vocabulary.md 5.7): its sentences, its
 // rounds, what is shown of an answer and what it remembers.
 
+import type {
+  GameSentence as Sentence,
+  SentenceRule as Rule,
+} from "./content-types";
 import {
   chooseRound,
   nextSentenceStep,
@@ -11,33 +15,7 @@ import {
 } from "./games";
 import { shuffled } from "./shuffle";
 
-export interface Tile {
-  hanzi: string;
-  pinyin: string;
-  // The plain label over the tile in the pattern.
-  role: string;
-  clause: number;
-}
-
-// One entry of data/content/games/sentences/hsk1.json to hsk3.json.
-export interface Sentence {
-  id: string;
-  level: number;
-  step: number;
-  wordId: string | null;
-  english: string;
-  tiles: readonly Tile[];
-  // Every right order, as tile indexes, the recorded or main one first.
-  orders: readonly (readonly number[])[];
-  clauses: readonly { label: string | null; ruleId: string }[];
-  audio: string | null;
-}
-
-// One entry of rules.json: a line that says why.
-export interface Rule {
-  id: string;
-  line: string;
-}
+type Tile = Sentence["tiles"][number];
 
 // What the device keeps of this game: where each level is, and what was seen.
 export interface BuildMemory {
