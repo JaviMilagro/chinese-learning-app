@@ -5,7 +5,12 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import list from "../../../e2e/games/tones.json";
 import { fakeMedia } from "../../lib/test-media";
 import { pairIndex } from "../../lib/games";
-import { readTones, withTones, type ToneMemory } from "../../lib/tones";
+import {
+  NEW_TONES,
+  readTones,
+  withTones,
+  type ToneMemory,
+} from "../../lib/tones";
 import { wordsOfLevel, type Card } from "../../lib/words";
 import { currentLearner, currentView } from "../../data/learner";
 import { blank, click, heading, open, shell } from "./testing";
@@ -30,10 +35,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-// The word's clip starts a moment after its screen is there.
+// The word's clip starts a moment after its screen is there, and only then is
+// there an answer to give.
 const sounding = () =>
   vi.waitFor(() => {
-    expect(media.played).not.toHaveLength(0);
+    expect(tones().getByRole("button", { name: /^Tone 1,/ })).toBeEnabled();
   });
 const start = async () => {
   await open(2, "/vocabulary/games/tones");
@@ -59,6 +65,12 @@ const answer = (right: boolean) => {
   for (const tone of word.tones) pick(right ? tone : (tone % 4) + 1);
   return word;
 };
+// On to the next word, and until its clip has begun to sound.
+const next = () =>
+  act(async () => {
+    click("Next");
+    await Promise.resolve();
+  });
 const count = () => screen.getByRole("progressbar").getAttribute("value");
 const said = () => screen.getByRole("status").textContent;
 const kept = () => readTones(currentView().games);
@@ -89,18 +101,18 @@ test("a whole round: a miss comes back once, then the end", async () => {
   await start();
   const first = answer(false);
   expect(said()).toMatch(/^Not right\. You picked /);
-  click("Next");
+  await next();
   for (let i = 1; i < 10; i++) {
     await screen.findByRole("group", { name: "Tones" });
     answer(true);
-    click("Next");
+    await next();
   }
   await screen.findByText("TONES · HSK 2 · AGAIN");
   expect(count()).toBe("10");
   expect(asked().card).toBe(first.card);
   answer(true);
   const fetched = vi.spyOn(globalThis, "fetch");
-  click("Next");
+  await next();
   // The next round's clips are asked for while the end is read.
   await vi.waitFor(() => {
     const urls = fetched.mock.calls.map(([url]) => url as string);
@@ -132,10 +144,11 @@ test("two syllables: two places, and the first can be changed", async () => {
   for (let i = 0; i < 10; i++) {
     await screen.findByRole("group", { name: "Tones" });
     answer(true);
-    click("Next");
+    await next();
   }
   click("Play again");
   await screen.findByRole("group", { name: "Your answer" });
+  await sounding();
   const word = await vi.waitFor(() => {
     const found = asked();
     expect(found.tones).toHaveLength(2);
@@ -179,7 +192,7 @@ async function startWithPartners() {
   // Right answers until one with a partner comes.
   while (!(asked().card.id in PARTNERS)) {
     answer(true);
-    click("Next");
+    await next();
   }
   return asked().card;
 }
@@ -248,11 +261,11 @@ async function toTones() {
   await sounding();
 }
 // Answers a whole round right, and gives the ids of its words.
-function rightRound() {
+async function rightRound() {
   const ids: string[] = [];
   for (let i = 0; i < 10; i++) {
     ids.push(answer(true).card.id);
-    click("Next");
+    await next();
   }
   return ids;
 }
@@ -263,10 +276,10 @@ test("a pair missed in a round does not fade, the others do", async () => {
   const { tones } = answer(false);
   const [tone = 0] = tones;
   const missed = pairIndex(tone, (tone % 4) + 1);
-  click("Next");
+  await next();
   for (let i = 1; i < 11; i++) {
     answer(true);
-    click("Next");
+    await next();
   }
   await vi.waitFor(() => {
     expect(kept().pairs).toEqual(
@@ -278,7 +291,7 @@ test("a pair missed in a round does not fade, the others do", async () => {
 test("a round ends with the chime, once", async () => {
   await start();
   expect(chime).not.toHaveBeenCalled();
-  rightRound();
+  await rightRound();
   expect(heading()).toBe("Round done");
   expect(chime).toHaveBeenCalledTimes(1);
 });
@@ -286,19 +299,19 @@ test("a round ends with the chime, once", async () => {
 test("the focus goes to the label of each new word", async () => {
   await start();
   answer(true);
-  click("Next");
+  await next();
   expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
 });
 
 test("the second click of a double tap on Next does not skip", async () => {
   await start();
   answer(true);
-  click("Next");
+  await next();
   answer(true);
-  const next = screen.getByRole("button", { name: "Next" });
-  fireEvent.click(next, { detail: 2 });
+  const on = screen.getByRole("button", { name: "Next" });
+  fireEvent.click(on, { detail: 2 });
   expect(count()).toBe("2");
-  expect(next).toBeInTheDocument();
+  expect(on).toBeInTheDocument();
 });
 
 test("words under way are asked first", async () => {
@@ -320,7 +333,7 @@ test("words under way are asked first", async () => {
   await open(1, "/vocabulary/games/tones");
   await screen.findByRole("button", { name: "Play" });
   await sounding();
-  expect(rightRound().sort()).toEqual(under.sort());
+  expect((await rightRound()).sort()).toEqual(under.sort());
 });
 
 test("a round fetches the partners of its words too", async () => {
@@ -342,7 +355,7 @@ test("a round fetches the partners of its words too", async () => {
       `/audio/${String(partner?.audio.word)}`,
     );
   });
-  expect(rightRound()).not.toContain("卖|mài");
+  expect(await rightRound()).not.toContain("卖|mài");
 });
 
 test("a clip that cannot be played is passed over", async () => {
@@ -360,10 +373,124 @@ test("a clip that cannot be played is passed over", async () => {
 
 test("a round made ahead is made again with no connection", async () => {
   await start();
-  rightRound();
+  await rightRound();
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
   click("Play again");
   expect(
     await screen.findByText("Connect once to get the sounds."),
   ).toBeInTheDocument();
+});
+
+// No clip can be played, whatever the device says of its connection.
+const noClips = () =>
+  media.play.mockImplementation(() =>
+    Promise.reject(new DOMException("no file", "NotSupportedError")),
+  );
+const lost = () =>
+  screen.findByRole("button", { name: "Play (could not play)" });
+const toneButtons = () => tones().getAllByRole("button");
+
+test("a word not heard shows it on the speaker and cannot be answered", async () => {
+  noClips();
+  await open(2, "/vocabulary/games/tones");
+  const speaker = await lost();
+  expect(screen.getByText("Could not play. Tap to try again")).toBeVisible();
+  // The crossed speaker.
+  expect(speaker.querySelector("path")?.getAttribute("d")).toContain("6 6");
+  for (const tone of toneButtons()) expect(tone).toBeDisabled();
+  // Tapped, it tries again: heard now, it can be answered.
+  media.play.mockImplementation(function (this: HTMLMediaElement) {
+    return Promise.resolve();
+  });
+  await act(async () => {
+    fireEvent.click(speaker);
+    await Promise.resolve();
+  });
+  await sounding();
+  expect(screen.queryByRole("button", { name: /Skip/ })).toBeNull();
+  expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+});
+
+test("a skipped word leaves no trace", async () => {
+  await start();
+  const fine = media.play.getMockImplementation();
+  answer(true);
+  noClips();
+  await next();
+  await lost();
+  await act(async () => {
+    click("Skip this word");
+    await Promise.resolve();
+  });
+  expect(count()).toBe("3");
+  media.play.mockImplementation(fine as never);
+  await act(async () => {
+    click(/^Play/);
+    await Promise.resolve();
+  });
+  for (let i = 2; i < 10; i++) {
+    await sounding();
+    answer(true);
+    await next();
+  }
+  expect(heading()).toBe("Round done");
+  expect(
+    within(screen.getByRole("list", { name: "This round" })).getAllByRole(
+      "listitem",
+    ),
+  ).toHaveLength(9);
+  await vi.waitFor(() => {
+    expect(Object.keys(kept().seen)).toHaveLength(9);
+  });
+  expect(Object.values(kept().seen).every((s) => !s.missed)).toBe(true);
+});
+
+test("with no word answered the end has no score, only the way out", async () => {
+  noClips();
+  await open(2, "/vocabulary/games/tones");
+  for (let i = 0; i < 10; i++) {
+    await lost();
+    await act(async () => {
+      click("Skip this word");
+      await Promise.resolve();
+    });
+  }
+  expect(
+    screen.getByText("Connect once to get the sounds."),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole("list", { name: "This round" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Play again" })).toBeNull();
+  expect(chime).not.toHaveBeenCalled();
+  expect(kept()).toEqual(NEW_TONES);
+  click("Done");
+  expect(heading()).toBe("Games");
+});
+
+test("a double tap answers no word it has just brought up", async () => {
+  await start();
+  answer(true);
+  await next();
+  const [first] = toneButtons();
+  fireEvent.click(first as HTMLElement, { detail: 2 });
+  expect(said()).toBe("");
+});
+
+test("a double tap on the last Next leaves the end to be read", async () => {
+  await start();
+  await rightRound();
+  fireEvent.click(screen.getByRole("button", { name: "Done" }), { detail: 2 });
+  expect(heading()).toBe("Round done");
+});
+
+test("a clip lost after the answer shows on its button", async () => {
+  await start();
+  noClips();
+  await act(async () => {
+    answer(true);
+    await Promise.resolve();
+  });
+  expect(
+    screen.getByRole("button", { name: /\(could not play\)$/ }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
 });

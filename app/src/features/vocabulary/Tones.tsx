@@ -46,6 +46,7 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import styles from "./games.module.css";
+import { once } from "./once";
 import { RoundDone } from "./RoundDone";
 import { ToneShape } from "./ToneShape";
 import { useInTurn } from "./useInTurn";
@@ -79,16 +80,43 @@ async function prepare(
   return { words, pool };
 }
 
+const SPEAKER =
+  "M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12";
+const NO_SPEAKER = "M4 9v6h4l5 4V5L8 9H4zM16 9l6 6M22 9l-6 6";
+
+// The button of a clip on the answer's screen: it shows one that could not be
+// played on its own.
+function Clip({
+  word,
+  failed,
+}: {
+  word: ToneWord;
+  failed: ReadonlySet<string>;
+}) {
+  const src = audioUrl(word.audio);
+  return (
+    <AudioButton
+      key={String(failed.has(src))}
+      src={src}
+      label={`${word.word} ${word.pinyin}`}
+      couldNot={failed.has(src)}
+      compact
+    />
+  );
+}
+
 // One row of a missed word: what was picked, or what it was.
 function Compared({
   right,
   tones,
   word,
+  failed,
 }: {
   right: boolean;
   tones: readonly number[];
   // Without one, the pick has its shapes only and nothing to play.
   word: ToneWord | undefined;
+  failed: ReadonlySet<string>;
 }) {
   return (
     <AnswerCard correct={right} className={styles.compared}>
@@ -103,24 +131,18 @@ function Compared({
             </span>
           ))}
           {word && (
-            <span lang="zh-CN" className={styles.zh}>
-              {word.word}
-            </span>
+            <>
+              <span lang="zh-CN" className={styles.zh}>
+                {word.word}
+              </span>
+              <span className={styles.meaning}>
+                <strong>{word.pinyin}</strong> {word.gloss}
+              </span>
+            </>
           )}
         </div>
-        {word && (
-          <p className={styles.meaning}>
-            <strong>{word.pinyin}</strong> {word.gloss}
-          </p>
-        )}
       </div>
-      {word && (
-        <AudioButton
-          src={audioUrl(word.audio)}
-          label={`${word.word} ${word.pinyin}`}
-          compact
-        />
-      )}
+      {word && <Clip word={word} failed={failed} />}
     </AnswerCard>
   );
 }
@@ -140,7 +162,7 @@ function Item({
   const [picks, setPicks] = useState<readonly (number | undefined)[]>(() =>
     word.tones.map(() => undefined),
   );
-  const { playAll, refused } = useInTurn();
+  const { playAll, refused, playing, heard, failed } = useInTurn();
   const next = useRef<HTMLButtonElement>(null);
   const picked = picks.filter((pick) => pick !== undefined);
   const done = picked.length === word.tones.length;
@@ -152,6 +174,10 @@ function Item({
       ? partnerOf(word, first, pool)
       : undefined;
   const clip = audioUrl(word.audio);
+  // Nothing is answered before the word has begun to sound, and one that
+  // cannot be played may be passed over.
+  const sounded = heard.has(clip);
+  const lost = !done && failed.has(clip);
 
   // As it appears. Where the browser wants a tap first, the speaker is there.
   useEffect(() => {
@@ -180,7 +206,9 @@ function Item({
   const said = !done
     ? picked.length > 0
       ? `${String(picked.length)} of ${String(word.tones.length)} picked`
-      : ""
+      : lost
+        ? "The word could not be played"
+        : ""
     : right
       ? `Correct, ${tonesWord(word.tones)}`
       : `Not right. You picked ${ordinals(picked)}, it was ${ordinals(word.tones)}`;
@@ -192,19 +220,26 @@ function Item({
       </p>
       {!done && (
         <>
-          <section className={styles.speaker}>
+          <section className={two ? styles.speakerLow : styles.speaker}>
             <button
               type="button"
-              aria-label="Play"
+              aria-label={lost ? "Play (could not play)" : "Play"}
+              aria-pressed={playing}
               onClick={() => {
                 playAll([clip]);
               }}
             >
               <svg aria-hidden="true" viewBox="0 0 24 24">
-                <path d="M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12" />
+                <path d={lost ? NO_SPEAKER : SPEAKER} />
               </svg>
             </button>
-            <p>Tap to hear</p>
+            <p>
+              {lost
+                ? "Could not play. Tap to try again"
+                : playing
+                  ? "Playing…"
+                  : "Tap to hear"}
+            </p>
           </section>
           {two && (
             <div role="group" aria-label="Your answer" className={styles.pairs}>
@@ -239,8 +274,15 @@ function Item({
                 key={tone}
                 type="button"
                 aria-label={`Tone ${String(tone)}, ${name}`}
-                onClick={() => {
-                  pick(tone);
+                disabled={!sounded}
+                onClick={(event) => {
+                  // A second tap on the same tone is a second syllable's: only
+                  // on a word not begun may it be left over from "Next".
+                  if (picked.length > 0) pick(tone);
+                  else
+                    once(() => {
+                      pick(tone);
+                    })(event.detail);
                 }}
               >
                 <ToneShape tone={tone} />
@@ -253,14 +295,12 @@ function Item({
         </>
       )}
       {done && (
-        <section className={styles.answer}>
+        <>
           {right ? (
-            <div className={styles.hit}>
-              <AudioButton
-                src={clip}
-                label={`${word.word} ${word.pinyin}`}
-                compact
-              />
+            <section className={styles.hit}>
+              <span className={styles.corner}>
+                <Clip word={word} failed={failed} />
+              </span>
               <p lang="zh-CN" className={styles.zh}>
                 {word.word}
               </p>
@@ -274,37 +314,44 @@ function Item({
                   </span>
                 ))}
               </AnswerCard>
-            </div>
+            </section>
           ) : (
-            <>
-              <Compared right={false} tones={picked} word={partner} />
-              <Compared right tones={word.tones} word={word} />
+            <section className={styles.versus}>
+              <Compared
+                right={false}
+                tones={picked}
+                word={partner}
+                failed={failed}
+              />
+              <Compared right tones={word.tones} word={word} failed={failed} />
               {partner && (
-                <Button
-                  variant="tinted"
+                <button
+                  type="button"
+                  className={styles.both}
                   onClick={() => {
                     playAll([audioUrl(partner.audio), clip]);
                   }}
                 >
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d={SPEAKER} />
+                  </svg>
                   Hear both
-                </Button>
+                </button>
               )}
-            </>
+            </section>
           )}
           {word.note && <p className={styles.note}>{NOTES[word.note]}</p>}
           {refused && <p className={styles.note}>Tap a speaker to hear.</p>}
-        </section>
+        </>
       )}
-      {done && (
+      {(done || lost) && (
         <div className={styles.foot}>
           <Button
+            key={done ? "next" : "skip"}
             ref={next}
-            onClick={(clicks) => {
-              // The second click of a double tap would skip what comes next.
-              if (clicks < 2) onNext();
-            }}
+            onClick={once(onNext)}
           >
-            Next
+            {done ? "Next" : "Skip this word"}
           </Button>
         </div>
       )}
@@ -349,24 +396,33 @@ function Round({
     readonly { word: ToneWord; picks: readonly number[] }[]
   >([]);
   // Once the round is over: what the game remembers, and the round after it.
-  const [end, setEnd] = useState<{ memory: ToneMemory; next: Prepared }>();
+  // Words passed over unanswered, because they could not be heard.
+  const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
+  // Whether the word on the screen has been answered.
+  const answer = useRef(false);
+  const [end, setEnd] = useState<{ line: string; next?: Prepared }>();
   const { item, again, count } = turnOf(
     words,
     misses.map((miss) => miss.word),
     turn,
   );
 
-  if (end)
+  if (end) {
+    const { next } = end;
     return (
       <RoundDone
-        stamps={words}
-        next={nextLine(end.memory)}
-        onAgain={() => {
-          onAgain(end.next);
-        }}
+        stamps={words.filter((word) => !skipped.has(word.id))}
+        next={end.line}
+        onAgain={
+          next &&
+          (() => {
+            onAgain(next);
+          })
+        }
         onDone={onLeave}
       />
     );
+  }
   if (!item) return null;
 
   const name = `TONES · ${byId(level).label}${again ? " · AGAIN" : ""}`;
@@ -387,6 +443,7 @@ function Round({
         word={item}
         pool={pool}
         onAnswer={(picks) => {
+          answer.current = true;
           if (again) return;
           const at = Date.now();
           onSave((kept) => answered(kept, item, picks, at));
@@ -395,8 +452,18 @@ function Round({
         }}
         onNext={() => {
           scrollTo(0, 0);
+          // A retry passed over was answered the first time.
+          const passed =
+            answer.current || again ? skipped : new Set([...skipped, item.id]);
+          answer.current = false;
+          setSkipped(passed);
           if (turn + 1 < words.length + misses.length) {
             setTurn(turn + 1);
+            return;
+          }
+          // With no word answered there is no score, and nothing changes.
+          if (passed.size === words.length) {
+            setEnd({ line: "Connect once to get the sounds." });
             return;
           }
           chime();
@@ -407,7 +474,7 @@ function Round({
             roundDone(kept, misses.length, missed);
           onSave(finish);
           const after = finish(memory);
-          setEnd({ memory: after, next: onEnd(after) });
+          setEnd({ line: nextLine(after), next: onEnd(after) });
         }}
       />
     </>

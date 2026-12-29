@@ -76,3 +76,35 @@ test("a miss with a partner plays two clips one after the other", async ({
   expect(second?.src).not.toBe(first?.src);
   expect(second?.taps).toBe(first?.taps);
 });
+
+// The connection says it is there, and no clip arrives.
+test("a word that cannot be heard is not answered, and can be passed over", async ({
+  page,
+}) => {
+  await page.route("**/audio/**", (route) => route.abort());
+  await page.goto("/vocabulary/games/tones");
+  await expect(
+    page.getByRole("button", { name: "Play (could not play)" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Tone 1,/ })).toBeDisabled();
+  await fits(page);
+  const skip = page.getByRole("button", { name: "Skip this word" });
+  for (let i = 0; i < 10; i++) await skip.click();
+  await expect(page.getByText("Connect once to get the sounds.")).toBeVisible();
+});
+
+// Low enough that a tone button comes up under "Next".
+test("a double tap on Next answers nothing", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 548 });
+  await page.goto("/vocabulary/games/tones");
+  const word = await askedWord(page);
+  for (const tone of word.tones) await pickTone(page, tone);
+  const next = page.getByRole("button", { name: "Next" });
+  await next.scrollIntoViewIfNeeded();
+  const box = await next.boundingBox();
+  if (!box) throw new Error("no Next");
+  await page.mouse.dblclick(box.x + box.width / 4, box.y + box.height / 2);
+  await expect(page.getByRole("progressbar")).toHaveAttribute("value", "2");
+  await expect(page.getByRole("group", { name: "Tones" })).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("");
+});
