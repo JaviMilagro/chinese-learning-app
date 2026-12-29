@@ -22,6 +22,7 @@ def card(
 
 
 TEA = card("喝", "我", "茶。", "Wǒ hē chá.")
+RICE = card("吃", "我", "饭。", "Wǒ chī fàn.")
 
 
 def folders(
@@ -157,6 +158,51 @@ def test_a_cut_that_cannot_be_an_item_is_refused(
     assert any(said in e for e in S.parse(1, content, out)[1])
 
 
+def test_a_number_is_not_given_twice(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, CUT + "001 吃 = Who:我 Does:吃 What:饭 % a", [TEA, RICE])
+    assert any("1 吃: repeated" in e for e in S.parse(1, content, out)[1])
+
+
+def test_one_error_releases_no_id_of_the_level(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content, out = folders(tmp_path, CUT + "002 吃 = Who:我 Does:吃 What:饭 % a", [TEA, RICE])
+    wire(monkeypatch, content, out)
+    read(out)  # the second sentence has not been asked about
+    assert S.main([]) == 1
+    assert len(json.loads((out / "made" / "hsk1.json").read_text(encoding="utf-8"))) == 1
+    assert S.released(out) == {}
+
+
+def test_the_moves_of_an_order_only_the_reader_accepts_are_judged(tmp_path: Path) -> None:
+    cards = [card("喝", "我", "热茶。", "Wǒ hē rè chá.")]
+    content, out = folders(tmp_path, "001 喝 = Who:我 Does:喝 How:热 What:茶 % a", cards)
+    [cut] = S.parse(1, content, out)[0]
+    mine = S.said(cut, cut.orders[0])
+    judged = dict.fromkeys([mine, *S.variants(cut, [mine])], "wrong")
+    assert S.unasked(cut, {"listed": {}, "judged": judged}) == []
+    asked = S.unasked(cut, {"listed": {"茶 热 喝 我": "spoken"}, "judged": judged})
+    assert asked
+    assert set(asked) <= set(S.variants(cut, ["茶 热 喝 我"]))
+
+
+@pytest.mark.parametrize(("kinds", "said"), [({}, ""), ({"茶我喝": "neutral"}, "茶 我 喝")])
+def test_the_variants_command_prints_where_the_two_differ(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    kinds: dict[str, str],
+    said: str,
+) -> None:
+    content, out = folders(tmp_path, CUT)
+    wire(monkeypatch, content, out)
+    read(out, **kinds)
+    assert S.main(["--variants", "1"]) == 0
+    printed = capsys.readouterr().out
+    assert said in printed
+    assert ("about 喝" in printed) == bool(said)
+
+
 def test_two_cards_of_one_word_are_two_sentences(tmp_path: Path) -> None:
     cards = [
         card("长", "很", "。", "hěn cháng", ident="长|cháng"),
@@ -187,16 +233,24 @@ def test_a_sentence_above_the_level_is_refused(tmp_path: Path, tiles: int, said:
 @pytest.mark.parametrize(
     ("ids", "said"),
     [
-        ({"hsk1-s-001": "酒"}, "hsk1-s-001 was released for 酒"),
-        ({"hsk1-s-007": "喝"}, "released as hsk1-s-007"),
+        ({"hsk1-s-001": "酒 我喝酒"}, "hsk1-s-001 was released for 酒"),
+        ({"hsk1-s-001": "喝 你喝茶"}, "hsk1-s-001 was released for 喝 你喝茶"),
+        ({"hsk1-s-007": "喝 我喝茶"}, "released as hsk1-s-007"),
     ],
-    ids=["id-reused", "id-changed"],
+    ids=["id-reused", "example-changed", "id-changed"],
 )
 def test_a_released_id_keeps_its_sentence(tmp_path: Path, ids: dict[str, str], said: str) -> None:
     content, out = folders(tmp_path, CUT)
     read(out)
     (out / "released.json").write_text(json.dumps(ids), encoding="utf-8")
     assert said in S.build(1, content, out)[1][0]
+
+
+def test_a_changed_example_takes_a_new_id(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, CUT.replace("001", "002"))
+    read(out)
+    (out / "released.json").write_text('{"hsk1-s-001": "喝 你喝茶"}', encoding="utf-8")
+    assert S.build(1, content, out)[1] == []
 
 
 def test_a_dropped_sentence_is_left_out_and_is_not_left_to_cut(tmp_path: Path) -> None:
@@ -292,6 +346,40 @@ def test_a_judgement_of_no_candidate_is_not_kept(
     assert S.reader_of(1)[KEY]["judged"] == {}
 
 
+def test_only_the_model_that_listed_a_sentence_judges_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content, out = folders(tmp_path, CUT)
+    wire(monkeypatch, content, out)
+    doc = {KEY: {"model": "m", "listed": {}, "judged": {}}}
+    (out / "hsk1.read.json").write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(R, "ask", lambda p, m: {"1": {"neutral": [1], "spoken": []}})
+    R.judging(1, "another")
+    assert S.reader_of(1)[KEY]["judged"] == {}
+
+
+def test_answers_about_a_cut_that_is_gone_are_left_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content, out = folders(tmp_path, CUT)
+    wire(monkeypatch, content, out)
+    old = {"我 喝 酒 | about 喝": {"model": "m", "listed": {}, "judged": {}}}
+    (out / "hsk1.read.json").write_text(json.dumps(old, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(R, "ask", lambda p, m: {"1": {"neutral": [], "spoken": []}})
+    R.listing(1, "m")
+    assert list(S.reader_of(1)) == [KEY]
+
+
+def test_the_orders_are_listed_once_and_judged_in_three_rounds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    done: list[str] = []
+    monkeypatch.setattr(R, "listing", lambda level, model: done.append("list"))
+    monkeypatch.setattr(R, "judging", lambda level, model: done.append("judge"))
+    R.main(["1"])
+    assert done == ["list", "judge", "judge", "judge"]
+
+
 @pytest.mark.parametrize("status", ["SUCCESS", "ERROR"])
 def test_an_answer_of_agy_counts_only_when_it_succeeded(
     monkeypatch: pytest.MonkeyPatch, status: str
@@ -315,7 +403,7 @@ def test_the_build_exits_with_an_error_and_releases_no_id(
     if asked:
         read(out)
     assert S.main([]) == code
-    assert S.released(out) == ({"hsk1-s-001": "喝"} if asked else {})
+    assert S.released(out) == ({"hsk1-s-001": "喝 我喝茶"} if asked else {})
 
 
 @pytest.mark.parametrize("reply", ['```json\n{"1": []}\n```', 'Here: {"1": []}'])

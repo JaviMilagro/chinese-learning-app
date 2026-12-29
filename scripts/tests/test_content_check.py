@@ -1135,6 +1135,12 @@ def test_a_sentence_does_not_come_twice(tmp_path: Path) -> None:
     assert any("the sentence comes twice" in e for e in run(tmp_path, docs))
 
 
+def test_a_sentence_does_not_come_twice_in_two_levels(tmp_path: Path) -> None:
+    docs = copy.deepcopy(GOOD)
+    docs["games/sentences/hsk2.json"] = [docs[GS][0] | {"id": "hsk2-s-001", "level": 2}]
+    assert any("the sentence comes twice" in e for e in run(tmp_path, docs))
+
+
 def test_an_empty_sentences_file_fails(tmp_path: Path) -> None:
     docs = copy.deepcopy(GOOD)
     docs[GS] = []

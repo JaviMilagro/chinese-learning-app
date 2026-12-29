@@ -9,7 +9,7 @@ docs: the cut format and the two lists of orders are in scripts/sentences/README
 the neutral written ones that the writer (the cut file) and the second reader (hsk<N>.read.json,
 from sentences_read.py) both accept. `spoken` are all others that either accepts, unless the writer
 marks one as plainly wrong. Nothing is written for a sentence the reader has not been asked about.
-released.json keeps the id of every sentence ever written, so that no id changes its sentence.
+released.json keeps the word and text of every id ever written, so that no id changes its sentence.
 """
 
 import json
@@ -296,18 +296,23 @@ def entry(level: int, cut: Cut, read: dict[str, Any]) -> dict[str, Any]:
 
 
 def released(cuts: Path = CUTS) -> dict[str, str]:
-    """The sentence each released id stands for."""
+    """What each released id stands for: the card's word and the sentence."""
     path = cuts / "released.json"
     found: dict[str, str] = read(path) if path.is_file() else {}
     return found
 
 
-def moved(ids: dict[str, str], new: str, key: str) -> str | None:
-    """Why the id `new` may not stand for the sentence `key`."""
-    if ids.get(new, key) != key:
+def stands_for(cut: Cut) -> str:
+    """What an id is released for: a changed example needs a new id."""
+    return f"{cut.key} {cut.source.hanzi}"
+
+
+def moved(ids: dict[str, str], new: str, what: str) -> str | None:
+    """Why the id `new` may not stand for `what`."""
+    if ids.get(new, what) != what:
         return f"{new} was released for {ids[new]}"
     level = new.split("-")[0]
-    other = [i for i, k in ids.items() if k == key and i != new and i.startswith(f"{level}-")]
+    other = [i for i, w in ids.items() if w == what and i != new and i.startswith(f"{level}-")]
     return f"released as {other[0]}" if other else None
 
 
@@ -328,7 +333,7 @@ def build(level: int, content: Path = CONTENT, cuts: Path = CUTS) -> tuple[str, 
             continue
         if made["step"] > PLAYED[level]:
             errors.append(f"{cut.key}: HSK {level} plays up to step {PLAYED[level]}")
-        elif why_not := moved(ids, made["id"], cut.key):
+        elif why_not := moved(ids, made["id"], stands_for(cut)):
             errors.append(f"{cut.key}: {why_not}")
         else:
             entries.append(made)
@@ -342,8 +347,8 @@ def levels(cuts: Path = CUTS) -> list[int]:
 
 def release(level: int, text: str, cuts: Path = CUTS) -> None:
     """Keep the id of every sentence that is written."""
-    keys = {f"hsk{level}-s-{c.number:03}": c.key for c in parse(level, cuts=cuts)[0]}
-    ids = released(cuts) | {e["id"]: keys[e["id"]] for e in json.loads(text)}
+    found = {f"hsk{level}-s-{c.number:03}": stands_for(c) for c in parse(level, cuts=cuts)[0]}
+    ids = released(cuts) | {e["id"]: found[e["id"]] for e in json.loads(text)}
     text = json.dumps(ids, ensure_ascii=False, indent=0, sort_keys=True)
     (cuts / "released.json").write_text(text + "\n", encoding="utf-8", newline="\n")
 
