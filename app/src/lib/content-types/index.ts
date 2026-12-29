@@ -21,6 +21,8 @@ export type ClipFile = ClipDocument[];
 export type SentenceRuleFile = SentenceRule[];
 /**
  * Sentences of the game Build the sentence, one file per level
+ *
+ * @minItems 1
  */
 export type GameSentenceFile = GameSentence[];
 /**
