@@ -86,6 +86,18 @@ export function useTalkPinyin() {
   return [useView().talkPinyin, saveTalkPinyin] as const;
 }
 
+const changeGames = async (change: (kept: unknown) => object) => {
+  const learner = await currentLearner();
+  await learner.changeGames(change);
+};
+
+// What the games remember of this learner, kept on this device alone, so that
+// signing out wipes it. Undefined until read, null when nothing is. A change is
+// given what is kept and returns what to keep.
+export function useGames() {
+  return [useView().games, changeGames] as const;
+}
+
 // The talks whose finish the server has not answered yet, kept on this device
 // alone. `setTalk` keeps one as given, or takes it away with null.
 export async function openTalks() {

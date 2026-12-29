@@ -5,7 +5,7 @@
 import { defineConfig } from "@playwright/test";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PAPERS, SETS } from "./e2e/papers";
+import { GAMES, PAPERS, SETS } from "./e2e/papers";
 
 // Its own server, never one already there: that could be another checkout's.
 // E2E_PORT picks another port when this one is taken.
@@ -38,6 +38,7 @@ export default defineConfig({
       // this file and then vite.config.ts, which would refuse it.
       EXAMS_DIR: PAPERS,
       SPEAKING_DIR: SETS,
+      GAMES_DIR: GAMES,
     },
   },
 });

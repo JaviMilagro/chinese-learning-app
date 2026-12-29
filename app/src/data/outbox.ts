@@ -31,6 +31,8 @@ export interface Saved {
   talkHelp?: string;
   // Whether that call shows pinyin, "on" or "off". The same.
   talkPinyin?: string;
+  // What the games remember. The same.
+  games?: object;
 }
 
 // A talk whose finish the server has not answered yet. Nothing that was said.
@@ -549,6 +551,18 @@ export async function openOutbox(userId: string, send: Send) {
     changed();
   }
 
+  // What the games remember, kept on this device alone. Read and written in one
+  // transaction, so that two tabs lose neither's.
+  async function changeGames(change: (kept: unknown) => object) {
+    const transaction = database.transaction("profile", "readwrite", {
+      durability: "strict",
+    });
+    const store = transaction.objectStore("profile");
+    store.put(change(await result(store.get("games"))), "games");
+    await committed(transaction);
+    changed();
+  }
+
   // The talks left open.
   const openTalks = async () =>
     (await result(
@@ -646,6 +660,7 @@ export async function openOutbox(userId: string, send: Send) {
         exam,
         talkHelp,
         talkPinyin,
+        games,
       ] = await Promise.all([
         result(
           transaction.objectStore("queue").getAll() as IDBRequest<Queued[]>,
@@ -661,6 +676,7 @@ export async function openOutbox(userId: string, send: Send) {
         kept<string>("exam"),
         kept<string>("talkHelp"),
         kept<string>("talkPinyin"),
+        kept<object>("games"),
       ]);
       const { rows: newer = [], ...lists } = unkept ?? {};
       return {
@@ -673,6 +689,7 @@ export async function openOutbox(userId: string, send: Send) {
         exam,
         talkHelp,
         talkPinyin,
+        games,
         ...lists,
         // Of two rows of one item, the later one counts (rows.ts, viewOf).
         rows: [...rows, ...newer],
@@ -769,6 +786,7 @@ export async function openOutbox(userId: string, send: Send) {
     setExam: (exam: string | null) => own("exam", exam),
     setTalkHelp: (help: string) => own("talkHelp", help),
     setTalkPinyin: (shown: "on" | "off") => own("talkPinyin", shown),
+    changeGames,
     openTalks,
     setTalk,
     refused: () => all<Refused>("refused"),
