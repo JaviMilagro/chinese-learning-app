@@ -26,21 +26,28 @@ test.beforeEach(async ({ context, page }) => {
   await listen(page);
 });
 
-test("from Today to a whole round of Tones", async ({ page }) => {
-  await page.goto("/vocabulary");
-  await page.getByRole("link", { name: "Games Tones" }).click();
-  await fits(page);
-  await page.getByRole("link", { name: /^Tones/ }).click();
-  await expect(page.getByText("TONES · HSK 2")).toBeVisible();
-  await fits(page);
-  // Ten words, and the missed one once more.
-  expect(await playRound(page, 1)).toBe(11);
-  await expect(page.getByRole("listitem")).toHaveCount(10);
-  await fits(page);
-  await page.getByRole("button", { name: "Play again" }).click();
-  await expect(page.getByRole("group", { name: "Your answer" })).toBeVisible();
-  await fits(page);
-});
+// Every width from 320 px up (docs/contracts/app.md, Building a section).
+for (const width of [390, 320])
+  test(`from Today to a whole round of Tones, ${String(width)} wide`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto("/vocabulary");
+    await page.getByRole("link", { name: "Games Tones" }).click();
+    await fits(page);
+    await page.getByRole("link", { name: /^Tones/ }).click();
+    await expect(page.getByText("TONES · HSK 2")).toBeVisible();
+    await fits(page);
+    // Ten words, and the missed one once more.
+    expect(await playRound(page, 1)).toBe(11);
+    await expect(page.getByRole("listitem")).toHaveCount(10);
+    await fits(page);
+    await page.getByRole("button", { name: "Play again" }).click();
+    await expect(
+      page.getByRole("group", { name: "Your answer" }),
+    ).toBeVisible();
+    await fits(page);
+  });
 
 // The second clip starts with no tap of its own, or the screen offers one.
 test("a miss with a partner plays two clips one after the other", async ({

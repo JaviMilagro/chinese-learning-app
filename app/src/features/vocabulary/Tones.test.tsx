@@ -88,7 +88,13 @@ test("a whole round: a miss comes back once, then the end", async () => {
   expect(count()).toBe("10");
   expect(asked().card).toBe(first.card);
   answer(true);
+  const fetched = vi.spyOn(globalThis, "fetch");
   click("Next");
+  // The next round's clips are asked for while the end is read.
+  await vi.waitFor(() => {
+    const urls = fetched.mock.calls.map(([url]) => url as string);
+    expect(urls.some((url) => url.startsWith("/audio/"))).toBe(true);
+  });
   expect(screen.getByRole("heading", { name: "Round done" })).toHaveFocus();
   expect(
     within(screen.getByRole("list", { name: "This round" })).getAllByRole(

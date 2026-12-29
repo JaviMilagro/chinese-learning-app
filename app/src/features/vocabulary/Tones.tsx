@@ -59,6 +59,8 @@ const tonesWord = (tones: readonly number[]) =>
 
 // A round's words, and all a partner may come from. With no connection, only
 // those whose recording is on the device.
+type Prepared = () => ReturnType<typeof prepare>;
+
 async function prepare(
   entries: readonly ToneEntry[],
   cards: readonly Card[],
@@ -335,6 +337,7 @@ function Round({
   memory,
   onSave,
   onLeave,
+  onEnd,
   onAgain,
 }: {
   level: number;
@@ -343,15 +346,18 @@ function Round({
   memory: ToneMemory;
   onSave: (change: (memory: ToneMemory) => ToneMemory) => void;
   onLeave: () => void;
-  onAgain: (memory: ToneMemory) => void;
+  // Makes the next round, so that its clips are fetched while this one's end
+  // is read.
+  onEnd: (memory: ToneMemory) => Prepared;
+  onAgain: (next: Prepared) => void;
 }) {
   const [turn, setTurn] = useState(0);
   // The first answers that were wrong.
   const [misses, setMisses] = useState<
     readonly { word: ToneWord; picks: readonly number[] }[]
   >([]);
-  // What the game remembers once the round is over.
-  const [end, setEnd] = useState<ToneMemory>();
+  // Once the round is over: what the game remembers, and the round after it.
+  const [end, setEnd] = useState<{ memory: ToneMemory; next: Prepared }>();
   const { item, again, count } = turnOf(
     words,
     misses.map((miss) => miss.word),
@@ -362,9 +368,9 @@ function Round({
     return (
       <RoundDone
         stamps={words}
-        next={nextLine(end)}
+        next={nextLine(end.memory)}
         onAgain={() => {
-          onAgain(end);
+          onAgain(end.next);
         }}
         onDone={onLeave}
       />
@@ -408,7 +414,8 @@ function Round({
           const finish = (kept: ToneMemory) =>
             roundDone(kept, misses.length, missed);
           onSave(finish);
-          setEnd(finish(memory));
+          const after = finish(memory);
+          setEnd({ memory: after, next: onEnd(after) });
         }}
       />
     </>
@@ -453,8 +460,14 @@ function Session({
             memory={memory}
             onSave={onSave}
             onLeave={onLeave}
-            onAgain={(after) => {
-              setRound({ n: round.n + 1, load: make(after) });
+            onEnd={(after) => {
+              const next = make(after);
+              // A failure is said when the round is asked for.
+              next().catch(() => undefined);
+              return next;
+            }}
+            onAgain={(next) => {
+              setRound({ n: round.n + 1, load: next });
               scrollTo(0, 0);
             }}
           />
