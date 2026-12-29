@@ -641,10 +641,10 @@
           4
         ],
         "evidenceRange": [
-          18,
+          9,
           26
         ],
-        "evidenceQuotePy": "yě yǒu liùshí duō suì de rén",
+        "evidenceQuotePy": "Tā de xuéshēng yǒu xiǎoháir, yě yǒu liùshí duō suì de rén",
         "grammarIds": [
           "G2-077"
         ],
@@ -775,10 +775,10 @@
           4
         ],
         "evidenceRange": [
-          15,
+          3,
           27
         ],
-        "evidenceQuotePy": "wǎnshang yào shuìjiào de shíhou zài kàn yí cì",
+        "evidenceQuotePy": "zuò dìtiě de shíhou wǒ ná chūlái kàn, wǎnshang yào shuìjiào de shíhou zài kàn yí cì",
         "grammarIds": [
           "G2-051"
         ],
@@ -1486,10 +1486,10 @@
           4
         ],
         "evidenceRange": [
-          0,
-          6
+          7,
+          10
         ],
-        "evidenceQuotePy": "Wǒ bù xiǎng qù yóuyǒng",
+        "evidenceQuotePy": "tài lèi le",
         "grammarIds": [
           "G1-015"
         ],
@@ -1518,14 +1518,15 @@
         ],
         "correct": 2,
         "evidenceLineIds": [
+          4,
           6,
           7
         ],
         "evidenceRange": [
-          0,
-          3
+          11,
+          19
         ],
-        "evidenceQuotePy": "Nà hǎo ba",
+        "evidenceQuotePy": "Wǒmen zài jiā lǐ tiàowǔ ba",
         "grammarIds": [
           "G2-019"
         ],
@@ -1841,10 +1842,10 @@
           4
         ],
         "evidenceRange": [
-          10,
+          0,
           17
         ],
-        "evidenceQuotePy": "wǒmen dǎchē yě hěn màn",
+        "evidenceQuotePy": "Zhège shíhou lù shàng chē tài duō, wǒmen dǎchē yě hěn màn",
         "grammarIds": [
           "G1-019"
         ],
@@ -3074,10 +3075,10 @@
           8
         ],
         "evidenceRange": [
-          7,
-          12
+          0,
+          3
         ],
-        "evidenceQuotePy": "wǒ jiù mǎi zhè tiáo",
+        "evidenceQuotePy": "Liǎngbǎi kuài",
         "grammarIds": [
           "G2-019"
         ],
@@ -3575,10 +3576,10 @@
           5
         ],
         "evidenceRange": [
-          12,
-          17
+          7,
+          11
         ],
-        "evidenceQuotePy": "duō kànkan wàimiàn",
+        "evidenceQuotePy": "chūqù zǒuzou",
         "grammarIds": [
           "G2-057",
           "G2-003"
@@ -5213,10 +5214,10 @@
           4
         ],
         "evidenceRange": [
-          12,
+          0,
           19
         ],
-        "evidenceQuotePy": "shēntǐ yě bǐ qùnián hǎo",
+        "evidenceQuotePy": "Dànshì wǒ xiànzài wǎnshang shuì de hǎo le, shēntǐ yě bǐ qùnián hǎo",
         "grammarIds": [
           "G2-061"
         ],
@@ -5558,10 +5559,10 @@
           5
         ],
         "evidenceRange": [
-          11,
+          0,
           20
         ],
-        "evidenceQuotePy": "wǒmen zài nàr chī de hěn hǎo",
+        "evidenceQuotePy": "Pángbiān yǒu yí gè hěn hǎo de fànguǎn, wǒmen zài nàr chī de hěn hǎo",
         "grammarIds": [
           "G2-052"
         ],
@@ -5848,10 +5849,10 @@
           2
         ],
         "evidenceRange": [
-          8,
+          0,
           19
         ],
-        "evidenceQuotePy": "dànshì nǐmen sònglái de shì hóngsè de",
+        "evidenceQuotePy": "Wǒ yào de shì báisè de, dànshì nǐmen sònglái de shì hóngsè de",
         "grammarIds": [
           "G2-035"
         ],
@@ -6646,7 +6647,7 @@
         "speaker": "B",
         "zh": "我不太会跳舞，大家会笑我的。",
         "pinyin": "Wǒ bú tài huì tiàowǔ, dàjiā huì xiào wǒ de.",
-        "english": "I'm really no good at dancing. People will laugh at me."
+        "english": "I'm not much of a dancer. People will laugh at me."
       },
       {
         "id": 3,
@@ -7528,10 +7529,10 @@
           1
         ],
         "evidenceRange": [
-          12,
+          3,
           15
         ],
-        "evidenceQuotePy": "kuài jiào rén",
+        "evidenceQuotePy": "qiánmiàn nà wèi shì Gāo nǎinai, kuài jiào rén",
         "grammarIds": [
           "G1-030"
         ],
@@ -7712,9 +7713,9 @@
         ],
         "evidenceRange": [
           4,
-          13
+          20
         ],
-        "evidenceQuotePy": "Huǒchēpiào hěn zǎo jiù màiwán le",
+        "evidenceQuotePy": "Huǒchēpiào hěn zǎo jiù màiwán le, jīpiào yě nàme guì",
         "grammarIds": [
           "G2-008"
         ],
@@ -8263,10 +8264,10 @@
           4
         ],
         "evidenceRange": [
-          5,
+          0,
           13
         ],
-        "evidenceQuotePy": "měi tiān néng rènshi hěn duō rén",
+        "evidenceQuotePy": "Hěn yǒu yìsi, měi tiān néng rènshi hěn duō rén",
         "grammarIds": [
           "G2-008"
         ],
