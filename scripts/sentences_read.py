@@ -3,8 +3,8 @@
 usage: python scripts/sentences_read.py LEVEL [MODEL]
 
 docs/vocabulary.md, games: a reader of another model, shown the shuffled tiles and the English,
-first lists by itself the neutral written orders and those only spoken; then it judges every
-one-tile move and swap of the orders known. Each answer is kept with its model in
+first lists by itself the neutral written orders; then it judges every one-tile move and swap of
+the orders known. Each answer is kept with its model in
 scripts/sentences/hsk<N>.read.json, after every batch, so a run that stops can be run again; what
 belongs to a cut that no longer exists is left out. It runs `agy` in an empty folder and gives it
 no permission to read or change anything. `agy usage` shows what is left of its week.
@@ -26,33 +26,31 @@ from console import utf8_output
 MODEL = "gemini-4-neon-high"
 LIMIT = 20_000  # characters of a batch's items: the command line holds 32 767
 
-KINDS = """There are two kinds of right order. NEUTRAL: a written sentence with the neutral \
-meaning, one a teacher would offer as a model. Moving a time or a place word is the usual case. \
-SPOKEN: an order people do say, to stress something or as an afterthought, but a teacher would \
-not offer: the object put first (开车我爸爸会, 牛奶你要喝吗), or a part added after the sentence \
-(几岁了你女儿, 真大你家的狗, 明天上午请您来老师). Everything else is wrong: ungrammatical, \
-unidiomatic or another meaning.
+NEUTRAL = """A NEUTRAL order is a written sentence with the neutral meaning, one a teacher would \
+offer as a model. Moving a time or a place word is the usual case. Everything else does not count: \
+an order said only to stress something or as an afterthought (几岁了你女儿, 开车我爸爸会), and \
+whatever is ungrammatical, unidiomatic or has another meaning.
 """
 
 LIST = f"""You are checking a Chinese word-order game for learners of Mandarin (HSK). Each item \
 has \
 an English sentence and numbered Chinese tiles in random order. Using every tile exactly once, \
-list EVERY order that means the English, each under its kind. Consider time words before or after \
-the subject, time and place before the subject, the order of two clauses, and the topic put \
-first. Commas and end punctuation may go wherever needed.
-{KINDS}Answer with JSON only, every item present, tile numbers in your orders:
-{{"1": {{"neutral": [[3,1,2]], "spoken": [[2,3,1]]}}, "2": {{"neutral": [], "spoken": []}}}}
+list EVERY neutral order that means the English. Consider time words before or after the subject, \
+time and place before the subject, the order of two clauses, and the topic put first. Commas and \
+end punctuation may go wherever needed.
+{NEUTRAL}Answer with JSON only, every item present, tile numbers in your orders:
+{{"1": {{"neutral": [[3,1,2]]}}, "2": {{"neutral": []}}}}
 Use no tool.
 
 """
 
 JUDGE = f"""You are checking a Chinese word-order game for learners of Mandarin (HSK). Each item \
 has an English sentence and numbered candidate sentences made of the same words in other orders. \
-For each item, give the numbers of the candidates that are NEUTRAL and of those that are SPOKEN \
-for this English; leave the wrong ones out. Commas and end punctuation may go wherever needed. \
-Judge each candidate by itself; often all are wrong.
-{KINDS}Answer with JSON only, every item present:
-{{"1": {{"neutral": [2], "spoken": [5]}}, "2": {{"neutral": [], "spoken": []}}}}
+For each item, give the numbers of the candidates that are NEUTRAL for this English; leave the \
+others out. Commas and end punctuation may go wherever needed. Judge each candidate by itself; \
+often none is.
+{NEUTRAL}Answer with JSON only, every item present:
+{{"1": {{"neutral": [2]}}, "2": {{"neutral": []}}}}
 Use no tool.
 
 """
@@ -109,22 +107,18 @@ def list_item(cut: S.Cut) -> str:
 
 def take_list(cut: S.Cut, given: Any) -> dict[str, str]:
     words, out = shuffled(cut), {}
-    for kind in ("spoken", "neutral"):  # an order given as both is neutral
-        for order in given[kind]:
-            if sorted(order) != list(range(1, len(words) + 1)):
-                raise ValueError(f"{cut.key}: {order} is not an order of its tiles")
-            out[" ".join(words[n - 1] for n in order)] = kind
+    for order in given["neutral"]:
+        if sorted(order) != list(range(1, len(words) + 1)):
+            raise ValueError(f"{cut.key}: {order} is not an order of its tiles")
+        out[" ".join(words[n - 1] for n in order)] = "neutral"
     return out
 
 
 def take_judged(given: Any, orders: list[str]) -> dict[str, str]:
-    out = {o: "wrong" for o in orders}
-    for kind in ("spoken", "neutral"):
-        numbers = given[kind]
-        if not all(isinstance(n, int) and 0 < n <= len(orders) for n in numbers):
-            raise ValueError(f"{numbers} are not candidate numbers")
-        out.update({orders[n - 1]: kind for n in numbers})
-    return out
+    numbers = given["neutral"]
+    if not all(isinstance(n, int) and 0 < n <= len(orders) for n in numbers):
+        raise ValueError(f"{numbers} are not candidate numbers")
+    return dict.fromkeys(orders, "wrong") | {orders[n - 1]: "neutral" for n in numbers}
 
 
 def judge_item(cut: S.Cut, asked: list[str]) -> str:
@@ -156,6 +150,14 @@ def rounds(
         if question:
             items.append((cut, question[0]))
             asked[cut.key] = question[1]
+
+    def keep() -> None:
+        """Write what was answered about the cuts there are now."""
+        kept = {S.read_key(c): read[S.read_key(c)] for c in cuts if S.read_key(c) in read}
+        text = json.dumps(kept, ensure_ascii=False, indent=0, sort_keys=True)
+        path.write_text(text + "\n", encoding="utf-8", newline="\n")
+
+    keep()  # also when there is nothing to ask
     todo = batches(items)
     for n, batch in enumerate(todo, 1):
         print(f"batch {n} of {len(todo)}: {len(batch)} sentences", flush=True)
@@ -169,9 +171,7 @@ def rounds(
                 take(cut, answers[str(number)], asked[cut.key], read)
             except (ValueError, KeyError, TypeError) as why:
                 print(f"  {cut.key}: not kept: {why}")
-        kept = {S.read_key(c): read[S.read_key(c)] for c in cuts if S.read_key(c) in read}
-        text = json.dumps(kept, ensure_ascii=False, indent=0, sort_keys=True)
-        path.write_text(text + "\n", encoding="utf-8", newline="\n")
+        keep()
 
 
 def listing(level: int, model: str) -> None:
