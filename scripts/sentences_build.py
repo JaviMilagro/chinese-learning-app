@@ -46,6 +46,10 @@ ASKING = ("什么", "谁", "哪", "几", "多少")
 NO_ACTION = ("有", "是")
 OPENERS = {"Link", "Call"}  # these stay in front of a topic
 BOUND = {"Whose", "Which", "How much"}  # what follows one of these cannot leave it
+# a number with its measure word, or another amount, inside a tile
+AMOUNT = re.compile(
+    "很多|许多|[一二两三四五六七八九十百千万几半][个件本只块口杯张条辆位名瓶双些点斤碗封次]"
+)
 
 
 class Source(NamedTuple):
@@ -307,11 +311,13 @@ def refusal(
     head = tiles[block[-1]]
     if not verbs:
         return "its clause has no verb"
-    if any(tiles[j].role == "How much" for j in block):
+    if any(tiles[j].role == "How much" or AMOUNT.search(tiles[j].hanzi) for j in block):
         return "a number of them stays with its verb"
     if "？" in text and any(word in tiles[j].hanzi for j in block for word in ASKING):
         return "it asks the question"
     if head.role == "Where":
+        if block[0] - 1 in clause and tiles[block[0] - 1].role in BOUND:
+            return "it would be cut off from the word saying whose or which"
         if block[-1] > verbs[0]:
             return "this place belongs behind the verb"
         if not any(j > verbs[0] and tiles[j].role != "Ending" for j in clause):
@@ -344,7 +350,7 @@ def not_here(cut: Cut, order: tuple[int, ...], block: tuple[int, ...]) -> str | 
     clause = cut.tiles[block[-1]].clause
     said_in = [i for i in order if cut.tiles[i].clause == clause]
     first = next(i for i in said_in if cut.tiles[i].role not in OPENERS)
-    if first not in block and cut.tiles[first].role in ("Where", "Where to"):
+    if cut.tiles[first].role in ("Where", "Where to"):
         return "a place is the topic there already: one topic only"
     if cut.tiles[block[-1]].role == "Where":
         verb = next(n for n, i in enumerate(said_in) if cut.tiles[i].role in VERBS)

@@ -1,6 +1,6 @@
 # HSK 1. The format is in README.md. Tiles are in the order of the sentence.
 001 的 = Is:这是 Whose:我妈妈的 What:手机 % owner-first
-002 了 = Who:我 Does:吃了 What:两个苹果 % le-after-verb
+002 了 drop: what was had or done, with its number, can be said first; the rule has no such order
 003 在 = Who:小王 Is:在 Where:学校 End:吗 % ma-end
 004 是 = Who:我爸爸 Is:是 What:医生 % shi-links
 005 我 = Who:我 Does:很喜欢 What:喝牛奶 % who-does-what
@@ -13,7 +13,7 @@
 012 他 = Who:他 Is:是 What:我的同学 % shi-links
 013 年 = Who:我 Where:在中国 Does:住了 Long:两年 % how-long | 1023
 014 都 = Who:我们 Also:都 Is:是 What:中国人 % also-before
-015 要 = Who:我 Does:要 What:两个包子 % who-does-what | no 两个包子: a number of things not yet had is no topic
+015 要 = Who:我 Does:要 What:两个包子 % who-does-what
 016 日 = When:明天 Is:是 What:三月八日 % shi-links
 017 我们 = Who:我们 When:下午 Goes:去商店 Does:买东西 % go-then-do | 1023
 018 好 = Whose:你的 What:中文 Is:很好 % quality
@@ -41,7 +41,7 @@
 040 今天 = When:今天 Is:是 What:星期五 % shi-links
 041 它 = What:这 Is:是 What:我的狗 // Who:它 Much:两岁了 % shi-links@The dog, le-end@Its age
 042 分 = When:现在 What:九点 Much:五分 % big-before-small
-043 一些 = Who:我 Does:买了 What:一些水果 % le-after-verb | no 一些水果: a vague amount is no topic
+043 一些 = Who:我 Does:买了 What:一些水果 % le-after-verb
 044 这些 drop: the readers differ on 都 before 这些汉字
 045 大家 drop: the readers differ on the greeting at the end
 046 吗 = Who:你 Does:喜欢吃 What:米饭 End:吗 % ma-end
@@ -62,7 +62,7 @@
 061 您 = Call:老师 Who:您 When:明天 Does:来学校 End:吗 % ma-end | 02134
 062 那些 = What:那些书 Also:都 Is:是我的 % also-before
 063 下午 = When:下午 Who:我 Can:要 Goes:去 To:商店 % want-first | 10234
-064 明天 = When:明天 Who:你 Goes:来 To:我家 End:吧 % ba-end | 10234
+064 明天 drop: whether the destination can go in front is in doubt
 065 分钟 = What:火车 When:五分钟后 Does:开 % time-before | 102
 066 晚上 drop: whether the place can go in front of the bare verb is in doubt
 067 多少 = What:你们学校 Does:有 Who:多少学生 % question-in-place
@@ -96,7 +96,7 @@
 095 没关系 = Call:没关系 // Who:我们 When:明天 Also:再 Does:去 End:吧 % call-first@Never mind, ba-end@The plan | 021345
 096 那儿 = Who:你 Goes:去那儿 Does:做 What:什么 % go-then-do
 097 星期天 drop: readers differ on where the day goes
-098 一点儿 = Who:我 Can:想 Does:喝 What:一点儿水 % want-first | no 一点儿水: a vague amount is no topic
+098 一点儿 = Who:我 Can:想 Does:喝 What:一点儿水 % want-first
 099 星期日 drop: the thing had can be put in front here, which the rule for 有 does not cover
 100 不客气 = Call:不客气 // Who:大家 Also:都 Is:是 What:朋友 % call-first@Reply, also-before@Why
 101 零 = Whose:我的 What:房间号 Is:是 What:三零八 % owner-first
@@ -115,7 +115,7 @@
 114 点 = Who:我 When:晚上八点 Goes:去 Does:看电影 % time-before | 1023
 115 个 = Where:桌子上 Does:有 What:三个苹果 % place-has
 116 人 = Who:他 Is:是 What:一个很好的人 % shi-links
-117 说 = Who:他 Can:会 Does:说 What:一点儿汉语 % want-first | no 一点儿汉语: a vague amount is no topic
+117 说 = Who:他 Can:会 Does:说 What:一点儿汉语 % want-first
 118 大 = Whose:你家的 What:狗 Is:真大 % quality
 119 家 = Who:我 When:晚上六点 Does:回家 % time-before | 102
 120 爱 = Who:我 Does:爱 Who:我的家人 % who-does-what
@@ -153,7 +153,7 @@
 152 上 = What:你的书 Is:在 Where:椅子上 % is-at
 153 到 = What:火车 When:几点 Does:到 % question-in-place
 154 去 = When:星期六 Who:我们 Goes:去 Does:看电影 % go-then-do | 1023
-155 给 = Can:请 Does:给 For:我 What:一点儿水 % qing-first | no 一点儿水: a vague amount is no topic
+155 给 = Can:请 Does:给 For:我 What:一点儿水 % qing-first
 156 元 drop: only two parts
 157 看 = When:晚上 Who:我 Does:喜欢 What:看电视 % time-before | 1023 | 1203 | no 看电视: the liked action cannot be parted from its time
 158 下 = When:下星期 Who:我 Is:很忙 % quality | 102
@@ -162,7 +162,7 @@
 161 里 drop: the thing had can be put in front here, which the rule for 有 does not cover
 162 前 = When:睡觉前 Who:我 Does:喜欢 What:看书 % time-before | 1023 | 1203 | no 看书: the liked action cannot be parted from its time
 163 真 = Which:这里的 What:菜 Is:真好吃 % quality
-164 再 = Who:我 Can:想 Also:再 Does:吃 What:一个包子 % zai-before | no 一个包子: a number of things not yet had is no topic
+164 再 = Who:我 Can:想 Also:再 Does:吃 What:一个包子 % zai-before
 165 吃 = Who:小狗 Does:在吃 What:东西 % zai-doing | no 东西: “things” is too vague to be a topic
 166 只 = What:我家 Does:有 Who:两只狗 % you-has
 167 事 = Who:我 When:今天下午 Does:有事 % time-before | 102
@@ -180,7 +180,7 @@
 179 回 = Who:我们 When:几点 Goes:回 To:学校 % question-in-place
 180 东西 = What:你的东西 Also:都 Is:在 Where:这里 End:吗 % ma-end
 181 正在 = Who:他们 When:正在 Does:上课 % zai-doing
-182 件 = Who:我 When:今天 Does:买了 What:两件衣服 % le-after-verb | 1023
+182 件 drop: what was had or done, with its number, can be said first; the rule has no such order
 183 少 = When:今天 Where:商店里 Who:人 Is:很少 % quality | 1023
 184 电话 = Call:李老师 Who:您的 What:电话 % call-first
 185 睡 = Is:太晚了 // Who:我 Can:要 Does:睡了 % too-much@Why, want-first@So
@@ -216,7 +216,7 @@
 215 雨 = Which:今天的 What:雨 Is:太大了 % quality
 216 贵 = Which:这里的 What:水果 Is:贵 End:吗 % ma-end
 217 打电话 = When:晚上 Who:我 Does:给妈妈打电话 % time-before | 102
-218 苹果 = Who:我 Can:想 Does:买 What:两个苹果 % want-first | no 两个苹果: a number of things not yet had is no topic
+218 苹果 = Who:我 Can:想 Does:买 What:两个苹果 % want-first
 219 房间 = Whose:你的 What:房间 Is:真漂亮 % quality
 220 起床 = When:星期天 Who:我 Can:不想 Does:起床 % want-first | 1023
 221 衣服 = What:这件衣服 How:很 Is:漂亮 % quality
@@ -228,7 +228,7 @@
 227 白天 = When:白天 Is:很热 // When:晚上 Is:很冷 % quality@Day, quality@Night | 2301
 228 火车 drop: readers differ on the other order of the count
 229 开车 = Who:我妈妈 How:开车 Goes:去上班 % way-first
-230 鸡蛋 = Who:我 When:早饭 Does:吃了 What:一个鸡蛋 % le-after-verb | 1023
+230 鸡蛋 drop: what was had or done, with its number, can be said first; the rule has no such order
 231 好听 = What:这个名字 How:真 Is:好听 % quality
 232 饭店 = Which:这家饭店的 What:菜 Is:很贵 % owner-first
 233 小朋友 = Call:小朋友 Who:你 When:今年 Much:几岁了 % question-in-place | 0213
@@ -238,14 +238,14 @@
 237 桌子 = What:我的手机 Is:在 Where:桌子上 % is-at
 238 晚饭 = When:今天 What:晚饭 Does:我来做 % topic-first | 021
 239 生病 drop: the readers differ on 生病了 at the end
-240 面包 = When:早上 Who:我 Does:吃了 What:一块面包 % le-after-verb | 1023
+240 面包 drop: what was had or done, with its number, can be said first; the rule has no such order
 241 看病 = Who:他 Does:生病了 // When:今天 Goes:去看病 % le-end@Why, go-then-do@So
 242 椅子 = Where:椅子上 Does:有 Who:一只猫 % place-has
 243 做饭 = Who:爸爸 Can:很会 Does:做饭 % want-first
 244 书店 = Where:书店里 Does:有 Who:很多学生 % place-has
 245 午饭 drop: whether the place can go in front of the bare verb is in doubt
 246 杯子 = What:这个杯子 Is:是 What:你的 End:吗 % ma-end
-247 电影院 = When:晚上 Who:我 With:和朋友 Goes:去 To:电影院 % with-before | 10234 | 12034
+247 电影院 drop: whether the destination can go in front is in doubt
 248 包子 drop: only two parts
 249 早饭 = Who:你 Does:吃 What:早饭 End:了吗 % ma-end
 250 有点儿 drop: only two parts in a fixed order
@@ -255,7 +255,7 @@
 254 面条儿 = When:中午 Who:我 Can:想 Does:吃面条儿 % want-first | 1023 | 1203
 255 手机 = Whose:我的 What:手机 Is:是新的 % owner-first
 256 对 = What:这个字 Who:我 Does:写对了 End:吗 % topic-first | 1203 | 1023
-257 后 = When:下课后 Who:我 Goes:去 To:书店 % time-before | 1023
+257 后 drop: whether the destination can go in front is in doubt
 258 问题 = Call:老师 Who:我 Does:有 What:一个问题 % call-first
 259 本 = Who:你 Does:有 What:几本汉语书 % question-in-place
 260 学生 = Who:我 Is:是 Whose:这个学校的 What:学生 % owner-first
@@ -264,7 +264,7 @@
 263 学校 drop: only two parts in a fixed order
 264 写 = Can:请 Where:在这里 Does:写 What:你的名字 % qing-first | 1023 | 3021
 265 学 = Who:我 Can:想 Does:学 What:做饭 % want-first
-266 书 = Who:我 Does:买了 What:一本中文书 % le-after-verb
+266 书 drop: what was had or done, with its number, can be said first; the rule has no such order
 267 字 = Whose:这本书的 What:字 Is:太小了 % owner-first
 268 老师 = Who:她 Is:是 Whose:我的 What:汉语老师 % owner-first
 269 大学 = Who:我哥哥 Is:是 What:大学老师 % shi-links
@@ -282,7 +282,7 @@
 281 小学生 = Who:我儿子 Is:是 What:小学生 % shi-links
 282 中学生 drop: the thing had can be put in front here, which the rule for 有 does not cover
 283 下课 = Happens:下课了 // Who:我们 Goes:去玩 End:吧 % le-end@Why, ba-end@So
-284 汉字 = Who:我 When:今天 Does:学了 What:十个汉字 % le-after-verb | 1023
+284 汉字 drop: what was had or done, with its number, can be said first; the rule has no such order
 285 来 = Who:小王 When:今天 Not:不 Does:来上班 % not-before | 1023
 286 做 = What:这件事 Who:我 Does:来做 % topic-first | 120
 287 工作 drop: whether the place can go in front of the bare verb is in doubt
@@ -297,7 +297,7 @@
 296 歌 = Which:她唱的 What:歌 Is:很好听 % owner-first
 297 唱 = Who:玛丽 Can:会 Does:唱 What:中国歌 % want-first
 298 菜 = Which:这个饭店的 What:菜 Is:很好吃 % owner-first
-299 茶 = Can:请 Does:喝 What:一杯热茶 % qing-first | no 一杯热茶: an offer opens with 请, not with what is offered
+299 茶 = Can:请 Does:喝 What:一杯热茶 % qing-first
 300 饺子 = Who:我 Does:很喜欢吃 What:饺子 % who-does-what
 301 @hsk1-qq-order-mother = Who:我妈妈 Can:想 Goes:去 To:医院 % want-first
 302 @hsk1-qq-order-computer = Is:这是 Whose:我同学的 What:电脑 % owner-first
