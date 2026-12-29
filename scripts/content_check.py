@@ -41,6 +41,8 @@ EXPECTED: dict[str, int] = {
     "characters/hsk3.json": 150,
     "exam-formats.json": 7,
     "exam-instructions.json": 4,
+    "games/sentences/hsk1.json": 252,
+    "games/sentences/rules.json": 39,
     "games/tones.json": 595,
     "speaking/hsk3-1.json": 15,
     "exams/hsk3-full-2.json": 104,
@@ -80,6 +82,19 @@ TRUE_SPLITS = {
     "唱歌唱": "唱歌 and the verb again before 得: not 歌唱",
     "有时间": "有 and 时间: not 有时",
     "走就是": "就 and 是 after 往前走: not 就是",
+    "天下午": "天 and 下午, as in 明天下午: not 天下",
+    "天上班": "天 and 上班, as in 第一天上班: not 天上",
+    "一个人": "一个 and 人: not 个人",
+    "两个人": "两个 and 人: not 个人",
+    "三个人": "三个 and 人: not 个人",
+    "六个人": "六个 and 人: not 个人",
+    "每个人": "每个 and 人: not 个人",
+    "找个人": "找 and 个人 is 一个人: not 个人",
+    "不安静": "不 and 安静: not 不安",
+    "写作业": "写 and 作业: not 写作",
+    "要不要": "要, 不 and 要: not 要不",
+    "环境也好": "也 and 好 after 对环境: not 也好",
+    "很少见面": "很少 and 见面: not 少见",
 }
 # a Chinese character the level rules would not see: they read HAN alone
 UNREAD = ("CJK UNIFIED", "CJK COMPATIBILITY IDEOGRAPH", "CJK RADICAL", "KANGXI RADICAL")
@@ -310,6 +325,7 @@ class Checker:
         self.alike: list[list[str]] = []  # the synonym groups
         self.formats: dict[int, Any] = {}
         self.topics: dict[int, set[str]] = {}
+        self.sentences_said: set[str] = set()  # one round mixes the levels
         self.sentence_rule_ids: set[str] = set()
         self.recorded = W.recordings(assets / "audio")
         # who reads each clip: the README's column, and Yun for every clip of r11/
@@ -559,7 +575,7 @@ class Checker:
             self.need(item.startswith(f"hsk{level}-"), f"{item}: id of another level")
             count, clauses = len(s["tiles"]), len(s["clauses"])
             every = list(range(count))
-            ordered = all(sorted(o) == every for o in s["orders"])
+            ordered = all(sorted(o) == every for o in s["orders"] + s["spoken"])
             self.need(ordered, f"{item}: an order is not of the tiles")
             self.need(
                 {t["clause"] for t in s["tiles"]} == set(range(clauses)), f"{item}: tile clauses"
@@ -567,8 +583,15 @@ class Checker:
             for c in s["clauses"]:
                 self.need((c["label"] is None) == (clauses == 1), f"{item}: clause label")
                 self.need(c["ruleId"] in self.sentence_rule_ids, f"{item}: no rule {c['ruleId']}")
+            self.need(
+                not any(o in s["orders"] for o in s["spoken"]), f"{item}: an order in both lists"
+            )
             if ordered:
                 self.sentence(int(level), s)
+                words = [t["hanzi"] for t in s["tiles"]]
+                said = "".join(words[i] for i in s["orders"][0])
+                self.need(said not in self.sentences_said, f"{item}: the sentence comes twice")
+                self.sentences_said.add(said)
 
     # the words, pinyin, word card, recording and step of one sentence
     def sentence(self, level: int, s: Any) -> None:
@@ -740,7 +763,7 @@ class Checker:
             parts = self.spoken_parts(lv)
             self.exam_part(cid, clip["examPart"], lv, parts)
             zh = {n["id"]: n["zh"] for n in clip["lines"]}
-            said = {n["id"]: letters(n["pinyin"]) for n in clip["lines"]}
+            said = {n["id"]: n["pinyin"] for n in clip["lines"]}
             for n in clip["lines"]:
                 self.pinyin(n["zh"], n["pinyin"])
             self.grammar_ids(lv, clip["grammarIds"])
@@ -796,8 +819,14 @@ class Checker:
         self.need(not marked or bool(quote), f"{item}: evidenceRange without evidenceQuotePy")
         if not quote:
             return
-        holding = [i for i in q["evidenceLineIds"] if i in zh and letters(quote) in said[i]]
+        lines = [i for i in q["evidenceLineIds"] if i in zh]
+        holding = [i for i in lines if letters(quote) in letters(said[i])]
         self.need(bool(holding), f"{item}: evidenceQuotePy is not in its evidence line")
+        # the app finds the line by this text, commas and spaces included (clips.ts markedLines)
+        sought = re.sub(r"[.!?]$", "", quote.lower())
+        exact = [i for i in holding if sought in said[i].lower()]
+        self.need(not holding or bool(exact), f"{item}: evidenceQuotePy is not written as its line")
+        holding = exact or holding
         if holding and marked:  # the quote is the pinyin of the slice of the line that holds it
             start, end = marked
             line = zh[holding[0]]

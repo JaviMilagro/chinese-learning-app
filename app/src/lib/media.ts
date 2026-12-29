@@ -58,6 +58,19 @@ async function inCharge(): Promise<boolean> {
   return held();
 }
 
+// Those of the clips that are on the device, so that they play with no
+// connection.
+export async function clipsKept(
+  paths: readonly string[],
+): Promise<Set<string>> {
+  // Absent where the page is not secure.
+  if (!("caches" in globalThis)) return new Set();
+  const found = await Promise.all(
+    paths.map(async (path) => ((await kept(audioUrl(path))) ? [path] : [])),
+  );
+  return new Set(found.flat());
+}
+
 // As the worker judges an answer: what it would not keep was not fetched.
 async function fetchFile(url: string) {
   const { response, body } = await fetchWhole(url).catch((error: unknown) => {

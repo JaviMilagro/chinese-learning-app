@@ -119,7 +119,8 @@ GOOD: dict[str, Any] = {
          "tiles": [{"hanzi": "我", "pinyin": "wǒ", "role": "Who", "clause": 0},
                    {"hanzi": "喝", "pinyin": "hē", "role": "Does", "clause": 0},
                    {"hanzi": "茶", "pinyin": "chá", "role": "What", "clause": 0}],
-         "orders": [[0, 1, 2]], "clauses": [{"label": None, "ruleId": "who-does-what"}],
+         "orders": [[0, 1, 2]], "spoken": [],
+         "clauses": [{"label": None, "ruleId": "who-does-what"}],
          "audio": None}
     ],
     "games/tones.json": [{"wordId": "喝|hē", "tones": [1], "note": None}],
@@ -537,6 +538,8 @@ def test_text_is_normalised_and_trimmed(tmp_path: Path, field: str, value: str) 
         (("lines", 0, "endSec"), 0.5, "ends before it starts"),
         (("questions", 0, "evidenceRange"), [50, 99], "outside its line"),
         (("questions", 0, "evidenceQuotePy"), "hē shuǐ", "not in its evidence line"),
+        # the app looks for the quote as it is written, so a lost comma or space finds no line
+        (("questions", 0, "evidenceQuotePy"), "h ē", "not written as its line"),
     ],
 )
 def test_clip_times_and_evidence(
@@ -831,7 +834,7 @@ RULES: list[tuple[str, Change, str]] = [
     ("clause without tiles", put(GS, 0, "tiles", 0, "clause", value=1), "tile clauses"),
     ("label on one clause", put(GS, 0, "clauses", 0, "label", value="So"), "clause label"),
     ("unknown rule", put(GS, 0, "clauses", 0, "ruleId", value="none"), "no rule none"),
-    ("unknown role", put(GS, 0, "tiles", 0, "role", value="Which"), "not one of"),
+    ("unknown role", put(GS, 0, "tiles", 0, "role", value="Subject"), "not one of"),
     ("tone word", put(GT, 0, "wordId", value="水|shuǐ"), "no word card"),
     ("tone five", put(GT, 0, "tones", value=[5]), "greater than the maximum"),
     # docs/test-me.md §5.5 rule 4
@@ -1128,6 +1131,18 @@ def test_no_game_item_comes_twice(tmp_path: Path, file: str, kind: str) -> None:
     assert any(f"duplicate {kind} id" in e for e in run(tmp_path, docs))
 
 
+def test_a_sentence_does_not_come_twice(tmp_path: Path) -> None:
+    docs = copy.deepcopy(GOOD)
+    docs[GS].append(docs[GS][0] | {"id": "hsk1-s-002"})
+    assert any("the sentence comes twice" in e for e in run(tmp_path, docs))
+
+
+def test_a_sentence_does_not_come_twice_in_two_levels(tmp_path: Path) -> None:
+    docs = copy.deepcopy(GOOD)
+    docs["games/sentences/hsk2.json"] = [docs[GS][0] | {"id": "hsk2-s-001", "level": 2}]
+    assert any("the sentence comes twice" in e for e in run(tmp_path, docs))
+
+
 def test_an_empty_sentences_file_fails(tmp_path: Path) -> None:
     docs = copy.deepcopy(GOOD)
     docs[GS] = []
@@ -1178,4 +1193,16 @@ def test_a_sentence_too_long_for_its_level_fails(
     sentence["tiles"] = [{"hanzi": w, "pinyin": "wǒ", "role": "Who", "clause": 0} for w in words]
     sentence["orders"] = [list(range(len(words)))]
     sentence["step"] = 4
+    assert any(error in e for e in run(tmp_path, docs))
+
+
+@pytest.mark.parametrize(
+    ("spoken", "error"),
+    [([[0, 1, 2]], "an order in both lists"), ([[0, 1, 3]], "an order is not of the tiles")],
+)
+def test_a_spoken_order_is_of_the_tiles_and_in_one_list(
+    tmp_path: Path, spoken: list[list[int]], error: str
+) -> None:
+    docs = copy.deepcopy(GOOD)
+    docs[GS][0]["spoken"] = spoken
     assert any(error in e for e in run(tmp_path, docs))

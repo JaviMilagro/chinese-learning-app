@@ -1,12 +1,18 @@
 import type { RouteObject } from "react-router";
+import { Build } from "./Build";
+import { Games } from "./Games";
 import { Hub } from "./Hub";
 import { Learn } from "./Learn";
 import { Quiz } from "./Quiz";
 import { Review } from "./Review";
+import { Tones } from "./Tones";
 
 // Behind the sign-in and onboarding guards.
 export const vocabularyRoutes: RouteObject[] = [
   { path: "/vocabulary", element: <Hub /> },
+  { path: "/vocabulary/games", element: <Games /> },
+  { path: "/vocabulary/games/sentences", element: <Build /> },
+  { path: "/vocabulary/games/tones", element: <Tones /> },
   { path: "/vocabulary/learn", element: <Learn /> },
   { path: "/vocabulary/quiz", element: <Quiz /> },
   { path: "/vocabulary/review", element: <Review /> },

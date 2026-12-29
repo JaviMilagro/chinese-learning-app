@@ -11,7 +11,8 @@ import { Button } from "../../ui/Button";
 import { CardLink } from "../../ui/CardLink";
 import { Loading } from "../../ui/Loading";
 import { dailyWords, learnLabel, topicRange } from "./daily";
-import { Chevron, QuizIcon } from "./icons";
+import { listedGames } from "./gameList";
+import { Chevron, GamesIcon, QuizIcon } from "./icons";
 import { FEWEST, metWords, ROUND } from "./quizRound";
 import {
   nextDue,
@@ -21,6 +22,7 @@ import {
 } from "./reviewRound";
 import styles from "./today.module.css";
 import { useNow } from "../../ui/useNow";
+import { tapCounts } from "../../lib/once";
 
 function ReviewCard({
   items,
@@ -54,7 +56,7 @@ function ReviewCard({
       {waiting.length > 0 && (
         <Button
           onClick={(clicks) => {
-            if (clicks < 2) void navigate("/vocabulary/review");
+            if (tapCounts(clicks)) void navigate("/vocabulary/review");
           }}
         >
           Start review
@@ -92,6 +94,7 @@ export function Today({
   const { done, words } = dailyWords(cards, level, items, now);
   const { total, mastered, learning } = progress(cards, items);
   const first = !items.some((item) => item.startedAt !== null);
+  const games = listedGames(level);
   const quiz = Math.min(ROUND, metWords(cards, level, items).length);
   const queue = reviewWords(items, level, cards, now);
   const waiting = queue.length > 0;
@@ -136,7 +139,7 @@ export function Today({
                 variant={waiting ? "tinted" : "primary"}
                 onClick={(clicks) => {
                   // A second click would open the session twice.
-                  if (clicks < 2) void navigate("/vocabulary/learn");
+                  if (tapCounts(clicks)) void navigate("/vocabulary/learn");
                 }}
               >
                 <Led label={learnLabel(done, first, words.length)} />
@@ -152,6 +155,14 @@ export function Today({
           icon={<QuizIcon />}
           title={`Word quiz · ${String(quiz)} words`}
           text="Multiple choice · Chinese ↔ English"
+        />
+      )}
+      {games.length > 0 && (
+        <CardLink
+          to="/vocabulary/games"
+          icon={<GamesIcon />}
+          title="Games"
+          text={games.map((game) => game.name).join(" · ")}
         />
       )}
       <section

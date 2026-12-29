@@ -249,12 +249,14 @@ const strokeData = (): Plugin => {
   };
 };
 
-// The mock's papers and HSK Speaking's sets, which their screens find with
-// import.meta.glob("@exams/*.json") and ("@speaking/*.json"): an empty list
-// while the folder is missing. The browser tests name folders of made-up ones in
-// EXAMS_DIR and SPEAKING_DIR. Only a build for their stand-in project takes
+// The mock's papers, HSK Speaking's sets and the games' files, which are found
+// with import.meta.glob("@exams/*.json") and the like: an empty list while the
+// folder is missing. The browser tests name folders of made-up ones in
+// EXAMS_DIR, SPEAKING_DIR and GAMES_DIR. Only a build for their stand-in project takes
 // them, so that no build to be shipped holds them.
-function contentDir(folder: "exams" | "speaking", project: string | undefined) {
+type Content = "exams" | "speaking" | "games";
+
+function contentDir(folder: Content, project: string | undefined) {
   const variable = `${folder.toUpperCase()}_DIR`;
   const named = process.env[variable];
   if (!named) return resolve(DATA, "content", folder);
@@ -268,11 +270,17 @@ export default defineConfig(({ mode }) => {
   refuseSecretKey(env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "");
   const exams = contentDir("exams", env.VITE_SUPABASE_URL);
   const speaking = contentDir("speaking", env.VITE_SUPABASE_URL);
+  // The unit tests read the browser tests' files, whatever has been made.
+  const games =
+    mode === "test"
+      ? resolve(import.meta.dirname, "e2e/games")
+      : contentDir("games", env.VITE_SUPABASE_URL);
   return {
     resolve: {
       alias: {
         "@exams": normalizePath(exams),
         "@speaking": normalizePath(speaking),
+        "@games": normalizePath(games),
       },
     },
     plugins: [
@@ -291,6 +299,7 @@ export default defineConfig(({ mode }) => {
           DATA,
           exams,
           speaking,
+          games,
           assetsOf("audio"),
           assetsOf("images"),
         ],

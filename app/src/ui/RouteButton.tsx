@@ -1,4 +1,5 @@
 import styles from "./RouteButton.module.css";
+import { tapCounts } from "../lib/once";
 
 const LABELS = {
   vocabulary: ["Save to Vocabulary", "Saved to Vocabulary"],
@@ -30,7 +31,7 @@ export function RouteButton({
       aria-disabled={sent}
       onClick={(event) => {
         // The second click of a double tap on what was here before.
-        if (!sent && event.detail < 2) onSend();
+        if (!sent && tapCounts(event.detail)) onSend();
       }}
     >
       {sent && <span aria-hidden="true">✓ </span>}

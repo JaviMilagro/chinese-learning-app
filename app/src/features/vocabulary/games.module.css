@@ -1,0 +1,450 @@
+/* The Vocabulary games (docs/vocabulary.md 5.7). */
+
+.unseen {
+  composes: unseen from "../../ui/shared.module.css";
+  margin: 0;
+}
+
+/* A screen's heading that is heard and not seen draws no ring either. */
+h1.unseen {
+  outline: none;
+}
+
+/* A game's card on the Games screen. */
+.game {
+  composes: card from "../../ui/shared.module.css";
+  color: var(--text);
+  text-decoration: none;
+}
+
+.gameTitle {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.gameText {
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.samples > span {
+  width: 54px;
+  padding: 3px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-control);
+  background: var(--accent-wash);
+}
+
+.samples > .sampleTile {
+  width: auto;
+  padding: 6px 12px;
+  font-family: var(--font-chinese);
+  font-size: 18px;
+}
+
+/* A tone's picture. */
+.shape {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.contour {
+  stroke: currentcolor;
+  color: var(--accent);
+  stroke-width: 4.5;
+}
+
+.drawn {
+  composes: shape;
+}
+
+.drawn .contour {
+  stroke-dasharray: 1;
+  animation: draw 600ms ease-out;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* The sound of the word asked; lower over a word of two syllables. */
+.speaker,
+.speakerLow {
+  align-items: center;
+  justify-content: center;
+  min-height: 190px;
+}
+
+.speaker {
+  composes: card from "../../ui/shared.module.css";
+}
+
+.speakerLow {
+  composes: card from "../../ui/shared.module.css";
+}
+
+section.speaker,
+section.speakerLow {
+  gap: 8px;
+}
+
+section.speakerLow {
+  min-height: 146px;
+}
+
+.speaker button,
+.speakerLow button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  /* A pale ring round it. */
+  border: 12px solid var(--accent-tint);
+  border-radius: 50%;
+  background: var(--action) padding-box;
+  color: var(--card);
+  cursor: pointer;
+}
+
+.speaker button[aria-pressed="true"],
+.speakerLow button[aria-pressed="true"] {
+  border-color: var(--accent-line);
+}
+
+.speaker svg,
+.speakerLow svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.speaker p,
+.speakerLow p {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+/* The four shapes, and a word of two syllables' two places. */
+.tones,
+.pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tones button,
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--tap);
+  padding: 12px 8px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-medium);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tones button {
+  justify-content: center;
+  min-height: 122px;
+}
+
+.tones button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tones svg,
+.slot svg {
+  max-width: 92px;
+}
+
+/* A syllable's place: its number and the cross stand in the corners. */
+.slot {
+  position: relative;
+  justify-content: center;
+  min-height: 82px;
+  border-color: var(--accent-line);
+  color: var(--accent-text);
+}
+
+.slot > span {
+  position: absolute;
+  top: 8px;
+  left: 11px;
+}
+
+.slot > span ~ span {
+  right: 10px;
+  left: auto;
+}
+
+.slot svg {
+  max-width: 78px;
+}
+
+/* A filled one. */
+.slot:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.slot:disabled {
+  cursor: default;
+}
+
+.slot[data-next] {
+  border: 2px dashed var(--accent);
+}
+
+/* What the word was. */
+.hit {
+  composes: card from "../../ui/shared.module.css";
+}
+
+section.hit {
+  position: relative;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.hit p {
+  margin: 0;
+}
+
+/* Its speaker, at the card's top right. */
+.corner {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.zh {
+  font-family: var(--font-chinese);
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.hit .zh {
+  font-size: 56px;
+}
+
+.pinyin {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.gloss {
+  font-size: 14px;
+  color: var(--secondary-text);
+}
+
+.tonePill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* A miss: what was picked over what it was, in one card. */
+.versus {
+  composes: card from "../../ui/shared.module.css";
+}
+
+section.versus {
+  gap: 10px;
+  padding: 14px;
+}
+
+/* A row's speaker is tapped anywhere on the row. */
+.compared {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 92px;
+}
+
+.compared button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.heard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.small {
+  width: 52px;
+  border-radius: var(--radius-small);
+  background: var(--card);
+}
+
+.small .contour {
+  color: var(--tone-text);
+}
+
+/* In the pill of a right answer the shape has no box of its own. */
+.tonePill .small {
+  width: 34px;
+  background: transparent;
+}
+
+.meaning {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
+.meaning strong {
+  font-size: 15px;
+  color: var(--accent-text);
+}
+
+.both {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--tap);
+  padding: 0 18px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-card);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.both svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--card);
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--secondary-text);
+}
+
+/* The end of a round. */
+.end {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.endTitle {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.stamps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-self: stretch;
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  list-style: none;
+}
+
+.stamps li {
+  box-sizing: border-box;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 12px 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  box-shadow: var(--shadow-control);
+  font-family: var(--font-chinese);
+  font-size: 24px;
+  rotate: -3deg;
+  animation: stamp 250ms ease-out backwards;
+}
+
+.stamps li:nth-child(even) {
+  rotate: 3deg;
+}
+
+.stamps li:nth-child(3n) {
+  animation-delay: 100ms;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.4;
+  }
+}
+
+.next {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  font-size: 13.5px;
+  color: var(--secondary-text);
+}
+
+.foot {
+  composes: foot from "../../ui/Dock.module.css";
+}

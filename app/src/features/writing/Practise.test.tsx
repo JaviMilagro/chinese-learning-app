@@ -4,6 +4,7 @@
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import * as audio from "../../lib/audio";
+import { fingerTap } from "../../lib/test-touch";
 import type { WriterEvents, WriterMode } from "../../ui/useHanziWriter";
 import { cards } from "./cards";
 import { open, shell, store } from "./testing";
@@ -763,4 +764,12 @@ test("finishing it early sums up what it rated alone", async () => {
   click("Finish");
   await summaryReady();
   expect(screen.getByText("1 handwriting character · HSK 2")).toBeVisible();
+});
+
+test("a finger's second tap on Back does not leave", async () => {
+  await at("爱");
+  recall();
+  fingerTap(button("Back to Trace"), 10_000);
+  fingerTap(button("Back to Writing"), 10_150);
+  expect(window.location.pathname).toBe("/writing/practise");
 });

@@ -2,6 +2,7 @@
 // served by a server of this file's own, which can be stopped or given a newer
 // version.
 
+import { answer, buildRound } from "./buildGame";
 import {
   chromium,
   expect,
@@ -37,6 +38,7 @@ import { builtApp } from "./built";
 import { keptMock, signedIn } from "./learner";
 import { write } from "./pen";
 import { keepReviews } from "./reviews";
+import { listen, playRound } from "./toneGame";
 
 // An install on a loaded machine can take longer than a poll waits.
 const SLOW = { timeout: 20_000 };
@@ -266,6 +268,65 @@ test("an app opened once starts with no connection", async () => {
       .toBeGreaterThan(0);
   } finally {
     await again.close();
+    await start();
+  }
+});
+
+// docs/vocabulary.md 5.7, Offline: a round fetches its clips at its start, and
+// Tones only asks for words whose clip is on the device.
+test("a round of Tones is played with no connection", async () => {
+  const context = await open(profile());
+  try {
+    const page = await context.newPage();
+    await listen(page);
+    await page.goto("/");
+    await home(page);
+    await stored(page);
+    await page.goto("/vocabulary/games/tones");
+    await playRound(page);
+    await stop();
+    await context.setOffline(true);
+    await page.goto("/vocabulary/games/tones");
+    // The first word sounds with no connection; a tap asks for it again where
+    // the browser wanted one.
+    await page.getByRole("button", { name: "Play" }).click();
+    await expect
+      .poll(() =>
+        page.evaluate(() => window.heard.some((h) => h.event === "ended")),
+      )
+      .toBe(true);
+    await playRound(page);
+    await expect(
+      page.getByRole("heading", { name: "Round done" }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
+    await start();
+  }
+});
+
+test("a round of Build the sentence is played with no connection", async () => {
+  const context = await open(profile());
+  try {
+    const page = await context.newPage();
+    await listen(page);
+    await page.goto("/");
+    await home(page);
+    await stored(page);
+    await stop();
+    await context.setOffline(true);
+    await page.goto("/vocabulary/games/sentences");
+    // A clip that is not on the device is said to be unavailable.
+    const next = page.getByRole("button", { name: "Next" });
+    while (!(await answer(page)).audio) await next.click();
+    await expect(page.getByText("Audio unavailable offline")).toBeVisible();
+    await next.click();
+    await buildRound(page);
+    await expect(
+      page.getByRole("heading", { name: "Round done" }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
     await start();
   }
 });

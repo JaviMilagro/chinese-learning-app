@@ -9,6 +9,7 @@ import { Clips } from "../../ui/Clips";
 import { useScreenHeading } from "../../ui/focus";
 import { StrokeOrderStrip } from "../../ui/StrokeOrderStrip";
 import { useHanziWriter } from "../../ui/useHanziWriter";
+import { tapCounts } from "../../lib/once";
 import { needsHelp, strokeOf, type Traced } from "./attempt";
 import styles from "./practise.module.css";
 import { WritingPad } from "./WritingPad";
@@ -122,7 +123,7 @@ export function Trace({
         </div>
         <Button
           onClick={(clicks) => {
-            if (clicks < 2) onNext();
+            if (tapCounts(clicks)) onNext();
           }}
         >
           Now from memory

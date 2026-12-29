@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { tapCounts } from "../lib/once";
 
 // How long a dialog takes to be read.
 export const SETTLE_MS = 500;
@@ -27,7 +28,7 @@ export function useSettled() {
 // under it.
 export function swallowSecondClick() {
   const swallow = (event: MouseEvent) => {
-    if (event.detail < 2) return;
+    if (tapCounts(event.detail)) return;
     event.preventDefault();
     event.stopPropagation();
   };
