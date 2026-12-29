@@ -754,7 +754,7 @@ class Checker:
             parts = self.spoken_parts(lv)
             self.exam_part(cid, clip["examPart"], lv, parts)
             zh = {n["id"]: n["zh"] for n in clip["lines"]}
-            said = {n["id"]: letters(n["pinyin"]) for n in clip["lines"]}
+            said = {n["id"]: n["pinyin"] for n in clip["lines"]}
             for n in clip["lines"]:
                 self.pinyin(n["zh"], n["pinyin"])
             self.grammar_ids(lv, clip["grammarIds"])
@@ -810,8 +810,14 @@ class Checker:
         self.need(not marked or bool(quote), f"{item}: evidenceRange without evidenceQuotePy")
         if not quote:
             return
-        holding = [i for i in q["evidenceLineIds"] if i in zh and letters(quote) in said[i]]
+        lines = [i for i in q["evidenceLineIds"] if i in zh]
+        holding = [i for i in lines if letters(quote) in letters(said[i])]
         self.need(bool(holding), f"{item}: evidenceQuotePy is not in its evidence line")
+        # the app finds the line by this text, commas and spaces included (clips.ts markedLines)
+        sought = re.sub(r"[.!?]$", "", quote.lower())
+        exact = [i for i in holding if sought in said[i].lower()]
+        self.need(not holding or bool(exact), f"{item}: evidenceQuotePy is not written as its line")
+        holding = exact or holding
         if holding and marked:  # the quote is the pinyin of the slice of the line that holds it
             start, end = marked
             line = zh[holding[0]]
