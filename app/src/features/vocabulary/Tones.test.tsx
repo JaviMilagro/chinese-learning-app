@@ -403,6 +403,15 @@ test("a word not heard shows it on the speaker and cannot be answered", async ()
   expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
 });
 
+// The third word to the last, each answered right.
+const lastEight = async () => {
+  for (let i = 2; i < 10; i++) {
+    await sounding();
+    answer(true);
+    await next();
+  }
+};
+
 test("a skipped word leaves no trace", async () => {
   await start();
   const fine = media.play.getMockImplementation();
@@ -420,11 +429,7 @@ test("a skipped word leaves no trace", async () => {
     click(/^Play/);
     await Promise.resolve();
   });
-  for (let i = 2; i < 10; i++) {
-    await sounding();
-    answer(true);
-    await next();
-  }
+  await lastEight();
   expect(heading()).toBe("Round done");
   expect(
     within(screen.getByRole("list", { name: "This round" })).getAllByRole(
@@ -534,11 +539,7 @@ test("with a word passed over the step stays and no pair fades", async () => {
     click("Skip this word");
     await Promise.resolve();
   });
-  for (let i = 2; i < 10; i++) {
-    await sounding();
-    answer(true);
-    await next();
-  }
+  await lastEight();
   expect(heading()).toBe("Round done");
   expect(screen.getByText("Next round: one syllable")).toBeInTheDocument();
   await vi.waitFor(() => {
