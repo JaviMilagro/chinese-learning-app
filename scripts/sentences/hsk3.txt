@@ -67,7 +67,7 @@
 067 一样 = Who:我 Link:和姐姐 Is:一样高 % gen-same
 068 了解 = Who:我 How:刚 Goes:来 // For:对这个地方 Still:还 Not:不太 Does:了解 % jiu-soon@Why, not-before@So
 069 地方 = Which:你住的 What:地方 Where:离学校 Is:远 End:吗 % away-from
-070 电 = When:这个月 Who:我家 Does:用了 How:很多 What:电 % le-after-verb
+070 电 = When:这个月 What:我家 Does:用了 How:很多 What:电 % le-after-verb
 071 米 = What:学校 Is:离我家 Also:只有 Long:五百米 % away-from
 072 其实 = Who:他 Does:看起来 Is:很年轻 // Link:其实 Still:已经 Much:五十岁了 % quality@Looks, or-statement@In fact
 073 放 = Who:你 Ba:把书 Does:放在 Where:桌子上 End:吧 % ba-thing
@@ -149,7 +149,7 @@
 148 腿 = Does:踢了 Long:一下午 What:足球 // When:现在 What:两条腿 Also:都 Is:疼 % how-long@Why, also-before@So
 149 室 = Who:我 Does:住在 Where:三号楼 What:五零二室 % place-after
 150 房子 = Whose:我们家的 What:房子 Where:离学校 Is:很近 // Does:走路 Long:五分钟 Link:就到了 % away-from@Where, jiu-soon@How long
-151 养 = Who:我们家 Does:养了 Who:一只猫 // Still:已经 Much:三岁了 % le-after-verb@What, le-end@Its age
+151 养 = What:我们家 Does:养了 Who:一只猫 // Still:已经 Much:三岁了 % le-after-verb@What, le-end@Its age
 152 鸡 = When:早上五点 // Whose:邻居家的 Who:鸡 Link:就 Does:开始叫了 % time-before@When, jiu-soon@Then
 153 关 = When:睡觉以前 // Not:别 Does:忘了 What:关空调 % time-before@When, bie-before@Do not
 154 嘴 = When:嘴里有东西的时候 // Not:不要 Does:说话 % when-time@When, bie-before@Don't
@@ -226,7 +226,7 @@
 225 住院 = Who:小李 Does:生病住院了 // Who:我们 When:下午 Goes:去看 Who:他 % le-end@Why, time-before@So
 226 扫 = Where:地上 Is:很脏 // Who:你 Goes:去扫 Long:一下 End:吧 % quality@Why, ba-end@So
 227 饮料 = Who:你 Can:想 Does:喝点 What:什么饮料 // Who:我们 Does:有 What:茶和咖啡 % question-in-place@Question, you-has@Choices
-228 姐妹 = Who:我家 Does:有 Who:三个姐妹 // Who:我 Is:是 What:最小的 % you-has@Family, shi-links@Me
+228 姐妹 = What:我家 Does:有 Who:三个姐妹 // Who:我 Is:是 What:最小的 % you-has@Family, shi-links@Me
 229 矮 = Who:我 Than:比哥哥 Is:矮 // Link:但是 Than:比弟弟 Is:高 % bi-compare@First, but-second@But
 230 洗澡 = Who:我 When:晚上 How:先 Does:洗澡 Link:再 Does:睡觉 % first-then
 231 遇见 = Who:我 Where:在去机场的路上 Does:遇见了 Who:一个老同学 % place-before
@@ -244,7 +244,7 @@
 243 黄色 = Who:她 When:今天 Does:穿了 Much:一条 What:黄色的裙子 % le-after-verb
 244 伞 = Where:外面 Does:下雨了 // Does:记得带 Much:一把 What:伞 % le-end@Why, verb-first@So
 245 冰箱 = Ba:把吃不完的菜 Does:放进 Where:冰箱里 End:吧 % ba-thing
-246 电梯 = Who:我家 Does:住 Where:十八楼 // When:每天 Also:都 Does:坐电梯 % who-does-what@Why, time-before@So
+246 电梯 = What:我家 Does:住 Where:十八楼 // When:每天 Also:都 Does:坐电梯 % who-does-what@Why, time-before@So
 247 一共 = What:这些东西 How:一共 Much:多少钱 % question-in-place
 248 假期 = When:假期里 Who:我 When:每天 Also:都 Does:睡到 When:十点 % time-before
 249 网球 = When:周末 Who:我 Often:常常 With:和朋友 Goes:去打网球 % with-before

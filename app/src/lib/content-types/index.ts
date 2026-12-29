@@ -551,7 +551,7 @@ export interface GameSentence {
    */
   orders: Order[];
   /**
-   * Orders people say but a teacher would not offer: not marked wrong, never shown as right
+   * A right order with a place or the object put in front as the topic: not marked wrong, never shown as right
    */
   spoken: Order[];
   /**

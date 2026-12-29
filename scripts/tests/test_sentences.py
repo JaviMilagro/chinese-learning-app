@@ -68,7 +68,7 @@ def test_a_sentence_is_written(tmp_path: Path) -> None:
             {"hanzi": "喝", "pinyin": "hē", "role": "Does", "clause": 0},
             {"hanzi": "茶", "pinyin": "chá", "role": "What", "clause": 0},
         ],
-        "orders": [[0, 1, 2]], "spoken": [],
+        "orders": [[0, 1, 2]], "spoken": [[2, 0, 1]],
         "clauses": [{"label": None, "ruleId": "who-does-what"}], "audio": "e.mp4",
     }  # fmt: skip
 
@@ -79,15 +79,13 @@ def test_a_sentence_is_written(tmp_path: Path) -> None:
         (" | 201", {"茶我喝": "neutral"}, [[0, 1, 2], [2, 0, 1]], []),
         (" | 201", {"茶我喝": "spoken"}, [[0, 1, 2]], [[2, 0, 1]]),
         (" | 201", {}, [[0, 1, 2]], [[2, 0, 1]]),
-        (" | ~ 201", {"茶我喝": "neutral"}, [[0, 1, 2]], [[2, 0, 1]]),
         ("", {"茶我喝": "neutral"}, [[0, 1, 2]], [[2, 0, 1]]),
-        ("", {"茶我喝": "spoken"}, [[0, 1, 2]], [[2, 0, 1]]),
-        (" | x 201", {"茶我喝": "neutral"}, [[0, 1, 2]], []),
+        ("", {"喝我茶": "spoken", "我茶喝": "spoken"}, [[0, 1, 2]], [[2, 0, 1]]),
+        (" | no 茶: odd here", {"茶我喝": "neutral"}, [[0, 1, 2]], []),
     ],
-    ids=["both", "reader-doubts", "reader-refuses", "writer-spoken", "reader-only",
-         "reader-spoken", "plainly-wrong"],
+    ids=["both", "reader-doubts", "reader-refuses", "reader-only", "other-shapes", "kept-back"],
 )  # fmt: skip
-def test_only_what_both_accept_is_shown_as_right(
+def test_the_two_lists(
     tmp_path: Path,
     extra: str,
     kinds: dict[str, str],
@@ -100,6 +98,64 @@ def test_only_what_both_accept_is_shown_as_right(
     assert (entry["orders"], entry["spoken"]) == (orders, spoken)
 
 
+def spoken_of(cut: str, orders: str = "") -> list[str]:
+    """The spoken orders of a cut written as "Role:text …"."""
+    words = [w.partition(":") for w in cut.split() if w != "//"]
+    clause, tiles = 0, []
+    for word in cut.split():
+        if word == "//":
+            clause += 1
+            continue
+        role, _, text = word.partition(":")
+        tiles.append(S.Tile(text, "", S.ROLES[role], clause))
+    every = [tuple(range(len(words)))]
+    place = [w[2] for w in words]
+    every += [tuple(place.index(w) for w in o.split()) for o in orders.split(";") if o]
+    source = S.Source("k", "", "", "", "", None, None)
+    made = S.Cut(1, "k", tiles, every, {}, [], source)
+    return [S.said(made, o) for o in S.topics(made, every)]
+
+
+@pytest.mark.parametrize(
+    ("cut", "orders", "spoken"),
+    [
+        ("Who:他们 Where:在饭店 Does:吃 What:午饭", "",
+         ["午饭 他们 在饭店 吃", "在饭店 他们 吃 午饭"]),
+        ("Who:我 When:今天 Does:买了 What:两件衣服", "今天 我 买了 两件衣服",
+         ["两件衣服 今天 我 买了", "两件衣服 我 今天 买了"]),
+        ("Call:喂 Who:你 Does:认识 Who:他", "", ["喂 他 你 认识"]),
+        ("Who:我 Where:在家 Does:看书 End:呢", "", []),
+        ("Where:在家 Who:我 Does:看 What:书", "", []),
+        ("Who:我 Does:认识 Whose:他的 What:朋友", "", []),
+        ("Who:你 Does:吃 What:什么", "", []),
+        ("Who:我 Does:有 What:书", "", []),
+        ("What:这 Is:是 Who:老师", "", []),
+        ("Who:你 Is:好 End:吗", "", []),
+        ("Who:我 Does:请在 Where:这里 What:名字", "", ["名字 我 请在 这里"]),
+        ("Who:我 Is:很忙 // Who:你 Does:看 What:书", "", ["我 很忙 书 你 看"]),
+    ],
+    ids=["place-and-object", "time-on-either-side", "after-a-greeting", "place-and-bare-verb",
+         "one-topic", "cut-from-its-owner", "question", "having", "being", "no-object",
+         "place-behind-the-verb", "in-its-clause"],
+)  # fmt: skip
+def test_only_a_topic_in_front_is_spoken(cut: str, orders: str, spoken: list[str]) -> None:
+    assert spoken_of(cut, orders) == spoken
+
+
+@pytest.mark.parametrize("level", S.levels())
+def test_no_shipped_spoken_order_moves_a_part_behind_its_verb(level: int) -> None:
+    for entry in json.loads((S.OUT / f"hsk{level}.json").read_text(encoding="utf-8")):
+        tiles, first = entry["tiles"], entry["orders"][0]
+        for order in entry["spoken"]:
+            for clause in range(len(entry["clauses"])):
+                usual = [i for i in first if tiles[i]["clause"] == clause]
+                verb = next((i for i in usual if tiles[i]["role"] in S.VERBS), None)
+                if verb is None:
+                    continue
+                before = {i for i in usual[: usual.index(verb)]}
+                assert before <= set(order[: order.index(verb)]), (entry["id"], order)
+
+
 def test_nothing_is_written_before_the_reader_is_asked(tmp_path: Path) -> None:
     content, out = folders(tmp_path, CUT)
     text, errors = S.build(1, content, out)
@@ -109,7 +165,7 @@ def test_nothing_is_written_before_the_reader_is_asked(tmp_path: Path) -> None:
 
 def test_the_differences_name_both_sides(tmp_path: Path) -> None:
     content, out = folders(tmp_path, CUT.strip() + " | 201")
-    read(out, 茶喝我="spoken")
+    read(out, 茶喝我="neutral")
     [cut] = S.parse(1, content, out)[0]
     assert S.differences(cut, S.reader_of(1, out)[KEY]) == (["茶 喝 我"], ["茶 我 喝"])
 
@@ -124,7 +180,9 @@ def test_the_differences_name_both_sides(tmp_path: Path) -> None:
         ("001 喝 = Who:我 // Does:喝 // What:茶 % a, b, c", "two clauses at most"),
         ("001 喝 = Who:我 Does:喝 What:茶 % a | 012", "not another order"),
         ("001 喝 = Who:我 Does:喝 What:茶 % a | 011", "not another order"),
-        ("001 喝 = Who:我 Does:喝 What:茶 % a | 201 | ~ 201", "not another order"),
+        ("001 喝 = Who:我 Does:喝 What:茶 % a | 201 | 201", "not another order"),
+        ("001 喝 = Who:我 Does:喝 What:茶 % a | no 我: x", "no part that could go in front"),
+        ("001 喝 = Who:我 Does:喝 What:茶 % a | no 茶", "or no reason"),
         (CUT + CUT.replace("001", "002"), "repeated"),
         (CUT + "001 酒 drop: x", "repeated"),
         ("001 酒 drop: no card", "no such sentence"),
@@ -181,7 +239,7 @@ def test_the_moves_of_an_order_only_the_reader_accepts_are_judged(tmp_path: Path
     mine = S.said(cut, cut.orders[0])
     judged = dict.fromkeys([mine, *S.variants(cut, [mine])], "wrong")
     assert S.unasked(cut, {"listed": {}, "judged": judged}) == []
-    asked = S.unasked(cut, {"listed": {"茶 热 喝 我": "spoken"}, "judged": judged})
+    asked = S.unasked(cut, {"listed": {"茶 热 喝 我": "neutral"}, "judged": judged})
     assert asked
     assert set(asked) <= set(S.variants(cut, ["茶 热 喝 我"]))
 
