@@ -70,6 +70,7 @@ In the prototype, all four Listening screens share one master catalogue `LISTENI
 
 What the schema cannot say:
 - `id` starts with `hsk<level>-`; a question id is `<clipId>/q<n>`; line ids are unique in the clip.
+- The lines of a clip hold no more Chinese characters than §7.2 caps: 80, 150 and 300 at HSK 1 to 3. No two clips have one title.
 - `audio.lines` is keyed by line id, one entry per line. Slow speed is a playback rate (§7.5), not a file.
 - `endSec` is after `startSec`. `bars` are the normalised waveform heights of the line.
 - `evidenceRange` is `[charStart, charEnd]` into the `zh` of an evidence line, for the `<mark>`; `evidenceQuotePy` is the tone-marked pinyin of that slice, copied from the line's `pinyin`.
