@@ -34,5 +34,8 @@
 {"id": "say-first", "line": "Who says it and 说 come first, then what is said."},
 {"id": "price", "line": "A price is the number, then 块, then 钱, right after the thing."},
 {"id": "feeling-either", "line": "With 很高兴, the meeting can come before or after the feeling."},
-{"id": "place-first", "line": "The place comes first, then who or what is there."}
+{"id": "place-first", "line": "The place comes first, then who or what is there."},
+{"id": "thanks-first", "line": "谢谢 comes first, then who you thank, then what they did."},
+{"id": "too-much", "line": "太 … 了 around a word says it is too much."},
+{"id": "result-after", "line": "What the action leads to comes right after the verb."}
 ]

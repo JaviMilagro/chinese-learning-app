@@ -18,12 +18,15 @@ the reader (it asks only about what changed), then the build.
   taken from the sentence's own pinyin. Roles: the keys of `ROLES` in `sentences_build.py`.
 - `//` separates two clauses. After `%` comes one why-line of `rules.json` per clause, with
   `@label` when there are two.
-- Each `| 1023` is one more right order, as tile indexes from 0. `| en: …` replaces the English.
-- A sentence is dropped when it has fewer than three parts, or when a doubt about an order stays.
+- Each `| 1023` is one more neutral order, as tile indexes from 0; `| ~ 2013` is a spoken one;
+  `| x 3012` is one that is plainly wrong although the second reader accepted it.
+- A sentence is dropped when it has fewer than three parts.
+- `released.json` keeps the id of every sentence that was written: no id may change its sentence.
 
 ## Right orders
 
-An order counts only when the writer and the second reader both accept it. The reader first lists
-the orders without seeing the writer's, then judges every one-tile move and swap. Where they
-differ, the build fails until the tiles are glued, the English is made exact or the sentence is
-dropped. `python scripts/sentences_build.py --variants N` prints where they differ.
+`orders` in the content are the neutral written sentences a teacher would offer: listed here and
+called neutral by the second reader too. `spoken` are all others that either of the two accepts:
+object first, a part added at the end, or any doubt. The reader first lists orders without seeing
+these, then judges every one-tile move and swap. `python scripts/sentences_build.py --variants N`
+prints where the two differ: check it, to treat equal shapes alike.

@@ -1,6 +1,7 @@
 """Cutting, asking the second reader and assembling the sentences of Build the sentence."""
 
 import json
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -10,21 +11,27 @@ import sentences_build as S
 import sentences_read as R
 
 
-def card(word: str, before: str, after: str, pinyin: str) -> dict[str, Any]:
+def card(
+    word: str, before: str, after: str, pinyin: str, sense: str | None = None, ident: str = ""
+) -> dict[str, Any]:
     return {
-        "id": f"{word}|x", "word": word, "sense": None, "pinyin": "x",
+        "id": ident or f"{word}|x", "word": word, "sense": sense, "pinyin": "x",
         "example": {"before": before, "after": after, "pinyin": pinyin, "english": f"about {word}"},
         "audio": {"word": "w.mp4", "example": "e.mp4"},
     }  # fmt: skip
 
 
-def folders(tmp_path: Path, cuts: str) -> tuple[Path, Path]:
+TEA = card("喝", "我", "茶。", "Wǒ hē chá.")
+
+
+def folders(
+    tmp_path: Path, cuts: str, cards: list[dict[str, Any]] | None = None
+) -> tuple[Path, Path]:
     content, out = tmp_path / "content", tmp_path / "cuts"
-    cards = [card("喝", "我", "茶。", "Wǒ hē chá.")]
     for level in (1, 2, 3):
         path = content / "words" / f"hsk{level}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(cards if level == 1 else []), encoding="utf-8")
+        path.write_text(json.dumps((cards or [TEA]) if level == 1 else []), encoding="utf-8")
     out.mkdir()
     (out / "hsk1.txt").write_text(cuts, encoding="utf-8")
     return content, out
@@ -32,53 +39,78 @@ def folders(tmp_path: Path, cuts: str) -> tuple[Path, Path]:
 
 CUT = "001 喝 = Who:我 Does:喝 What:茶 % who-does-what\n"
 KEY = "我 喝 茶 | about 喝"
+ALL = ["我 喝 茶", "我 茶 喝", "喝 我 茶", "喝 茶 我", "茶 我 喝", "茶 喝 我"]
 
 
-def read(out: Path, listed: list[str], judged: dict[str, bool]) -> None:
-    doc = {KEY: {"listed": listed, "judged": judged}}
+def read(out: Path, **kinds: str) -> None:
+    """A second reader that calls each of the six orders wrong unless told otherwise."""
+    judged = {o: kinds.get(o.replace(" ", ""), "wrong") for o in ALL}
+    doc = {KEY: {"model": "m", "listed": {}, "judged": judged}}
     (out / "hsk1.read.json").write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
 
 
-def everything(right: str) -> dict[str, bool]:
-    orders = ["我 喝 茶", "我 茶 喝", "喝 我 茶", "喝 茶 我", "茶 我 喝", "茶 喝 我"]
-    return {o: o == right for o in orders}
-
-
-def test_a_sentence_both_readers_accept_is_written(tmp_path: Path) -> None:
-    content, out = folders(tmp_path, CUT)
-    read(out, ["我 喝 茶"], everything("我 喝 茶"))
+def built(content: Path, out: Path) -> dict[str, Any]:
     text, errors = S.build(1, content, out)
     assert errors == []
-    [entry] = json.loads(text)
-    assert entry == {
+    entries: list[dict[str, Any]] = json.loads(text)
+    [entry] = entries
+    return entry
+
+
+def test_a_sentence_is_written(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, CUT)
+    read(out, 我喝茶="neutral")
+    assert built(content, out) == {
         "id": "hsk1-s-001", "level": 1, "step": 1, "wordId": "喝|x", "english": "about 喝",
         "tiles": [
             {"hanzi": "我", "pinyin": "wǒ", "role": "Who", "clause": 0},
             {"hanzi": "喝", "pinyin": "hē", "role": "Does", "clause": 0},
             {"hanzi": "茶", "pinyin": "chá", "role": "What", "clause": 0},
         ],
-        "orders": [[0, 1, 2]], "clauses": [{"label": None, "ruleId": "who-does-what"}],
-        "audio": "e.mp4",
+        "orders": [[0, 1, 2]], "spoken": [],
+        "clauses": [{"label": None, "ruleId": "who-does-what"}], "audio": "e.mp4",
     }  # fmt: skip
 
 
 @pytest.mark.parametrize(
-    ("listed", "judged", "said"),
+    ("extra", "kinds", "orders", "spoken"),
     [
-        (["我 喝 茶", "茶 我 喝"], everything("我 喝 茶"), "only the second accepts ['茶 我 喝']"),
-        ([], everything(""), "only the writer accepts ['我 喝 茶']"),
-        ([], {"我 喝 茶": True}, "has not been asked"),
+        (" | 201", {"茶我喝": "neutral"}, [[0, 1, 2], [2, 0, 1]], []),
+        (" | 201", {"茶我喝": "spoken"}, [[0, 1, 2]], [[2, 0, 1]]),
+        (" | 201", {}, [[0, 1, 2]], [[2, 0, 1]]),
+        (" | ~ 201", {"茶我喝": "neutral"}, [[0, 1, 2]], [[2, 0, 1]]),
+        ("", {"茶我喝": "neutral"}, [[0, 1, 2]], [[2, 0, 1]]),
+        ("", {"茶我喝": "spoken"}, [[0, 1, 2]], [[2, 0, 1]]),
+        (" | x 201", {"茶我喝": "neutral"}, [[0, 1, 2]], []),
     ],
-    ids=["theirs", "mine", "unasked"],
-)
-def test_a_doubtful_order_is_never_written(
-    tmp_path: Path, listed: list[str], judged: dict[str, bool], said: str
+    ids=["both", "reader-doubts", "reader-refuses", "writer-spoken", "reader-only",
+         "reader-spoken", "plainly-wrong"],
+)  # fmt: skip
+def test_only_what_both_accept_is_shown_as_right(
+    tmp_path: Path,
+    extra: str,
+    kinds: dict[str, str],
+    orders: list[list[int]],
+    spoken: list[list[int]],
 ) -> None:
+    content, out = folders(tmp_path, CUT.strip() + extra)
+    read(out, **kinds)
+    entry = built(content, out)
+    assert (entry["orders"], entry["spoken"]) == (orders, spoken)
+
+
+def test_nothing_is_written_before_the_reader_is_asked(tmp_path: Path) -> None:
     content, out = folders(tmp_path, CUT)
-    read(out, listed, judged)
     text, errors = S.build(1, content, out)
     assert json.loads(text) == []
-    assert said in errors[0]
+    assert "has not been asked" in errors[0]
+
+
+def test_the_differences_name_both_sides(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, CUT.strip() + " | 201")
+    read(out, 茶喝我="spoken")
+    [cut] = S.parse(1, content, out)[0]
+    assert S.differences(cut, S.reader_of(1, out)[KEY]) == (["茶 喝 我"], ["茶 我 喝"])
 
 
 @pytest.mark.parametrize(
@@ -88,8 +120,12 @@ def test_a_doubtful_order_is_never_written(
         ("001 喝 = Who:我 Does:喝茶 % a", "three tiles at least"),
         ("001 喝 = Who:我 Verb:喝 What:茶 % a", "Verb"),
         ("001 喝 = Who:我 Does:喝 What:茶 % a, b", "one why-line per clause"),
+        ("001 喝 = Who:我 // Does:喝 // What:茶 % a, b, c", "two clauses at most"),
         ("001 喝 = Who:我 Does:喝 What:茶 % a | 012", "not another order"),
         ("001 喝 = Who:我 Does:喝 What:茶 % a | 011", "not another order"),
+        ("001 喝 = Who:我 Does:喝 What:茶 % a | 201 | ~ 201", "not another order"),
+        (CUT + CUT.replace("001", "002"), "repeated"),
+        (CUT + "001 酒 drop: x", "repeated"),
         ("001 酒 drop: no card", "no such sentence"),
         ("", "neither cut nor dropped"),
         ("喝 = x", "cannot read"),
@@ -100,48 +136,186 @@ def test_a_wrong_cut_is_refused(tmp_path: Path, cuts: str, said: str) -> None:
     assert any(said in e for e in S.parse(1, content, out)[1])
 
 
-def test_a_dropped_sentence_is_left_out(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("sentence", "pinyin", "cut", "said"),
+    [
+        ("我我喝", "wǒ wǒ hē", "Who:我 Also:我 Does:喝", "no two with the same text"),
+        ("我喝热茶", "wǒ hē chá", "Who:我 Does:喝 What:热茶", "3 syllables for 4 characters"),
+        ("我也很想喝茶", "wǒ yě hěn xiǎng hē chá",
+         "Who:我 Also:也 How:很 Can:想 Does:喝 What:茶 % a | 102345 | 120345 | 123045 | 123405"
+         " | 123450 | 213450", "more than 6 right orders"),
+    ],
+    ids=["equal-tiles", "syllables", "too-many"],
+)  # fmt: skip
+def test_a_cut_that_cannot_be_an_item_is_refused(
+    tmp_path: Path, sentence: str, pinyin: str, cut: str, said: str
+) -> None:
+    cut = cut if "%" in cut else f"{cut} % a"
+    before, _, after = sentence.partition("喝")
+    cards = [card("喝", before, after, pinyin)]
+    content, out = folders(tmp_path, f"001 喝 = {cut}", cards)
+    assert any(said in e for e in S.parse(1, content, out)[1])
+
+
+def test_two_cards_of_one_word_are_two_sentences(tmp_path: Path) -> None:
+    cards = [
+        card("长", "很", "。", "hěn cháng", ident="长|cháng"),
+        card("长", "不", "。", "bù zhǎng", ident="长|zhǎng"),
+    ]
+    content, _ = folders(tmp_path, "", cards)
+    assert list(S.sources(1, content)) == ["长", "长|zhǎng"]
+
+
+@pytest.mark.parametrize(
+    ("tiles", "said"),
+    [(7, "HSK 1 plays up to step 3"), (11, "fit no step")],
+)
+def test_a_sentence_above_the_level_is_refused(tmp_path: Path, tiles: int, said: str) -> None:
+    chars = "我喝茶很好吃的人都是"[: tiles - 1] + "吗"
+    cards = [card("我", "", chars[1:], " ".join("a" * len(chars)))]
+    cut = " ".join(f"Who:{c}" for c in chars)
+    content, out = folders(tmp_path, f"001 我 = {cut} % a", cards)
+    [made] = S.parse(1, content, out)[0]
+    key = S.read_key(made)
+    answers = {key: {"model": "m", "listed": {}, "judged": dict.fromkeys(
+        [S.said(made, made.orders[0]), *S.variants(made, [S.said(made, made.orders[0])])],
+        "wrong")}}  # fmt: skip
+    (out / "hsk1.read.json").write_text(json.dumps(answers, ensure_ascii=False), encoding="utf-8")
+    assert said in S.build(1, content, out)[1][0]
+
+
+@pytest.mark.parametrize(
+    ("ids", "said"),
+    [
+        ({"hsk1-s-001": "酒"}, "hsk1-s-001 was released for 酒"),
+        ({"hsk1-s-007": "喝"}, "released as hsk1-s-007"),
+    ],
+    ids=["id-reused", "id-changed"],
+)
+def test_a_released_id_keeps_its_sentence(tmp_path: Path, ids: dict[str, str], said: str) -> None:
+    content, out = folders(tmp_path, CUT)
+    read(out)
+    (out / "released.json").write_text(json.dumps(ids), encoding="utf-8")
+    assert said in S.build(1, content, out)[1][0]
+
+
+def test_a_dropped_sentence_is_left_out_and_is_not_left_to_cut(tmp_path: Path) -> None:
     content, out = folders(tmp_path, "001 喝 drop: two parts only")
     assert S.parse(1, content, out) == ([], [])
+    assert S.to_cut(1, content, out) == []
+    (out / "hsk1.txt").write_text("", encoding="utf-8")
+    assert S.to_cut(1, content, out) == ["001 喝 = 我喝茶。 | about 喝"]
 
 
 def test_the_pinyin_is_cut_from_the_sentence() -> None:
-    source = S.Source("k", "我们在中国", "", "Wǒmen zài Zhōngguó.", "", None, None)
-    pinyin = S.split_pinyin(source, ["我们", "在", "中国"], {"中国"})
-    assert pinyin == ["wǒmen", "zài", "Zhōngguó"]
+    source = S.Source("k", "我们在中国吃了", "", "Wǒmen zài Zhōngguó chīle.", "", None, None)
+    pinyin = S.split_pinyin(source, ["我们", "在", "中国", "吃了"], {"中国"})
+    assert pinyin == ["wǒmen", "zài", "Zhōngguó", "chī le"]
 
 
 def test_variants_hold_every_move_swap_and_clause_order(tmp_path: Path) -> None:
     content, out = folders(tmp_path, "001 喝 = Who:我 // Does:喝 What:茶 % a@x, b@y")
     [cut] = S.parse(1, content, out)[0]
-    assert S.variants(cut, ["我 喝 茶"]) == sorted(
-        ["喝 我 茶", "喝 茶 我", "茶 我 喝", "茶 喝 我", "我 茶 喝"]
-    )
+    assert S.variants(cut, ["我 喝 茶"]) == sorted(ALL[1:])
 
 
-def test_the_reader_is_asked_blind_and_then_judges(
+def wire(monkeypatch: pytest.MonkeyPatch, content: Path, out: Path) -> None:
+    parse, reader, make = S.parse, S.reader_of, S.build
+    monkeypatch.setattr(S, "CUTS", out)
+    monkeypatch.setattr(S, "OUT", out / "made")
+    monkeypatch.setattr(S, "parse", lambda level, *_, **__: parse(level, content, out))
+    monkeypatch.setattr(S, "reader_of", lambda level, *_: reader(level, out))
+    monkeypatch.setattr(S, "levels", lambda: [1])
+    monkeypatch.setattr(S, "build", lambda level: make(level, content, out))
+
+
+def numbers(sentence: str) -> list[int]:
+    cut = S.parse(1)[0][0]
+    return [R.shuffled(cut).index(w) + 1 for w in sentence]
+
+
+def test_the_reader_is_asked_blind_then_judges_and_is_not_asked_again(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     content, out = folders(tmp_path, CUT)
-    monkeypatch.setattr(S, "CUTS", out)
-    parse = S.parse
-    monkeypatch.setattr(S, "parse", lambda level: parse(level, content, out))
-    reader = S.reader_of
-    monkeypatch.setattr(S, "reader_of", lambda level: reader(level, out))
+    wire(monkeypatch, content, out)
+    (out / "hsk1.read.json").write_text("{}", encoding="utf-8")
     asked: list[str] = []
 
     def ask(prompt: str, model: str) -> dict[str, Any]:
         asked.append(prompt)
         if len(asked) == 1:
-            cut = parse(1, content, out)[0][0]
-            return {"1": [[R.shuffled(cut).index(w) + 1 for w in "我喝茶"]]}
-        return {"1": []}
+            order = numbers("我喝茶")
+            return {"1": {"neutral": [order], "spoken": []}}
+        return {"1": {"neutral": [], "spoken": []}}
 
     monkeypatch.setattr(R, "ask", ask)
     R.main(["1"])
     assert "我喝茶" not in asked[0].split("Item 1:")[1].replace(" ", "")
-    assert len(S.reader_of(1)[KEY]["judged"]) == 5
-    assert S.doubts(parse(1, content, out)[0][0], S.reader_of(1)[KEY]) == ([], [])
+    answers = S.reader_of(1)[KEY]
+    assert answers["model"] == R.MODEL
+    assert answers["listed"] == {"我 喝 茶": "neutral"}
+    assert len(answers["judged"]) == 5
+    calls = len(asked)
+    R.main(["1"])
+    assert len(asked) == calls
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {"neutral": [[1, 1, 2]], "spoken": []},
+        {"neutral": [[1, 2]], "spoken": []},
+        {"neutral": []},
+    ],
+)
+def test_a_list_that_is_not_of_the_tiles_is_not_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, answer: dict[str, Any]
+) -> None:
+    content, out = folders(tmp_path, CUT)
+    wire(monkeypatch, content, out)
+    monkeypatch.setattr(R, "ask", lambda prompt, model: {"1": answer})
+    R.listing(1, "m")
+    assert S.reader_of(1) == {}
+
+
+@pytest.mark.parametrize("given", [[0], [7], ["1"]])
+def test_a_judgement_of_no_candidate_is_not_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, given: list[Any]
+) -> None:
+    content, out = folders(tmp_path, CUT)
+    wire(monkeypatch, content, out)
+    doc = {KEY: {"model": "m", "listed": {}, "judged": {}}}
+    (out / "hsk1.read.json").write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(R, "ask", lambda p, m: {"1": {"neutral": given, "spoken": []}})
+    R.judging(1, "m")
+    assert S.reader_of(1)[KEY]["judged"] == {}
+
+
+@pytest.mark.parametrize("status", ["SUCCESS", "ERROR"])
+def test_an_answer_of_agy_counts_only_when_it_succeeded(
+    monkeypatch: pytest.MonkeyPatch, status: str
+) -> None:
+    reply = json.dumps({"status": status, "response": "{}"})
+    monkeypatch.setattr("shutil.which", lambda name: "agy")
+    monkeypatch.setattr("subprocess.run", lambda *a, **k: subprocess.CompletedProcess(a, 0, reply))
+    if status == "SUCCESS":
+        assert R.ask("p", "m") == {}
+    else:
+        with pytest.raises(ValueError, match="ERROR"):
+            R.ask("p", "m")
+
+
+@pytest.mark.parametrize(("asked", "code"), [(True, 0), (False, 1)])
+def test_the_build_exits_with_an_error_and_releases_no_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, asked: bool, code: int
+) -> None:
+    content, out = folders(tmp_path, CUT)
+    wire(monkeypatch, content, out)
+    if asked:
+        read(out)
+    assert S.main([]) == code
+    assert S.released(out) == ({"hsk1-s-001": "喝"} if asked else {})
 
 
 @pytest.mark.parametrize("reply", ['```json\n{"1": []}\n```', 'Here: {"1": []}'])
@@ -151,7 +325,9 @@ def test_a_wrapped_answer_is_read(reply: str) -> None:
 
 @pytest.mark.parametrize("level", S.levels())
 def test_the_shipped_file_is_its_build(level: int) -> None:
-    """content.md rule 8, and every shipped order was accepted by both readers."""
+    """content.md rule 8: every shipped order comes from the cuts and the two readers, and every
+    shipped id is released for its sentence."""
     text, errors = S.build(level)
     assert errors == []
     assert (S.OUT / f"hsk{level}.json").read_text(encoding="utf-8") == text
+    assert {e["id"] for e in json.loads(text)} <= set(S.released())

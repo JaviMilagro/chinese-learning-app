@@ -40,7 +40,7 @@ EXPECTED: dict[str, int] = {
     "exam-formats.json": 7,
     "exam-instructions.json": 4,
     "games/sentences/hsk1.json": 285,
-    "games/sentences/rules.json": 36,
+    "games/sentences/rules.json": 39,
     "speaking/hsk3-1.json": 15,
     "exams/hsk3-full-2.json": 104,
     "exams/hsk3-full-1.json": 104,
@@ -288,6 +288,7 @@ class Checker:
         self.alike: list[list[str]] = []  # the synonym groups
         self.formats: dict[int, Any] = {}
         self.topics: dict[int, set[str]] = {}
+        self.sentences_said: set[str] = set()  # one round mixes the levels
         self.sentence_rule_ids: set[str] = set()
         self.recorded = W.recordings(assets / "audio")
         # who reads each clip: the README's column, and Yun for every clip of r11/
@@ -528,7 +529,6 @@ class Checker:
             self.sentence_rule_ids.add(rule["id"])
 
     def sentences(self, doc: Any, level: str) -> None:
-        met: set[str] = set()
         for s in doc:
             item = s["id"]
             self.unique("sentence", item)
@@ -538,7 +538,7 @@ class Checker:
             self.need(item.startswith(f"hsk{level}-"), f"{item}: id of another level")
             count, clauses = len(s["tiles"]), len(s["clauses"])
             every = list(range(count))
-            ordered = all(sorted(o) == every for o in s["orders"])
+            ordered = all(sorted(o) == every for o in s["orders"] + s["spoken"])
             self.need(ordered, f"{item}: an order is not of the tiles")
             self.need(
                 {t["clause"] for t in s["tiles"]} == set(range(clauses)), f"{item}: tile clauses"
@@ -546,12 +546,15 @@ class Checker:
             for c in s["clauses"]:
                 self.need((c["label"] is None) == (clauses == 1), f"{item}: clause label")
                 self.need(c["ruleId"] in self.sentence_rule_ids, f"{item}: no rule {c['ruleId']}")
+            self.need(
+                not any(o in s["orders"] for o in s["spoken"]), f"{item}: an order in both lists"
+            )
             if ordered:
                 self.sentence(int(level), s)
                 words = [t["hanzi"] for t in s["tiles"]]
                 said = "".join(words[i] for i in s["orders"][0])
-                self.need(said not in met, f"{item}: the sentence comes twice")
-                met.add(said)
+                self.need(said not in self.sentences_said, f"{item}: the sentence comes twice")
+                self.sentences_said.add(said)
 
     # the words, pinyin, word card, recording and step of one sentence
     def sentence(self, level: int, s: Any) -> None:
