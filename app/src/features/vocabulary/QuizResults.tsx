@@ -1,5 +1,6 @@
 // How a round went, and the words it missed (docs/vocabulary.md 5.6).
 
+import { once } from "../../lib/once";
 import { audioUrl } from "../../lib/audio";
 import type { Card } from "../../lib/words";
 import { AudioButton } from "../../ui/AudioButton";
@@ -35,10 +36,6 @@ export function QuizResults({
   const heading = useScreenHeading("Quiz results");
   const right = total - missed.length;
   const clean = missed.length === 0;
-  // The second click of a double tap on "See results" lands here.
-  const once = (act: () => void) => (clicks: number) => {
-    if (clicks < 2) act();
-  };
   return (
     <>
       <section className={styles.prompt}>
