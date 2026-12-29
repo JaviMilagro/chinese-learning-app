@@ -36,6 +36,7 @@ import { reviewWords } from "./reviewRound";
 import { savedItems, savedWords, toStudy } from "./savedList";
 import { useLeave } from "../../ui/useLeave";
 import { useNow } from "../../ui/useNow";
+import { tapCounts } from "../../lib/once";
 import { WithCards } from "./WithCards";
 import { WordCard } from "./WordCard";
 
@@ -78,7 +79,7 @@ function Footer({
         <Button
           onClick={(clicks) => {
             // A second click would pass the next word unseen.
-            if (clicks < 2) onDone();
+            if (tapCounts(clicks)) onDone();
           }}
         >
           Done
@@ -88,7 +89,7 @@ function Footer({
   const when = (known: boolean) => comesBack(decide(state, known, now), now);
   // The second click of a double tap would decide the next word unseen.
   const choose = (known: boolean) => (clicks: number) => {
-    if (clicks < 2) onDecide(known);
+    if (tapCounts(clicks)) onDecide(known);
   };
   return (
     <div className={styles.footer}>

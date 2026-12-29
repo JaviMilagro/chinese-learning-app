@@ -17,6 +17,7 @@ import { ScreenHeader } from "../../ui/ScreenHeader";
 import { retestAddress } from "./addresses";
 import { useWithMocks } from "./mockQuestions";
 import { headwordOf, underHeadword } from "../../lib/headword";
+import { tapCounts } from "../../lib/once";
 import { skillLabel, skillsIn } from "./picks";
 import { RETEST_AT_ONCE, waiting } from "./retest";
 import styles from "./results.module.css";
@@ -245,7 +246,7 @@ export function Results({
             variant="neutral"
             onClick={(clicks) => {
               // In this screen's place, so that leaving it leads to the hub.
-              if (clicks < 2)
+              if (tapCounts(clicks))
                 void navigate(
                   retestAddress(level, again.slice(0, RETEST_AT_ONCE)),
                   { replace: true },
@@ -257,7 +258,7 @@ export function Results({
         )}
         <Button
           onClick={(clicks) => {
-            if (clicks < 2) onDone();
+            if (tapCounts(clicks)) onDone();
           }}
         >
           {retest ? "Done" : "New quiz"}

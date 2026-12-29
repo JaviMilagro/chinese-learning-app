@@ -29,6 +29,7 @@ import { QuizResults } from "./QuizResults";
 import shared from "../../ui/shared.module.css";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
+import { tapCounts } from "../../lib/once";
 import { wordLength } from "./wordLength";
 import { WithCards, WORDS_FAILED } from "./WithCards";
 
@@ -144,7 +145,7 @@ function Round({
   const nextLabel = DIRECTIONS.find((d) => d.id === next)?.label;
   const forward = (clicks: number) => {
     // The second click of a double tap would skip what comes next.
-    if (clicks > 1) return;
+    if (!tapCounts(clicks)) return;
     if (last) {
       // The one time the round writes: each missed word becomes due.
       void putReviews(pulledForward(missed, items, new Date()));

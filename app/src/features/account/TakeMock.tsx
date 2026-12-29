@@ -12,6 +12,7 @@ import { hasMock, paperIds, paperLength } from "../../lib/mocks";
 import { Unsaved } from "../../lib/unsaved";
 import { Button } from "../../ui/Button";
 import { useMessage } from "../../ui/focus";
+import { tapCounts } from "../../lib/once";
 import styles from "./profile.module.css";
 
 // The mock kept on this device, unless it was handed in or its paper has left the
@@ -61,7 +62,7 @@ export function TakeMock({
       <Button
         onClick={(clicks) => {
           // A second click would open it twice.
-          if (clicks < 2) void navigate(`/test/mock/${underWay.length}`);
+          if (tapCounts(clicks)) void navigate(`/test/mock/${underWay.length}`);
         }}
       >
         Continue {mockName(underWay.level, underWay.length)}
