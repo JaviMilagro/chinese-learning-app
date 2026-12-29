@@ -1546,7 +1546,7 @@
  ],
  "grammarIds": [
   "G1-021",
-  "G2-052",
+  "G2-048",
   "G3-023",
   "G3-090"
  ],
@@ -1677,32 +1677,32 @@
    "id": "hsk3-morning-headache/q2",
    "examPart": "L2",
    "format": "spoken_mcq",
-   "promptZh": "问：男的为什么不吃早饭？",
+   "promptZh": "问：医生让男的前一天晚上做什么？",
    "options": [
     {
-     "text": "早上一点儿也不饿"
+     "text": "别再看手机"
     },
     {
-     "text": "不喜欢吃面包"
+     "text": "早一点儿睡觉"
     },
     {
-     "text": "起得晚，没时间做"
+     "text": "买好面包和牛奶"
     }
    ],
    "correct": 2,
    "evidenceLineIds": [
-    9
+    10
    ],
    "evidenceRange": [
     2,
-    12
+    14
    ],
-   "evidenceQuotePy": "zǎoshang qǐ de wǎn, méi shíjiān zuò",
+   "evidenceQuotePy": "qián yì tiān wǎnshang mǎi hǎo miànbāo hé niúnǎi",
    "grammarIds": [
-    "G2-052"
+    "G2-048"
    ],
-   "grammarSummary": "起得晚 (qǐ de wǎn)",
-   "explanation": "He gets up too late to make it."
+   "grammarSummary": "verb + 好 (verb hǎo)",
+   "explanation": "So that there is something to eat in the morning."
   },
   {
    "id": "hsk3-morning-headache/q3",
@@ -3279,7 +3279,7 @@
    "id": 1,
    "speaker": "A",
    "zh": "我们房间上个月来了一个新同学，叫小高。",
-   "pinyin": "Wǒmen fángjiān shàng gè yuè lái le yí gè xīn tóngxué, jiào xiǎo gāo.",
+   "pinyin": "Wǒmen fángjiān shàng gè yuè lái le yí gè xīn tóngxué, jiào Xiǎo Gāo.",
    "english": "Last month a new student, Xiao Gao, moved into our room."
   },
   {
@@ -4662,16 +4662,16 @@
   "G1-021",
   "G3-050"
  ],
- "titleEn": "A favour before take-off",
+ "titleEn": "Xiao Ma, can you help?",
  "titleZh": "请小马帮忙",
- "titlePinyin": "qǐng xiǎo mǎ bāngmáng",
+ "titlePinyin": "qǐng Xiǎo Mǎ bāngmáng",
  "speakerSummary": "A woman",
  "lines": [
   {
    "id": 1,
    "speaker": "A",
    "zh": "小马，我现在在机场，飞机马上就要起飞了。",
-   "pinyin": "Xiǎo mǎ, wǒ xiànzài zài jīchǎng, fēijī mǎshàng jiù yào qǐfēi le.",
+   "pinyin": "Xiǎo Mǎ, wǒ xiànzài zài jīchǎng, fēijī mǎshàng jiù yào qǐfēi le.",
    "english": "Xiao Ma, I'm at the airport, and the plane is about to take off."
   },
   {
@@ -4986,7 +4986,7 @@
    "id": 1,
    "speaker": "B",
    "zh": "你是新来的小周吧？欢迎欢迎，我带你看看。",
-   "pinyin": "Nǐ shì xīn lái de xiǎo zhōu ba? Huānyíng huānyíng, wǒ dài nǐ kànkan.",
+   "pinyin": "Nǐ shì xīn lái de Xiǎo Zhōu ba? Huānyíng huānyíng, wǒ dài nǐ kànkan.",
    "english": "You must be the new colleague, Xiao Zhou. Welcome. Let me show you round."
   },
   {
@@ -5221,7 +5221,7 @@
    "id": 7,
    "speaker": "B",
    "zh": "小周愿意帮我，我会先跟她讲清楚。",
-   "pinyin": "Xiǎo zhōu yuànyì bāng wǒ, wǒ huì xiān gēn tā jiǎng qīngchu.",
+   "pinyin": "Xiǎo Zhōu yuànyì bāng wǒ, wǒ huì xiān gēn tā jiǎng qīngchu.",
    "english": "Xiao Zhou is willing to help me. I'll explain it all to her in advance."
   },
   {
@@ -6053,7 +6053,7 @@
  ],
  "grammarIds": [
   "G1-004",
-  "G1-015",
+  "G3-012",
   "G3-067"
  ],
  "titleEn": "The office plant",
@@ -6121,7 +6121,7 @@
    "id": 9,
    "speaker": "A",
    "zh": "我家里有十几种花，都长得很好。",
-   "pinyin": "Wǒ jiā lǐ yǒu shí jǐ zhǒng huā, dōu cháng de hěn hǎo.",
+   "pinyin": "Wǒ jiā lǐ yǒu shí jǐ zhǒng huā, dōu zhǎng de hěn hǎo.",
    "english": "I have more than ten kinds at home, and they're all doing well."
   },
   {
@@ -6168,32 +6168,32 @@
    "id": "hsk3-office-plant/q2",
    "examPart": "L2",
    "format": "spoken_mcq",
-   "promptZh": "问：这种花喜欢什么？",
+   "promptZh": "问：女的家里有多少种花？",
    "options": [
     {
-     "text": "太阳"
+     "text": "十几种"
     },
     {
-     "text": "冷的地方"
+     "text": "几十种"
     },
     {
-     "text": "风"
+     "text": "两三种"
     }
    ],
    "correct": 0,
    "evidenceLineIds": [
-    5
+    9
    ],
    "evidenceRange": [
-    19,
-    26
+    0,
+    8
    ],
-   "evidenceQuotePy": "Zhè zhǒng huā xǐhuan tàiyáng",
+   "evidenceQuotePy": "Wǒ jiā lǐ yǒu shí jǐ zhǒng huā",
    "grammarIds": [
-    "G1-015"
+    "G3-012"
    ],
-   "grammarSummary": "很 + 怕 + noun (hěn pà noun)",
-   "explanation": "It loves the sun and fears the cold."
+   "grammarSummary": "十几 + 种 + noun (shí jǐ zhǒng noun)",
+   "explanation": "She has more than ten kinds."
   },
   {
    "id": "hsk3-office-plant/q3",
@@ -8131,7 +8131,7 @@
    "id": 1,
    "speaker": "A",
    "zh": "今年是我第一次在国外过中秋节。",
-   "pinyin": "Jīnnián shì wǒ dì yī cì zài guó wài guò zhōng qiū jié.",
+   "pinyin": "Jīnnián shì wǒ dì yī cì zài guó wài guò Zhōngqiū Jié.",
    "english": "This year was my first Mid-Autumn Festival abroad."
   },
   {
@@ -8173,7 +8173,7 @@
    "id": 7,
    "speaker": "A",
    "zh": "她不知道我们中秋节一般不吃饺子，只知道我喜欢吃。",
-   "pinyin": "Tā bù zhīdào wǒmen zhōng qiū jié yìbān bù chī jiǎozi, zhǐ zhīdào wǒ xǐhuan chī.",
+   "pinyin": "Tā bù zhīdào wǒmen Zhōngqiū Jié yìbān bù chī jiǎozi, zhǐ zhīdào wǒ xǐhuan chī.",
    "english": "She didn't know that we don't usually eat dumplings at Mid-Autumn. She only knew that I like them."
   },
   {
@@ -8298,8 +8298,7 @@
  ],
  "grammarIds": [
   "G2-019",
-  "G3-016",
-  "G3-019"
+  "G3-016"
  ],
  "titleEn": "New Year, north and south",
  "titleZh": "北方和南方怎么过年",
@@ -8451,32 +8450,32 @@
    "id": "hsk3-north-south-new-year/q3",
    "examPart": "L2",
    "format": "spoken_mcq",
-   "promptZh": "问：男的那儿过年的时候天气怎么样？",
+   "promptZh": "问：关于女的爸妈，可以知道什么？",
    "options": [
     {
-     "text": "常常下雪"
+     "text": "很早就开始准备过年了"
     },
     {
-     "text": "很热"
+     "text": "今年不打算准备过年"
     },
     {
-     "text": "常常下雨"
+     "text": "过年的时候才开始准备"
     }
    ],
    "correct": 0,
    "evidenceLineIds": [
-    11
+    2
    ],
    "evidenceRange": [
-    0,
-    13
+    2,
+    12
    ],
-   "evidenceQuotePy": "Wǒmen nàr guònián de shíhou chángcháng xià xuě",
+   "evidenceQuotePy": "wǒ bà mā zǎo jiù kāishǐ zhǔnbèi le",
    "grammarIds": [
-    "G3-019"
+    "G2-019"
    ],
-   "grammarSummary": "常常 + verb (chángcháng verb)",
-   "explanation": "It often snows where he is."
+   "grammarSummary": "早就 + verb (zǎo jiù verb)",
+   "explanation": "They started getting ready long ago."
   }
  ]
 },
