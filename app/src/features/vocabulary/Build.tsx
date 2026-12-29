@@ -4,14 +4,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReviewItem } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
-import type {
-  GameSentence as Sentence,
-  SentenceRule as Rule,
-} from "../../lib/content-types";
-import { chime } from "../../lib/chime";
+import type { SentenceRule as Rule } from "../../lib/content-types";
 import { sentenceList } from "../../lib/gameFiles";
-import { startedKeys, turnOf } from "../../lib/games";
-import { byId } from "../../lib/levels";
+import { startedKeys } from "../../lib/games";
+import { once } from "../../lib/once";
 import {
   blocksOf,
   buildDone,
@@ -19,6 +15,7 @@ import {
   built,
   dealt,
   isRight,
+  isSpoken,
   lineOf,
   otherOrder,
   readBuild,
@@ -28,16 +25,17 @@ import {
   whyLines,
   withBuild,
   type BuildMemory,
+  type Sentence,
 } from "../../lib/sentences";
 import { AnswerCard, Verdict } from "../../ui/AnswerCard";
 import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
-import { ProgressHeader } from "../../ui/ProgressHeader";
 import styles from "./build.module.css";
-import { GameShell, ItemLabel } from "./GameShell";
+import { GameShell, RoundHeader } from "./GameShell";
 import shared from "./games.module.css";
 import { RoundDone } from "./RoundDone";
 import { useInTurn } from "./useInTurn";
+import { useRound, useRounds } from "./useRound";
 
 const TITLE = "Build the sentence";
 
@@ -88,10 +86,13 @@ function Result({
   sentence,
   order,
   rules,
+  failed,
 }: {
   sentence: Sentence;
   order: readonly number[];
   rules: readonly Rule[];
+  // The clips that could not be played.
+  failed: ReadonlySet<string>;
 }) {
   const right = isRight(sentence, order);
   const recorded = sentence.orders[0] ?? order;
@@ -109,6 +110,8 @@ function Result({
       {sentence.audio && (
         <div>
           <AudioButton
+            key={String(failed.has(audioUrl(sentence.audio)))}
+            couldNot={failed.has(audioUrl(sentence.audio))}
             src={audioUrl(sentence.audio)}
             label={lineOf(sentence, recorded)}
           />
@@ -116,6 +119,14 @@ function Result({
       )}
     </>
   );
+  // Said too, though not usually: the usual order is shown, with no verdict.
+  if (isSpoken(sentence, order))
+    return (
+      <section className={styles.say}>
+        <h2>You may hear this. The usual order:</h2>
+        {taught}
+      </section>
+    );
   return right ? (
     <AnswerCard correct className={styles.result}>
       <Verdict>✓ Correct</Verdict>
@@ -147,7 +158,7 @@ function WordTile({
   tile: Tile;
   index: number;
   pinyin: boolean;
-  onTap: (index: number, button: HTMLElement) => void;
+  onTap: (index: number, button: HTMLElement, clicks: number) => void;
 }) {
   return (
     <button
@@ -156,7 +167,7 @@ function WordTile({
       data-tile={index}
       className={styles.tile}
       onClick={(event) => {
-        onTap(index, event.currentTarget);
+        onTap(index, event.currentTarget, event.detail);
       }}
     >
       <span>{tile.hanzi}</span>
@@ -188,7 +199,7 @@ function Item({
   const [slots, setSlots] = useState<readonly (number | null)[]>([]);
   const [touched, setTouched] = useState(false);
   const [checked, setChecked] = useState(false);
-  const { playAll } = useInTurn();
+  const { playAll, failed } = useInTurn();
   const root = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const check = useRef<HTMLDivElement>(null);
@@ -197,6 +208,7 @@ function Item({
   const placed = slots.filter((slot) => slot !== null);
   const all = sentence.tiles.length;
   const right = checked && isRight(sentence, placed);
+  const spoken = checked && isSpoken(sentence, placed);
 
   useLayoutEffect(() => {
     const move = moving.current;
@@ -256,7 +268,7 @@ function Item({
   const said = checked
     ? right
       ? `Correct: ${lineOf(sentence, placed)}`
-      : `Not this order. Say it like this: ${lineOf(sentence, sentence.orders[0] ?? placed)}`
+      : `${spoken ? "You may hear this. The usual order:" : "Not this order. Say it like this:"} ${lineOf(sentence, sentence.orders[0] ?? placed)}`
     : touched
       ? `${String(placed.length)} of ${String(all)} placed`
       : "";
@@ -270,7 +282,12 @@ function Item({
         {sentence.english}
       </p>
       {checked ? (
-        <Result sentence={sentence} order={placed} rules={rules} />
+        <Result
+          sentence={sentence}
+          order={placed}
+          rules={rules}
+          failed={failed}
+        />
       ) : (
         <>
           <div
@@ -314,7 +331,15 @@ function Item({
                   tile={sentence.tiles[index] as Tile}
                   index={index}
                   pinyin={pinyin}
-                  onTap={place}
+                  onTap={(tile, button, clicks) => {
+                    // Before the first one, a double tap on Next may have
+                    // landed here. After it, tiles may be tapped quickly.
+                    const put = () => {
+                      place(tile, button);
+                    };
+                    if (touched) put();
+                    else once(put)(clicks);
+                  }}
                 />
               ),
             )}
@@ -323,14 +348,7 @@ function Item({
       )}
       <div ref={check} className={styles.foot} data-long={checked || undefined}>
         {checked ? (
-          <Button
-            key="next"
-            ref={next}
-            onClick={(clicks) => {
-              // The second click of a double tap would skip what comes next.
-              if (clicks < 2) onNext();
-            }}
-          >
+          <Button key="next" ref={next} onClick={once(onNext)}>
             Next
           </Button>
         ) : (
@@ -343,7 +361,7 @@ function Item({
               // With the tap, so that the browser lets it sound.
               if (correct && sentence.audio)
                 playAll([audioUrl(sentence.audio)]);
-              onAnswer(!correct);
+              onAnswer(!correct && !isSpoken(sentence, placed));
               scrollTo(0, 0);
             }}
           >
@@ -395,42 +413,49 @@ function Round({
   onEnd: (memory: BuildMemory) => readonly Sentence[];
   onAgain: (next: readonly Sentence[]) => void;
 }) {
-  const [turn, setTurn] = useState(0);
-  // The sentences whose first answer was wrong.
-  const [misses, setMisses] = useState<readonly Sentence[]>([]);
-  const [end, setEnd] = useState<{
-    line: string;
-    next: readonly Sentence[];
-  }>();
-  const { item, again, count } = turnOf(sentences, misses, turn);
+  const { item, again, count, turn, misses, end, miss, advance } = useRound<
+    Sentence,
+    readonly Sentence[]
+  >(sentences);
 
-  if (end)
+  if (end) {
+    const { next = [] } = end;
     return (
       <RoundDone
         stamps={sentences.map((s) => ({ id: s.id, word: stampOf(s, words) }))}
         next={end.line}
         onAgain={() => {
-          onAgain(end.next);
+          onAgain(next);
         }}
         onDone={onLeave}
       />
     );
+  }
   if (!item) return null;
 
-  const { label } = byId(level);
   const total = sentences.length;
+  const finish = () => {
+    const done = (kept: BuildMemory) =>
+      buildDone(kept, level, total - misses.length, total);
+    onSave(done);
+    const after = done(memory);
+    return {
+      line: buildLine(stepOf(memory, level), stepOf(after, level)),
+      next: onEnd(after),
+    };
+  };
   return (
     <>
-      <ProgressHeader
-        backLabel="Back to Games"
-        onBack={onLeave}
-        label={`BUILD · ${label}${again ? " · AGAIN" : ""}`}
-        current={count}
+      <RoundHeader
+        title={TITLE}
+        item="sentence"
+        level={level}
+        again={again}
+        count={count}
         total={total}
+        turn={turn}
+        onLeave={onLeave}
       />
-      <ItemLabel key={`label ${String(turn)}`} title={TITLE}>
-        {`${TITLE}, ${label}${again ? ", again" : ""}: sentence ${String(count)} of ${String(total)}`}
-      </ItemLabel>
       <Item
         key={turn}
         sentence={item}
@@ -440,23 +465,10 @@ function Round({
           if (again) return;
           const at = Date.now();
           onSave((kept) => built(kept, item.id, missed, at));
-          if (missed) setMisses([...misses, item]);
+          if (missed) miss({ item });
         }}
         onNext={() => {
-          scrollTo(0, 0);
-          if (turn + 1 < total + misses.length) {
-            setTurn(turn + 1);
-            return;
-          }
-          chime();
-          const finish = (kept: BuildMemory) =>
-            buildDone(kept, level, total - misses.length, total);
-          onSave(finish);
-          const after = finish(memory);
-          setEnd({
-            line: buildLine(stepOf(memory, level), stepOf(after, level)),
-            next: onEnd(after),
-          });
+          advance(finish);
         }}
       />
     </>
@@ -484,28 +496,21 @@ function Session({
   onSave: (change: (memory: BuildMemory) => BuildMemory) => void;
   onLeave: () => void;
 }) {
-  const [round, setRound] = useState<{
-    n: number;
-    sentences: readonly Sentence[];
-  }>(() => ({
-    n: 0,
-    sentences: make(sentences, level, memory, items),
-  }));
+  const [round, again] = useRounds<readonly Sentence[]>(() =>
+    make(sentences, level, memory, items),
+  );
   return (
     <Round
       key={round.n}
       level={level}
-      sentences={round.sentences}
+      sentences={round.value}
       rules={rules}
       words={words}
       memory={memory}
       onSave={onSave}
       onLeave={onLeave}
       onEnd={(after) => make(sentences, level, after, items)}
-      onAgain={(next) => {
-        setRound({ n: round.n + 1, sentences: next });
-        scrollTo(0, 0);
-      }}
+      onAgain={again}
     />
   );
 }

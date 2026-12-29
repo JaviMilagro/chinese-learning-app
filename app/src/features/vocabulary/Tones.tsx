@@ -6,10 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import type { ReviewItem } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import type { ToneWord as Entry } from "../../lib/content-types";
-import { chime } from "../../lib/chime";
 import { toneList } from "../../lib/gameFiles";
-import { startedKeys, turnOf } from "../../lib/games";
-import { byId } from "../../lib/levels";
+import { startedKeys } from "../../lib/games";
 import { clipsKept } from "../../lib/media";
 import {
   answered,
@@ -33,16 +31,14 @@ import { AnswerCard, Verdict } from "../../ui/AnswerCard";
 import { AudioButton, ICONS } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
 import { EmptyState } from "../../ui/EmptyState";
-import { ProgressHeader } from "../../ui/ProgressHeader";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
-import { GameShell, ItemLabel } from "./GameShell";
+import { GameShell, ItemLabel, RoundHeader } from "./GameShell";
 import styles from "./games.module.css";
 import { once } from "../../lib/once";
 import { RoundDone } from "./RoundDone";
 import { ToneShape } from "./ToneShape";
 import { useInTurn } from "./useInTurn";
-
-const BACK = "Back to Games";
+import { useRound, useRounds } from "./useRound";
 
 const ordinals = (tones: readonly number[]) => tones.map(ordinalOf).join(" + ");
 const tonesWord = (tones: readonly number[]) =>
@@ -366,22 +362,30 @@ function Round({
   onEnd: (memory: ToneMemory) => Prepared;
   onAgain: (next: Prepared) => void;
 }) {
-  const [turn, setTurn] = useState(0);
-  // The first answers that were wrong.
-  const [misses, setMisses] = useState<
-    readonly { word: ToneWord; picks: readonly number[] }[]
-  >([]);
-  // Once the round is over: what the game remembers, and the round after it.
   // Words passed over unanswered, because they could not be heard.
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
   // Whether the word on the screen has been answered.
   const answer = useRef(false);
-  const [end, setEnd] = useState<{ line: string; next?: Prepared }>();
-  const { item, again, count } = turnOf(
-    words,
-    misses.map((miss) => miss.word),
-    turn,
-  );
+  const { item, again, count, turn, misses, end, miss, advance } = useRound<
+    ToneWord,
+    Prepared,
+    { picks: readonly number[] }
+  >(words);
+
+  // With no word answered there is no score, and nothing changes. With one
+  // passed over, the step stays and no pair fades.
+  const finish = (passed: ReadonlySet<string>) => {
+    if (passed.size === words.length)
+      return { line: "Connect once to get the sounds." };
+    const missed = new Set(
+      misses.flatMap((m) => pairsMissed(m.item.tones, m.picks)),
+    );
+    const done = (kept: ToneMemory) =>
+      passed.size === 0 ? roundDone(kept, misses.length, missed) : kept;
+    onSave(done);
+    const after = done(memory);
+    return { line: nextLine(after), next: onEnd(after) };
+  };
 
   if (end) {
     const { next } = end;
@@ -401,19 +405,18 @@ function Round({
   }
   if (!item) return null;
 
-  const name = `TONES · ${byId(level).label}${again ? " · AGAIN" : ""}`;
   return (
     <>
-      <ProgressHeader
-        backLabel={BACK}
-        onBack={onLeave}
-        label={name}
-        current={count}
+      <RoundHeader
+        title="Tones"
+        item="word"
+        level={level}
+        again={again}
+        count={count}
         total={words.length}
+        turn={turn}
+        onLeave={onLeave}
       />
-      <ItemLabel key={`label ${String(turn)}`} title="Tones">
-        {`Tones, ${byId(level).label}${again ? ", again" : ""}: word ${String(count)} of ${String(words.length)}`}
-      </ItemLabel>
       <Item
         key={turn}
         word={item}
@@ -423,36 +426,15 @@ function Round({
           if (again) return;
           const at = Date.now();
           onSave((kept) => answered(kept, item, picks, at));
-          if (pairsMissed(item.tones, picks).length > 0)
-            setMisses([...misses, { word: item, picks }]);
+          if (pairsMissed(item.tones, picks).length > 0) miss({ item, picks });
         }}
         onNext={() => {
-          scrollTo(0, 0);
           // A retry passed over was answered the first time.
           const passed =
             answer.current || again ? skipped : new Set([...skipped, item.id]);
           answer.current = false;
           setSkipped(passed);
-          if (turn + 1 < words.length + misses.length) {
-            setTurn(turn + 1);
-            return;
-          }
-          // With no word answered there is no score, and nothing changes.
-          if (passed.size === words.length) {
-            setEnd({ line: "Connect once to get the sounds." });
-            return;
-          }
-          chime();
-          // With a word passed over, the step stays and no pair fades.
-          const whole = passed.size === 0;
-          const missed = new Set(
-            misses.flatMap((m) => pairsMissed(m.word.tones, m.picks)),
-          );
-          const finish = (kept: ToneMemory) =>
-            whole ? roundDone(kept, misses.length, missed) : kept;
-          onSave(finish);
-          const after = finish(memory);
-          setEnd({ line: nextLine(after), next: onEnd(after) });
+          advance(() => finish(passed));
         }}
       />
     </>
@@ -483,8 +465,8 @@ function Session({
     let made: ReturnType<typeof prepare> | undefined;
     return () => (made ??= prepare(entries, cards, level, from, items));
   };
-  const [round, setRound] = useState(() => ({ n: 0, load: make(memory) }));
-  const read = useLoaded(round.load);
+  const [round, setNext] = useRounds(() => make(memory));
+  const read = useLoaded(round.value);
   return (
     <WhenRead value={read} failure="The game could not be loaded.">
       {({ words, pool }) =>
@@ -506,9 +488,7 @@ function Session({
             onAgain={(next) => {
               // One made ahead may ask for clips that cannot be had by now:
               // with no connection it is made again.
-              const load = navigator.onLine ? next : make(memory);
-              setRound({ n: round.n + 1, load });
-              scrollTo(0, 0);
+              setNext(navigator.onLine ? next : make(memory));
             }}
           />
         ) : (

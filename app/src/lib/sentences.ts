@@ -1,12 +1,10 @@
 // The game Build the sentence (docs/vocabulary.md 5.7): its sentences, its
 // rounds, what is shown of an answer and what it remembers.
 
-import type {
-  GameSentence as Sentence,
-  SentenceRule as Rule,
-} from "./content-types";
+import type { GameSentence, SentenceRule as Rule } from "./content-types";
 import {
   chooseRound,
+  gameMemory,
   nextSentenceStep,
   sentenceRoundSize,
   sentenceStep,
@@ -14,6 +12,10 @@ import {
   type SentenceState,
 } from "./games";
 import { shuffled } from "./shuffle";
+
+// `spoken`: orders people do say, to stress something or as an afterthought,
+// but not the usual ones.
+export type Sentence = GameSentence & { spoken?: readonly number[][] };
 
 type Tile = Sentence["tiles"][number];
 
@@ -25,15 +27,10 @@ export interface BuildMemory {
 
 export const NEW_BUILD: BuildMemory = { levels: {}, seen: {} };
 
-// This game's part of what the device keeps for all of them.
-export const readBuild = (kept: unknown): BuildMemory =>
-  (kept as { build?: BuildMemory } | null | undefined)?.build ?? NEW_BUILD;
-
-export const withBuild =
-  (change: (memory: BuildMemory) => BuildMemory) => (kept: unknown) => ({
-    ...(kept as object | null | undefined),
-    build: change(readBuild(kept)),
-  });
+export const { read: readBuild, write: withBuild } = gameMemory(
+  "build",
+  NEW_BUILD,
+);
 
 export const stepOf = (memory: BuildMemory, level: number) =>
   sentenceStep(level, memory.levels[level]?.step);
@@ -79,16 +76,16 @@ export function sentenceRound(
   return taken;
 }
 
-// The tiles as they are offered: never already in a right order, if one of the
-// tries finds another.
+// The tiles as they are offered: never already in an order that counts, if one
+// of the tries finds another.
 export function dealt(
   sentence: Sentence,
   random: () => number = Math.random,
 ): number[] {
   const all = sentence.tiles.map((_, i) => i);
   let order = shuffled(all, random);
-  for (let i = 0; i < 20 && isRight(sentence, order); i++)
-    order = shuffled(all, random);
+  const counts = () => isRight(sentence, order) || isSpoken(sentence, order);
+  for (let i = 0; i < 20 && counts(); i++) order = shuffled(all, random);
   return order;
 }
 
@@ -104,6 +101,11 @@ const sameAs = (sentence: Sentence, order: readonly number[]) => {
 
 export const isRight = (sentence: Sentence, order: readonly number[]) =>
   sentence.orders.some(sameAs(sentence, order));
+
+// An order people say though it is not the usual one: it is not a miss.
+export const isSpoken = (sentence: Sentence, order: readonly number[]) =>
+  !isRight(sentence, order) &&
+  (sentence.spoken ?? []).some(sameAs(sentence, order));
 
 export const lineOf = (sentence: Sentence, order: readonly number[]) =>
   textOf(sentence, order).join("");

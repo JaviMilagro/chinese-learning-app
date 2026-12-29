@@ -175,3 +175,15 @@ export const startedKeys = (
   new Set(
     items.filter((item) => item.startedAt !== null).map((item) => item.itemKey),
   );
+
+// One game's part of what the device keeps for all of them: read, and changed
+// with the others' left as they are.
+export function gameMemory<T>(game: string, fresh: T) {
+  const read = (kept: unknown): T =>
+    (kept as Partial<Record<string, T>> | null | undefined)?.[game] ?? fresh;
+  const write = (change: (memory: T) => T) => (kept: unknown) => ({
+    ...(kept as object | null | undefined),
+    [game]: change(read(kept)),
+  });
+  return { read, write };
+}

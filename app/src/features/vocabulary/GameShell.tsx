@@ -1,6 +1,8 @@
 // What every game's screen needs before a round: the learner's level, cards,
 // words under way, what the device keeps of the games and the game's own file.
 
+import { byId } from "../../lib/levels";
+import { ProgressHeader } from "../../ui/ProgressHeader";
 import { useCallback, type ReactNode } from "react";
 import { Navigate } from "react-router";
 import {
@@ -87,5 +89,45 @@ export function ItemLabel({
     <h1 ref={heading} tabIndex={-1} className={styles.unseen}>
       {children}
     </h1>
+  );
+}
+
+// Over each item of a round: the way out, how far it is, and its label.
+export function RoundHeader({
+  title,
+  item,
+  level,
+  again,
+  count,
+  total,
+  turn,
+  onLeave,
+}: {
+  // The game, and what one of its items is called.
+  title: string;
+  item: string;
+  level: number;
+  // Among the missed ones, asked once more.
+  again: boolean;
+  count: number;
+  total: number;
+  turn: number;
+  onLeave: () => void;
+}) {
+  const { label } = byId(level);
+  const short = title.split(" ")[0]?.toUpperCase() ?? title;
+  return (
+    <>
+      <ProgressHeader
+        backLabel="Back to Games"
+        onBack={onLeave}
+        label={`${short} · ${label}${again ? " · AGAIN" : ""}`}
+        current={count}
+        total={total}
+      />
+      <ItemLabel key={`label ${String(turn)}`} title={title}>
+        {`${title}, ${label}${again ? ", again" : ""}: ${item} ${String(count)} of ${String(total)}`}
+      </ItemLabel>
+    </>
   );
 }

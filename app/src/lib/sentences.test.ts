@@ -6,6 +6,7 @@ import {
   built,
   dealt,
   isRight,
+  isSpoken,
   lineOf,
   NEW_BUILD,
   otherOrder,
@@ -15,8 +16,9 @@ import {
   stepOf,
   whyLines,
   withBuild,
+  type Sentence,
 } from "./sentences";
-import type { GameSentence as Sentence } from "./content-types";
+import type { GameSentence } from "./content-types";
 
 const tile = (
   hanzi: string,
@@ -41,7 +43,7 @@ const sentence = (id: string, over: Partial<Sentence> = {}): Sentence => ({
   ...over,
 });
 
-const some = (step: number, n: number, level: Sentence["level"] = 1) =>
+const some = (step: number, n: number, level: GameSentence["level"] = 1) =>
   Array.from({ length: n }, (_, i) =>
     sentence(`${String(level)}-${String(step)}-${String(i)}`, { step, level }),
   );
@@ -162,4 +164,32 @@ test("the end names what comes", () => {
   expect(buildLine(1, 2)).toBe("Next round: longer sentences");
   expect(buildLine(2, 1)).toBe("Next round: shorter sentences");
   expect(buildLine(2, 2)).toBe("Next round: new sentences");
+});
+
+test("a spoken order is neither right nor a miss, and never offered", () => {
+  const said = sentence("s", {
+    orders: [[0, 1, 2]],
+    spoken: [
+      [2, 0, 1],
+      [0, 1, 2],
+    ],
+  });
+  expect(isSpoken(said, [2, 0, 1])).toBe(true);
+  expect(isRight(said, [2, 0, 1])).toBe(false);
+  // One in both lists is right.
+  expect(isSpoken(said, [0, 1, 2])).toBe(false);
+  expect(isSpoken(said, [1, 0, 2])).toBe(false);
+  expect(isSpoken(sentence("t"), [2, 0, 1])).toBe(false);
+  expect(otherOrder(said, [0, 1, 2])).toBeUndefined();
+});
+
+test("the tiles are not offered in a spoken order", () => {
+  const said = sentence("s", { spoken: [[2, 0, 1]] });
+  let n = 0;
+  // Draws that give each order in turn.
+  const random = () => ((n += 1) * 0.37) % 1;
+  for (let i = 0; i < 30; i++) {
+    const order = dealt(said, random);
+    expect(isRight(said, order) || isSpoken(said, order)).toBe(false);
+  }
 });

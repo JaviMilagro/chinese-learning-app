@@ -2,7 +2,14 @@
 // sentences of e2e/games.
 
 import { fireEvent, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest";
 import hsk1 from "../../../e2e/games/sentences/hsk1.json";
 import hsk2 from "../../../e2e/games/sentences/hsk2.json";
 import hsk3 from "../../../e2e/games/sentences/hsk3.json";
@@ -165,4 +172,83 @@ test("the Games screen leads to the game", async () => {
     await screen.findByRole("link", { name: /^Build the sentence/ }),
   );
   expect(await screen.findByText("BUILD · HSK 2")).toBeInTheDocument();
+});
+
+// Gives the sentence on the page an order that people say but is not the usual
+// one, for this test.
+function spoken() {
+  const sentence: { orders: number[][]; spoken: number[][] } = asked();
+  const order = [...(sentence.orders[0] ?? [])].reverse();
+  sentence.spoken = [order];
+  onTestFinished(() => {
+    sentence.spoken = [];
+  });
+  return order;
+}
+
+test("a spoken order counts, and the usual one is shown", async () => {
+  await start();
+  const sentence = asked();
+  for (const i of spoken()) tap(hanzi(sentence, i));
+  click("Check");
+  expect(said()).toMatch(/^You may hear this\. The usual order: /);
+  expect(
+    screen.getByRole("heading", {
+      name: "You may hear this. The usual order:",
+    }),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/Correct|Not this order|Also right/)).toBeNull();
+  const usual = (sentence.orders[0] ?? []).map((i) => hanzi(sentence, i));
+  expect(
+    within(screen.getByRole("list", { name: "Pattern" }))
+      .getAllByRole("listitem")
+      .map((part) => part.children[1]?.textContent),
+  ).toEqual(usual);
+  expect(media.played).toEqual([]);
+  await vi.waitFor(() => {
+    expect(kept().seen[sentence.id]?.missed).toBe(false);
+  });
+});
+
+test("a recording that cannot be played shows it on Listen", async () => {
+  media.play.mockImplementation(() =>
+    Promise.reject(new DOMException("no file", "NotSupportedError")),
+  );
+  await start(1);
+  for (let i = 0; i < 10 && !asked().audio; i++) {
+    answer(true);
+    click("Next");
+  }
+  expect(asked().audio).toBeTruthy();
+  answer(true);
+  expect(
+    await screen.findByRole("button", {
+      name: /^Listen: .*\(could not play\)$/,
+    }),
+  ).toBeInTheDocument();
+});
+
+test("the focus goes to the label of each new sentence", async () => {
+  await start();
+  answer(true);
+  click("Next");
+  expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+});
+
+test("a double tap on Next neither skips nor places a tile", async () => {
+  await start();
+  answer(true);
+  click("Next");
+  const [first] = words().getAllByRole("button");
+  fireEvent.click(first as HTMLElement, { detail: 2 });
+  expect(placed().queryByRole("button")).toBeNull();
+  // Once a tile is placed, the next may be tapped at once.
+  fireEvent.click(first as HTMLElement, { detail: 1 });
+  const [second] = words().getAllByRole("button");
+  fireEvent.click(second as HTMLElement, { detail: 2 });
+  expect(placed().getAllByRole("button")).toHaveLength(2);
+  for (const tile of words().queryAllByRole("button")) fireEvent.click(tile);
+  click("Check");
+  fireEvent.click(screen.getByRole("button", { name: "Next" }), { detail: 2 });
+  expect(screen.getByRole("progressbar")).toHaveAttribute("value", "2");
 });
