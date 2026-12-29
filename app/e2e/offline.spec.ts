@@ -2,7 +2,7 @@
 // served by a server of this file's own, which can be stopped or given a newer
 // version.
 
-import { buildRound } from "./buildGame";
+import { answer, buildRound } from "./buildGame";
 import {
   chromium,
   expect,
@@ -316,12 +316,15 @@ test("a round of Build the sentence is played with no connection", async () => {
     await stop();
     await context.setOffline(true);
     await page.goto("/vocabulary/games/sentences");
+    // A clip that is not on the device is said to be unavailable.
+    const next = page.getByRole("button", { name: "Next" });
+    while (!(await answer(page)).audio) await next.click();
+    await expect(page.getByText("Audio unavailable offline")).toBeVisible();
+    await next.click();
     await buildRound(page);
     await expect(
       page.getByRole("heading", { name: "Round done" }),
     ).toBeVisible();
-    // A sentence whose clip is not on the device says so.
-    await expect(page.getByRole("log")).toBeAttached();
   } finally {
     await context.close();
     await start();
