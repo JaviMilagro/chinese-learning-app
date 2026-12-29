@@ -1545,9 +1545,9 @@
   "Daily Life: Health"
  ],
  "grammarIds": [
+  "G1-021",
   "G2-052",
   "G3-023",
-  "G3-053",
   "G3-090"
  ],
  "titleEn": "Morning headaches",
@@ -1668,7 +1668,7 @@
    ],
    "evidenceQuotePy": "wèntí jiù chū zài zhèr",
    "grammarIds": [
-    "G3-053"
+    "G1-021"
    ],
    "grammarSummary": "出在 + 这儿 (chū zài zhèr)",
    "explanation": "The doctor puts it down to his mealtimes."
@@ -2595,7 +2595,7 @@
  ]
 },
 {
- "id": "hsk3-water-off-notice",
+ "id": "hsk3-lift-check-notice",
  "level": 3,
  "type": "monologue",
  "examPart": "L3",
@@ -2604,12 +2604,11 @@
  ],
  "grammarIds": [
   "G2-070",
-  "G3-029",
-  "G3-082"
+  "G3-029"
  ],
- "titleEn": "No water tomorrow",
- "titleZh": "明天没有水",
- "titlePinyin": "míngtiān méiyǒu shuǐ",
+ "titleEn": "No lift tomorrow",
+ "titleZh": "明天电梯不能用",
+ "titlePinyin": "míngtiān diàntī bù néng yòng",
  "speakerSummary": "A woman",
  "lines": [
   {
@@ -2622,37 +2621,37 @@
   {
    "id": 2,
    "speaker": "A",
-   "zh": "因为小区要检查用水，明天上午九点到下午四点，我们小区没有水。",
-   "pinyin": "Yīnwèi xiǎoqū yào jiǎnchá yòng shuǐ, míngtiān shàngwǔ jiǔ diǎn dào xiàwǔ sì diǎn, wǒmen xiǎoqū méiyǒu shuǐ.",
-   "english": "Because the estate's water use is going to be checked, there will be no water tomorrow from nine in the morning to four in the afternoon."
+   "zh": "因为要检查电梯，明天上午九点到下午四点，电梯不能用。",
+   "pinyin": "Yīnwèi yào jiǎnchá diàntī, míngtiān shàngwǔ jiǔ diǎn dào xiàwǔ sì diǎn, diàntī bù néng yòng.",
+   "english": "Because the lift is going to be checked, it can't be used tomorrow from nine in the morning to four in the afternoon."
   },
   {
    "id": 3,
    "speaker": "A",
-   "zh": "请大家今天晚上先准备一些水，做饭、洗脸都要用。",
-   "pinyin": "Qǐng dàjiā jīntiān wǎnshang xiān zhǔnbèi yìxiē shuǐ, zuòfàn, xǐ liǎn dōu yào yòng.",
-   "english": "Please store some water this evening. You'll need it for cooking and washing your face."
+   "zh": "住在楼上的邻居请早一点儿出门，走楼梯的时候别着急。",
+   "pinyin": "Zhù zài lóu shàng de línjū qǐng zǎo yìdiǎnr chūmén, zǒu lóutī de shíhou bié zháojí.",
+   "english": "Those of you who live upstairs, please leave a little early, and don't rush on the stairs."
   },
   {
    "id": 4,
    "speaker": "A",
-   "zh": "没有水的时候，洗衣机不要开。",
-   "pinyin": "Méiyǒu shuǐ de shíhou, xǐyījī búyào kāi.",
-   "english": "Don't run your washing machine while the water is off."
+   "zh": "要拿大东西上楼的，请今天晚上拿，或者后天再拿。",
+   "pinyin": "Yào ná dà dōngxi shàng lóu de, qǐng jīntiān wǎnshang ná, huòzhě hòutiān zài ná.",
+   "english": "If you have anything big to carry up, please do it this evening, or wait until the day after tomorrow."
   },
   {
    "id": 5,
    "speaker": "A",
-   "zh": "家里有老人或者小孩儿、准备水不方便的，可以给办公室打电话，我们给您送去。",
-   "pinyin": "Jiā lǐ yǒu lǎorén huòzhě xiǎoháir, zhǔnbèi shuǐ bù fāngbiàn de, kěyǐ gěi bàngōngshì dǎdiànhuà, wǒmen gěi nín sòng qù.",
-   "english": "If you have old people or small children at home and find carrying water difficult, phone the office and we'll bring it to you."
+   "zh": "家里有老人或者小孩儿、买菜不方便的，可以给办公室打电话，我们帮您送上去。",
+   "pinyin": "Jiā lǐ yǒu lǎorén huòzhě xiǎoháir, mǎi cài bù fāngbiàn de, kěyǐ gěi bàngōngshì dǎdiànhuà, wǒmen bāng nín sòng shàngqù.",
+   "english": "If you have old people or small children at home and find it hard to get your shopping in, phone the office and we'll carry it up for you."
   },
   {
    "id": 6,
    "speaker": "A",
-   "zh": "水来了以后，先放一会儿，干净了再用。",
-   "pinyin": "Shuǐ lái le yǐhòu, xiān fàng yíhuìr, gānjìng le zài yòng.",
-   "english": "When the water comes back, let it run for a while and use it only once it's clean."
+   "zh": "检查完了以后，电梯马上就可以用了。",
+   "pinyin": "Jiǎnchá wán le yǐhòu, diàntī mǎshàng jiù kěyǐ yòng le.",
+   "english": "The lift will be back in use as soon as the check is over."
   },
   {
    "id": 7,
@@ -2664,19 +2663,19 @@
  ],
  "questions": [
   {
-   "id": "hsk3-water-off-notice/q1",
+   "id": "hsk3-lift-check-notice/q1",
    "examPart": "L3",
    "format": "spoken_mcq",
-   "promptZh": "问：明天为什么没有水？",
+   "promptZh": "问：明天为什么不能用电梯？",
    "options": [
     {
-     "text": "小区要检查用水"
+     "text": "要检查电梯"
     },
     {
-     "text": "下大雨了"
+     "text": "小区没有电"
     },
     {
-     "text": "用水的人太多"
+     "text": "电梯坏了"
     }
    ],
    "correct": 0,
@@ -2684,24 +2683,24 @@
     2
    ],
    "evidenceRange": [
-    2,
-    9
+    0,
+    7
    ],
-   "evidenceQuotePy": "xiǎoqū yào jiǎnchá yòng shuǐ",
+   "evidenceQuotePy": "Yīnwèi yào jiǎnchá diàntī",
    "grammarIds": [
     "G2-070"
    ],
-   "grammarSummary": "因为 + noun + 要 + verb (yīnwèi noun yào verb)",
-   "explanation": "The estate is going to check its water use."
+   "grammarSummary": "因为 + 要 + verb + noun (yīnwèi yào verb noun)",
+   "explanation": "The lift is going to be checked."
   },
   {
-   "id": "hsk3-water-off-notice/q2",
+   "id": "hsk3-lift-check-notice/q2",
    "examPart": "L3",
    "format": "spoken_mcq",
-   "promptZh": "问：谁可以请办公室送水？",
+   "promptZh": "问：谁可以请办公室帮忙送东西？",
    "options": [
     {
-     "text": "住在楼上的人"
+     "text": "住在一层的人"
     },
     {
      "text": "家里有老人的人"
@@ -2726,35 +2725,35 @@
    "explanation": "Homes with old people or small children can ask."
   },
   {
-   "id": "hsk3-water-off-notice/q3",
+   "id": "hsk3-lift-check-notice/q3",
    "examPart": "L3",
    "format": "spoken_mcq",
-   "promptZh": "问：水刚来的时候，应该怎么做？",
+   "promptZh": "问：要拿大东西上楼，应该什么时候拿？",
    "options": [
     {
-     "text": "马上用它做饭"
+     "text": "明天上午"
     },
     {
-     "text": "给办公室打电话"
+     "text": "明天下午"
     },
     {
-     "text": "放一会儿再用"
+     "text": "今天晚上或者后天"
     }
    ],
    "correct": 2,
    "evidenceLineIds": [
-    6
+    4
    ],
    "evidenceRange": [
-    6,
-    17
+    9,
+    22
    ],
-   "evidenceQuotePy": "xiān fàng yíhuìr, gānjìng le zài yòng",
+   "evidenceQuotePy": "qǐng jīntiān wǎnshang ná, huòzhě hòutiān zài ná",
    "grammarIds": [
-    "G3-082"
+    "G3-029"
    ],
-   "grammarSummary": "先……，再…… (xiān …, zài …)",
-   "explanation": "Let it run until it is clean."
+   "grammarSummary": "或者 (huòzhě)",
+   "explanation": "Not tomorrow, while the lift is off."
   }
  ]
 },
@@ -8592,7 +8591,7 @@
    "id": "hsk3-chopsticks-lesson/q2",
    "examPart": "L2",
    "format": "spoken_mcq",
-   "promptZh": "问：女的说吃饭的时候最好别做什么？",
+   "promptZh": "问：女的说吃饭的时候别做什么？",
    "options": [
     {
      "text": "吃得太多"
