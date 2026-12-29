@@ -2,11 +2,15 @@
 repository's content. Nothing is asked of any service. The test of the real sound runs only where
 numpy and av are installed: CI has neither and skips it."""
 
+import http.client
 import io
 import json
 import os
 import shutil
+import signal
 import struct
+import subprocess
+import sys
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -31,11 +35,15 @@ class Studio:
         self.wrong: set[str] = set()  # texts no model hears as written, in a first take
         self.fail_at: int | None = None
         self.listener = self
+        self.speeds: list[float | None] = []
+        self.refuse: set[str] = set()  # recordings that no model hears as written
+        self.silent: set[str] = set()  # texts whose first take has no sound
 
-    def speak(self, voice: str, text: str) -> bytes:
+    def speak(self, voice: str, text: str, speed: float | None) -> bytes:
         if self.fail_at == len(self.said):
             raise SystemExit("ElevenLabs did not answer")
         self.said.append(text)
+        self.speeds.append(speed)
         return f"{voice}|{self.said.count(text)}|{text}".encode()
 
     def transcripts(self, heard: Any) -> list[str]:
@@ -47,10 +55,12 @@ class Studio:
         return [text, text]
 
     def samples(self, path: Path) -> bytes:  # a recording, for audio_check.py
-        return path.read_bytes()
+        return "x|号".encode() if path.stem in self.refuse else path.read_bytes()
 
     def line(self, path: Path) -> tuple[tuple[float, str], float, float]:
         _, n, text = path.read_text(encoding="utf-8").split("|")
+        if text in self.silent and n == "1":
+            raise IndexError("no burst")
         text = "号" if text in self.wrong and n == "1" else text  # what is wrong in it stays wrong
         last = 0.1 + 0.25 * len(text)
         return (last + 0.3, text), 0.1, last
@@ -188,6 +198,8 @@ def test_a_release_that_stopped_half_way_is_finished(repo: R.Paths) -> None:
     assert run(repo, studio, "--limit", "0") == 0 and studio.said == []
     assert SECOND in W.lines(repo.ids)
     assert not (repo.drafts / "listening" / "one.json").exists()
+    ids = [c["id"] for c in R.read(repo.released)]
+    assert len(ids) == len(set(ids)) == NINE + 2
 
 
 @pytest.mark.usefixtures("unchecked")
@@ -212,7 +224,7 @@ def test_a_take_picked_by_hand_releases_its_clip(repo: R.Paths, capsys: Any) -> 
     wrong = R.read(DRAFTS)[1]["lines"][0]
     studio.wrong = {wrong["zh"]}
     assert run(repo, studio) == 1
-    picks = {R.line_said(wrong).key: 1}
+    picks = {R.line_said(wrong, R.SPEEDS[1]).key: 1}
     (repo.root / "takes" / "picks.json").write_text(json.dumps(picks), encoding="utf-8")
     # released, and audio_check.py still asks for the note written by hand
     assert run(repo, studio, "--limit", "0") == 1
@@ -238,11 +250,230 @@ def test_the_request_to_elevenlabs(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(urllib.request, "urlopen", answer)
     monkeypatch.setattr(A, "Listener", object)
-    assert R.Studio("not-a-key").speak("zen", "喂。") == b"sound"
-    [request] = asked
+    monkeypatch.setattr(R.Studio, "decodes", lambda self, sound: True)  # CI has no av
+    studio = R.Studio("not-a-key")
+    assert studio.speak("zen", "喂。", None) == b"sound"
+    assert studio.speak("zen", "喂。", 0.8) == b"sound"
+    request, slowed = asked
+    assert json.loads(slowed.data)["voice_settings"] == {"speed": 0.8}
     assert request.full_url.startswith("https://api.elevenlabs.io/v1/text-to-speech/omWy4HQ")
     assert request.get_header("Xi-api-key") == "not-a-key"
     assert json.loads(request.data) == {"text": "喂。", "model_id": "eleven_v4"}
+
+
+def test_an_empty_answer_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(urllib.request, "urlopen", lambda request, timeout: io.BytesIO(b""))
+    monkeypatch.setattr(A, "Listener", object)
+    with pytest.raises(SystemExit, match="no sound"):
+        R.Studio("not-a-key").speak("zen", "喂。", None)
+
+
+def test_a_take_half_written_is_not_a_take(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    takes = R.Takes(tmp_path, A.pinyin_reading())
+    write_bytes = Path.write_bytes
+
+    def stop_half_way(path: Path, data: bytes) -> int:
+        write_bytes(path, data[:1])
+        raise OSError("the disk is full")
+
+    monkeypatch.setattr(Path, "write_bytes", stop_half_way)
+    with pytest.raises(OSError, match="full"):
+        takes.save("zen.0000", b"sound")
+    assert takes.of("zen.0000") == {}
+
+
+@pytest.mark.usefixtures("unchecked")
+@pytest.mark.parametrize(
+    ("pick", "message"),
+    [
+        ("its take 7", "names a take that is not there"),
+        ("no line", "no line of a clip has the key"),
+    ],
+)
+def test_a_wrong_pick_stops_the_run(repo: R.Paths, pick: str, message: str) -> None:
+    key = R.line_said(R.read(DRAFTS)[0]["lines"][0], R.SPEEDS[1]).key
+    picks = {key: 7} if pick == "its take 7" else {"zen.00000000": 1}
+    (repo.root / "takes").mkdir()
+    (repo.root / "takes" / "picks.json").write_text(json.dumps(picks), encoding="utf-8")
+    with pytest.raises(SystemExit, match=message):
+        run(repo, Studio())
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_run_stopped_before_the_check_is_finished(
+    repo: R.Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    check = R.check_recordings
+
+    def stop(*args: Any) -> list[str]:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(R, "check_recordings", stop)
+    with pytest.raises(KeyboardInterrupt):
+        run(repo, Studio())
+    monkeypatch.setattr(R, "check_recordings", check)
+    studio = Studio()
+    assert run(repo, studio, "--limit", "0") == 0 and studio.said == []
+    clip = R.read(repo.released)[-1]
+    assert R.read(repo.record)[clip["audio"]["full"]]["ok"]
+
+
+def test_the_count_of_clips_is_never_lowered(repo: R.Paths) -> None:
+    R.write(repo.checker, f'    "listening/clips.json": {NINE + 1},\n')
+    R.settle(repo)
+    assert f": {NINE + 1}," in repo.checker.read_text(encoding="utf-8")
+    assert C.EXPECTED["listening/clips.json"] == NINE + 1
+
+
+def test_each_level_has_its_speed_and_its_takes() -> None:
+    clip = R.read(DRAFTS)[0]
+    first, second, fourth = (R.of_clip(clip | {"level": n}) for n in (1, 2, 4))
+    assert {s.speed for s in first} == {0.8} and {s.speed for s in second} == {0.86}
+    assert {s.speed for s in fourth} == {None}
+    assert len({first[0].key, second[0].key, fourth[0].key}) == 3
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_speed_to_compare_releases_nothing(repo: R.Paths, capsys: Any) -> None:
+    before = repo.released.read_bytes()
+    studio = Studio()
+    for speed in ("0.8", "default"):
+        assert run(repo, studio, "--limit", "1000", "--speed", speed, SECOND) == 0
+    one = len(R.of_clip(R.read(DRAFTS)[1]))
+    assert studio.speeds == [0.8] * one + [None] * one
+    assert repo.released.read_bytes() == before and "Nothing released" in capsys.readouterr().out
+    # the takes at the level's speed are those of the batch; the others are not used for it
+    assert run(repo, studio, "--limit", "1000", SECOND) == 0
+    assert len(studio.speeds) == 2 * one
+
+
+@pytest.mark.parametrize("options", [["--speed", "0.8"], ["--speed", "2", SECOND]])
+def test_a_speed_needs_named_clips_and_a_possible_value(options: list[str]) -> None:
+    with pytest.raises(SystemExit):
+        R.arguments(["takes", "--plan", *options])
+
+
+@pytest.mark.parametrize(("given", "sent"), [("abc-123\r", "abc-123"), (" abc-123\r\n", "abc-123")])
+def test_a_key_read_from_a_file_is_stripped(given: str, sent: str) -> None:
+    assert R.clean_key(given) == sent
+
+
+def test_a_key_that_cannot_be_sent_is_not_repeated(
+    repo: R.Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "invented\rsecret")
+    monkeypatch.setattr(R, "Paths", lambda root: repo)
+    monkeypatch.setattr(R, "draft_errors", lambda paths: [])
+    with pytest.raises(SystemExit) as stopped:
+        R.main([str(repo.root / "takes"), "--limit", "1000"])
+    assert "invented" not in str(stopped.value) and "secret" not in str(stopped.value)
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_an_answer_that_is_not_audio_is_not_kept(
+    repo: R.Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked: list[Any] = []
+
+    def answer(request: Any, timeout: int) -> io.BytesIO:
+        asked.append(request)
+        return io.BytesIO(b"<html>error</html>")
+
+    monkeypatch.setattr(urllib.request, "urlopen", answer)
+    monkeypatch.setattr(A, "Listener", object)
+    monkeypatch.setattr(R.Studio, "decodes", lambda self, sound: not sound.startswith(b"<"))
+    args = R.arguments([str(repo.root / "takes"), "--limit", "1000"])
+    with pytest.raises(SystemExit, match="not audio"):
+        R.run(repo, args, lambda: R.Studio("not-a-key"))
+    assert len(asked) == 1 and list((repo.root / "takes").glob("*.mp3")) == []
+
+
+def test_an_answer_cut_short_is_said_plainly(monkeypatch: pytest.MonkeyPatch) -> None:
+    def answer(request: Any, timeout: int) -> io.BytesIO:
+        raise http.client.IncompleteRead(b"half")
+
+    monkeypatch.setattr(urllib.request, "urlopen", answer)
+    monkeypatch.setattr(A, "Listener", object)
+    with pytest.raises(SystemExit, match="cut short"):
+        R.Studio("not-a-key").speak("zen", "喂。", None)
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_take_with_no_sound_has_failed(repo: R.Paths) -> None:
+    studio = Studio()
+    silent = R.read(DRAFTS)[1]["lines"][0]["zh"]
+    studio.silent = {silent}
+    assert run(repo, studio) == 1
+    assert SECOND not in W.lines(repo.ids)
+    said = len(studio.said)
+    assert run(repo, studio, "--limit", "100", "--retake") == 0
+    assert studio.said[said:] == [silent]
+
+
+def test_a_second_run_stops_at_once(repo: R.Paths) -> None:
+    for folder in (repo.root, repo.root / "takes"):
+        studio = Studio()
+        with R.alone(folder), pytest.raises(SystemExit, match="another run"):
+            run(repo, studio)
+        assert studio.said == []
+
+
+def test_a_run_that_is_killed_leaves_no_lock(tmp_path: Path) -> None:
+    hold = "import os, sys, time, audio_clips as R\nfrom pathlib import Path\n"
+    hold += (
+        "with R.alone(Path(sys.argv[1])):\n    print(os.getpid(), flush=True)\n    time.sleep(60)\n"
+    )
+    env = os.environ | {"PYTHONPATH": str(C.ROOT / "scripts")}
+    other = subprocess.Popen(
+        [sys.executable, "-c", hold, str(tmp_path)], stdout=subprocess.PIPE, env=env
+    )
+    try:
+        assert other.stdout is not None
+        holder = int(other.stdout.readline())
+        with pytest.raises(SystemExit, match="another run"), R.alone(tmp_path):
+            pass
+    finally:
+        # on Windows a virtual environment's python starts another: kill the one that holds
+        os.kill(holder, signal.SIGTERM)
+        other.wait()
+    with R.alone(tmp_path):
+        pass
+
+
+@pytest.mark.usefixtures("unchecked")
+@pytest.mark.parametrize("name", [FIRST, f"{FIRST}_l1", f"{FIRST}_q1"])
+def test_a_recording_not_heard_keeps_its_clip_a_draft(
+    repo: R.Paths, capsys: Any, name: str
+) -> None:
+    studio = Studio()
+    studio.refuse = {name}
+    for _ in range(2):  # and the same command again does not pass it
+        assert run(repo, studio) == 1
+        assert FIRST not in W.lines(repo.ids) and SECOND in W.lines(repo.ids)
+    assert FIRST in [c["id"] for c in R.read(repo.drafts / "listening" / "one.json")]
+    assert FIRST not in [c["id"] for c in R.read(repo.released)]
+    assert not list(repo.manifest.parent.glob(f"{FIRST}*"))
+    assert f"the recording {name}" in capsys.readouterr().out
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_release_stopped_before_clips_json_leaves_nothing_behind(
+    repo: R.Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write = R.write
+
+    def stop(path: Path, text: str) -> None:
+        if path == repo.released:
+            raise KeyboardInterrupt
+        write(path, text)
+
+    monkeypatch.setattr(R, "write", stop)
+    with pytest.raises(KeyboardInterrupt):
+        run(repo, Studio())
+    assert list(repo.manifest.parent.glob("*.mp4"))
+    monkeypatch.setattr(R, "write", write)
+    assert run(repo, Studio(), "--limit", "1000", SECOND) == 0
+    assert not list(repo.manifest.parent.glob(f"{FIRST}*"))
 
 
 def test_a_run_without_a_key_stops(repo: R.Paths, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -260,6 +491,7 @@ def test_the_real_sound(tmp_path: Path) -> None:
     tone = 0.3 * np.sin(np.arange(second) / 10)
     take = tmp_path / "take.mp4"
     studio.encode(np.concatenate([np.zeros(second // 2), tone, np.zeros(second // 2)]), take)
+    assert studio.decodes(take.read_bytes()) and not studio.decodes(b"<html>error</html>")
     samples, first, last = studio.line(take)
     assert last - first == pytest.approx(1.0, abs=0.05)
     assert studio.bars(samples, first, last) == pytest.approx([40] * 4, abs=2)

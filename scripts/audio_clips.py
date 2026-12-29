@@ -5,16 +5,26 @@ r"""Record draft Listening clips and release them.
 
 The batch is every draft of data/drafts/listening/, or the clips named. Lines are read by Yun (A)
 and Zen (B and a narrator), spoken questions by Nostos, with ElevenLabs eleven_v4 and the voices'
-default settings. A credit is a character of the text sent. A run that would spend more than
---limit stops before it asks for anything.
+default settings but for the speed of the clip's level (SPEEDS). ElevenLabs says that eleven_v4
+does not support speed (assets/audio/README.md). A credit is a character of the text sent. A run
+that would spend more than --limit stops before it asks for anything.
+
+  python scripts/audio_clips.py TAKES --speed X --limit CREDITS CLIP ...
+
+makes takes of the named clips at speed X ("default": no speed sent) and releases nothing, so
+that two speeds can be compared by ear.
 
 TAKES is a folder kept outside the repository. A take is saved there as soon as it arrives, under
-its voice and a hash of its voice and text, so a run that stops is run again and records nothing
-twice. A line that two clips share is recorded once.
+its voice and a hash of its voice, speed and text, so a run that stops is run again and records
+nothing twice. A line that two clips share is recorded once for each speed it is read at.
 
-The two models of audio_check.py hear every take. A clip is released when each of its lines has a
-take that audio_check.py would pass, or one picked by hand in TAKES/picks.json ({key: n}); the
-others stay drafts and are listed. --retake records one more take of each line that has none.
+The two models of audio_check.py hear every take, and then every recording made from them. A clip
+is released when each of its lines has a take that audio_check.py would pass and its recordings
+pass too, or when a take was picked by hand in TAKES/picks.json ({key: n}); the others stay drafts
+and are listed. --retake records one more take of each line that has none. A take with no sound, or
+one whose trimmed recording is not heard as written, counts as not passing.
+
+One run at a time: a second one stops before it asks for anything.
 
 Releasing a clip writes its recordings to assets/audio/listening/ with their manifest, measures the
 times, bars and question lengths from them, moves the clip to data/content/listening/clips.json,
@@ -26,13 +36,19 @@ of audio_check.py with scripts/requirements.txt installed too. --plan needs neit
 """
 
 import argparse
+import contextlib
+import hashlib
+import http.client
 import json
 import math
 import os
 import re
+import shutil
 import sys
+import tempfile
 import urllib.error
 import urllib.request
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -53,6 +69,10 @@ PAUSES = {1: 0.9, 2: 0.75, 3: 0.6, 4: 0.45, 5: 0.35, 6: 0.3, 7: 0.25}
 # seconds from the start of a line's slot to its first sound
 LEAD = 0.3
 BARS, LOW, HIGH = 4, 12, 40
+# docs/listening.md 7.2: the middle of each level's range of speed; a level not here sends none
+SPEEDS = {1: 0.8, 2: 0.86, 3: 0.94}
+# the range ElevenLabs gives for the setting
+SLOWEST, FASTEST = 0.7, 1.2
 
 Clip = dict[str, Any]
 
@@ -99,27 +119,32 @@ class Said:
     key: str
     voice: str
     text: str
+    speed: float | None
 
 
-def said(voice: str, text: str) -> Said:
-    return Said(f"{voice}.{R.digest(voice, text)}", voice, text)
+def said(voice: str, text: str, speed: float | None) -> Said:
+    # the speed is part of the hash, so that a take at one speed is never used for another
+    who = voice if speed is None else f"{voice}@{speed}"
+    return Said(f"{voice}.{R.digest(who, text)}", voice, text, speed)
 
 
-def line_said(line: Clip) -> Said:
-    return said(SPEAKERS[line["speaker"]], line["zh"])
+def line_said(line: Clip, speed: float | None) -> Said:
+    return said(SPEAKERS[line["speaker"]], line["zh"], speed)
 
 
 def questions(clip: Clip) -> list[Clip]:
     return [q for q in clip["questions"] if q["format"] == "spoken_mcq"]
 
 
-def of_clip(clip: Clip) -> list[Said]:
-    lines = [line_said(n) for n in clip["lines"]]
-    return lines + [said(ASKER, q["promptZh"]) for q in questions(clip)]
+def of_clip(clip: Clip, speed: float | str | None = "level") -> list[Said]:
+    """What the clip needs, at its level's speed or at the one given (None: no speed sent)."""
+    at = SPEEDS.get(clip["level"]) if isinstance(speed, str) else speed
+    lines = [line_said(n, at) for n in clip["lines"]]
+    return lines + [said(ASKER, q["promptZh"], at) for q in questions(clip)]
 
 
-def of_batch(batch: list[Clip]) -> dict[str, Said]:
-    return {s.key: s for clip in batch for s in of_clip(clip)}
+def of_batch(batch: list[Clip], speed: float | str | None = "level") -> dict[str, Said]:
+    return {s.key: s for clip in batch for s in of_clip(clip, speed)}
 
 
 class Studio:
@@ -130,10 +155,13 @@ class Studio:
         self.key = key
         self.listener = A.Listener()  # loaded before anything is paid for
 
-    def speak(self, voice: str, text: str) -> bytes:
+    def speak(self, voice: str, text: str, speed: float | None) -> bytes:
+        body: dict[str, Any] = {"text": text, "model_id": MODEL}
+        if speed is not None:
+            body["voice_settings"] = {"speed": speed}
         request = urllib.request.Request(
             API.format(voice=R.VOICES[voice]),
-            data=json.dumps({"text": text, "model_id": MODEL}).encode("utf-8"),
+            data=json.dumps(body).encode("utf-8"),
             headers={"xi-api-key": self.key, "Content-Type": "application/json"},
         )
         # never asked twice: a request that failed on the way back may have been charged
@@ -141,13 +169,26 @@ class Studio:
             with urllib.request.urlopen(request, timeout=120) as answer:
                 sound: bytes = answer.read()
         except urllib.error.HTTPError as error:
-            why = error.read().decode("utf-8", "replace")[:300]
+            why = error.read().decode("utf-8", "replace").replace(self.key, "***")[:300]
             sys.exit(f"ElevenLabs answered {error.code} for {text}: {why}")
+        except http.client.HTTPException:
+            sys.exit(f"ElevenLabs' answer for {text} was cut short")
         except OSError as error:
             sys.exit(f"ElevenLabs did not answer for {text}: {error}")
         if not sound:
             sys.exit(f"ElevenLabs sent no sound for {text}")
+        if not self.decodes(sound):
+            sys.exit(f"ElevenLabs sent something that is not audio for {text}; it is not kept")
         return sound
+
+    def decodes(self, sound: bytes) -> bool:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "answer.mp3"
+            path.write_bytes(sound)
+            try:
+                return len(R.decode(path)) > 0
+            except (OSError, ValueError, IndexError):  # av's errors are among these
+                return False
 
     def transcripts(self, path: Path) -> list[str]:
         return self.listener.transcripts(self.listener.samples(path))
@@ -216,22 +257,50 @@ def drop_drafts(paths: Paths, released: set[str]) -> None:
             write(path, one_per_line(left))
 
 
+def keep_manifest(paths: Paths) -> None:
+    """What the recordings of listening/ say follows from clips.json, and a recording that no
+    released clip names is what a stopped release left: it goes."""
+    said: dict[str, str] = {}
+    for clip in read(paths.released):
+        audio = clip.get("audio") or {}
+        if not audio.get("full", "").startswith(f"{FOLDER}/"):
+            continue
+        for line in clip["lines"]:
+            said[Path(audio["lines"][str(line["id"])]).stem] = line["zh"]
+        said[clip["id"]] = f"the lines of `{clip['id']}`"
+        for q in clip["questions"]:
+            if q.get("spoken", {}).get("src", "").startswith(f"{FOLDER}/"):
+                said[Path(q["spoken"]["src"]).stem] = q["promptZh"]
+    folder = paths.manifest.parent
+    for path in [*folder.glob("*.mp4"), *folder.glob("*.part")]:
+        if path.suffix == ".part" or path.stem not in said:
+            path.unlink()
+    text = json.dumps(said, ensure_ascii=False, indent=1) + "\n"
+    old = paths.manifest.read_text(encoding="utf-8") if paths.manifest.is_file() else None
+    if text != old and (said or old is not None):
+        write(paths.manifest, text)
+
+
 def settle(paths: Paths) -> None:
     """The lists that follow from the released clips, and no released clip left among the drafts:
     a release that stopped half way is finished here."""
+    keep_manifest(paths)
     clips = read(paths.released)
     listed = paths.ids.read_text(encoding="utf-8")
     ids = [c["id"] for c in clips] + [q["id"] for c in clips for q in c["questions"]]
-    new = [i for i in ids if i not in set(listed.split("\n"))]
-    if new:
-        write(paths.ids, listed + "".join(f"{i}\n" for i in new))
+    missing = [i for i in ids if i not in set(listed.split("\n"))]
+    if missing:
+        write(paths.ids, listed + "".join(f"{i}\n" for i in missing))
     source = paths.checker.read_text(encoding="utf-8")
-    counted, found = re.subn(r'("listening/clips\.json": )\d+', rf"\g<1>{len(clips)}", source)
-    if found != 1:
+    counts = re.findall(r'"listening/clips\.json": (\d+)', source)
+    if len(counts) != 1:
         sys.exit(f"{paths.checker}: no one count of listening/clips.json")
-    if counted != source:
-        write(paths.checker, counted)
-    C.EXPECTED["listening/clips.json"] = len(clips)
+    # only ever raised: a clip gone from clips.json stays an error of content_check.py
+    count = max(len(clips), int(counts[0]))
+    if count > int(counts[0]):
+        old, new = (f'"listening/clips.json": {n}' for n in (counts[0], count))
+        write(paths.checker, source.replace(old, new))
+    C.EXPECTED["listening/clips.json"] = count
     drop_drafts(paths, {c["id"] for c in clips})
 
 
@@ -279,8 +348,20 @@ class Takes:
         for path in self.of(line.key).values():
             content = A.digest(path)
             if content not in self.heard:
-                self.heard[content] = studio.transcripts(path)
-                write(self.folder / "heard.json", json.dumps(self.heard, ensure_ascii=False))
+                try:
+                    studio.line(path)
+                except (OSError, ValueError, IndexError):  # no sound in it, or not audio
+                    self.hear(path, ["", ""])
+                else:
+                    self.hear(path, studio.transcripts(path))
+
+    def hear(self, take: Path, heard: list[str]) -> None:
+        self.heard[A.digest(take)] = heard
+        write(self.folder / "heard.json", json.dumps(self.heard, ensure_ascii=False))
+
+    def stray(self, clips: list[Clip]) -> list[str]:
+        """Picks of no line or question of these clips at its level's speed."""
+        return sorted(set(self.picks) - set(of_batch(clips)))
 
     def chosen(self, line: Said) -> Path | None:
         found = self.of(line.key)
@@ -293,64 +374,92 @@ class Takes:
         return found[R.choose(line.text, good, self.reading)[0]] if good else None
 
 
-def release(paths: Paths, clip: Clip, takes: dict[str, Path], studio: Studio) -> None:
-    """Write the clip's recordings, then move it from the drafts with what was measured."""
-    cid, folder = clip["id"], paths.manifest.parent
-    manifest: dict[str, str] = read(paths.manifest) if paths.manifest.is_file() else {}
-    audio: dict[str, Any] = {"full": f"{FOLDER}/{cid}.mp4", "lines": {}}
+def release(
+    paths: Paths, clip: Clip, chosen: dict[str, Path], studio: Studio, takes: Takes
+) -> bool:
+    """Build the clip's recordings aside and hear them; if each passes, or its take was picked by
+    hand, put them in place and move the clip from the drafts with what was measured."""
+    cid, speed = clip["id"], SPEEDS.get(clip["level"])
+    with tempfile.TemporaryDirectory() as aside:
+        staged = Path(aside)
+        built: list[tuple[str, str, list[str]]] = []  # name, what it says, the takes it is from
 
-    def keep(name: str, samples: Any, text: str) -> str:
-        folder.mkdir(parents=True, exist_ok=True)
-        part = folder / f"{name}.part"
-        studio.encode(samples, part)
-        part.replace(folder / f"{name}.mp4")
-        manifest[name] = text
-        return f"{FOLDER}/{name}.mp4"
+        def keep(name: str, samples: Any, text: str, keys: list[str]) -> str:
+            studio.encode(samples, staged / f"{name}.mp4")
+            built.append((name, text, keys))
+            return f"{FOLDER}/{name}.mp4"
 
-    lines, parts, start = [], [], 0
-    for line in clip["lines"]:
-        samples, first, last = studio.line(takes[line_said(line).key])
-        at = start + LEAD - first
-        # whole seconds, as the released clips have them, with the level's quiet after the speech
-        end = math.ceil(
-            max(start + (last - first) + PAUSES[clip["level"]], at + studio.length(samples))
-        )
-        parts.append((at, samples))
-        name = f"{cid}_l{line['id']}"
-        audio["lines"][str(line["id"])] = keep(name, samples, line["zh"])
-        timed = {"id": line["id"], "speaker": line["speaker"], "startSec": start, "endSec": end}
-        timed["bars"] = studio.bars(samples, first, last)
-        lines.append(timed | {k: v for k, v in line.items() if k not in timed})
-        start = end
-    keep(cid, studio.mix(parts, start), f"the lines of `{cid}`")
+        def cut(key: str) -> tuple[Any, float, float]:
+            try:
+                return studio.line(chosen[key])
+            except (OSError, ValueError, IndexError):
+                sys.exit(f"{key}: the take picked has no sound that can be cut")
 
-    asked = []
-    for q in clip["questions"]:
-        if q["format"] == "spoken_mcq":
-            samples, _, _ = studio.line(takes[said(ASKER, q["promptZh"]).key])
-            name = f"{cid}_q{q['id'].rsplit('/q', 1)[1]}"
-            src = keep(name, samples, q["promptZh"])
-            real = C.seconds(folder / f"{name}.mp4")
-            if real is None:
-                sys.exit(f"{name}.mp4: cannot read its length")
-            spoken = {"src": src, "sec": math.ceil(real)}
-            heard: Clip = {}
-            for key, value in q.items():
-                heard[key] = value
-                if key == "promptPinyin":
-                    heard["spoken"] = spoken
-            q = heard if "spoken" in heard else q | {"spoken": spoken}
-        asked.append(q)
+        audio: dict[str, Any] = {"full": f"{FOLDER}/{cid}.mp4", "lines": {}}
+        lines, parts, start = [], [], 0
+        for line in clip["lines"]:
+            key = line_said(line, speed).key
+            samples, first, last = cut(key)
+            at = start + LEAD - first
+            # whole seconds, as the released clips have them, with the level's quiet after speech
+            end = math.ceil(
+                max(start + (last - first) + PAUSES[clip["level"]], at + studio.length(samples))
+            )
+            parts.append((at, samples))
+            name = f"{cid}_l{line['id']}"
+            audio["lines"][str(line["id"])] = keep(name, samples, line["zh"], [key])
+            timed = {"id": line["id"], "speaker": line["speaker"], "startSec": start, "endSec": end}
+            timed["bars"] = studio.bars(samples, first, last)
+            lines.append(timed | {k: v for k, v in line.items() if k not in timed})
+            start = end
+        text = "".join(line["zh"] for line in clip["lines"])
+        keep(cid, studio.mix(parts, start), text, [line_said(n, speed).key for n in clip["lines"]])
+
+        asked = []
+        for q in clip["questions"]:
+            if q["format"] == "spoken_mcq":
+                key = said(ASKER, q["promptZh"], speed).key
+                samples, _, _ = cut(key)
+                name = f"{cid}_q{q['id'].rsplit('/q', 1)[1]}"
+                src = keep(name, samples, q["promptZh"], [key])
+                real = C.seconds(staged / f"{name}.mp4")
+                if real is None:
+                    sys.exit(f"{name}.mp4: cannot read its length")
+                spoken = {"src": src, "sec": math.ceil(real)}
+                heard: Clip = {}
+                for field, value in q.items():
+                    heard[field] = value
+                    if field == "promptPinyin":
+                        heard["spoken"] = spoken
+                q = heard if "spoken" in heard else q | {"spoken": spoken}
+            asked.append(q)
+
+        refused = False
+        for name, text, keys in built:
+            listener = studio.listener
+            found = listener.transcripts(listener.samples(staged / f"{name}.mp4"))
+            if takes.passes(text, found) or set(keys) & set(takes.picks):
+                continue
+            refused = True
+            print(f"{cid}: the recording {name} of {' '.join(keys)} was heard as {found}")
+            if len(keys) == 1:  # the take is at fault: --retake records another
+                takes.hear(chosen[keys[0]], found)
+        if refused:
+            return False
+
+        paths.manifest.parent.mkdir(parents=True, exist_ok=True)
+        for name, _, _ in built:
+            shutil.move(staged / f"{name}.mp4", paths.manifest.parent / f"{name}.mp4")
 
     moved: Clip = {}
-    for key, value in clip.items():
-        if key == "lines":
+    for field, value in clip.items():
+        if field == "lines":
             moved["audio"] = audio
-        moved[key] = value
+        moved[field] = value
     moved |= {"lines": lines, "questions": asked}
-    write(paths.manifest, json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
     write(paths.released, one_per_line([*read(paths.released), moved]))
     settle(paths)
+    return True
 
 
 def check_recordings(paths: Paths, studio: Studio, reading: A.Reading) -> list[str]:
@@ -362,9 +471,44 @@ def check_recordings(paths: Paths, studio: Studio, reading: A.Reading) -> list[s
     return A.problems(folder, record, reading, paths.released)
 
 
+@contextlib.contextmanager
+def alone(folder: Path) -> Iterator[None]:
+    """Only one run over this folder. The lock is the system's: it goes when the run ends, however
+    it ends."""
+    name = hashlib.sha256(os.path.normcase(folder.resolve()).encode()).hexdigest()[:16]
+    with (Path(tempfile.gettempdir()) / f"audio_clips-{name}.lock").open("a+b") as held:
+        held.seek(0)
+        try:
+            if sys.platform == "win32":
+                import msvcrt
+
+                msvcrt.locking(held.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            sys.exit(f"Nothing recorded: another run is working on {folder}.")
+        try:
+            yield
+        finally:
+            if sys.platform == "win32":  # closing frees it too, but not at once
+                held.seek(0)
+                msvcrt.locking(held.fileno(), msvcrt.LK_UNLCK, 1)
+
+
 def run(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
+    if args.plan:
+        return record(paths, args, make_studio)
+    # the repository's clips and the folder of takes, which another copy of it may share
+    with alone(paths.root), alone(args.takes):
+        return record(paths, args, make_studio)
+
+
+def record(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
     takes = Takes(args.takes, A.pinyin_reading())
-    if not args.plan:
+    compared = args.speed != "level"  # takes to compare by ear: nothing is released
+    if not args.plan and not compared:
         settle(paths)
     errors = draft_errors(paths)
     if errors:
@@ -376,7 +520,10 @@ def run(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
     if unknown:
         sys.exit(f"no such draft: {', '.join(unknown)}")
     batch = [drafts[i] for i in dict.fromkeys(args.clips)] if args.clips else list(drafts.values())
-    lines = of_batch(batch)
+    lines = of_batch(batch, args.speed)
+    stray = takes.stray([*drafts.values(), *read(paths.released)])
+    if stray:
+        sys.exit(f"picks.json: no line of a clip has the key {', '.join(stray)}")
 
     wanted = [
         s for s in lines.values() if not takes.of(s.key) or (args.retake and takes.refused(s))
@@ -391,13 +538,17 @@ def run(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
     if credits > args.limit:
         print(f"Nothing recorded: {credits} credits is over the limit of {args.limit}.")
         return 1
-    if not batch:
-        return 0
 
     studio = make_studio()
     for n, line in enumerate(wanted, 1):
-        takes.save(line.key, studio.speak(line.voice, line.text))
+        takes.save(line.key, studio.speak(line.voice, line.text, line.speed))
         print(f"{n}/{len(wanted)} {line.key} {line.text}", flush=True)
+    if compared:
+        for line in lines.values():
+            names = ", ".join(path.name for path in takes.of(line.key).values())
+            print(f"speed {line.speed or 'default'}: {names} {line.text}")
+        print("Nothing released: a run with --speed only makes takes.")
+        return 0
     for line in lines.values():
         takes.listen(line, studio)
 
@@ -412,7 +563,9 @@ def run(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
                     heard = [takes.heard[A.digest(p)] for p in takes.of(s.key).values()]
                     print(f"{clip['id']}: {s.key} {s.text} not heard as written: {heard}")
             continue
-        release(paths, clip, chosen, studio)
+        if not release(paths, clip, chosen, studio, takes):
+            held.append(clip["id"])
+            continue
         print(f"released {clip['id']}", flush=True)
 
     unjudged = check_recordings(paths, studio, takes.reading)
@@ -420,6 +573,27 @@ def run(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
     print("\n".join([*unjudged, *errors]))
     print(f"{len(batch) - len(held)} clips released, {len(held)} still drafts.")
     return 1 if held or unjudged or errors else 0
+
+
+def speed_given(text: str) -> float | str | None:
+    if text == "level":  # what argparse makes of no --speed
+        return text
+    if text == "default":
+        return None
+    speed = float(text)
+    if not SLOWEST <= speed <= FASTEST:
+        raise argparse.ArgumentTypeError(f"a speed is from {SLOWEST} to {FASTEST}, or default")
+    return speed
+
+
+def clean_key(found: str | None) -> str:
+    """The key without the line end a file may leave on it. It is never repeated in a message."""
+    key = (found or "").strip()
+    if not key:
+        sys.exit("Nothing recorded: set ELEVENLABS_API_KEY in the environment.")
+    if not all("!" <= c <= "~" for c in key):
+        sys.exit("Nothing recorded: ELEVENLABS_API_KEY has a character that a key does not have.")
+    return key
 
 
 def arguments(argv: list[str]) -> argparse.Namespace:
@@ -430,17 +604,21 @@ def arguments(argv: list[str]) -> argparse.Namespace:
     spend.add_argument("--plan", action="store_true", help="only say what a run would spend")
     spend.add_argument("--limit", type=int, help="the most credits this run may spend")
     parser.add_argument("--retake", action="store_true", help="one more take of a refused line")
-    return parser.parse_intermixed_args(argv)
+    parser.add_argument(
+        "--speed", type=speed_given, help="takes of the named clips at this speed; no release"
+    )
+    parser.set_defaults(speed="level")
+    args = parser.parse_intermixed_args(argv)
+    if args.speed != "level" and not args.clips:
+        parser.error("--speed needs the clips to be named")
+    return args
 
 
 def main(argv: list[str]) -> int:
     args = arguments(argv)
 
     def studio() -> Studio:
-        key = os.environ.get("ELEVENLABS_API_KEY")
-        if not key:
-            sys.exit("Nothing recorded: set ELEVENLABS_API_KEY in the environment.")
-        return Studio(key)
+        return Studio(clean_key(os.environ.get("ELEVENLABS_API_KEY")))
 
     return run(Paths(C.ROOT), args, studio)
 

@@ -85,7 +85,7 @@ Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/co
 
 ## Listening clip
 
-`docs/listening.md` §4.2. Only recorded clips are shipped; nine exist. `listening/clips.json` is reviewed by hand: it was converted once from the prototype catalogue, and no script reads a prototype for it. Line times are measured from the recordings, and the validator compares them with the recordings' lengths.
+`docs/listening.md` §4.2. Only recorded clips are shipped. `listening/clips.json` is reviewed by hand: it was converted once from the prototype catalogue, and no script reads a prototype for it. Line times are measured from the recordings, and the validator compares them with the recordings' lengths.
 
 A clip written but not yet recorded is a draft in `data/drafts/listening/<name>.json`, one file or several (one for each writer of a batch). It has every field but what only a recording gives: `audio`, each line's `startSec`, `endSec` and `bars`, and each question's `spoken`; a draft that has one of them is refused. A spoken question of a draft begins with 问：. It is checked by every other rule, over all the draft files together: its id and title differ from those of every other clip, draft or released, and as in a mock paper no word above the level passes through another split of its run. `scripts/audio_clips.py` records a batch of drafts, measures their times, bars and question lengths, and moves them to `listening/clips.json`.
 
