@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { TestItem } from "../../lib/content-types";
 import { answerTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
+import { tapCounts } from "../../lib/once";
 import { isRight, type Answer } from "./quizRound";
 import styles from "./quiz.module.css";
 
@@ -129,7 +130,15 @@ export function Order({
                 className={styles.tile}
                 aria-disabled={placed.includes(i)}
                 onClick={(event) => {
-                  if (!placed.includes(i) && event.detail < 2) place(i);
+                  if (
+                    !placed.includes(i) &&
+                    // Before the first tile, a double tap on "Next" may have
+                    // landed here. After it, tiles may be tapped quickly.
+                    (placed.length > 0
+                      ? event.detail < 2
+                      : tapCounts(event.detail))
+                  )
+                    place(i);
                 }}
               >
                 <Word tile={tile} pinyin={pinyin} />

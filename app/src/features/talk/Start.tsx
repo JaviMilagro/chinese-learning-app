@@ -18,6 +18,7 @@ import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { Sheet } from "../../ui/Sheet";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
+import { tapCounts } from "../../lib/once";
 import { ENGLISH_HELP, englishHelp } from "./englishHelp";
 import { finishKept } from "./finish";
 import styles from "./start.module.css";
@@ -170,7 +171,7 @@ function Ways({
       {status}
       <Button
         onClick={(clicks) => {
-          if (clicks <= 1) onTalk();
+          if (tapCounts(clicks)) onTalk();
         }}
       >
         <span className={styles.start}>

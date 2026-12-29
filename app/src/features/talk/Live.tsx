@@ -25,6 +25,7 @@ import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded } from "../../ui/WhenRead";
+import { tapCounts } from "../../lib/once";
 import { englishHelp } from "./englishHelp";
 import { Feedback } from "./Feedback";
 import { Help } from "./Help";
@@ -391,7 +392,7 @@ function Talk({
             )}
             <Button
               onClick={(clicks) => {
-                if (clicks > 1) return;
+                if (!tapCounts(clicks)) return;
                 // Not yet connected, there is no talk to tell of.
                 if (phase === "live") end();
                 else onLeave();
@@ -405,7 +406,7 @@ function Talk({
             {((phase === "failed" && !stale) || isMic(phase)) && (
               <Button
                 onClick={(clicks) => {
-                  if (clicks <= 1) onAgain();
+                  if (tapCounts(clicks)) onAgain();
                 }}
               >
                 Try again

@@ -24,6 +24,7 @@ import { ProgressHeader } from "../../ui/ProgressHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { useLeave } from "../../ui/useLeave";
 import { useNow } from "../../ui/useNow";
+import { tapCounts } from "../../lib/once";
 import { NOT_RECALLED, NOT_TRACED, review, skipsTrace } from "./attempt";
 import { cards } from "./cards";
 import styles from "./practise.module.css";
@@ -96,7 +97,7 @@ function Character({
         backLabel={tracing || skipped ? "Back to Writing" : "Back to Trace"}
         onBack={(clicks) => {
           // The second tap of a double tap would leave the session.
-          if (clicks > 1) return;
+          if (!tapCounts(clicks)) return;
           if (tracing || skipped) leave();
           else go("trace");
         }}

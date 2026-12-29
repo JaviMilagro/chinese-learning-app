@@ -14,6 +14,7 @@ import { QuizOption } from "../../ui/QuizOption";
 import { RouteButton } from "../../ui/RouteButton";
 import { Sentence } from "../../ui/Sentence";
 import { WriteChar } from "../../ui/WriteChar";
+import { tapCounts } from "../../lib/once";
 import { Order } from "./Order";
 import { isRight, type Answer } from "./quizRound";
 import styles from "./quiz.module.css";
@@ -249,7 +250,7 @@ export function Question({
           <Button
             disabled={placed.length < tiles.length}
             onClick={(clicks) => {
-              if (clicks >= 2) return;
+              if (!tapCounts(clicks)) return;
               checked.current = true;
               onAnswer(placed);
             }}
@@ -262,7 +263,7 @@ export function Question({
             ref={onward}
             onClick={(clicks) => {
               // The second click of a double tap would skip what comes next.
-              if (clicks < 2) onNext();
+              if (tapCounts(clicks)) onNext();
             }}
           >
             {next}
@@ -271,7 +272,7 @@ export function Question({
           <Button
             variant="neutral"
             onClick={(clicks) => {
-              if (clicks < 2) onAnswer(null);
+              if (tapCounts(clicks)) onAnswer(null);
             }}
           >
             {audio ? "I didn’t catch it" : "I’m not sure"} — show explanation
