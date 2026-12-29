@@ -693,3 +693,7 @@ The listening section of the HSK 3 mock papers: 113 recordings, in `exams/`, nam
 | `exams/hsk3-mini-1_L3_1.mp4` | Nostos | 问：女的汉语为什么提高了？ | HSK mock papers |
 | `exams/hsk3-mini-1_L3_s2.mp4` | Zen | 请注意，借书的同学请带好你们的学生卡。今天下午五点以后不能借书，还书请到一楼。 | HSK mock papers |
 | `exams/hsk3-mini-1_L3_2.mp4` | Nostos | 问：说话人最可能在哪儿工作？ | HSK mock papers |
+
+## Listening clips recorded from drafts
+
+`python scripts/audio_clips.py TAKES --plan` says what recording the drafts of `data/drafts/listening/` would spend; `--limit CREDITS` in its place records them, joins and measures them and releases each clip whose lines the models hear as written. Its recordings are in `listening/` (`<clip>.mp4` the whole clip, `_l<line>` a line, `_q<n>` a spoken question), and `listening/manifest.json` says what each one says, so there is no table here. **Yun** reads A, **Zen** B, **Nostos** 问; ElevenLabs `eleven_v4`, default voice settings. A line starts 0.3 s into its slot of whole seconds, with the pause of `docs/listening.md` §7.2 after it. The script says how takes are kept, retaken and picked.

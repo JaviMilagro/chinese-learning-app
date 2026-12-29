@@ -22,7 +22,7 @@ and adds its ids to released_ids.txt and its count to content_check.py. No numbe
 The run ends with audio_check.py over the recordings and content_check.py over the content.
 
 A real run needs ELEVENLABS_API_KEY in the environment (no .env file is read) and the environment
-of audio_check.py. --plan needs neither.
+of audio_check.py with scripts/requirements.txt installed too. --plan needs neither.
 """
 
 import argparse

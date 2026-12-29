@@ -42,7 +42,7 @@ class Studio:
         if isinstance(heard, Path):  # a take
             _, n, text = heard.read_text(encoding="utf-8").split("|")
             text = "号" if text in self.wrong and n == "1" else text
-        else:
+        else:  # a recording, for audio_check.py
             text = heard.split(b"|", 1)[1].decode()
         return [text, text]
 
@@ -50,7 +50,8 @@ class Studio:
         return path.read_bytes()
 
     def line(self, path: Path) -> tuple[tuple[float, str], float, float]:
-        text = path.read_text(encoding="utf-8").split("|")[2]
+        _, n, text = path.read_text(encoding="utf-8").split("|")
+        text = "号" if text in self.wrong and n == "1" else text  # what is wrong in it stays wrong
         last = 0.1 + 0.25 * len(text)
         return (last + 0.3, text), 0.1, last
 
@@ -96,6 +97,12 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> R.Paths:
     monkeypatch.setattr(A, "RECORD", paths.record)
     monkeypatch.setitem(C.EXPECTED, "listening/clips.json", NINE)
     return paths
+
+
+@pytest.fixture
+def unchecked(monkeypatch: pytest.MonkeyPatch) -> None:
+    """For the tests that are not about content_check.py, which takes seconds over the content."""
+    monkeypatch.setattr(R, "draft_errors", lambda paths: [])
 
 
 def run(paths: R.Paths, studio: Studio, *options: str) -> int:
@@ -147,6 +154,7 @@ def test_a_plan_asks_and_writes_nothing(repo: R.Paths, capsys: Any) -> None:
     assert repo.released.read_bytes() == before and not (repo.root / "takes").exists()
 
 
+@pytest.mark.usefixtures("unchecked")
 def test_a_batch_over_the_limit_records_nothing(repo: R.Paths, capsys: Any) -> None:
     studio = Studio()
     assert run(repo, studio, "--limit", str(credits() - 1)) == 1
@@ -154,6 +162,7 @@ def test_a_batch_over_the_limit_records_nothing(repo: R.Paths, capsys: Any) -> N
     assert run(repo, studio, "--limit", str(credits())) == 0
 
 
+@pytest.mark.usefixtures("unchecked")
 def test_a_run_that_stopped_records_nothing_twice(repo: R.Paths) -> None:
     studio = Studio()
     studio.fail_at = 4
@@ -167,6 +176,7 @@ def test_a_run_that_stopped_records_nothing_twice(repo: R.Paths) -> None:
     assert run(repo, again, "--limit", "0") == 0 and again.said == []
 
 
+@pytest.mark.usefixtures("unchecked")
 def test_a_release_that_stopped_half_way_is_finished(repo: R.Paths) -> None:
     drafts = (repo.drafts / "listening" / "one.json").read_bytes()
     listed = repo.ids.read_bytes()
@@ -180,6 +190,7 @@ def test_a_release_that_stopped_half_way_is_finished(repo: R.Paths) -> None:
     assert not (repo.drafts / "listening" / "one.json").exists()
 
 
+@pytest.mark.usefixtures("unchecked")
 def test_a_line_not_heard_keeps_its_clip_a_draft(repo: R.Paths, capsys: Any) -> None:
     studio = Studio()
     wrong = R.read(DRAFTS)[1]["lines"][0]["zh"]
@@ -195,7 +206,8 @@ def test_a_line_not_heard_keeps_its_clip_a_draft(repo: R.Paths, capsys: Any) -> 
     assert studio.said[said:] == [wrong]
 
 
-def test_a_take_picked_by_hand_releases_its_clip(repo: R.Paths) -> None:
+@pytest.mark.usefixtures("unchecked")
+def test_a_take_picked_by_hand_releases_its_clip(repo: R.Paths, capsys: Any) -> None:
     studio = Studio()
     wrong = R.read(DRAFTS)[1]["lines"][0]
     studio.wrong = {wrong["zh"]}
@@ -205,6 +217,7 @@ def test_a_take_picked_by_hand_releases_its_clip(repo: R.Paths) -> None:
     # released, and audio_check.py still asks for the note written by hand
     assert run(repo, studio, "--limit", "0") == 1
     assert SECOND in W.lines(repo.ids)
+    assert "add a note" in capsys.readouterr().out
 
 
 def test_drafts_with_an_error_are_not_recorded(repo: R.Paths) -> None:
@@ -234,7 +247,7 @@ def test_the_request_to_elevenlabs(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_a_run_without_a_key_stops(repo: R.Paths, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
-    monkeypatch.setattr(C, "ROOT", repo.root)
+    monkeypatch.setattr(R, "Paths", lambda root: repo)
     with pytest.raises(SystemExit, match="ELEVENLABS_API_KEY"):
         R.main([str(repo.root / "takes"), "--limit", "1000"])
 

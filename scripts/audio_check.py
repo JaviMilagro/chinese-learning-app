@@ -276,12 +276,13 @@ class Listener:
 def listen(
     record: dict[str, Entry],
     reading: Reading,
-    folder: Path = AUDIO,
-    lines: Path = LINES,
+    folder: Path | None = None,
+    lines: Path | None = None,
     listener: Any = None,
 ) -> dict[str, Entry]:
     """The record of the clips as they are now; only new and changed ones are heard."""
-    found = clips(folder, lines)
+    folder = folder or AUDIO
+    found = clips(folder, lines or LINES)
     kept = {name: record[name] for name, clip in found.items() if current(record.get(name), clip)}
     for name, entry in kept.items():
         heard = [entry["whisper"], entry["sensevoice"]]
