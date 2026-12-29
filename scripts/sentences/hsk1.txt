@@ -4,8 +4,8 @@
 003 在 = Who:小王 Is:在 Where:学校 End:吗 % ma-end
 004 是 = Who:我爸爸 Is:是 What:医生 % shi-links
 005 我 = Who:我 Does:很喜欢 What:喝牛奶 % who-does-what
-006 和 = Who:我和妹妹 Also:都 Does:喜欢 What:猫 % also-before
-007 有 = Who:我 Does:有 What:一个哥哥 % you-has
+006 和 = Who:我和妹妹 Also:都 Does:喜欢 Who:猫 % also-before
+007 有 = Who:我 Does:有 Who:一个哥哥 % you-has
 008 你 = Who:你 Does:住在 Where:哪儿 % question-in-place
 009 也 = Who:我妈妈 Also:也 Does:喜欢 What:喝茶 % also-before
 010 这 = What:这 Is:是 What:什么菜 % question-in-place
@@ -71,7 +71,7 @@
 070 半 = When:现在 Is:是 What:八点半 % shi-links
 071 哪 drop: the readers differ on putting 哪本书 first
 072 谢谢 = Call:谢谢 Who:你 Does:来看 Who:我 % thanks-first | no 我: the thanked person cannot be taken out of what the thanks are for
-073 它们 = Who:我家 Does:有 What:两只猫 // Who:它们 Also:都 Is:很漂亮 % you-has@The cats, also-before@What they are like
+073 它们 = What:我家 Does:有 Who:两只猫 // Who:它们 Also:都 Is:很漂亮 % you-has@The cats, also-before@What they are like
 074 哪里 = What:你家 Is:在 Where:哪里 % question-in-place
 075 她们 = Who:她们 Where:在商店 Does:买 What:衣服 % place-before
 076 那里 = Which:那里的 What:东西 Is:很便宜 % owner-first
@@ -102,8 +102,8 @@
 101 零 = Whose:我的 What:房间号 Is:是 What:三零八 % owner-first
 102 一 = Who:他 How:一个人 Does:住 % how-before
 103 二 = Who:我 Does:有 What:二十块钱 % you-has
-104 三 = Who:他们家 Does:有 Who:三个孩子 % you-has
-105 四 = Who:我家 Does:有 Who:四口人 % you-has
+104 三 = What:他们家 Does:有 Who:三个孩子 % you-has
+105 四 = What:我家 Does:有 Who:四口人 % you-has
 106 五 drop: only two parts
 107 六 = When:这个星期 Who:我 Does:工作了 Long:六天 % how-long | 1023
 108 七 = Who:我妹妹 When:今年 Much:七岁了 % time-before | 102
@@ -130,7 +130,7 @@
 129 国 = Who:你 Is:是 What:哪国人 % question-in-place
 130 口 = What:你家 Does:有 Who:几口人 % question-in-place
 131 男 = Which:这个大学的 Who:男学生 Is:很多 % quality
-132 认识 = Who:我 Does:认识 Whose:他的 What:女朋友 % owner-first
+132 认识 = Who:我 Does:认识 Whose:他的 Who:女朋友 % owner-first
 133 们 drop: only two parts
 134 妈妈 = Who:我妈妈 Where:在医院 Does:工作 % place-before
 135 儿子 = Who:他儿子 When:今年 Much:五岁 % time-before | 102
@@ -140,14 +140,14 @@
 139 第 = When:今天 Is:是 What:我上班的第一天 % shi-links
 140 高兴 = Does:见到 Who:你 Is:很高兴 % feeling-either | 201 | no 你: whom one is glad to see cannot be parted from seeing them
 141 爸爸 = Who:我爸爸 Can:会 Does:开车 % want-first
-142 姐姐 = Who:我 Does:有 What:一个姐姐 Link:和 What:一个弟弟 % you-has | 01432
+142 姐姐 = Who:我 Does:有 Who:一个姐姐 Link:和 Who:一个弟弟 % you-has | 01432
 143 家人 = Who:我 With:和家人 Does:住在 Where:中国 % with-before
 144 哥哥 = Who:哥哥 Where:在房间里 Does:看书 % place-before
-145 妹妹 = Who:我 Does:有 What:一个妹妹 % you-has
-146 弟弟 = Who:我和弟弟 Also:都 Does:喜欢 What:狗 % also-before
+145 妹妹 = Who:我 Does:有 Who:一个妹妹 % you-has
+146 弟弟 = Who:我和弟弟 Also:都 Does:喜欢 Who:狗 % also-before
 147 女士 drop: two greetings in a list, no order to learn
 148 女朋友 = Who:他女朋友 Is:是 What:医生 % shi-links
-149 男朋友 = Who:安娜 Does:有 What:男朋友 End:吗 % ma-end
+149 男朋友 = Who:安娜 Does:有 Who:男朋友 End:吗 % ma-end
 150 外边 = Where:外边 Does:有 Who:人 Does:找你 % place-has
 151 多 = Whose:他的 What:书 Is:真多 % quality
 152 上 = What:你的书 Is:在 Where:椅子上 % is-at
@@ -164,7 +164,7 @@
 163 真 = Which:这里的 What:菜 Is:真好吃 % quality
 164 再 = Who:我 Can:想 Also:再 Does:吃 What:一个包子 % zai-before | no 一个包子: a number of things not yet had is no topic
 165 吃 = Who:小狗 Does:在吃 What:东西 % zai-doing | no 东西: “things” is too vague to be a topic
-166 只 = Who:我家 Does:有 What:两只狗 % you-has
+166 只 = What:我家 Does:有 Who:两只狗 % you-has
 167 事 = Who:我 When:今天下午 Does:有事 % time-before | 102
 168 喜欢 drop: the readers differ on putting 什么水果 first
 169 车 = What:你的车 Is:在 Where:哪儿 % question-in-place
@@ -199,7 +199,7 @@
 198 病 = Whose:小王的 What:病 Does:好了 End:吗 % ma-end
 199 热 = What:水 Is:太热了 // Who:我 Can:不想 Does:喝 % quality@Why, want-first@So
 200 电视 = Whose:我们家的 What:电视 Is:是新的 % owner-first
-201 狗 = Who:小王 Does:很喜欢 What:狗 % who-does-what
+201 狗 = Who:小王 Does:很喜欢 Who:狗 % who-does-what
 202 些 = Who:你 How:多 Does:喝些水 % duo-before
 203 先生 = Call:先生 Who:您 Can:要 Does:喝 What:什么 % question-in-place
 204 睡觉 = Who:我 When:晚上十点 Does:睡觉 % time-before | 102
@@ -240,7 +240,7 @@
 239 生病 drop: the readers differ on 生病了 at the end
 240 面包 = When:早上 Who:我 Does:吃了 What:一块面包 % le-after-verb | 1023
 241 看病 = Who:他 Does:生病了 // When:今天 Goes:去看病 % le-end@Why, go-then-do@So
-242 椅子 = Where:椅子上 Does:有 What:一只猫 % place-has
+242 椅子 = Where:椅子上 Does:有 Who:一只猫 % place-has
 243 做饭 = Who:爸爸 Can:很会 Does:做饭 % want-first
 244 书店 = Where:书店里 Does:有 Who:很多学生 % place-has
 245 午饭 = When:中午 Who:我们 Where:在学校 Does:吃午饭 % place-before | 1023 | 0213 | 2103
@@ -301,6 +301,6 @@
 300 饺子 = Who:我 Does:很喜欢吃 What:饺子 % who-does-what
 301 @hsk1-qq-order-mother = Who:我妈妈 Can:想 Goes:去 To:医院 % want-first
 302 @hsk1-qq-order-computer = Is:这是 Whose:我同学的 What:电脑 % owner-first
-303 @hsk1-qq-order-cats = Who:我家 Does:有 What:两只猫 % you-has
+303 @hsk1-qq-order-cats = What:我家 Does:有 Who:两只猫 % you-has
 304 @hsk1-qq-order-noschool = Who:我 Not:没有 Goes:去学校 % not-before
 305 @hsk1-qq-order-taxi drop: the readers differ on 去医院 before 坐出租车
