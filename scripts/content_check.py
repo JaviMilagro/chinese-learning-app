@@ -95,6 +95,11 @@ TRUE_SPLITS = {
     "要不要": "要, 不 and 要: not 要不",
     "环境也好": "也 and 好 after 对环境: not 也好",
     "很少见面": "很少 and 见面: not 少见",
+    "五个人": "五个 and 人: not 个人",
+    "每天上学": "每天 and 上学: not 天上",
+    "走不过去": "走不 and 过去: not 不过",
+    "穿过的衣服": "穿 and 过 before 的: not 穿过",
+    "一口吃": "一口 and 吃: not 口吃",
 }
 # a Chinese character the level rules would not see: they read HAN alone
 UNREAD = ("CJK UNIFIED", "CJK COMPATIBILITY IDEOGRAPH", "CJK RADICAL", "KANGXI RADICAL")
