@@ -272,6 +272,8 @@ Two games, **Build the sentence** and **Tones**. Bubbles and Pairs come later. T
 | 5 | 7–8 | 20–25 (18 with two clauses) | two clauses: 因为…所以, 虽然…但是, 如果…就 | 因为昨天下雨了，所以我们没有到外面打球。 | 2, 3 | 6 |
 | 6 | 8–10 | 26–34 | two long clauses, with 把 or 比 inside | 虽然昨天下了很大的雨，但是我还是坐公交车去图书馆把那几本书还了。 | 3 | 5 |
 
+A sentence's step is the lowest one that holds both its tiles and its characters. A sentence of HSK 2 or 3 below that level's lowest step is allowed, and is used only as an easier item.
+
 A level starts at its lowest step. **Up:** two rounds in a row with at least 80 % right at the first try. **Down:** one round with 40 % or less. No count is shown: the end says only `Next round: longer sentences` or `Next round: shorter sentences`.
 
 #### Tones
