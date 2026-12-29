@@ -45,6 +45,7 @@ def full_examples() -> dict[str, Any]:
     sentence = docs["games/sentences/hsk1.json"][0]
     sentence["audio"] = "w.mp4"
     sentence["clauses"][0]["label"] = "So"
+    sentence["spoken"] = [[2, 0, 1]]
     docs["games/tones.json"][0]["note"] = "low3"
     repeat = docs["speaking/hsk3-1.json"]["repeat"][0]
     repeat.update(audio="w.mp4", grammarIds=["G1-001"])
