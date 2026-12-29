@@ -39,7 +39,6 @@ class Syllable(NamedTuple):
     verdict: str  # "clear", "settled", "doubtful" or "wrong"
     distance: float | None  # from the expected shape, first measure
     margin: float | None  # how much nearer than the nearest other tone's
-    nearest: int | None  # the tone whose shape is nearest
     textbook: list[int]  # the tones the second measure accepts
     why: str  # empty when it passes
 
@@ -149,7 +148,7 @@ def judge(
         after = beside if place == "last" else 0
         other = textbook(heights(second, ranges["shs"]), place, after) if second else []
         if not first:
-            found.append(Syllable("doubtful", None, None, None, other, "no pitch to read"))
+            found.append(Syllable("doubtful", None, None, other, "no pitch to read"))
             continue
         shape = heights(first, ranges["praat"])
         # a fourth tone is lowered after a fourth, but need not be: both shapes are its own
@@ -177,7 +176,7 @@ def judge(
             verdict, why = "doubtful", f"the textbook reading finds {read}"
         else:
             verdict, why = "doubtful", f"not clearly tone {tone}; nearest is tone {nearest}"
-        found.append(Syllable(verdict, round(away, 3), round(margin, 3), nearest, other, why))
+        found.append(Syllable(verdict, round(away, 3), round(margin, 3), other, why))
     return found
 
 

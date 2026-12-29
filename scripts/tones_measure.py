@@ -113,7 +113,6 @@ def shape(times: np.ndarray, pitch: np.ndarray, start: float, end: float) -> dic
     grid = np.linspace(first + 0.05 * length, last - 0.05 * length, POINTS)
     return {
         "points": [round(float(x), 2) for x in np.interp(grid, at, value)],
-        "seconds": round(float(length), 3),
         "voiced": round(float(len(at) * STEP / max(length, STEP)), 2),
     }
 
@@ -121,10 +120,9 @@ def shape(times: np.ndarray, pitch: np.ndarray, start: float, end: float) -> dic
 def measure(sound: np.ndarray, syllables: list[str], aligner: Aligner) -> dict[str, Any]:
     starts = [0.0] + aligner.starts(sound, syllables)[1:]
     ends = starts[1:] + [len(sound) / RATE]
-    found: dict[str, Any] = {"starts": [round(s, 3) for s in starts]}
+    found: dict[str, Any] = {}
     for name, track in (("praat", praat), ("shs", shs)):
         times, pitch = track(sound)
         pitch = clean(sound, times, pitch)
         found[name] = [shape(times, pitch, a, b) for a, b in zip(starts, ends, strict=True)]
-        found[f"{name}_hz"] = round(float(100 * 2 ** (np.nanmedian(pitch) / 12)), 1)
     return found

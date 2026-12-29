@@ -9,21 +9,15 @@ recordings ── tone_check.py ──▶ checked.json: the pitch of each syllab
 both ──────── tones_export.py ▶ tones.json, and left_out.md (to record again)
 ```
 
-The counts that remain (by level, tone and pairs) and every recording left out, with its numbers,
-are in [left_out.md](left_out.md). `scripts/tests/test_tones.py` fails when a recording is new or
+Every recording left out, with its numbers, is in
+[left_out.md](left_out.md). `scripts/tests/test_tones.py` fails when a recording is new or
 changed and not measured, or when either file is not what the script builds. To measure, see
 `scripts/tone_check.py`; the other two need no audio tool. No recording is changed or made.
 
 ## Which words are allowed
 
-The rules of `docs/vocabulary.md` §5.7: one or two syllables, not recorded inside a phrase
-(`say`), no neutral tone, not two third tones. Three points the rules do not spell out:
-
-- an erhua 儿 (哪儿, 一点儿) is a written syllable with no tone, so the word is left out;
-- 谁 (shéi/shuí) is left out: nothing says which of the two the recording says;
-- a later sense that shares its recording (过去 and 站 at HSK 3) is listed once.
-
-This gives the counts of the design's table: 128/96, 204/179 and 323/482 (one/two syllables).
+The rules of `docs/vocabulary.md` §5.7. Before any recording is checked they leave, up to HSK 1,
+2 and 3, 128/96, 204/179 and 323/482 words of one/two syllables.
 
 ## How a recording is judged
 
@@ -45,11 +39,19 @@ second syllable. Each syllable's contour is kept as ten points.
 
 Only clear and settled are used; a two-syllable word needs both its syllables.
 
+The speaker's range and the tone shapes are taken from all the measured clips together. Recording
+some words again can therefore move words whose sound did not change: read the difference in
+`tones.json` after measuring.
+
 **Thresholds** (`tones_judge.py`) were set on the 1,082 syllables that the textbook reading alone
 gives their written tone and no other. Their distance to that tone's shape has a median of 0.08
 and a 90th percentile of 0.20 (limit 0.22); 1,013 are nearer to it than to any other tone by the
 margin asked for, 0.05. The result depends little on them: a distance limit from 0.18 to 0.30 and
-a margin from 0 to 0.10 move the list between 594 and 600 words.
+a margin from 0 to 0.10 move the list between 594 and 603 words.
+
+The textbook constants (in `textbook()`) were set by hand from each tone's description on the
+0 to 1 height scale; the two cases named under "What it has not had" came from the pitch plots.
+Moving any one constant by 0.05 either way gives 584 to 603 words.
 
 ## How sure it is
 

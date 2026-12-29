@@ -14,7 +14,6 @@ The first run downloads the aligner's model (1.2 GB); no recording is sent anywh
 file is changed. The 805 clips take about four minutes.
 """
 
-import hashlib
 import json
 import os
 import sys
@@ -23,16 +22,13 @@ from typing import Any
 
 import tones_pool as P
 import words_export as W
+from audio_check import digest
 from console import utf8_output
 
 AUDIO = W.ROOT / "assets" / "audio"
 RECORD = W.ROOT / "scripts" / "tones" / "checked.json"
 
 Entry = dict[str, Any]
-
-
-def digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def current(word: P.Word, entry: Entry | None) -> bool:

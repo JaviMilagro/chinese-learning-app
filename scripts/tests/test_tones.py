@@ -55,7 +55,7 @@ def test_a_recording_stands_for_one_card() -> None:
     words = P.pool(P.cards())
     clips = [w.card["audio"]["word"] for w in words]
     assert len(clips) == len(set(clips))
-    # spec §3.4: what the rules leave, before any recording is checked
+    # what the rules leave, before any recording is checked (one syllable, two)
     for level, one, two in ((1, 128, 96), (2, 204, 179), (3, 323, 482)):
         of = [len(w.tones) for w in words if w.card["level"] <= level]
         assert (of.count(1), of.count(2)) == (one, two)
@@ -96,6 +96,17 @@ def test_every_recording_is_measured_and_the_list_is_the_build() -> None:
     assert E.OUT.read_text(encoding="utf-8") == built["tones"]
     assert E.LEFT.read_text(encoding="utf-8") == built["left_out"]
     assert all(not errors(entry) for entry in json.loads(built["tones"]))
+
+
+def test_check_fails_when_a_recording_is_due(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    record = T.load()
+    word = P.pool(P.cards())[0]
+    record[word.card["id"]]["sha256"] = "0" * 64
+    monkeypatch.setattr(T, "load", lambda: record)
+    assert T.main(["--check"]) == 1
+    assert capsys.readouterr().out.startswith(f"{word.card['id']}: new or changed")
 
 
 def test_a_changed_recording_is_measured_again() -> None:

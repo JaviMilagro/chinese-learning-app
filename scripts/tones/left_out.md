@@ -6,39 +6,6 @@
 the same other tone; `doubtful` is not shown to be wrong, only not shown to be right.
 Listen before recording again. The method and its limits: [README.md](README.md).
 
-## What remains
-
-| Up to | One syllable | Two syllables |
-| --- | --- | --- |
-| HSK 1 | 122 of 128 | 61 of 96 |
-| HSK 2 | 189 of 204 | 99 of 179 |
-| HSK 3 | 300 of 323 | 296 of 482 |
-
-Syllables of each tone in the words that remain (one-syllable + two):
-
-| Up to | Tone 1 | Tone 2 | Tone 3 | Tone 4 |
-| --- | --- | --- | --- | --- |
-| HSK 1 | 27 + 40 | 19 + 18 | 29 + 17 | 47 + 47 |
-| HSK 2 | 40 + 61 | 36 + 39 | 42 + 30 | 71 + 68 |
-| HSK 3 | 66 + 188 | 61 + 132 | 67 + 80 | 106 + 192 |
-
-One-syllable words with a partner of the same sound in another tone:
-
-| Up to | Words | Sounds | Pairs | 1-2 | 1-3 | 1-4 | 2-3 | 2-4 | 3-4 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| HSK 1 | 24 | 11 | 11 | 2 | 1 | 1 | 2 | 2 | 3 |
-| HSK 2 | 63 | 28 | 32 | 3 | 1 | 5 | 7 | 7 | 9 |
-| HSK 3 | 156 | 59 | 80 | 10 | 11 | 14 | 11 | 12 | 22 |
-
-Verdicts. A word takes the worst one of its syllables:
-
-|  | clear | settled | doubtful | wrong | all |
-| --- | --- | --- | --- | --- | --- |
-| Words | 530 | 66 | 171 | 38 | 805 |
-| Syllables | 996 | 72 | 181 | 38 | 1287 |
-
-## Left out
-
 | Word | Pinyin | HSK | Clip | Syllable | Tone | Verdict | Distance | Margin | Textbook | Why |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 那样 | nàyàng | 2 | r11/vw_05_58.mp4 | 2 | 4 | wrong | 0.196 | -0.101 | 3 | both measures find tone 3 |

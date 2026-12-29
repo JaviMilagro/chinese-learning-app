@@ -1,6 +1,6 @@
 """Which words the game Tones may use and which tones they have, from the word cards alone.
 
-The rules are those of the games design (spec §3.3): one or two syllables; not recorded inside a
+The rules are those of docs/vocabulary.md §5.7: one or two syllables; not recorded inside a
 phrase (`say`); no neutral tone; not two third tones. The tone of a syllable is the one the card's
 pinyin writes, which for 不 and 一 is the spoken one.
 """
