@@ -15,7 +15,7 @@
 015 可是 = What:这件衣服 Is:很好看 // Link:可是 Is:太贵了 % quality@Praise, but-second@But
 016 只要 = Link:只要 Not:不 Happens:下雨 // Who:我们 Link:就 Goes:去爬山 % if-then@If, jiu-soon@Then
 017 最近 = Who:你 When:最近 Does:在忙 What:什么 End:呢 % question-in-place
-018 以前 = Who:我 When:以前 Does:不喜欢吃 What:鱼 // When:现在 Is:很喜欢 % not-before@Before, but-second@Now
+018 以前 = Who:我 When:以前 Does:不喜欢吃 What:鱼 // When:现在 Is:很喜欢 % not-before@Before, or-statement@Now
 019 后来 = Who:他 When:小时候 Does:住在 Where:南方 // When:后来 Goes:搬到了 To:北方 % time-before@First, first-then@Later
 020 愿意 = Who:你 Can:愿意 With:和我们 How:一起 Goes:去旅游 End:吗 % with-before
 021 怎样 = Who:我们 Can:应该 How:怎样 Does:学好 What:汉语 % question-in-place
@@ -52,7 +52,7 @@
 052 认为 = Who:我 Does:认为 Who:他 Does:说得 How:很对 % de-degree
 053 发现 = Goes:回到家 Who:我 Link:才 Does:发现 What:手机 Happens:不见了 % cai-late
 054 重要 = For:对我来说 // What:健康 Than:比钱 How:更 Is:重要 % for-before@For whom, bi-compare@What
-055 一定 = Does:放心 // Who:我 How:一定 Can:会 Goes:来的 % who-does-what@First, want-first@Promise
+055 一定 = Does:放心 // Who:我 How:一定 Can:会 Goes:来的 % verb-first@First, want-first@Promise
 056 长 = Who:孩子们 Does:长得 How:真快 End:啊 % de-degree
 057 像 = Who:她 Does:长得 How:很像 Who:她妈妈 % de-degree
 058 带 = When:周末 Who:我 Does:带你 Goes:去我们学校 Does:玩 % go-then-do
@@ -69,7 +69,7 @@
 069 地方 = Which:你住的 What:地方 Where:离学校 Is:远 End:吗 % away-from
 070 电 = When:这个月 Who:我家 Does:用了 How:很多 What:电 % le-after-verb
 071 米 = What:学校 Is:离我家 Also:只有 Long:五百米 % away-from
-072 其实 = Who:他 Does:看起来 Is:很年轻 // Link:其实 Still:已经 Much:五十岁了 % quality@Looks, but-second@In fact
+072 其实 = Who:他 Does:看起来 Is:很年轻 // Link:其实 Still:已经 Much:五十岁了 % quality@Looks, or-statement@In fact
 073 放 = Who:你 Ba:把书 Does:放在 Where:桌子上 End:吧 % ba-thing
 074 双 = Who:我 Can:想 Does:买 Much:一双 What:新鞋 % want-first
 075 以上 = Who:我 When:每天 Does:学习 Long:两个小时以上 % how-long
@@ -93,7 +93,7 @@
 093 刚 = Who:我 How:刚 Goes:到家 // Who:你 Link:就 Does:打电话来了 % jiu-soon@First, jiu-soon@Then
 094 健康 = Who:我奶奶 Much:八十岁了 // What:身体 Still:还 Is:很健康 % le-end@Age, quality@Still
 095 特别 = Whose:这家饭馆的 What:鱼 How:特别 Is:好吃 % quality
-096 脸 = Does:等我 Long:一下 // Who:我 Goes:去洗个脸 Link:马上 Goes:就来 % who-does-what@Wait, first-then@Why
+096 脸 = Does:等我 Long:一下 // Who:我 Goes:去洗个脸 Link:马上 Goes:就来 % verb-first@Wait, first-then@Why
 097 注意 = What:天 Is:冷了 // Who:你 Can:要 Does:注意 What:身体 % le-end@Why, want-first@So
 098 坚持 = Who:他 When:每天 How:坚持 Does:跑步 % time-before
 099 只能 = What:最后一班车 Still:已经 Goes:走了 // Who:我们 Can:只能 How:坐出租车 Goes:回家 % le-end@Why, way-first@So
@@ -103,7 +103,7 @@
 103 收 = When:生日那天 Who:我 Does:收了 What:很多礼物 % time-before
 104 换 = What:这件衣服 Is:太小了 // Who:我 Can:想 Does:换 What:一件大的 % quality@Why, want-first@So
 105 常 = When:周末 Who:我 Often:常 With:和朋友 How:一起 Goes:去爬山 % with-before
-106 难 = When:第一次学开车的时候 // Who:我 Does:觉得 How:特别 Is:难 % when-time@When, quality@Feeling
+106 难 = When:第一次学开车的时候 // Who:我 Does:觉得 How:特别 Is:难 % when-time@When, who-does-what@Feeling
 107 办 = Who:我 When:明天 Can:要 Goes:去银行 Does:办 What:点儿事 % go-then-do
 108 开心 = Does:看到 Who:孩子们 Does:玩得 How:这么开心 // Who:妈妈 Also:也 Does:笑了 % de-degree@Why, also-before@So
 109 西 = Where:从这儿 How:一直 Goes:向西走 // Link:就 Can:能 Does:看到 What:银行 % from-to@Do this, jiu-soon@Then
@@ -117,7 +117,7 @@
 117 极 = What:这个菜 Is:好吃 How:极了 % degree-after
 118 哭 = Who:小妹妹 Does:找不到 Who:妈妈 // Does:哭了起来 % who-does-what@Why, first-then@So
 119 可爱 = Who:小王的女儿 Does:长得 How:非常可爱 % de-degree
-120 感到 = Does:考得 How:这么好 // Who:我 Does:感到 Is:很满意 % de-degree@Why, quality@So
+120 感到 = Does:考得 How:这么好 // Who:我 Does:感到 Is:很满意 % de-degree@Why, who-does-what@So
 121 挺 = Which:这家店的 What:东西 How:挺 Is:便宜的 % quality
 122 方向 = Call:对不起 // Who:我们 Does:走错 What:方向了 % call-first@Sorry, result-after@Why
 123 怕 = Who:我妹妹 When:从小 Link:就 Does:怕 Who:狗 % jiu-soon
@@ -162,9 +162,9 @@
 161 直到 = Who:他 When:昨天晚上 How:一直 Does:工作 // Link:直到 When:十二点 Link:才 Does:睡觉 % time-before@What, cai-late@Until
 162 饿 = Who:我 Still:还 Not:没 Does:吃早饭 // When:现在 How:特别 Is:饿 % not-before@Why, quality@So
 163 船 = Where:从这儿 How:坐船 Goes:去上海 Can:要 Long:两天 % from-to
-164 瘦 = Who:他 When:最近 Is:瘦了 Much:很多 // Is:是不是 Does:生病了 % le-after-verb@What, haishi@Question
+164 瘦 = Who:他 When:最近 Is:瘦了 Much:很多 // Is:是不是 Does:生病了 % le-after-verb@What, a-not-a@Question
 165 中间 = Where:照片上 // Who:站在中间的那个人 Is:是 What:我爸爸 % place-first@Where, shi-links@Who
-166 斤 = What:苹果 Much:多少钱 What:一斤 % price
+166 斤 = What:苹果 Much:多少钱 What:一斤 % question-in-place
 167 听说 = Does:听说 // Who:小张 When:下个月 Can:要 Goes:去上海 Does:工作了 % say-first@I heard, go-then-do@What
 168 出发 = Who:我们 When:明天 When:早上六点 Does:出发 // Not:别 Does:迟到 % big-before-small@Plan, bie-before@Warning
 169 不行 = When:上课的时候 // Does:玩手机 How:可 Is:不行 % when-time@When, quality@What
@@ -204,7 +204,7 @@
 203 新鲜 = Whose:这家店的 What:水果 Link:又新鲜 Is:又便宜 % both-and
 204 聊 = Who:我们 How:在聊 When:下个星期的 What:考试 % zai-doing
 205 以外 = When:这个周末 Link:除了做作业以外 // Who:我 Also:还要 Goes:去看 Who:奶奶 % time-before@Besides, also-before@Also
-206 锻炼 = For:为了身体健康 // Who:我 When:每天早上 Also:都 Goes:去锻炼 % reason-first@What for, time-before@What
+206 锻炼 = For:为了身体健康 // Who:我 When:每天早上 Also:都 Goes:去锻炼 % frame-first@What for, time-before@What
 207 号码 = Who:你 Can:能 Does:告诉我 What:你的手机号码 End:吗 % ma-end
 208 好久 = Who:你 How:怎么 Link:才 Goes:来 // Who:我 Does:等你 Long:好久了 % cai-late@Question, how-long@Why
 209 尝 = What:这 Is:是 What:我做的菜 // Who:你 Does:尝 Long:一下 % shi-links@What, how-long@Try
@@ -242,7 +242,7 @@
 241 拍照 = Call:来 Who:大家 Does:站好 // Who:我 For:给你们 Does:拍照 % call-first@Call, for-before@Why
 242 邻居 = Whose:我的 Who:邻居 Is:是 What:一位老师 // Who:人 Is:很好 % shi-links@Job, quality@Also
 243 黄色 = Who:她 When:今天 Does:穿了 Much:一条 What:黄色的裙子 % le-after-verb
-244 伞 = Where:外面 Does:下雨了 // Does:记得带 Much:一把 What:伞 % le-end@Why, who-does-what@So
+244 伞 = Where:外面 Does:下雨了 // Does:记得带 Much:一把 What:伞 % le-end@Why, verb-first@So
 245 冰箱 = Ba:把吃不完的菜 Does:放进 Where:冰箱里 End:吧 % ba-thing
 246 电梯 = Who:我家 Does:住 Where:十八楼 // When:每天 Also:都 Does:坐电梯 % who-does-what@Why, time-before@So
 247 一共 = What:这些东西 How:一共 Much:多少钱 % question-in-place
@@ -265,7 +265,7 @@
 263 起飞 = Whose:我们的 What:飞机 When:晚上八点 Does:起飞 % time-before
 264 出院 = Who:医生 Does:说 // Who:爷爷 When:下个星期 Link:就 Can:能 Does:出院了 % say-first@Who says, jiu-soon@What
 265 有名 = Whose:这家饭馆的 What:饺子 How:很 Is:有名 % quality
-266 裙子 = Who:你 Does:穿 What:这条裙子 Is:真好看 % topic-first
+266 裙子 = Who:你 Does:穿 What:这条裙子 Is:真好看 % who-does-what
 267 羽毛球 = Who:我和姐姐 When:每个星期 Also:都 Does:打 Often:两次 What:羽毛球 % times-after
 268 卫生间 = Call:不好意思 Call:请问 // What:卫生间 Is:在 Where:几楼 % call-first@Excuse me, question-in-place@Question
 269 瓶子 = Where:这个瓶子里 Still:还 Does:有 Much:一点儿 What:水 % place-has
@@ -298,13 +298,13 @@
 296 检票 = When:马上就 Can:要 Does:检票了 // Who:我们 How:快 Goes:走 End:吧 % le-end@Why, ba-end@So
 297 面前 = Who:小王 Where:站在大家面前 // Much:有点儿 Is:不好意思 % place-after@Where, quality@Feeling
 298 要求 = Who:老师 Does:要求我们 When:九点以前 Goes:到 To:教室 % pivot
-299 为了 = For:为了学好汉语 // Who:他 When:每天 Does:听 What:中文歌 % reason-first@What for, time-before@What
+299 为了 = For:为了学好汉语 // Who:他 When:每天 Does:听 What:中文歌 % frame-first@What for, time-before@What
 300 提高 = When:这个学期 Whose:他的 What:成绩 Does:提高了 Much:很多 % le-after-verb
 301 有关 = What:这本书 Link:和中国的历史 Is:有关 % for-before
 302 参加 = When:下个月 Who:我 Can:要 Does:参加 What:学校的汉语比赛 % want-first
 303 得到 = When:这次 Who:我 Does:得到了 What:很多人的帮助 % le-after-verb
 304 选择 = Who:你 Can:可以 Does:选择 What:自己喜欢的颜色 % want-first
-305 根据 = For:根据学校的要求 // When:上课 Can:不能 Does:用手机 % place-first@By, not-before@Rule
+305 根据 = For:根据学校的要求 // When:上课 Can:不能 Does:用手机 % frame-first@By, not-before@Rule
 306 受 = Who:王老师 How:很 Does:受 What:学生欢迎 % who-does-what
 307 完成 = Who:我 Still:已经 Does:完成 What:今天的作业了 % le-end
 308 方法 = What:这个学习方法 How:很 Is:有用 % quality
@@ -331,7 +331,7 @@
 329 遍 = What:这个电影 Is:太好看了 // Who:我 Does:看了 Often:三遍 % too-much@Why, times-after@So
 330 借 = Who:我 Goes:去图书馆 Does:借了 What:两本书 % go-then-do
 331 女生 = Who:我们班 Does:有 Who:二十个女生 // Who:十五个男生 % you-has@Girls, or-statement@Boys
-332 练 = For:为了这次比赛 // Who:他 When:每天 Does:练 Long:三个小时 % reason-first@What for, how-long@What
+332 练 = For:为了这次比赛 // Who:他 When:每天 Does:练 Long:三个小时 % frame-first@What for, how-long@What
 333 懂得 = Who:这个孩子 How:很 Does:懂得 What:关心别人 % who-does-what
 334 作业 = Whose:今天的 What:作业 Is:有点儿多 // Who:我 Can:得 Does:写到 When:很晚 % quality@Why, want-first@So
 335 页 = Can:请 Who:大家 Ba:把书 Does:打开 // Does:看 What:第二十五页 % ba-thing@First, first-then@Then
@@ -379,7 +379,7 @@
 377 机会 = What:这 Is:是 What:一个很好的学习机会 % shi-links
 378 帮助 = Who:小李 Often:经常 Does:帮助新同事 What:解决问题 % pivot
 379 结束 = When:会议结束以后 // Who:我们 How:一起 Goes:去吃饭 End:吧 % time-before@When, ba-end@So
-380 除了 = Link:除了小王 // Who:大家 Also:都 Goes:来开会了 % place-first@Except, also-before@Who
+380 除了 = Link:除了小王 // Who:大家 Also:都 Goes:来开会了 % frame-first@Except, also-before@Who
 381 办法 = Not:别 Is:着急 // Who:我们 How:一起 Does:想办法 % bie-before@Don't, how-before@Instead
 382 段 = When:这段时间 Who:我 What:工作 Is:非常忙 % time-before
 383 层 = Who:我们公司 Is:在 Where:这个楼的 What:八层 % is-at
@@ -490,7 +490,7 @@
 488 东方 = Who:大卫 For:对东方文化 How:很 Is:感兴趣 % for-before
 489 节日 = What:过年 Is:是 What:中国重要的节日 % shi-links
 490 晚会 = Where:新年晚会上 // Who:同学们 Link:又唱 Does:又跳 % place-first@Where, both-and@What
-491 北方 = Who:我 Is:是北方人 // How:很 Does:喜欢吃 What:饺子 % shi-links@Who, who-does-what@So
+491 北方 = Who:我 Is:是北方人 // How:很 Does:喜欢吃 What:饺子 % shi-links@Who, verb-first@So
 492 喜爱 = What:这 Is:是 Who:孩子们 How:最喜爱的 What:歌 % shi-links
 493 感兴趣 = Who:我妹妹 For:对唱歌 How:特别 Is:感兴趣 % for-before
 494 过节 = When:每年过节 // Who:我 Also:都 Goes:回家 Does:看 Who:爸爸妈妈 % time-before@When, go-then-do@What

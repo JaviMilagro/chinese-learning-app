@@ -111,7 +111,7 @@
 111 足球 = Who:我和爸爸 Also:都 How:很 Does:喜欢 What:足球 % also-before
 112 洗 = Who:我 When:今天晚上 Can:要 Does:洗衣服 % time-before | 1023
 113 鸟 = When:早上 Who:我 Does:听见 What:鸟在叫 % time-before | 1023
-114 回去 = Is:太晚了 // Who:我们 Goes:回去 End:吧 % le-end@Why, ba-end@So
+114 回去 = Is:太晚了 // Who:我们 Goes:回去 End:吧 % too-much@Why, ba-end@So
 115 游 = Who:小明 Does:游得 Than:比我 How:快 % bi-compare | 0213
 116 酒店 = Who:我们住的酒店 Where:离机场 Is:很近 % away-from
 117 有时 = Who:小王 Often:有时 Not:不吃 What:早饭 % not-before | 1023
@@ -152,7 +152,7 @@
 152 没意思 = What:这本书 How:太 Is:没意思了 % quality
 153 洗手间 = Call:请问 // What:洗手间 Is:在 Where:哪儿 % call-first@Excuse me, question-in-place@Question
 154 红茶 = Who:奶奶 When:下午 Often:经常 Does:喝 What:红茶 % time-before | 10234
-155 饭馆 = Where:学校旁边 When:新 Does:开了 What:一家饭馆 % place-has
+155 饭馆 = Where:学校旁边 When:新 Does:开了 What:一家饭馆 % place-first
 156 打车 = What:坐地铁 Is:太慢了 // Who:我们 Does:打车 End:吧 % quality@Why, ba-end@So
 157 门口 = Who:我 Where:在学校门口 Does:等你 % place-before
 158 网上 = When:现在 Who:很多人 Where:在网上 Does:买东西 % place-before | 1023
