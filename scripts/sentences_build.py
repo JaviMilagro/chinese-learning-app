@@ -7,8 +7,10 @@ usage: python scripts/sentences_build.py              write hsk<N>.json for ever
 
 docs: the cut format and the two lists of orders are in scripts/sentences/README.md. `orders` are
 the neutral written ones that the writer (the cut file) and the second reader (hsk<N>.read.json,
-from sentences_read.py) both accept. `spoken` are all others that either accepts, unless the writer
-marks one as plainly wrong. Nothing is written for a sentence the reader has not been asked about.
+from sentences_read.py) both accept. `spoken` are made from those by one shape only: a place or the
+thing the action is done to, put in front as the topic; the writer marks where that is odd, with
+the reason. Every other order is wrong. Nothing is written for a sentence the reader has not been
+asked about.
 released.json keeps the word and text of every id ever written, so that no id changes its sentence.
 """
 
@@ -37,6 +39,12 @@ ROLES = {
     "Call": "Call", "For": "To whom", "Whose": "Whose", "Which": "Which",
 }  # fmt: skip
 MAX_ORDERS = 6
+VERBS = {"Does", "Goes", "Happens", "Is"}
+# a question word is no topic, and 有 and 是 do nothing to what follows them
+ASKING = ("什么", "谁", "哪", "几", "多少")
+NO_ACTION = ("有", "是")
+OPENERS = {"Link", "Call"}  # these stay in front of a topic
+BOUND = {"Whose", "Which", "How much"}  # what follows one of these cannot leave it
 
 
 class Source(NamedTuple):
@@ -63,8 +71,7 @@ class Cut(NamedTuple):
     key: str
     tiles: list[Tile]  # in the order of the source sentence
     orders: list[tuple[int, ...]]  # the neutral orders the writer accepts, the source's first
-    spoken: list[tuple[int, ...]]  # orders people say but a teacher would not offer
-    wrong: list[tuple[int, ...]]  # plainly wrong, whatever the second reader says
+    kept_back: dict[int, str]  # tiles that would be odd in front, and why
     rules: list[tuple[str, str | None]]  # (ruleId, label) of each clause
     source: Source
 
@@ -197,17 +204,77 @@ def _cut(source: Source, number: int, match: re.Match[str], names: set[str]) -> 
         rules.append((rule, label or None))
     if len(rules) != len(clauses) or len(clauses) > 2:
         raise ValueError("one why-line per clause, two clauses at most")
-    lists: dict[str, list[tuple[int, ...]]] = {"": [tuple(range(len(parts)))], "~": [], "x": []}
+    orders = [tuple(range(len(parts)))]
+    kept_back: dict[int, str] = {}
     for extra in match[5].split(" | ")[1:]:
-        mark, _, digits = extra.rpartition(" ")
-        order = tuple(int(c) for c in digits)
-        taken = [o for orders in lists.values() for o in orders]
-        if sorted(order) != list(range(len(parts))) or order in taken:
+        if extra.startswith("no "):
+            part, _, why = extra[3:].partition(": ")
+            if part not in parts or parts.index(part) not in fronts(tiles) or not why.strip():
+                raise ValueError(f"{extra}: no part that could go in front, or no reason")
+            kept_back[parts.index(part)] = why.strip()
+            continue
+        order = tuple(int(c) for c in extra)
+        if sorted(order) != list(range(len(parts))) or order in orders:
             raise ValueError(f"{extra} is not another order of the tiles")
-        lists[mark].append(order)
-    if len(lists[""]) > MAX_ORDERS:
+        orders.append(order)
+    if len(orders) > MAX_ORDERS:
         raise ValueError(f"more than {MAX_ORDERS} right orders: cut it again")
-    return Cut(number, source.key, tiles, lists[""], lists["~"], lists["x"], rules, source)
+    return Cut(number, source.key, tiles, orders, kept_back, rules, source)
+
+
+def fronts(tiles: Sequence[Tile]) -> list[int]:
+    """The parts that can be put in front as the topic of their clause: a place said before the
+    verb, where more than the bare action follows it, or the thing an action is done to, unless
+    it would be cut off from the word saying whose, which or how many."""
+    out = []
+    for i, tile in enumerate(tiles):
+        clause = [j for j, t in enumerate(tiles) if t.clause == tile.clause]
+        verbs = [j for j in clause if tiles[j].role in VERBS]
+        if not verbs or any(word in tile.hanzi for word in ASKING):
+            continue
+        verb = tiles[verbs[0]]
+        if tile.role == "Where" and i < verbs[0]:
+            if any(j > verbs[0] and tiles[j].role != "Ending" for j in clause):
+                out.append(i)
+        elif verb.role == "Does" and (tile.role == "What" or tile.role == "Who" and i > verbs[0]):
+            if i - 1 in clause and tiles[i - 1].role in BOUND:
+                continue
+            if not any(word in verb.hanzi for word in NO_ACTION):
+                out.append(i)
+    return out
+
+
+def fronted(cut: Cut, order: tuple[int, ...], part: int) -> tuple[int, ...]:
+    """The order with that part first in its clause, after a greeting or a link."""
+    clause = cut.tiles[part].clause
+    at = next(n for n, i in enumerate(order) if cut.tiles[i].clause == clause)
+    while cut.tiles[order[at]].role in OPENERS:
+        at += 1
+    rest = [i for i in order if i != part]
+    return (*rest[:at], part, *rest[at:])
+
+
+def takes_topic(cut: Cut, order: tuple[int, ...], part: int) -> bool:
+    """Whether the part may go in front in this order: its clause does not open with a place
+    already (one topic only), and nothing said before the verb in the first order stands behind
+    it here."""
+    clause = cut.tiles[part].clause
+    said_in = [i for i in order if cut.tiles[i].clause == clause]
+    if next(cut.tiles[i] for i in said_in if cut.tiles[i].role not in OPENERS).role == "Where":
+        return False
+    usual = [i for i in cut.orders[0] if cut.tiles[i].clause == clause]
+    verb = next(i for i in usual if cut.tiles[i].role in VERBS)
+    return set(usual[: usual.index(verb)]) <= set(said_in[: said_in.index(verb)])
+
+
+def topics(cut: Cut, orders: Iterable[tuple[int, ...]]) -> list[tuple[int, ...]]:
+    """The spoken orders: each right order with a part in front, where the writer did not say
+    that it is odd there."""
+    right = list(orders)
+    parts = [p for p in fronts(cut.tiles) if p not in cut.kept_back]
+    out = {fronted(cut, o, p) for o in right for p in parts if takes_topic(cut, o, p)}
+    out -= set(right)
+    return sorted(out, key=lambda o: said(cut, o))
 
 
 def said(cut: Cut, order: Iterable[int]) -> str:
@@ -249,10 +316,10 @@ def verdicts(read: dict[str, Any]) -> dict[str, str]:
 
 
 def unasked(cut: Cut, read: dict[str, Any]) -> list[str]:
-    """The orders the second reader still has to judge."""
+    """The orders the second reader still has to judge: the moves of what either calls neutral."""
     said_by = verdicts(read)
-    orders = {said(cut, o) for o in cut.orders + cut.spoken}
-    orders |= {o for o, verdict in said_by.items() if verdict != "wrong"}
+    orders = {said(cut, o) for o in cut.orders}
+    orders |= {o for o, verdict in said_by.items() if verdict == "neutral"}
     return sorted((orders | set(variants(cut, orders))) - set(said_by))
 
 
@@ -261,19 +328,15 @@ def split(cut: Cut, read: dict[str, Any]) -> tuple[list[tuple[int, ...]], list[t
     said_by = verdicts(read)
     orders = [cut.orders[0]]
     orders += [o for o in cut.orders[1:] if said_by.get(said(cut, o)) == "neutral"]
-    place = {t.hanzi: i for i, t in enumerate(cut.tiles)}
-    heard = {
-        tuple(place[w] for w in text.split()) for text, v in said_by.items() if v != "wrong"
-    } | set(cut.orders + cut.spoken)
-    return orders, sorted(heard - set(orders) - set(cut.wrong), key=lambda o: said(cut, o))
+    return orders, topics(cut, orders)
 
 
 def differences(cut: Cut, read: dict[str, Any]) -> tuple[list[str], list[str]]:
-    """Orders the second reader accepts and the writer did not list, and the neutral orders of
-    the writer it does not take as neutral."""
+    """Orders the second reader calls neutral and the writer did not list, and the neutral orders
+    of the writer it does not take as neutral."""
     said_by = verdicts(read)
-    listed = {said(cut, o) for o in cut.orders + cut.spoken + cut.wrong}
-    theirs = [o for o, verdict in said_by.items() if verdict != "wrong" and o not in listed]
+    listed = {said(cut, o) for o in cut.orders}
+    theirs = [o for o, verdict in said_by.items() if verdict == "neutral" and o not in listed]
     mine = [said(cut, o) for o in cut.orders[1:] if said_by.get(said(cut, o)) != "neutral"]
     return sorted(theirs), sorted(mine)
 
