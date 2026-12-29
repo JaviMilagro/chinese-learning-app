@@ -2,7 +2,8 @@
 
 usage: python scripts/content_check.py [data/content]   (exit 1 on any error)
 
-The drafts of the folder beside it, data/drafts/ (mock papers and speaking sets), are checked too.
+The drafts of the folder beside it, data/drafts/ (mock papers, speaking sets and listening clips),
+are checked too.
 
 Contract: docs/contracts/content.md. Level and segmentation logic come from vocab_check.py.
 """
@@ -87,6 +88,14 @@ PLACEHOLDERS = {"A", "B", "adj.", "verb", "noun", "number", "place", "direction"
 SPOKEN_PARTS = {1: {"L2", "L4"}, 2: {"L3"}, 3: {"L2", "L3"}}
 # docs/listening.md 4.2: the question a format asks
 ASKS = {"spoken_mcq": ("promptZh", "spoken"), "teaching_mcq": ("promptEn",)}
+# docs/listening.md §7.2: the most Chinese characters the lines of a clip may hold
+CLIP_CAPS = {1: 80, 2: 150, 3: 300}
+# what only a recording gives a clip: a draft has none of it
+RECORDED = {
+    "clip": ["audio"],
+    "clipLine": ["startSec", "endSec", "bars"],
+    "clipQuestion": ["spoken"],
+}
 # docs/test-me.md §5.5: a note explains grammar, so it may name these at any level
 NOTE_MARKERS = {"了", "着", "过"}
 
@@ -180,10 +189,22 @@ def causes(error: ValidationError) -> Iterator[ValidationError]:
         yield from causes(e)
 
 
-def schema_validator(name: str) -> Draft202012Validator:
+def schema_validator(name: str, schema: Any = None) -> Draft202012Validator:
+    """The validator of shared/schemas/<name>.schema.json, or of a `schema` made from it."""
     resources = [(p.name, Resource.from_contents(read(p))) for p in SCHEMAS.glob("*.json")]
     registry: Registry[Any] = Registry().with_resources(resources)
-    return Draft202012Validator({"$ref": f"{name}.schema.json"}, registry=registry)
+    return Draft202012Validator(schema or {"$ref": f"{name}.schema.json"}, registry=registry)
+
+
+def draft_clip_validator() -> Draft202012Validator:
+    """The clip schema less what only a recording gives."""
+    schema = read(SCHEMAS / "listening-clips.schema.json")
+    for name, fields in RECORDED.items():
+        shape = schema["$defs"][name]
+        shape["required"] = [f for f in shape["required"] if f not in fields]
+        for field in fields:
+            del shape["properties"][field]
+    return schema_validator("listening-clips", schema)
 
 
 def letters(pinyin: str) -> str:
@@ -263,6 +284,7 @@ class Checker:
         # a paper in data/drafts/ waits for its recordings and pictures
         self.draft = False
         self.paper = False  # the file being checked is a mock paper
+        self.new_clip = False  # a draft clip: as strict about the level as a paper
         self.drafts = Path()
         self.pictured: set[str] = set()  # the pictures the drafts name
         self.released = False  # data/content/ has a mock paper
@@ -340,7 +362,7 @@ class Checker:
         if splits("".join(segs), level, free):
             for s in hard:
                 message = f"{s} is above HSK {level}"
-                if not self.paper:
+                if not (self.paper or self.new_clip):
                     self.resplit.append(f"{self.where}: {message}")
                 elif not any(s in said and said in run for said in TRUE_SPLITS):
                     self.need(False, f"{message}: replace it, or add the phrase to TRUE_SPLITS")
@@ -600,24 +622,21 @@ class Checker:
             cid, lv = clip["id"], clip["level"]
             self.unique("clip", cid)
             self.need(cid.startswith(f"hsk{lv}-"), f"{cid}: id and level differ")
+            self.unique("clip title", clip["titleZh"])
             lines = {n["id"] for n in clip["lines"]}
             self.need(len(lines) == len(clip["lines"]), f"{cid}: repeated line id")
-            self.need(set(clip["audio"]["lines"]) == set(map(str, lines)), f"{cid}: line audio")
+            said_in_all = sum(len(V.HAN.findall(n["zh"])) for n in clip["lines"])
+            cap = CLIP_CAPS.get(lv, said_in_all)
+            self.need(said_in_all <= cap, f"{cid}: {said_in_all} characters, over {cap}")
             self.text(lv, *strings(clip))
             self.pinyin(clip["titleZh"], clip["titlePinyin"])
-            self.clip_times(clip)
             # listening.md 5.2: the level's own topics
             for topic in clip["topics"]:
                 macro = topic.split(":")[0]
                 known = macro in self.topics.get(lv, set())
                 self.need(known, f"{cid}: {macro} is no topic of HSK {lv}")
-            for n in clip["lines"]:
-                audio = clip["audio"]["lines"].get(str(n["id"]))
-                self.says(f"{cid} line {n['id']}", audio, n["zh"])
-            full = clip["audio"]["full"]
-            names = (f"`{cid}`", f"{clip['titleZh']} lines")
-            named = any(n in t for t in self.recorded.get(full, set()) for n in names)
-            self.need(named, f"{cid}: {full} is not the full recording of this clip")
+            if not self.draft:
+                self.recordings_of(clip)
             # listening.md 5.2
             words = (s for n in clip["lines"] for s in V.segment(n["zh"]))
             self.need(any(V.word_level(s) == lv for s in words), f"{cid}: no word of HSK {lv}")
@@ -627,9 +646,6 @@ class Checker:
             said = {n["id"]: letters(n["pinyin"]) for n in clip["lines"]}
             for n in clip["lines"]:
                 self.pinyin(n["zh"], n["pinyin"])
-                self.need(
-                    n["endSec"] > n["startSec"], f"{cid}: line {n['id']} ends before it starts"
-                )
             self.grammar_ids(lv, clip["grammarIds"])
             for q in clip["questions"]:
                 self.unique("clip question", q["id"])
@@ -657,6 +673,21 @@ class Checker:
                         self.pinyin(o["text"], o["pinyin"])
                 self.evidence(q, zh, said)
                 self.grammar_ids(lv, q["grammarIds"])
+
+    # docs/listening.md §4.2 and content.md rule 6: a clip that is shipped is recorded
+    def recordings_of(self, clip: Any) -> None:
+        cid = clip["id"]
+        ids = {str(n["id"]) for n in clip["lines"]}
+        self.need(set(clip["audio"]["lines"]) == ids, f"{cid}: line audio")
+        self.clip_times(clip)
+        for n in clip["lines"]:
+            audio = clip["audio"]["lines"].get(str(n["id"]))
+            self.says(f"{cid} line {n['id']}", audio, n["zh"])
+            self.need(n["endSec"] > n["startSec"], f"{cid}: line {n['id']} ends before it starts")
+        full = clip["audio"]["full"]
+        names = (f"`{cid}`", f"{clip['titleZh']} lines")
+        named = any(n in t for t in self.recorded.get(full, set()) for n in names)
+        self.need(named, f"{cid}: {full} is not the full recording of this clip")
 
     # listening.md 4.2: the lines that prove the answer, and the marked slice of one of them
     def evidence(self, q: Any, zh: dict[int, str], said: dict[int, str]) -> None:
@@ -688,6 +719,8 @@ class Checker:
     def question_shape(self, q: Any, level: int, parts: set[str]) -> None:
         kind, part = q["format"], q["examPart"]
         for field in ASKS.get(kind, ()):
+            if self.draft and field in RECORDED["clipQuestion"]:
+                continue
             self.need(field in q, f"{q['id']}: a {kind} question needs {field}")
         # a format is refused until its rules are written
         self.need(kind in ASKS, f"{q['id']}: no rules yet for a {kind} question")
@@ -803,6 +836,7 @@ def _check_file(
     in EXPECTED; a draft is not listed there."""
     checker.where = f"drafts/{name}" if checker.draft else name
     checker.paper = schema == "exam"
+    checker.new_clip = checker.draft and schema == "listening-clips"
     try:
         doc = read(path)
     except ValueError as why:  # bad JSON, encoding, BOM, duplicate key, NaN
@@ -823,8 +857,9 @@ def _check_file(
 
 
 def _check_drafts(checker: Checker, content: Path, drafts: Path) -> int:
-    """data/drafts/: papers and speaking sets not yet complete, with the pictures they have.
-    Every rule holds but that those files may be missing. Returns how many files there are."""
+    """data/drafts/: papers and speaking sets not yet complete, with the pictures they have, and
+    the listening clips not yet recorded. Every rule holds but that those files may be missing
+    (and a clip has no recording at all). Returns how many files there are."""
     checker.draft, checker.drafts = True, drafts
     files = {
         p.relative_to(drafts).as_posix(): p
@@ -834,12 +869,16 @@ def _check_drafts(checker: Checker, content: Path, drafts: Path) -> int:
     validators = {
         "exams": ("exam", schema_validator("exam")),
         "speaking": ("speaking", schema_validator("speaking")),
+        "listening": ("listening-clips", draft_clip_validator()),
     }
     pictures = []
     for name, path in sorted(files.items()):
-        if match := re.fullmatch(r"(exams|speaking)/([^/]+)\.json", name):
+        paper = re.fullmatch(r"(exams|speaking)/([^/]+)\.json", name)
+        if match := paper or re.fullmatch(r"(listening)/clips\.json", name):
             checker.where = f"drafts/{name}"
-            checker.need(not (content / name).exists(), "the file is in data/content/ already")
+            # the draft clips stand beside the released ones: their ids must differ
+            released = paper is not None and (content / name).exists()
+            checker.need(not released, "the file is in data/content/ already")
             schema, validator = validators[match[1]]
             _check_file(checker, name, path, schema, validator, match, None)
         elif name.startswith("images/") and name.endswith(".webp"):
@@ -892,6 +931,9 @@ def main(args: list[str]) -> int:
     if (content / "exam-formats.json").is_file() and not broken:
         papers = paper_check.check(content, drafts, exam, quiz)
         result = result._replace(errors=result.errors + papers)
+    clips = (schema_validator("listening-clips").is_valid, draft_clip_validator().is_valid)
+    repeated = paper_check.clip_repeats(content, drafts, *clips, exam, quiz)
+    result = result._replace(errors=result.errors + repeated)
     for e in result.errors:
         print(e)
     for w in result.warnings:

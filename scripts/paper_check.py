@@ -249,10 +249,41 @@ def _sentences(doc: Any) -> Iterator[str]:
     """The sentences a learner could remember a question by, as their Chinese characters. The
     spoken question after 问： comes back all the time and is left out."""
     for text in _texts(doc):
-        for sentence in END.split((text or "").split("问：")[0]):
-            said = "".join(V.HAN.findall(sentence))
-            if len(said) >= SENTENCE:
-                yield said
+        yield from _long((text or "").split("问：")[0])
+
+
+def _long(text: str) -> Iterator[str]:
+    """The sentences of a text that are long enough to be remembered."""
+    for sentence in END.split(text):
+        said = "".join(V.HAN.findall(sentence))
+        if len(said) >= SENTENCE:
+            yield said
+
+
+def clip_repeats(
+    content: Path,
+    drafts: Path,
+    released: Shaped,
+    drafted: Shaped,
+    exam: Shaped | None = None,
+    quiz: Shaped | None = None,
+) -> list[str]:
+    """A draft listening clip says no sentence that a clip, a quiz or a paper says already. The
+    spoken questions come back all the time and are left out."""
+    others = _read(content / "quiz", content, quiz) | _read(content / "exams", content, exam)
+    others |= _read(drafts / "exams", drafts, exam)
+    seen = {said: name for name, doc in others.items() for said in _sentences(doc)}
+    errors = []
+    for root, shaped in ((content, released), (drafts, drafted)):
+        for doc in _read(root / "listening", root, shaped).values():
+            for clip in doc:
+                for line in clip["lines"]:
+                    for said in _long(line["zh"]):
+                        if root == drafts and said in seen:
+                            where = seen[said]
+                            errors.append(f"drafts/{clip['id']}: {said} is in {where} already")
+                        seen.setdefault(said, clip["id"])
+    return errors
 
 
 def _alike(papers: dict[str, Any]) -> Iterator[str]:

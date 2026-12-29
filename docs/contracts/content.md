@@ -17,7 +17,7 @@ Owner: the Content agent. The shape of every file is its JSON Schema in `shared/
 
 ## Files
 
-A section whose file is missing asks before it starts. A mock paper or a speaking set that still waits for recordings or pictures is a draft in `data/drafts/exams/` or `data/drafts/speaking/`, with its pictures in `data/drafts/images/exams/` or `data/drafts/images/speaking/`: it is checked by every rule except that those files may be missing, and the app never reads it.
+A section whose file is missing asks before it starts. A mock paper or a speaking set that still waits for recordings or pictures is a draft in `data/drafts/exams/` or `data/drafts/speaking/`, with its pictures in `data/drafts/images/exams/` or `data/drafts/images/speaking/`: it is checked by every rule except that those files may be missing, and the app never reads it. Listening clips not yet recorded are one such draft, `data/drafts/listening/clips.json` ("Listening clip" below).
 
 ```
 data/content/
@@ -82,6 +82,8 @@ Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/co
 ## Listening clip
 
 `docs/listening.md` §4.2. Only recorded clips are shipped; nine exist. `listening/clips.json` is reviewed by hand: it was converted once from the prototype catalogue, and no script reads a prototype for it. Line times are measured from the recordings, and the validator compares them with the recordings' lengths.
+
+A clip written but not yet recorded is a draft in `data/drafts/listening/clips.json`. It has every field but what only a recording gives: `audio`, each line's `startSec`, `endSec` and `bars`, and each question's `spoken`; a draft that has one of them is refused. It is checked by every other rule, its id and title differ from those of every released clip, and as in a mock paper no word above the level passes through another split of its run. None of its sentences of six characters or more is in another clip, a quiz or a mock paper. Recording a clip moves it to `listening/clips.json`.
 
 ## Talk To Me
 
