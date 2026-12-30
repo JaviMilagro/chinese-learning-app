@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 
+import content_check as C
 import sentences_build as S
 import sentences_read as R
 
@@ -801,3 +802,22 @@ def test_a_recorded_new_sentence_gets_its_audio(
     if file:
         (folder / "hsk1-s-1001.mp4").write_bytes(b"sound")
     assert S.recording("hsk1-s-1001", "我喝水。", tmp_path) == said
+
+
+def test_a_recorded_sentence_passes_the_content_check(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n" + NEW_CUT)
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    audio = tmp_path / "assets" / "audio" / "games"
+    audio.mkdir(parents=True)
+    (audio / "manifest.json").write_text('{"hsk1-s-1001": "我喝水。"}', encoding="utf-8")
+    (audio / "hsk1-s-1001.mp4").write_bytes(b"clip")
+    [cut], _ = S.parse(1, content, out)
+    entry = S.entry(1, cut, {"listed": {}, "judged": {}}, tmp_path / "assets")
+    shipped = tmp_path / "shipped" / "games" / "sentences"
+    shipped.mkdir(parents=True)
+    rules = S.CONTENT / "games" / "sentences" / "rules.json"
+    (shipped / "rules.json").write_bytes(rules.read_bytes())
+    (shipped / "hsk1.json").write_text(json.dumps([entry], ensure_ascii=False), encoding="utf-8")
+    counts = {"games/sentences/rules.json": len(C.read(rules)), "games/sentences/hsk1.json": 1}
+    checked = C.check(tmp_path / "shipped", tmp_path / "assets", expected=counts)
+    assert (entry["audio"], checked.errors) == ("games/hsk1-s-1001.mp4", [])

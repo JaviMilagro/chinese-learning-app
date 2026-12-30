@@ -98,8 +98,9 @@ def recordings(folder: Path) -> dict[str, set[str]]:
     said: dict[str, set[str]] = {}
     for name, _, text, _ in readme_rows(folder):
         said.setdefault(name, set()).add(text)
-    # r11: the Vocabulary batches; listening: the clips audio_clips.py releases
-    for kept in ("r11", "listening"):
+    # r11: the Vocabulary batches; listening: the clips audio_clips.py releases;
+    # games: the sentences of Build the sentence, by their id
+    for kept in ("r11", "listening", "games"):
         manifest = folder / kept / "manifest.json"
         if manifest.is_file():
             for clip, text in json.loads(manifest.read_text(encoding="utf-8")).items():
