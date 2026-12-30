@@ -7,6 +7,7 @@ import styles from "./AudioPlayer.module.css";
 import { COULD_NOT_PLAY, examPlayName, examWords, LOADING } from "./clipWords";
 import { PlayButton } from "./PlayButton";
 import type { ClipPlayer } from "./useClipPlayer";
+import { useFollowCurrent } from "./useFollowCurrent";
 
 function words(player: ClipPlayer): string {
   const { exam, state, slow, line } = player;
@@ -41,9 +42,18 @@ export function AudioPlayer({ player }: { player: ClipPlayer }) {
   const heard = player.duration ? player.position / player.duration : 0;
   const before = (index: number) =>
     lines.slice(0, index).reduce((sum, { bars }) => sum + bars.length, 0);
+  const follow = useFollowCurrent(
+    player.line,
+    playing || (locked && exam.phase === "playing"),
+  );
   return (
     <div className={styles.player}>
-      <div role="group" aria-label="Lines of the clip" className={styles.lines}>
+      <div
+        role="group"
+        aria-label="Lines of the clip"
+        className={styles.lines}
+        {...follow.strip}
+      >
         {lines.map((line, index) => (
           <button
             key={line.startSec}
@@ -54,6 +64,7 @@ export function AudioPlayer({ player }: { player: ClipPlayer }) {
             aria-label={`Line ${String(index + 1)} of ${String(lines.length)}${locked ? ", locked in exam conditions" : `, at ${shown(line.startSec)}`}`}
             onClick={() => {
               player.seek(index);
+              follow.ask();
             }}
           >
             {line.bars.map((height, bar) => (
@@ -97,7 +108,10 @@ export function AudioPlayer({ player }: { player: ClipPlayer }) {
           className={styles.side}
           disabled={locked}
           aria-label="Line: hear the current or previous line again"
-          onClick={player.replayLine}
+          onClick={() => {
+            player.replayLine();
+            follow.ask();
+          }}
         >
           Line
         </button>

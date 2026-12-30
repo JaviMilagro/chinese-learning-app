@@ -16,6 +16,13 @@
   overflow-x: auto;
 }
 
+/* It follows the line being heard (useFollowCurrent). */
+@media (prefers-reduced-motion: no-preference) {
+  .lines {
+    scroll-behavior: smooth;
+  }
+}
+
 .line {
   display: flex;
   align-items: center;

@@ -1,7 +1,7 @@
 // The controls of a clip: docs/listening.md §2, §3, §4.3, §8.
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { SLOW_RATE } from "../lib/audio";
 import { AudioPlayer } from "./AudioPlayer";
 import { button, fakeMedia, tap } from "../lib/test-media";
@@ -25,15 +25,17 @@ const LINES = [
 
 function Harness({
   plays,
+  lines = LINES,
   ...quiz
 }: {
   plays: number;
+  lines?: typeof LINES;
   question?: string;
   examFirst?: boolean;
 }) {
   const player = useClipPlayer({
     clip: "c.mp4",
-    lines: LINES,
+    lines,
     plays,
     ...quiz,
   });
@@ -400,3 +402,134 @@ test.each([
     expect(status()).toBe("Playing… · 1×");
   },
 );
+
+// The strip of segments follows the line being heard (docs/listening.md §8).
+// jsdom lays nothing out, so the places are made up: a strip 100 wide, and
+// segments 40 wide, two of them whole in it.
+describe("the strip follows the sound", () => {
+  const MANY = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => ({
+    startSec: n * 3,
+    endSec: n * 3 + 3,
+    bars: [10],
+  }));
+  const WIDE = 100;
+  const EACH = 40;
+
+  let scrolled: number;
+  beforeEach(() => {
+    scrolled = 0;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: Element) {
+        const strip = this.getAttribute("role") === "group";
+        const index = [...(this.parentElement?.children ?? [])].indexOf(this);
+        const left = strip ? 0 : index * EACH - scrolled;
+        return new DOMRect(left, 0, strip ? WIDE : EACH, 48);
+      },
+    );
+    vi.spyOn(Element.prototype, "scrollLeft", "set").mockImplementation(
+      (to) => {
+        scrolled = to;
+      },
+    );
+  });
+
+  const strip = () => screen.getByRole("group", { name: "Lines of the clip" });
+  // The learner drags the strip, and lifts the finger.
+  const drag = (to: number) => {
+    fireEvent.touchStart(strip(), { touches: [{}] });
+    scrolled = to;
+    fireEvent.touchEnd(strip(), { touches: [] });
+  };
+  const hear = (line: number) => {
+    media.reach(line * 3 + 1);
+  };
+
+  async function playing() {
+    render(<Harness plays={1} lines={MANY} />);
+    await tap("Play clip");
+  }
+
+  test("the line that leaves the strip is brought to its start", async () => {
+    await playing();
+    hear(1);
+    expect(scrolled).toBe(0);
+    hear(2);
+    expect(scrolled).toBe(2 * EACH);
+    hear(3);
+    expect(scrolled).toBe(2 * EACH);
+    hear(4);
+    expect(scrolled).toBe(4 * EACH);
+  });
+
+  test("a learner who looks elsewhere is left there until the sound arrives", async () => {
+    await playing();
+    drag(5 * EACH);
+    hear(1);
+    hear(2);
+    expect(scrolled).toBe(5 * EACH);
+    hear(5);
+    expect(scrolled).toBe(5 * EACH);
+    hear(6);
+    hear(7);
+    expect(scrolled).toBe(7 * EACH);
+  });
+
+  test("a wheel is a hand too", async () => {
+    await playing();
+    fireEvent.wheel(strip());
+    scrolled = 5 * EACH;
+    hear(1);
+    expect(scrolled).toBe(5 * EACH);
+  });
+
+  test("nothing moves under a finger", async () => {
+    await playing();
+    fireEvent.touchStart(strip(), { touches: [{}] });
+    hear(2);
+    expect(scrolled).toBe(0);
+    fireEvent.touchCancel(strip(), { touches: [] });
+    hear(3);
+    expect(scrolled).toBe(3 * EACH);
+  });
+
+  test("a line still on its way does not stop the following", async () => {
+    await playing();
+    hear(2);
+    // The glide has not got there when the next line starts.
+    scrolled = 0;
+    hear(3);
+    expect(scrolled).toBe(3 * EACH);
+  });
+
+  test.each([
+    ["Play", async () => tap("Play clip"), 0],
+    ["Line", async () => tap(/^Line: /), 0],
+  ])("%s brings back a line scrolled away", async (_, press, line) => {
+    await playing();
+    await tap("Pause clip");
+    drag(5 * EACH);
+    await press();
+    expect(scrolled).toBe(line * EACH);
+  });
+
+  test("a tapped segment is shown whole", async () => {
+    render(<Harness plays={1} lines={MANY} />);
+    await tap(/^Line 3 of 8/);
+    expect(scrolled).toBe(2 * EACH);
+  });
+
+  test("Exam conditions follow the plays, and add nothing", async () => {
+    render(<Harness plays={1} lines={MANY} />);
+    await tap("Exam");
+    const before = screen.getAllByRole("button").length;
+    await tap("Start exam playback");
+    hear(2);
+    expect(scrolled).toBe(2 * EACH);
+    expect(screen.getAllByRole("button")).toHaveLength(before);
+    expect(button(/^Line 3 of 8/)).toBeDisabled();
+    act(() => {
+      media.end();
+    });
+    expect(scrolled).toBe(7 * EACH);
+  });
+});
