@@ -77,11 +77,11 @@
 1076 | 爸爸晚上在家看电视。 | bàba wǎnshang zài jiā kàn diànshì | Dad watches TV at home in the evening.
 1077 | 妈妈星期六在家做中国菜。 | māma xīngqīliù zài jiā zuò Zhōngguó cài | On Saturday Mom cooks Chinese food at home.
 1078 | 我哥哥现在在中国学习汉语。 | wǒ gēge xiànzài zài Zhōngguó xuéxí Hànyǔ | My older brother is studying Chinese in China now.
-1079 | 我下午想和同学一起看书。 | wǒ xiàwǔ xiǎng hé tóngxué yìqǐ kàn shū | This afternoon I want to read together with my classmates.
-1080 | 我下午想和同学看书。 | wǒ xiàwǔ xiǎng hé tóngxué kàn shū | This afternoon I want to read with my classmates.
-1081 | 老师今天让我们写汉字。 | lǎoshī jīntiān ràng wǒmen xiě Hànzì | Today the teacher is having us write Chinese characters.
-1082 | 我们星期天坐汽车去北京。 | wǒmen xīngqītiān zuò qìchē qù Běijīng | On Sunday we are going to Beijing by car.
-1083 | 我们星期天坐飞机去中国。 | wǒmen xīngqītiān zuò fēijī qù Zhōngguó | On Sunday we are flying to China.
+1079 | 我下午想和同学看书。 | wǒ xiàwǔ xiǎng hé tóngxué kàn shū | This afternoon I want to read with my classmates.
+1080 | 妈妈明天上午要去买衣服。 | māma míngtiān shàngwǔ yào qù mǎi yīfu | Tomorrow morning Mom is going to go and buy clothes.
+1081 | 我晚上在房间里写汉字。 | wǒ wǎnshang zài fángjiān lǐ xiě Hànzì | In the evening I write Chinese characters in my room.
+1082 | 我们星期天坐飞机去中国。 | wǒmen xīngqītiān zuò fēijī qù Zhōngguó | On Sunday we are flying to China.
+1083 | 弟弟中午在学校吃米饭。 | dìdi zhōngwǔ zài xuéxiào chī mǐfàn | At noon my younger brother eats rice at school.
 1084 | 儿子今天不想在家吃饭。 | érzi jīntiān bù xiǎng zài jiā chī fàn | My son does not want to eat at home today.
 1085 | 你明天能和我去商店吗？ | nǐ míngtiān néng hé wǒ qù shāngdiàn ma | Can you go to the shop with me tomorrow?
 1086 | 我姐姐在医院做医生。 | wǒ jiějie zài yīyuàn zuò yīshēng | My older sister works as a doctor at a hospital.
@@ -95,4 +95,4 @@
 1094 | 妈妈现在在商店给我买衣服呢。 | māma xiànzài zài shāngdiàn gěi wǒ mǎi yīfu ne | Mom is at the shop buying clothes for me right now.
 1095 | 你今天晚上想和我们吃饭吗？ | nǐ jīntiān wǎnshang xiǎng hé wǒmen chī fàn ma | Would you like to eat with us this evening?
 1096 | 那个女学生很喜欢在学校看书。 | nàge nǚ xuéshēng hěn xǐhuan zài xuéxiào kàn shū | That girl student really likes reading at school.
-1097 | 我朋友昨天坐飞机回中国了。 | wǒ péngyou zuótiān zuò fēijī huí Zhōngguó le | My friend flew back to China yesterday.
+1097 | 我朋友昨天坐火车回家了。 | wǒ péngyou zuótiān zuò huǒchē huí jiā le | My friend went home by train yesterday.
