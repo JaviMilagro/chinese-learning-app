@@ -28,17 +28,22 @@ import {
 } from "../../lib/tones";
 import type { Card } from "../../lib/words";
 import { AnswerCard, Verdict } from "../../ui/AnswerCard";
-import { AudioButton, ICONS } from "../../ui/AudioButton";
+import { ICONS } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
-import { EmptyState } from "../../ui/EmptyState";
-import { useLoaded, WhenRead } from "../../ui/WhenRead";
-import { GameShell, ItemLabel, RoundHeader } from "./GameShell";
+import {
+  Clip,
+  HearBoth,
+  HeardDone,
+  HeardRounds,
+  NO_SOUNDS,
+  useHeardRound,
+  type Prepared,
+} from "./gameParts";
+import { GameShell, RoundHeader } from "./GameShell";
 import styles from "./games.module.css";
 import { once } from "../../lib/once";
-import { RoundDone } from "./RoundDone";
 import { ToneShape } from "./ToneShape";
 import { useInTurn } from "./useInTurn";
-import { useRound, useRounds } from "./useRound";
 
 const ordinals = (tones: readonly number[]) => tones.map(ordinalOf).join(" + ");
 const tonesWord = (tones: readonly number[]) =>
@@ -46,7 +51,7 @@ const tonesWord = (tones: readonly number[]) =>
 
 // A round's words, and all a partner may come from. With no connection, only
 // those whose recording is on the device.
-type Prepared = () => ReturnType<typeof prepare>;
+type Words = Awaited<ReturnType<typeof prepare>>;
 
 async function prepare(
   entries: readonly Entry[],
@@ -64,27 +69,6 @@ async function prepare(
   const words = toneRound(pool, { level, memory, started });
   void prefetchClips(clipsOf(words, pool));
   return { words, pool };
-}
-
-// The button of a clip on the answer's screen: it shows one that could not be
-// played on its own.
-function Clip({
-  word,
-  failed,
-}: {
-  word: ToneWord;
-  failed: ReadonlySet<string>;
-}) {
-  const src = audioUrl(word.audio);
-  return (
-    <AudioButton
-      key={String(failed.has(src))}
-      src={src}
-      label={`${word.word} ${word.pinyin}`}
-      couldNot={failed.has(src)}
-      compact
-    />
-  );
 }
 
 // One row of a missed word: what was picked, or what it was.
@@ -307,18 +291,11 @@ function Item({
               />
               <Compared right tones={word.tones} word={word} failed={failed} />
               {partner && (
-                <button
-                  type="button"
-                  className={styles.both}
+                <HearBoth
                   onClick={() => {
                     playAll([audioUrl(partner.audio), clip]);
                   }}
-                >
-                  <svg aria-hidden="true" viewBox="0 0 24 24">
-                    <path d={ICONS.speaker} />
-                  </svg>
-                  Hear both
-                </button>
+                />
               )}
             </section>
           )}
@@ -359,24 +336,29 @@ function Round({
   onLeave: () => void;
   // Makes the next round, so that its clips are fetched while this one's end
   // is read.
-  onEnd: (memory: ToneMemory) => Prepared;
-  onAgain: (next: Prepared) => void;
+  onEnd: (memory: ToneMemory) => Prepared<Words>;
+  onAgain: (next: Prepared<Words>) => void;
 }) {
-  // Words passed over unanswered, because they could not be heard.
-  const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
-  // Whether the word on the screen has been answered.
-  const answer = useRef(false);
-  const { item, again, count, turn, misses, end, miss, advance } = useRound<
-    ToneWord,
-    Prepared,
-    { picks: readonly number[] }
-  >(words);
+  const {
+    item,
+    again,
+    count,
+    turn,
+    misses,
+    end,
+    miss,
+    advance,
+    skipped,
+    heardAnswer,
+    pass,
+  } = useHeardRound<ToneWord, Prepared<Words>, { picks: readonly number[] }>(
+    words,
+  );
 
   // With no word answered there is no score, and nothing changes. With one
   // passed over, the step stays and no pair fades.
   const finish = (passed: ReadonlySet<string>) => {
-    if (passed.size === words.length)
-      return { line: "Connect once to get the sounds." };
+    if (passed.size === words.length) return { line: NO_SOUNDS };
     const missed = new Set(
       misses.flatMap((m) => pairsMissed(m.item.tones, m.picks)),
     );
@@ -387,22 +369,16 @@ function Round({
     return { line: nextLine(after), next: onEnd(after) };
   };
 
-  if (end) {
-    const { next } = end;
+  if (end)
     return (
-      <RoundDone
-        stamps={words.filter((word) => !skipped.has(word.id))}
-        next={end.line}
-        onAgain={
-          next &&
-          (() => {
-            onAgain(next);
-          })
-        }
-        onDone={onLeave}
+      <HeardDone
+        words={words}
+        skipped={skipped}
+        end={end}
+        onAgain={onAgain}
+        onLeave={onLeave}
       />
     );
-  }
   if (!item) return null;
 
   return (
@@ -422,88 +398,18 @@ function Round({
         word={item}
         pool={pool}
         onAnswer={(picks) => {
-          answer.current = true;
+          heardAnswer();
           if (again) return;
           const at = Date.now();
           onSave((kept) => answered(kept, item, picks, at));
           if (pairsMissed(item.tones, picks).length > 0) miss({ item, picks });
         }}
         onNext={() => {
-          // A retry passed over was answered the first time.
-          const passed =
-            answer.current || again ? skipped : new Set([...skipped, item.id]);
-          answer.current = false;
-          setSkipped(passed);
+          const passed = pass(item.id, again);
           advance(() => finish(passed));
         }}
       />
     </>
-  );
-}
-
-// Each round is made once, when its turn comes: what it stores does not change
-// it.
-function Session({
-  level,
-  cards,
-  entries,
-  items,
-  memory,
-  onSave,
-  onLeave,
-}: {
-  level: number;
-  cards: readonly Card[];
-  entries: readonly Entry[];
-  items: readonly ReviewItem[];
-  memory: ToneMemory;
-  onSave: (change: (memory: ToneMemory) => ToneMemory) => void;
-  onLeave: () => void;
-}) {
-  // One reading of a round, made when first asked for.
-  const make = (from: ToneMemory) => {
-    let made: ReturnType<typeof prepare> | undefined;
-    return () => (made ??= prepare(entries, cards, level, from, items));
-  };
-  const [round, setNext] = useRounds(() => make(memory));
-  const read = useLoaded(round.value);
-  return (
-    <WhenRead value={read} failure="The game could not be loaded.">
-      {({ words, pool }) =>
-        words.length > 0 ? (
-          <Round
-            key={round.n}
-            level={level}
-            words={words}
-            pool={pool}
-            memory={memory}
-            onSave={onSave}
-            onLeave={onLeave}
-            onEnd={(after) => {
-              const next = make(after);
-              // A failure is said when the round is asked for.
-              next().catch(() => undefined);
-              return next;
-            }}
-            onAgain={(next) => {
-              // One made ahead may ask for clips that cannot be had by now:
-              // with no connection it is made again.
-              setNext(navigator.onLine ? next : make(memory));
-            }}
-          />
-        ) : (
-          <>
-            <ItemLabel title="Tones">Tones</ItemLabel>
-            <EmptyState
-              title="No sounds yet"
-              action={<Button onClick={onLeave}>Back to Games</Button>}
-            >
-              Connect once to get the sounds.
-            </EmptyState>
-          </>
-        )
-      }
-    </WhenRead>
   );
 }
 
@@ -514,17 +420,28 @@ export function Tones() {
   return (
     <GameShell there={there} load={loadTones}>
       {({ level, cards, data, items, kept, onSave, onLeave }) => (
-        <Session
-          level={level}
-          cards={cards}
-          entries={data}
-          items={items}
+        <HeardRounds
+          title="Tones"
           memory={readTones(kept)}
-          onSave={(next) => {
-            onSave(withTones(next));
-          }}
+          prepare={(from) => prepare(data, cards, level, from, items)}
           onLeave={onLeave}
-        />
+        >
+          {({ words, pool }, turns) => (
+            <Round
+              key={turns.n}
+              level={level}
+              words={words}
+              pool={pool}
+              memory={readTones(kept)}
+              onSave={(next) => {
+                onSave(withTones(next));
+              }}
+              onLeave={onLeave}
+              onEnd={turns.onEnd}
+              onAgain={turns.onAgain}
+            />
+          )}
+        </HeardRounds>
       )}
     </GameShell>
   );

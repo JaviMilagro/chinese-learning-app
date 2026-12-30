@@ -9,10 +9,10 @@ vi.mock("../../lib/gameFiles", () => ({
   sentenceList: { there: () => false, load: () => Promise.resolve([]) },
 }));
 
-test("with no game file, Today's Games row names Pairs alone", async () => {
+test("with no game file, Today's Games row names the two made from the words", async () => {
   await open(2);
   expect(
-    await screen.findByRole("link", { name: "Games Pairs" }),
+    await screen.findByRole("link", { name: "Games Bubbles · Pairs" }),
   ).toBeInTheDocument();
 });
 

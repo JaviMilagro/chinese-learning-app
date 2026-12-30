@@ -182,15 +182,15 @@ The recorded clips, with their lines, times, questions, evidence, topics and gra
 - **Why pre-generated:** zero playback latency on Play or **Line** replay; exact verified line timestamps (`startSec`/`endSec`) and waveform peaks computed once at build time; predictable one-time ElevenLabs character cost; full offline playback of cached clips.
 
 ### 7.2 Speech Rate & Length Calibration per Level (L2)
-Calibrated to GF0025-2021 listening benchmarks (`docs/hsk-curriculum.md` L2). The rate counts the pauses; the pace counts only the speech, from a line's first sound to its last.
+Calibrated to GF0025-2021 listening benchmarks (`docs/hsk-curriculum.md` L2). The rate counts the pauses; the pace counts only the speech, from a line's first sound to its last. At HSK 1–3 the rate is what that pace gives: the medians of the released clips are 129, 172 and 200.
 
 The voices are ElevenLabs `eleven_v4`, which has no speed setting: one clip made at `speed` 0.8 and at the default came out equally long (2026-12-29), and the voices read at about 320 characters a minute. So each take is slowed to the level's pace after it is recorded, with the pitch kept, and never below 0.75 of the take; HSK 1 is also asked for with `[slowly]`. The takes are kept as they came, so another pace costs no credits.
 
 | Level | Target Speech Rate | Script Length Cap | Pace of the speech | Inter-turn Pause | Exam Play Rule (§12.3) |
 |---|---|---|---|---|---|
-| **HSK 1** | ~100–120 chars/min | ≤ 80 chars | 200 chars/min | 900 ms | ×2 (~3–6 s gap) |
-| **HSK 2** | ~140 chars/min | ≤ 150 chars | 230 chars/min | 750 ms | ×2 (~6 s gap) |
-| **HSK 3** | ~170–180 chars/min | ≤ 300 chars | 260 chars/min | 600 ms | ×2 (~6 s gap) |
+| **HSK 1** | ~130 chars/min | ≤ 80 chars | 200 chars/min | 900 ms | ×2 (~3–6 s gap) |
+| **HSK 2** | ~170 chars/min | ≤ 150 chars | 230 chars/min | 750 ms | ×2 (~6 s gap) |
+| **HSK 3** | ~200 chars/min | ≤ 300 chars | 260 chars/min | 600 ms | ×2 (~6 s gap) |
 | **HSK 4** | 180–200 chars/min | ≤ 400 chars | as recorded | 450 ms | ×1 |
 | **HSK 5** | 200–220 chars/min | ≤ 500 chars | as recorded | 350 ms | ×1 |
 | **HSK 6** | 220–240 chars/min | ≤ 600 chars | as recorded | 300 ms | ×1 |

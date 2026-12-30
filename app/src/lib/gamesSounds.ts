@@ -47,7 +47,8 @@ function syllables(pinyin: string): Syllable[] {
 const read = new Map<string, readonly Syllable[]>();
 function heard(pinyin: string) {
   let found = read.get(pinyin);
-  if (!found) read.set(pinyin, (found = syllables(pinyin)));
+  // Of two readings parted by a slash, the first counts.
+  if (!found) read.set(pinyin, (found = syllables(pinyin.replace(/\/.*/, ""))));
   return found;
 }
 
@@ -129,4 +130,26 @@ export function lookAlike(
   if (x.length !== y.length) return false;
   if (x.length === 1) return chars.get(a.word)?.has(b.word) ?? false;
   return x.filter((char, i) => char !== y[i]).length === 1;
+}
+
+// How many syllables a word is said in.
+export const syllableCount = (word: Written) => heard(word.pinyin).length;
+
+// Two words an ear cannot tell apart.
+export function sameSound(a: Written, b: Written): boolean {
+  const [s, t] = [heard(a.pinyin), heard(b.pinyin)];
+  return (
+    s.length === t.length &&
+    s.every((x, i) => x.base === t[i]?.base && x.tone === t[i].tone)
+  );
+}
+
+// Two words that differ in their tones and nothing else.
+export function toneOnly(a: Written, b: Written): boolean {
+  const [s, t] = [heard(a.pinyin), heard(b.pinyin)];
+  return (
+    !sameSound(a, b) &&
+    s.length === t.length &&
+    s.every((x, i) => x.base === t[i]?.base)
+  );
 }
