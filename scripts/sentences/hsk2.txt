@@ -42,7 +42,7 @@
 042 绿色 = Which:这件 What:绿色的衣服 Is:很好看 % owner-first
 043 颜色 = Who:你 Does:最喜欢 What:什么颜色 % question-in-place | 201
 044 丈夫 = Who:她丈夫 Where:在一家公司 Does:工作 % place-before
-045 前面 = Where:前面 Does:有 What:一家饭店 // Who:我们 Goes:去那儿 Does:吃 End:吧 % place-has@Why, ba-end@So | +3456012
+045 前面 = Where:前面 Does:有 What:一家饭店 // Who:我们 Goes:去那儿 Does:吃 End:吧 % place-has@Why, ba-end@So | ~3456012
 046 旁边 = Where:我家旁边 Does:有 What:一个超市 % place-has
 047 黑色 = Who:他 When:今天 Does:穿了 What:一条黑色的裤子 % owner-first | 1023
 048 慢 = Who:你 Does:说得 How:太快了 // Can:能 Is:慢一点儿 End:吗 % de-degree@Why, ma-end@Request | 345012
@@ -57,7 +57,7 @@
 057 小孩儿 = What:这个电影 Who:小孩儿 Also:也 Can:可以看 % topic-first | 1230
 058 男孩儿 = Who:他们家 Does:有 Who:两个男孩儿 % you-has
 059 等 = Who:你 Where:在这里 Does:等 Who:我一下 % place-before
-060 出 = What:天 Is:太冷了 // Who:我 When:今天 Can:不想 Goes:出门 % quality@Why, want-first@So | 013245 | 301245 | 324501 | 234501
+060 出 = What:天 Is:太冷了 // Who:我 When:今天 Can:不想 Goes:出门 % quality@Why, want-first@So | 013245 | 301245 | 324501 | 234501 | +012435
 061 过 = Does:过了 What:这条路 Is:就是 What:我们学校 % first-then
 062 次 = What:这本书 Who:我 Does:看了 Often:两次 % times-after | 1023 | 1230
 063 手 = When:吃饭前 Can:要 Does:洗手 % time-before
@@ -67,11 +67,11 @@
 067 长 drop: only two parts
 068 一起 = Who:我们 How:一起 Does:去吃饭 End:吧 % ba-end
 069 快 = Who:小王 Does:走路 How:很快 % who-does-what
-070 笑 = Does:听了他的话 // Who:大家 Also:都 Does:笑了 % first-then@First, also-before@Then | 1023
+070 笑 = Does:听了他的话 // Who:大家 Also:都 Does:笑了 % first-then@First, also-before@Then | 1023 | ~1230
 071 条 = Who:我 Does:买了 Much:一条 What:新裤子 % le-after-verb
 072 出来 = Who:他 Where:从房间里 Goes:走出来了 % from-to
 073 路 = Happens:下雨了 // What:路 Is:不好走 % reason-first@Why, quality@So
-074 头 = Who:我 Is:头疼 // When:今天 Not:不去 Does:上班了 % reason-first@Why, not-before@So | 20134 | 02134
+074 头 = Who:我 Is:头疼 // When:今天 Not:不去 Does:上班了 % reason-first@Why, not-before@So | 20134 | 02134 | ~23401
 075 别 = Not:别 Does:忘了 What:明天的考试 % bie-before
 076 正 = When:我到的时候 // Who:他 How:正 Does:吃饭 End:呢 % when-time@When, zai-doing@What
 077 面 = Where:学校后面 Does:有 What:一个小饭店 % place-has
@@ -87,10 +87,10 @@
 087 球 = What:弟弟的球 Is:在 Where:床下面 % is-at
 088 帮 = Who:我 Does:帮 For:妈妈 Does:做饭 % pivot
 089 楼 = What:我家 Is:在三楼 // Who:你 Goes:上来 End:吧 % is-at@Where, ba-end@So | 23401
-090 包 = What:你的包 Is:真好看 // Where:在哪儿 Does:买的 % quality@Praise, question-in-place@Question | 0231
+090 包 = What:你的包 Is:真好看 // Where:在哪儿 Does:买的 % quality@Praise, question-in-place@Question | 0231 | ~2301
 091 药 = Does:吃了药 // Who:我 Is:好 Much:多了 % first-then@First, degree-after@Then
 092 飞 = Who:那只鸟 Goes:飞走 End:了 % direction-after
-093 远 = What:他家 Is:很远 // Does:坐车 Does:要 Long:一个小时 % quality@First, how-long@So
+093 远 = What:他家 Is:很远 // Does:坐车 Does:要 Long:一个小时 % quality@First, how-long@So | ~23401
 094 动 = Who:我 Is:太累了 // Much:一点儿 Also:也 Not:不想 Does:动 % reason-first@Why, not-before@So | 102345 | +234501
 095 回来 = Who:妈妈 Goes:去买菜了 // When:一会儿 Link:就 Happens:回来 % le-end@Where, jiu-soon@When
 096 身体 = What:多运动 About:对身体 Is:好 % for-before
@@ -109,7 +109,7 @@
 109 床 = Who:我的猫 Does:喜欢 Where:在床上 Does:睡觉 % place-before
 110 忘 = Who:我 Does:忘了 What:他的名字 % le-after-verb | 201
 111 足球 = Who:我和爸爸 Also:都 How:很 Does:喜欢 What:足球 % also-before
-112 洗 = Who:我 When:今天晚上 Can:要 Does:洗衣服 % time-before | 1023
+112 洗 = Who:我 When:今天晚上 Can:要 Does:洗衣服 % time-before | 1023 | +0213
 113 鸟 = When:早上 Who:我 Does:听见 What:鸟在叫 % time-before | 1023
 114 回去 = Is:太晚了 // Who:我们 Goes:回去 End:吧 % too-much@Why, ba-end@So
 115 游 = Who:小明 Does:游得 Than:比我 How:快 % bi-compare | 0213
@@ -119,13 +119,13 @@
 119 疼 = What:我的手 Is:很疼 // Not:不能 Does:写字了 % quality@Why, le-end@So | +2301
 120 路上 = Who:我 When:现在 Is:在去机场的 Where:路上 % time-before | 1023
 121 生日 = When:明天 Is:是 What:我妈妈的生日 % shi-links | 210
-122 上来 = Call:小王 Who:你 Goes:上来一下 // Who:我 What:有事 Does:找你 % call-first@Call, reason-after@Why | 012354 | 035412 | 034512 | no 有事: it says why, and is no topic
+122 上来 = Call:小王 Who:你 Goes:上来一下 // Who:我 What:有事 Does:找你 % call-first@Call, reason-after@Why | 012354 | 035412 | 034512 | no 有事: it says why, and is no topic | ~345012
 123 咖啡 = Who:我 When:早上 Does:喝 Much:一杯 What:咖啡 % time-before | 10234
 124 上网 = Who:我 When:每天晚上 How:上网 Does:看电影 % time-before | 1023
 125 地铁 = Who:我 When:每天 How:坐地铁 Does:上班 % way-first | 1023
 126 进去 = What:门 Is:开着 // Who:你 Goes:进去 End:吧 % zhe-state@Why, ba-end@So | 23401
 127 上去 = What:我的房间 Is:在三楼 // Who:我们 Goes:走上去 End:吧 % is-at@Where, ba-end@So | 23401
-128 阴 = When:今天 Is:天很阴 // Can:可能要 Does:下雨 % quality@Now, want-first@So | 1023
+128 阴 = When:今天 Is:天很阴 // Can:可能要 Does:下雨 % quality@Now, want-first@So | 1023 | ~2301
 129 机场 = Who:我 Does:送你 Goes:去机场 End:吧 % ba-end
 130 帮忙 = Call:谢谢你 // When:今天 Goes:来 Does:帮忙 % call-first@Thanks, go-then-do@What for
 131 进来 = Where:外边 Is:很冷 // How:快 Goes:进来 End:吧 % quality@Why, ba-end@So | 23401
@@ -138,10 +138,10 @@
 138 游泳 = What:天气 Is:很热 // Who:我们 Goes:去游泳 End:吧 % quality@Why, ba-end@So | +23401
 139 有意思 = What:这个电影 How:很 Is:有意思 % quality
 140 门票 drop: only two parts
-141 车站 = What:车站 Where:离这儿 Is:不远 // Does:走路 Long:五分钟 Goes:就到 % away-from@Where, first-then@How long
+141 车站 = What:车站 Where:离这儿 Is:不远 // Does:走路 Long:五分钟 Goes:就到 % away-from@Where, first-then@How long | ~345012
 142 爱好 = What:我的爱好 Is:是 What:唱歌 Does:和打篮球 % shi-links
 143 裤子 = What:这条裤子 Much:有点儿 Is:长 % quality
-144 走路 = What:我家 Where:离学校 Is:很近 // Who:我 When:每天 How:走路 Goes:去上学 % away-from@Why, way-first@So | 0124356
+144 走路 = What:我家 Where:离学校 Is:很近 // Who:我 When:每天 How:走路 Goes:去上学 % away-from@Why, way-first@So | 0124356 | ~3456012
 145 机票 = What:我的机票 Is:是 What:明天早上 What:八点的 % shi-links
 146 快要 = Can:快要 Happens:下雨了 // Who:我们 Goes:回家 End:吧 % le-end@Why, ba-end@So | 23401
 147 手表 = What:这块手表 Is:是 What:爸爸 Does:送给我的 % shi-de
@@ -160,7 +160,7 @@
 160 让 = Who:老师 Does:让我们 When:明天 Goes:早点儿来 % pivot | 2013 | 0213
 161 位 = Who:这位 Is:是 What:我们的新老师 % shi-links
 162 希望 = Who:我 Does:希望 When:明年 Goes:能去中国 Does:学习 % go-then-do | 10234 | 12034 | 02134 | 20134
-163 起来 = How:快 Does:起来 // When:八点 Can:要 Does:上课了 % how-before@Do it, time-before@Why | 23401
+163 起来 = How:快 Does:起来 // When:八点 Can:要 Does:上课了 % how-before@Do it, time-before@Why | 23401 | +01324
 164 进 = Who:老师 Goes:进 To:教室了 % direction-after
 165 间 drop: only two parts
 166 懂 = What:你说的话 Who:我 Does:听懂了 % result-after | 120
@@ -172,13 +172,13 @@
 172 离 = When:现在 Is:离上课还有 Long:五分钟 % away-from
 173 教 = Who:王老师 Does:教 For:我们 What:汉语 % who-does-what
 174 笔 = What:这 Is:是 What:谁的笔 % question-in-place
-175 打开 = Call:请大家 Does:打开书 // Who:我们 Does:开始上课 % qing-first@First, first-then@Then
+175 打开 = Call:请大家 Does:打开书 // Who:我们 Does:开始上课 % qing-first@First, first-then@Then | ~2301
 176 意思 = What:这个字 Is:是 What:什么意思 % question-in-place
 177 题 = What:这个题 Who:我 Can:不会 Does:做 % topic-first | 1230
 178 词 = What:这个词 Who:我们 When:昨天 Does:学过 % guo-before | 1230 | 0213 | 2130
 179 高中 = Who:我哥哥 When:今年 Does:上高中 % time-before | 102
 180 教室 = Where:教室里 Does:有 Who:三十个学生 % place-has
-181 出国 = Who:我姐姐 When:明年 Can:要 Goes:出国 Does:读书 % go-then-do | 10234
+181 出国 = Who:我姐姐 When:明年 Can:要 Goes:出国 Does:读书 % go-then-do | 10234 | +02134
 182 开学 = When:下个星期一 Link:就 Happens:开学了 % jiu-soon
 183 书包 = Where:我的书包里 Does:有 What:三本书 % place-has
 184 本子 = Who:我 Does:在本子上写了 What:你的电话 % place-before
