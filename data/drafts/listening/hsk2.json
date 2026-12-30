@@ -6546,8 +6546,8 @@
         "id": "hsk2-swim-lesson/q2",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：男的现在每个星期游泳几次？",
-        "promptPinyin": "Wèn: Nán de xiànzài měi gè xīngqī yóuyǒng jǐ cì?",
+        "promptZh": "问：男的现在每个星期去游泳，去几次？",
+        "promptPinyin": "Wèn: Nán de xiànzài měi gè xīngqī qù yóuyǒng, qù jǐ cì?",
         "options": [
           {
             "text": "三次",
