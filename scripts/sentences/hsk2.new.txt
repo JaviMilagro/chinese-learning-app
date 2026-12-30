@@ -7,8 +7,6 @@
 1006 | 我哥哥从小就喜欢跟爸爸一起踢足球。 | wǒ gēge cóngxiǎo jiù xǐhuan gēn bàba yìqǐ tī zúqiú | My older brother has liked playing football with Dad since he was little.
 1007 | 从我们家到机场坐地铁要一个多小时呢。 | cóng wǒmen jiā dào jīchǎng zuò dìtiě yào yí gè duō xiǎoshí ne | From our home to the airport takes over an hour by underground.
 1008 | 老师让我们明天早上八点到教室考试。 | lǎoshī ràng wǒmen míngtiān zǎoshang bā diǎn dào jiàoshì kǎoshì | The teacher has told us to be in the classroom at eight tomorrow morning for the exam.
-1009 | 我已经告诉妈妈今天晚上不回家吃饭了。 | wǒ yǐjīng gàosu māma jīntiān wǎnshang bù huí jiā chī fàn le | I have already told Mom that I won't be home for dinner tonight.
-1010 | 你明天去机场的时候别忘了拿手机和机票。 | nǐ míngtiān qù jīchǎng de shíhou bié wàng le ná shǒujī hé jīpiào | When you go to the airport tomorrow, don't forget to take your phone and ticket.
 1011 | 那个穿白色衣服的女孩儿是我朋友的妹妹。 | nàge chuān báisè yīfu de nǚháir shì wǒ péngyou de mèimei | The girl in white is my friend's younger sister.
 1012 | 他打篮球打得比我们班的男同学都好。 | tā dǎ lánqiú dǎ de bǐ wǒmen bān de nán tóngxué dōu hǎo | He plays basketball better than any of the boys in our class.
 1013 | 我昨天买的那本书比这本有意思多了。 | wǒ zuótiān mǎi de nà běn shū bǐ zhè běn yǒu yìsi duō le | The book I bought yesterday is far more interesting than this one.
@@ -17,15 +15,14 @@
 1016 | 今天天气太热了，所以大家都不想出门。 | jīntiān tiānqì tài rè le suǒyǐ dàjiā dōu bù xiǎng chūmén | It is too hot today, so nobody wants to go out.
 1017 | 虽然这件衣服很贵，但是颜色非常好看。 | suīrán zhè jiàn yīfu hěn guì dànshì yánsè fēicháng hǎokàn | This piece of clothing is expensive, but the colour is lovely.
 1018 | 我们打车去火车站吧，走路过去太远了。 | wǒmen dǎchē qù huǒchēzhàn ba zǒulù guòqù tài yuǎn le | Let's take a taxi to the station; it's too far to walk.
-1019 | 我跟我丈夫是在朋友的生日上认识的。 | wǒ gēn wǒ zhàngfu shì zài péngyou de shēngrì shàng rènshi de | My husband and I met at a friend's birthday.
+1019 | 我跟我丈夫是在朋友的生日会上认识的。 | wǒ gēn wǒ zhàngfu shì zài péngyou de shēngrì huì shàng rènshi de | My husband and I met at a friend's birthday party.
 1020 | 你能不能帮我看看这个题是什么意思？ | nǐ néng bu néng bāng wǒ kànkan zhège tí shì shénme yìsi | Can you help me see what this question means?
 1021 | 爸爸正在房间里找他昨天买的手表呢。 | bàba zhèngzài fángjiān lǐ zhǎo tā zuótiān mǎi de shǒubiǎo ne | Dad is in the room looking for the watch he bought yesterday.
-1022 | 我们学校门口新开了一个很不错的咖啡店。 | wǒmen xuéxiào ménkǒu xīn kāi le yí gè hěn búcuò de kāfēi diàn | A very nice coffee shop has just opened by our school gate.
+1022 | 我们学校门口新开了一家很不错的咖啡店。 | wǒmen xuéxiào ménkǒu xīn kāi le yì jiā hěn búcuò de kāfēi diàn | A very nice coffee shop has just opened by our school gate.
 1023 | 我哥哥每天晚上都要在学校跑一个小时。 | wǒ gēge měi tiān wǎnshang dōu yào zài xuéxiào pǎo yí gè xiǎoshí | My older brother runs at school for an hour every evening.
 1024 | 他唱歌唱得很好听，画画儿画得也不错。 | tā chànggē chàng de hěn hǎotīng huà huàr huà de yě búcuò | He sings beautifully, and he paints quite well too.
 1025 | 我想在生日那天请朋友们来我家吃饭。 | wǒ xiǎng zài shēngrì nà tiān qǐng péngyoumen lái wǒ jiā chī fàn | On my birthday I want to invite my friends over for a meal.
 1026 | 我们学校的学生有很多是从外国来的。 | wǒmen xuéxiào de xuésheng yǒu hěn duō shì cóng wàiguó lái de | Many of the students at our school come from abroad.
-1027 | 我家离学校很近，走路十分钟就能到了。 | wǒ jiā lí xuéxiào hěn jìn zǒulù shí fēnzhōng jiù néng dào le | My home is close to school; it's only ten minutes on foot.
 1028 | 妈妈说外面很冷，让我们多穿一件衣服。 | māma shuō wàimiàn hěn lěng ràng wǒmen duō chuān yí jiàn yīfu | Mom says it's cold outside and tells us to put on something extra.
 1029 | 这个题我想了很长时间也没有想出来。 | zhège tí wǒ xiǎng le hěn cháng shíjiān yě méiyǒu xiǎng chūlái | I thought about this question for a long time and still couldn't work it out.
 1030 | 下午下课了我们一起去喝杯奶茶怎么样？ | xiàwǔ xiàkè le wǒmen yìqǐ qù hē bēi nǎichá zěnmeyàng | How about we go for a milk tea together after class this afternoon?
@@ -68,10 +65,13 @@
 1067 | 我姐姐每天早上起床做的第一件事就是看手机。 | wǒ jiějie měi tiān zǎoshang qǐchuáng zuò de dì yī jiàn shì jiùshì kàn shǒujī | The first thing my older sister does when she gets up every morning is look at her phone.
 1068 | 医生让我每天吃完饭吃一次药，还叫我多休息。 | yīshēng ràng wǒ měi tiān chī wán fàn chī yí cì yào hái jiào wǒ duō xiūxi | The doctor told me to take the medicine once a day after a meal, and also to get more rest.
 1069 | 我喜欢一个人旅游，因为想去哪儿就去哪儿。 | wǒ xǐhuan yí gè rén lǚyóu yīnwèi xiǎng qù nǎr jiù qù nǎr | I like travelling on my own, because I can go wherever I like.
-1070 | 他开车开得很慢，我们到机场的时候飞机已经飞走了。 | tā kāichē kāi de hěn màn wǒmen dào jīchǎng de shíhou fēijī yǐjīng fēi zǒu le | He drove very slowly, and by the time we reached the airport the plane had already left.
 1071 | 虽然他汉语说得不太好，但是很喜欢跟中国人说话。 | suīrán tā Hànyǔ shuō de bú tài hǎo dànshì hěn xǐhuan gēn Zhōngguó rén shuōhuà | Although his Chinese is not very good, he loves talking with Chinese people.
 1072 | 爸爸昨天下班回家的时候给我买了一个新书包。 | bàba zuótiān xiàbān huí jiā de shíhou gěi wǒ mǎi le yí gè xīn shūbāo | On his way home from work yesterday Dad bought me a new school bag.
 1073 | 妹妹觉得学跳舞很有意思，每个星期去两次。 | mèimei juéde xué tiàowǔ hěn yǒu yìsi měi gè xīngqī qù liǎng cì | My younger sister finds her dance lessons great fun and goes twice a week.
 1074 | 我们班的同学星期六想去打篮球，你来不来？ | wǒmen bān de tóngxué xīngqīliù xiǎng qù dǎ lánqiú nǐ lái bu lái | Some of my class want to play basketball on Saturday. Are you coming?
 1075 | 他笑着告诉我们，他的小女儿已经会走路了。 | tā xiàozhe gàosu wǒmen tā de xiǎo nǚ'ér yǐjīng huì zǒulù le | With a smile he told us that his little daughter can already walk.
 1076 | 因为我早上没吃饭，所以现在什么都想吃。 | yīnwèi wǒ zǎoshang méi chī fàn suǒyǐ xiànzài shénme dōu xiǎng chī | I didn't eat this morning, so now I want to eat anything at all.
+1077 | 姐姐打电话说她下个星期要来看我们。 | jiějie dǎ diànhuà shuō tā xià gè xīngqī yào lái kàn wǒmen | My older sister phoned to say that she is coming to see us next week.
+1078 | 雨下得很大，我们还是等一会儿再走吧。 | yǔ xià de hěn dà wǒmen háishi děng yíhuìr zài zǒu ba | It is raining hard, so let's wait a while before we go.
+1079 | 你到了北京以后别忘了给爸爸妈妈打个电话。 | nǐ dào le Běijīng yǐhòu bié wàng le gěi bàba māma dǎ gè diànhuà | After you get to Beijing, don't forget to give Mom and Dad a call.
+1080 | 妹妹走得很慢，我们到学校的时候已经上课了。 | mèimei zǒu de hěn màn wǒmen dào xuéxiào de shíhou yǐjīng shàng kè le | My little sister walked slowly, and class had already started when we got to school.

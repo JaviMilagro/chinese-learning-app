@@ -222,6 +222,15 @@ def spans(pinyin: str) -> list[tuple[int, int]]:
     return out
 
 
+def label_of(hanzi: str) -> str | None:
+    """The one label a tile can have, where its words say which."""
+    if hanzi.endswith(("的时候", "以后")):
+        return "When"
+    if hanzi.startswith("比") and not hanzi.startswith(("比赛", "比较", "比如")):
+        return "Than"
+    return "How" if hanzi == "正在" else None
+
+
 def split_pinyin(source: Source, parts: Sequence[str], names: set[str]) -> list[str]:
     """The source's own pinyin cut where the tiles are cut."""
     where = spans(source.pinyin)
@@ -299,6 +308,9 @@ def _cut(source: Source, number: int, match: re.Match[str], names: set[str]) -> 
             raise ValueError(f"{tile.hanzi} is no linking word: give it its own role")
         if tile.role == "When" and not TIME.search(tile.hanzi):
             raise ValueError(f"{tile.hanzi} is no time")
+        if role := label_of(tile.hanzi):
+            if tile.role != role:
+                raise ValueError(f"{tile.hanzi} is {role}, not {tile.role}")
     rules = []
     for field in match[4].split(", "):
         rule, _, label = field.strip().partition("@")
@@ -475,6 +487,65 @@ def unasked(cut: Cut, read: dict[str, Any]) -> list[str]:
     orders = {said(cut, o) for o in cut.orders}
     orders |= {o for o, verdict in said_by.items() if verdict == "neutral"}
     return sorted((orders | set(variants(cut, orders))) - set(said_by))
+
+
+# the links a subject is said before or after
+SUBJECT_LINKS = ("因为", "虽然", "如果", "要是")
+
+
+def label_moves(cut: Cut, orders: Iterable[tuple[int, ...]]) -> set[tuple[int, ...]]:
+    """The moves reviews keep finding, made by the labels: the person before or after the time,
+    the place or a 因为, 虽然 or 如果; the time before or after the place; either before or after
+    想 and the like; and the person of one clause said in the other, which has none. Only what
+    stands before its verb moves."""
+    tiles = cut.tiles
+    before = set()
+    for clause in range(len(cut.rules)):
+        for i, t in enumerate(tiles):
+            if t.clause == clause:
+                if t.role in VERBS:
+                    break
+                before.add(i)
+    out: set[tuple[int, ...]] = set()
+    for order in orders:
+        for i in order:
+            t = tiles[i]
+            if i not in before or t.role not in ("Who", "When", "Where"):
+                continue
+            rest = [j for j in order if j != i]
+            places = []
+            for n, j in enumerate(rest):
+                u = tiles[j]
+                if j not in before or u.clause != t.clause:
+                    continue
+                pair = {t.role, u.role}
+                if (
+                    pair in ({"Who", "When"}, {"Who", "Where"}, {"When", "Where"})
+                    or (t.role == "Who" and u.hanzi in SUBJECT_LINKS)
+                    or (t.role != "Who" and u.role == "Want/can")
+                ):
+                    places += [n, n + 1]
+            other = [n for n, j in enumerate(rest) if tiles[j].clause != t.clause]
+            if (
+                t.role == "Who"
+                and other
+                and not any(tiles[j].role == "Who" and tiles[j].clause != t.clause for j in before)
+            ):
+                at = other[0]
+                places.append(at)
+                while at < len(rest) and tiles[rest[at]].role in ("Link", "When"):
+                    at += 1
+                    places.append(at)
+            out |= {(*rest[:n], i, *rest[n:]) for n in places}
+    return out
+
+
+def unlisted(level: int, cut: Cut, read: dict[str, Any] | None) -> list[tuple[int, ...]]:
+    """The label moves of a sentence that are in neither of its lists: each is to be decided."""
+    if read is None:  # waiting: as its writer has it
+        read = {"listed": {}, "judged": {said(cut, o): "neutral" for o in cut.orders}}
+    orders, spoken = split(cut, read)
+    return sorted(label_moves(cut, orders) - set(orders) - set(spoken))
 
 
 def recording(ident: str, hanzi: str, assets: Path) -> str | None:
@@ -677,6 +748,15 @@ def main(args: list[str]) -> int:
                 print(f"{c.number:03} {c.source.english} | second only {theirs} | mine {mine}")
         print("\n".join(errors))
         return 1 if errors else 0
+    if args[:1] == ["--moves"]:
+        level = int(args[1])
+        reader = reader_of(level)
+        for c in parse(level)[0]:
+            if played(level, c) and (found_moves := unlisted(level, c, reader.get(read_key(c)))):
+                print(c.number, " ".join(f"{i}{t.hanzi}" for i, t in enumerate(c.tiles)))
+                for o in found_moves:
+                    print("  ", "".join(map(str, o)), "".join(c.tiles[i].hanzi for i in o))
+        return 0
     if args[:1] == ["--waiting"]:
         level = int(args[1])
         for c in waiting(level):
