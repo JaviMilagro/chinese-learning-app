@@ -72,3 +72,27 @@
 1071 | 明天天气很热，多喝水。 | míngtiān tiānqì hěn rè duō hē shuǐ | The weather will be hot tomorrow, so drink more water.
 1072 | 他们星期天在朋友家看电影。 | tāmen xīngqītiān zài péngyou jiā kàn diànyǐng | They watch a film at a friend's home on Sunday.
 1073 | 我想给爸爸买一个新手机。 | wǒ xiǎng gěi bàba mǎi yí gè xīn shǒujī | I want to buy Dad a new phone.
+1074 | 她早上在学校学习汉语。 | tā zǎoshang zài xuéxiào xuéxí Hànyǔ | In the morning she studies Chinese at school.
+1075 | 我们中午在学校吃午饭。 | wǒmen zhōngwǔ zài xuéxiào chī wǔfàn | At noon we have lunch at school.
+1076 | 爸爸晚上在家看电视。 | bàba wǎnshang zài jiā kàn diànshì | Dad watches TV at home in the evening.
+1077 | 妈妈星期六在家做中国菜。 | māma xīngqīliù zài jiā zuò Zhōngguó cài | On Saturday Mom cooks Chinese food at home.
+1078 | 我哥哥现在在中国学习汉语。 | wǒ gēge xiànzài zài Zhōngguó xuéxí Hànyǔ | My older brother is studying Chinese in China now.
+1079 | 我下午想和同学一起看书。 | wǒ xiàwǔ xiǎng hé tóngxué yìqǐ kàn shū | This afternoon I want to read together with my classmates.
+1080 | 老师今天教我们写汉字。 | lǎoshī jīntiān jiāo wǒmen xiě Hànzì | Today the teacher is teaching us to write Chinese characters.
+1081 | 妈妈明天上午要去买衣服。 | māma míngtiān shàngwǔ yào qù mǎi yīfu | Tomorrow morning Mom is going to go and buy clothes.
+1082 | 我们星期天坐汽车去北京。 | wǒmen xīngqītiān zuò qìchē qù Běijīng | On Sunday we are going to Beijing by car.
+1083 | 我晚上在房间里写汉字。 | wǒ wǎnshang zài fángjiān lǐ xiě Hànzì | In the evening I write Chinese characters in my room.
+1084 | 儿子今天不想在家吃饭。 | érzi jīntiān bù xiǎng zài jiā chī fàn | My son does not want to eat at home today.
+1085 | 你明天能和我去商店吗？ | nǐ míngtiān néng hé wǒ qù shāngdiàn ma | Can you go to the shop with me tomorrow?
+1086 | 我姐姐在医院做医生。 | wǒ jiějie zài yīyuàn zuò yīshēng | My older sister works as a doctor at a hospital.
+1087 | 我朋友下午在商店买水果。 | wǒ péngyou xiàwǔ zài shāngdiàn mǎi shuǐguǒ | This afternoon my friend is buying fruit at the shop.
+1088 | 他们上午在饭店喝茶。 | tāmen shàngwǔ zài fàndiàn hē chá | In the morning they drink tea at a restaurant.
+1089 | 小狗现在在椅子下面睡觉。 | xiǎo gǒu xiànzài zài yǐzi xiàmiàn shuìjiào | The puppy is sleeping under the chair now.
+1090 | 我们下午坐出租车去火车站吧。 | wǒmen xiàwǔ zuò chūzūchē qù huǒchēzhàn ba | Let us take a taxi to the train station this afternoon.
+1091 | 她每天晚上在房间里学习汉语。 | tā měi tiān wǎnshang zài fángjiān lǐ xuéxí Hànyǔ | Every evening she studies Chinese in her room.
+1092 | 爸爸明天上午要在家看电脑。 | bàba míngtiān shàngwǔ yào zài jiā kàn diànnǎo | Tomorrow morning Dad is going to be on the computer at home.
+1093 | 我们星期六和老师一起吃午饭。 | wǒmen xīngqīliù hé lǎoshī yìqǐ chī wǔfàn | On Saturday we are having lunch together with the teacher.
+1094 | 妈妈现在在商店给我买衣服呢。 | māma xiànzài zài shāngdiàn gěi wǒ mǎi yīfu ne | Mom is at the shop buying clothes for me right now.
+1095 | 你今天晚上想和我们一起吃饭吗？ | nǐ jīntiān wǎnshang xiǎng hé wǒmen yìqǐ chī fàn ma | Would you like to eat with us this evening?
+1096 | 那个女学生在学校喜欢看中文书。 | nàge nǚ xuéshēng zài xuéxiào xǐhuan kàn Zhōngwén shū | That girl student likes reading Chinese books at school.
+1097 | 我朋友昨天坐飞机回北京了。 | wǒ péngyou zuótiān zuò fēijī huí Běijīng le | My friend flew back to Beijing yesterday.
