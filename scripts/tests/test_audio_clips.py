@@ -6,6 +6,7 @@ import http.client
 import io
 import json
 import os
+import re
 import shutil
 import signal
 import struct
@@ -41,6 +42,7 @@ class Studio:
         self.slowed: list[float] = []
         self.refuse: set[str] = set()  # recordings that no model hears as written
         self.silent: set[str] = set()  # texts whose first take has no sound
+        self.de = False  # the models write 的 for every 得
 
     def speak(self, voice: str, text: str) -> bytes:
         if self.fail_at == len(self.said):
@@ -55,10 +57,15 @@ class Studio:
             text = "号" if text in self.wrong and n == "1" else text
         else:  # a recording, for audio_check.py
             text = heard.split(b"|", 1)[1].decode()
+        text = text.replace("得", "的") if self.de else text
         return [text, text]
 
     def samples(self, path: Path) -> bytes:  # a recording, for audio_check.py
         return "x|号".encode() if path.stem in self.refuse else path.read_bytes()
+
+    def slot(self, audio: bytes, start: float, end: float) -> bytes:
+        parts = re.findall(r"([0-9.]+):([^;]*)", audio.split(b"|", 1)[1].decode())
+        return ("x|" + "".join(t for at, t in parts if start <= float(at) < end)).encode()
 
     def line(self, path: Path) -> tuple[tuple[float, str], float, float]:
         _, n, text = path.read_text(encoding="utf-8").split("|")
@@ -79,7 +86,7 @@ class Studio:
         return samples[0]
 
     def mix(self, parts: list[tuple[float, Any]], total: float) -> tuple[float, str]:
-        return total, "".join(samples[1] for _, samples in parts)
+        return total, ";".join(f"{at:.3f}:{samples[1]}" for at, samples in parts)
 
     def bars(self, samples: Any, first: float, last: float) -> list[int]:
         return [12, 40, 28, 20]
@@ -242,6 +249,56 @@ def test_a_line_not_heard_keeps_its_clip_a_draft(repo: R.Paths, capsys: Any) -> 
     assert run(repo, studio, "--limit", "0", "--retake") == 1 and len(studio.said) == said
     assert run(repo, studio, "--limit", "100", "--retake") == 0
     assert studio.said[said:] == [tagged(wrong)]
+
+
+def with_line(paths: R.Paths, zh: str, pinyin: str) -> dict[str, Any]:
+    """The first line of the second draft, made to say this."""
+    path = paths.drafts / "listening" / "one.json"
+    clips = R.read(path)
+    clips[1]["lines"][0] |= {"zh": zh, "pinyin": pinyin}
+    R.write(path, R.one_per_line(clips))
+    line: dict[str, Any] = clips[1]["lines"][0]
+    return line
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_the_lines_pinyin_reaches_every_check(repo: R.Paths, capsys: Any) -> None:
+    """A particle 得 heard as 的 passes in the take, both recordings, the slot and the record."""
+    line = with_line(repo, "他说得很好。", "Tā shuō de hěn hǎo.")
+    other = R.read(DRAFTS)[1]["lines"][1]["zh"]
+    studio = Studio()
+    studio.de, studio.wrong = True, {other}  # the other line keeps the clip a draft
+    assert run(repo, studio) == 1
+    said = len(studio.said)
+    assert run(repo, studio, "--limit", "100", "--retake") == 0, capsys.readouterr().out
+    assert studio.said[said:] == [tagged(other)]  # the line with 得 is not bought again
+
+    clip = {c["id"]: c for c in R.read(repo.released)}[SECOND]
+    record = R.read(repo.record)
+    assert record[clip["audio"]["full"]]["ok"]
+    assert record[clip["audio"]["lines"][str(line["id"])]]["ok"]
+    errors = A.problems(repo.assets / "audio", record, A.pinyin_reading(), repo.released)
+    assert not [e for e in errors if SECOND in e]
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_de_that_is_no_particle_is_not_heard_as_one(repo: R.Paths, capsys: Any) -> None:
+    with_line(repo, "我们得走了。", "Wǒmen děi zǒu le.")
+    studio = Studio()
+    studio.de = True
+    assert run(repo, studio) == 1
+    assert "not heard as written" in capsys.readouterr().out
+    assert SECOND not in W.lines(repo.ids)
+
+
+@pytest.mark.parametrize(("pinyin", "best"), [("Tā shuō de hěn hǎo.", 1), ("", 2)])
+def test_the_take_is_chosen_by_the_lines_pinyin(tmp_path: Path, pinyin: str, best: int) -> None:
+    takes = R.Takes(tmp_path, A.pinyin_reading())
+    line = R.said("zen", "他说得很好。", 1, pinyin)
+    for heard in ("他说的很好", "他说得很好"):
+        takes.save(line.key, heard.encode())
+        takes.hear(takes.of(line.key)[max(takes.of(line.key))], [heard, heard])
+    assert takes.chosen(line) == takes.of(line.key)[best]
 
 
 @pytest.mark.usefixtures("unchecked")
@@ -504,7 +561,8 @@ def test_a_recording_not_heard_keeps_its_clip_a_draft(
     assert FIRST in [c["id"] for c in R.read(repo.drafts / "listening" / "one.json")]
     assert FIRST not in [c["id"] for c in R.read(repo.released)]
     assert not list(repo.manifest.parent.glob(f"{FIRST}*"))
-    assert f"the recording {name}" in capsys.readouterr().out
+    heard = "line 1 in the joined clip" if name == FIRST else f"the recording {name}"
+    assert heard in capsys.readouterr().out
 
 
 @pytest.mark.usefixtures("unchecked")
@@ -547,7 +605,8 @@ def test_a_rebuild_makes_released_clips_at_the_present_pace(
     printed = capsys.readouterr().out
     after = R.read(repo.released)
     assert studio.said == [] and f"rebuilt {FIRST}" in printed
-    assert f"{before[0]['id']}: no takes" in printed and after[:NINE] == before[:NINE]
+    assert f"{before[0]['id']}: " in printed and after[:NINE] == before[:NINE]
+    assert f"0 passed over for lack of takes, {NINE} timed by hand." in printed
     old, new = before[NINE], after[NINE]
     assert new["lines"][-1]["endSec"] > old["lines"][-1]["endSec"]
     assert [n["zh"] for n in new["lines"]] == [n["zh"] for n in old["lines"]]
@@ -571,6 +630,57 @@ def test_a_rebuild_that_is_not_heard_changes_nothing(
         run(repo, studio, "--rebuild", "hsk1-nothing")
 
 
+def test_a_named_clip_without_takes_fails_the_rebuild(repo: R.Paths, capsys: Any) -> None:
+    assert run(repo, Studio()) == 0
+    for take in (repo.root / "takes").glob("nostos.*.mp3"):
+        take.unlink()
+    before = repo.released.read_bytes()
+    capsys.readouterr()
+    assert run(repo, Studio(), "--rebuild", FIRST) == 1
+    assert "3 of 6 takes missing" in capsys.readouterr().out
+    assert repo.released.read_bytes() == before
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_rebuild_keeps_each_clip_in_its_place(
+    repo: R.Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert run(repo, Studio()) == 0
+    before = R.read(repo.released)
+    monkeypatch.setitem(R.PACES, 1, 100)
+    assert run(repo, Studio(), "--rebuild", FIRST) == 0
+    after = R.read(repo.released)
+    assert [c["id"] for c in after] == [c["id"] for c in before]
+    assert after[NINE] != before[NINE] and after[NINE + 1] == before[NINE + 1]
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_rebuild_mends_what_content_check_refuses(
+    repo: R.Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert run(repo, Studio()) == 0
+    # as a rebuild that was killed leaves it: times that are not those of the sound
+    clips = R.read(repo.released)
+    clips[NINE]["lines"][-1]["endSec"] += 5
+    R.write(repo.released, R.one_per_line(clips))
+    broken = repo.released.read_bytes()
+    monkeypatch.setattr(
+        R, "draft_errors", lambda paths: ["broken"] if repo.released.read_bytes() == broken else []
+    )
+    assert run(repo, Studio()) == 1  # a recording run stops there
+    assert run(repo, Studio(), "--rebuild", FIRST) == 0
+    assert repo.released.read_bytes() != broken
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_rebuild_needs_no_key(repo: R.Paths, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert run(repo, Studio()) == 0
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    monkeypatch.setattr(R, "Paths", lambda root: repo)
+    monkeypatch.setattr(R, "Studio", lambda key: Studio())
+    assert R.main([str(repo.root / "takes"), "--rebuild"]) == 0
+
+
 def test_a_tag_read_aloud_does_not_pass(tmp_path: Path) -> None:
     takes = R.Takes(tmp_path, A.pinyin_reading())
     assert takes.passes("你好吗？", ["你好吗？", "你好吗？"])
@@ -582,7 +692,8 @@ def test_a_whole_clip_not_heard_says_what_helps(repo: R.Paths, capsys: Any) -> N
     studio = Studio()
     studio.refuse = {FIRST}
     assert run(repo, studio) == 1
-    assert "pick a take of one of them" in capsys.readouterr().out
+    printed = capsys.readouterr().out
+    assert "line 2 in the joined clip" in printed and "pick its take" in printed
 
 
 @pytest.mark.usefixtures("unchecked")
@@ -670,3 +781,29 @@ def test_the_real_sound(tmp_path: Path) -> None:
     assert studio.bars(samples, first, last) == pytest.approx([40] * 4, abs=2)
     studio.encode(studio.mix([(0.2, samples)], 3), tmp_path / "full.mp4")
     assert C.seconds(tmp_path / "full.mp4") == pytest.approx(3, abs=0.1)
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_retake_records_a_line_refused_only_in_the_joined_clip(repo: R.Paths) -> None:
+    first = R.read(repo.drafts / "listening" / "one.json")[0]["lines"][0]["zh"]
+    sent = R.TAGS[1] + first
+
+    class Slot(Studio):
+        def slot(self, audio: bytes, start: float, end: float) -> bytes:
+            found = super().slot(audio, start, end)
+            wrong = first.encode() in found and self.said.count(sent) == 1
+            return "x|号".encode() if wrong else found
+
+    studio = Slot()
+    assert run(repo, studio) == 1 and FIRST not in W.lines(repo.ids)
+    said = len(studio.said)
+    assert run(repo, studio, "--limit", "1000", "--retake") == 0
+    assert studio.said[said:] == [sent] and FIRST in W.lines(repo.ids)
+
+
+def test_a_clip_timed_by_hand_is_not_one_that_lacks_takes(repo: R.Paths, capsys: Any) -> None:
+    by_hand = R.read(repo.released)[0]["id"]
+    assert run(repo, Studio(), "--rebuild", by_hand) == 1
+    printed = capsys.readouterr().out
+    assert f"{by_hand}: timed by hand" in printed and "takes missing" not in printed
+    assert "0 passed over for lack of takes, 1 timed by hand." in printed

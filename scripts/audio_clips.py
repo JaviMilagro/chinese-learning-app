@@ -16,7 +16,9 @@ below FLOOR of its own speed. ElevenLabs' `speed` setting does nothing on eleven
 
 --rebuild makes the recordings, times, bars and question lengths of released clips again from the
 saved takes at the present pace and hears them as a release does. It keeps ids and texts and spends
-nothing. A released clip with no takes in the folder is left as it is and named.
+nothing. A released clip that lacks takes in the folder is left as it is, named and counted; if it
+was named on the command line, the run exits 1. A rebuild that was killed leaves new sound beside
+old times until --rebuild runs again for that clip.
 
 TAKES is a folder kept outside the repository. A take is saved there as soon as it arrives, under
 its voice and a hash of its voice and the text sent, so a run that stops is run again and records
@@ -131,15 +133,16 @@ class Said:
     text: str
     sent: str  # the text with the level's tag: what is paid for
     pace: int | None
+    pinyin: str = ""  # of a line: it says which 得 and 地 are the particle
 
 
-def said(voice: str, text: str, level: int) -> Said:
+def said(voice: str, text: str, level: int, pinyin: str = "") -> Said:
     sent = TAGS.get(level, "") + text
-    return Said(f"{voice}.{R.digest(voice, sent)}", voice, text, sent, PACES.get(level))
+    return Said(f"{voice}.{R.digest(voice, sent)}", voice, text, sent, PACES.get(level), pinyin)
 
 
 def line_said(line: Clip, level: int) -> Said:
-    return said(SPEAKERS[line["speaker"]], line["zh"], level)
+    return said(SPEAKERS[line["speaker"]], line["zh"], level, line["pinyin"])
 
 
 def questions(clip: Clip) -> list[Clip]:
@@ -382,18 +385,18 @@ class Takes:
         part.write_bytes(sound)
         part.replace(self.folder / f"{key}.{max(self.of(key), default=0) + 1}.mp3")
 
-    def passes(self, text: str, heard: list[str]) -> bool:
+    def passes(self, text: str, heard: list[str], pinyin: str = "") -> bool:
         # the comparison reads Chinese only: a tag read aloud ("Slowly, ...") would pass it
         if not re.search("[A-Za-z]", text) and any(re.search("[A-Za-z]", h) for h in heard):
             return False
-        return A.is_ok(f"{FOLDER}/take", [text], heard, self.reading)
+        return A.is_ok(f"{FOLDER}/take", [text], heard, self.reading, pinyin)
 
     def refused(self, line: Said) -> bool:
         """Every take has been heard and none passes, and none was picked."""
         own = [self.verdict(p, line.pace) for p in self.of(line.key).values()]
         if not own or line.key in self.picks:
             return False
-        return all(h is not None and not self.passes(line.text, h) for h in own)
+        return all(h is not None and not self.passes(line.text, h, line.pinyin) for h in own)
 
     def listen(self, line: Said, studio: Studio) -> None:
         for path in self.of(line.key).values():
@@ -428,8 +431,12 @@ class Takes:
                 sys.exit(f"{line.key}: picks.json names a take that is not there")
             return found[self.picks[line.key]]
         heard = {n: self.verdict(p, line.pace) for n, p in found.items()}
-        good = {n: h for n, h in heard.items() if h is not None and self.passes(line.text, h)}
-        return found[R.choose(line.text, good, self.reading)[0]] if good else None
+        good = {
+            n: h
+            for n, h in heard.items()
+            if h is not None and self.passes(line.text, h, line.pinyin)
+        }
+        return found[R.choose(line.text, good, self.reading, line.pinyin)[0]] if good else None
 
 
 def build(
@@ -440,11 +447,11 @@ def build(
     cid, level = clip["id"], clip["level"]
     with tempfile.TemporaryDirectory() as aside:
         staged = Path(aside)
-        built: list[tuple[str, str, list[str]]] = []  # name, what it says, the takes it is from
+        built: list[tuple[str, Said]] = []  # name, the line or question it is of
 
-        def keep(name: str, samples: Any, text: str, keys: list[str]) -> str:
+        def keep(name: str, samples: Any, own: Said) -> str:
             studio.encode(samples, staged / f"{name}.mp4")
-            built.append((name, text, keys))
+            built.append((name, own))
             return f"{FOLDER}/{name}.mp4"
 
         def cut(line: Said) -> tuple[Any, float, float]:
@@ -468,13 +475,12 @@ def build(
             )
             parts.append((at, samples))
             name = f"{cid}_l{line['id']}"
-            audio["lines"][str(line["id"])] = keep(name, samples, line["zh"], [own.key])
+            audio["lines"][str(line["id"])] = keep(name, samples, own)
             timed = {"id": line["id"], "speaker": line["speaker"], "startSec": start, "endSec": end}
             timed["bars"] = studio.bars(samples, first, last)
             lines.append(timed | {k: v for k, v in line.items() if k not in timed})
             start = end
-        text = "".join(line["zh"] for line in clip["lines"])
-        keep(cid, studio.mix(parts, start), text, [line_said(n, level).key for n in clip["lines"]])
+        studio.encode(studio.mix(parts, start), staged / f"{cid}.mp4")
 
         asked = []
         for q in clip["questions"]:
@@ -483,7 +489,7 @@ def build(
                 own = said(ASKER, q["promptZh"], level)
                 samples, _, _ = cut(own)
                 name = f"{cid}_q{q['id'].rsplit('/q', 1)[1]}"
-                src = keep(name, samples, q["promptZh"], [own.key])
+                src = keep(name, samples, own)
                 real = C.seconds(staged / f"{name}.mp4")
                 if real is None:
                     sys.exit(f"{name}.mp4: cannot read its length")
@@ -497,22 +503,31 @@ def build(
             asked.append(q)
 
         refused = False
-        for name, text, keys in built:
-            listener = studio.listener
+        listener = studio.listener
+        for name, own in built:
             found = listener.transcripts(listener.samples(staged / f"{name}.mp4"))
-            if takes.passes(text, found) or set(keys) & set(takes.picks):
+            if takes.passes(own.text, found, own.pinyin) or own.key in takes.picks:
                 continue
             refused = True
-            print(f"{cid}: the recording {name} of {' '.join(keys)} was heard as {found}")
-            if len(keys) == 1:  # the take is at fault: --retake records another
-                takes.hear(chosen[keys[0]], found, PACES.get(level))
-            else:
-                print(f"{cid}: if each line is right, pick a take of one of them in picks.json")
+            print(f"{cid}: the recording {name} of {own.key} was heard as {found}")
+            takes.hear(chosen[own.key], found, PACES.get(level))  # --retake records another
+        # the joined file is heard line by line, each in its slot
+        whole = listener.samples(staged / f"{cid}.mp4")
+        for line, timed in zip(clip["lines"], lines, strict=True):
+            key = line_said(line, level).key
+            slot = listener.slot(whole, timed["startSec"], timed["endSec"])
+            found = listener.transcripts(slot)
+            if takes.passes(line["zh"], found, line["pinyin"]) or key in takes.picks:
+                continue
+            refused = True
+            print(f"{cid}: line {line['id']} in the joined clip was heard as {found}")
+            print(f"{cid}: if the line is right, pick its take ({key}) in picks.json")
+            takes.hear(chosen[key], found, PACES.get(level))  # --retake records another
         if refused:
             return None
 
         paths.manifest.parent.mkdir(parents=True, exist_ok=True)
-        for name, _, _ in built:
+        for name in [cid, *(name for name, _ in built)]:
             shutil.move(staged / f"{name}.mp4", paths.manifest.parent / f"{name}.mp4")
 
     moved: Clip = {}
@@ -552,14 +567,20 @@ def rebuild(paths: Paths, args: argparse.Namespace, takes: Takes, make_studio: A
     unknown = [i for i in args.clips if i not in released]
     if unknown:
         sys.exit(f"no such released clip: {', '.join(unknown)}")
-    batch = []
+    batch, skipped, by_hand = [], 0, 0
     for cid in dict.fromkeys(args.clips or released):
         clip = released[cid]
         recorded = clip.get("audio", {}).get("full", "").startswith(f"{FOLDER}/")
-        if recorded and all(takes.of(s.key) for s in of_clip(clip)):
-            batch.append(clip)
+        needed = {s.key for s in of_clip(clip)}
+        missing = sum(not takes.of(key) for key in needed)
+        if not recorded:
+            by_hand += 1
+            print(f"{cid}: timed by hand, left as it is")
+        elif missing:
+            skipped += 1
+            print(f"{cid}: {missing} of {len(needed)} takes missing, left as it is")
         else:
-            print(f"{cid}: no takes in the folder, left as it is")
+            batch.append(clip)
     stray = takes.stray([c for p in draft_files(paths) for c in read(p)] + [*released.values()])
     if stray:
         sys.exit(f"picks.json: no line of a clip has the key {', '.join(stray)}")
@@ -583,8 +604,12 @@ def rebuild(paths: Paths, args: argparse.Namespace, takes: Takes, make_studio: A
     unjudged = check_recordings(paths, studio, takes.reading)
     errors = draft_errors(paths)
     print("\n".join([*unjudged, *errors]))
-    print(f"{len(batch) - held} clips rebuilt, {held} left as they were.")
-    return 1 if held or unjudged or errors else 0
+    print(
+        f"{len(batch) - held} clips rebuilt, {held} left as they were, {skipped} passed over "
+        f"for lack of takes, {by_hand} timed by hand."
+    )
+    # a clip asked for by name and not rebuilt is a failure
+    return 1 if held or unjudged or errors or ((skipped or by_hand) and args.clips) else 0
 
 
 @contextlib.contextmanager
