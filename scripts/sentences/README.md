@@ -38,6 +38,11 @@ Each is cut in `hsk<N>.txt` as `1001 +1001 = …`. The number is written, not co
 1001 and no line above it can change it. They have no word card and no recording. The build refuses
 one that is anywhere in the app's content already.
 
+A new sentence that the second reader has not been asked about, and that was never written, waits:
+the build leaves it out and says how many there are. `python scripts/sentences_build.py --waiting N`
+prints them as their writer has them. `content_check`'s rules are tried on them by a test, so
+running the reader and then the build is all that is left to do.
+
 ## Right orders
 
 `orders` in the content are the neutral written sentences a teacher would offer: listed here and

@@ -1,12 +1,14 @@
 """Cutting, asking the second reader and assembling the sentences of Build the sentence."""
 
 import json
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+import content_check as C
 import sentences_build as S
 import sentences_read as R
 
@@ -357,6 +359,39 @@ def test_a_new_sentence_that_may_not_be_added_is_refused(
     (out / "hsk1.new.txt").write_text(new, encoding="utf-8")
     with pytest.raises(ValueError, match=said):
         S.sources(1, content, out)
+
+
+@pytest.mark.parametrize(("released", "wrong"), [(False, False), (True, True)])
+def test_a_new_sentence_nobody_has_read_waits_unless_it_was_written(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    released: bool,
+    wrong: bool,
+) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n" + NEW_CUT)
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    if released:
+        (out / "released.json").write_text('{"hsk1-s-1001": "+1001 我喝水"}', encoding="utf-8")
+    text, errors = S.build(1, content, out)
+    assert (json.loads(text), bool(errors)) == ([], wrong)
+    assert [c.number for c in S.waiting(1, content, out)] == ([] if released else [1001])
+    wire(monkeypatch, content, out)
+    monkeypatch.setattr(S, "released", lambda cuts=out: {})
+    assert S.main(["--waiting", "1"]) == 0
+    assert "我喝水" in capsys.readouterr().out
+
+
+def test_the_waiting_sentences_would_pass_the_content_checks(tmp_path: Path) -> None:
+    content = tmp_path / "content"
+    shutil.copytree(S.CONTENT, content)
+    for level in S.levels():
+        path = content / "games" / "sentences" / f"hsk{level}.json"
+        entries = json.loads(path.read_text(encoding="utf-8"))
+        entries += [S.as_its_writer_has_it(level, c) for c in S.waiting(level)]
+        path.write_text(json.dumps(entries, ensure_ascii=False), encoding="utf-8")
+    errors = C.check(content, expected={}).errors
+    assert [e for e in errors if "games/sentences" in e and "EXPECTED" not in e] == []
 
 
 def test_a_new_sentence_keeps_its_number_in_the_cut(tmp_path: Path) -> None:
