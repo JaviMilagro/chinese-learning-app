@@ -37,7 +37,9 @@ function partner(word: HTMLElement) {
     cards.some(
       (card) =>
         card.word === written(word) &&
-        card.gloss === tile.querySelector("span:not([lang])")?.textContent,
+        card.gloss ===
+          tile.querySelector("span:not([lang]):not([aria-hidden])")
+            ?.textContent,
     ),
   );
   if (!found) throw new Error(`no meaning for ${written(word)}`);
