@@ -1,0 +1,323 @@
+/* The game Bubbles (docs/vocabulary.md 5.7). */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.speaker {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-height: var(--tap);
+  color: var(--accent-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.speaker span {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--accent-line);
+  border-radius: 50%;
+  background: var(--accent-soft);
+}
+
+/* Asked to be tapped. */
+.speaker[data-ask] span {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--card);
+}
+
+.speaker svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-medium);
+  background: var(--accent-soft);
+}
+
+.switch button {
+  min-width: 54px;
+  min-height: var(--tap);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--secondary-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switch button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow-control);
+}
+
+.pond {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 200px;
+  padding: 16px 8px;
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--card) 45%, transparent);
+  overflow: hidden;
+}
+
+/* They begin at the foot of the pond when they are to rise. */
+.pond:has(> .group:not([data-motion="still"], [data-low])) {
+  justify-content: flex-end;
+}
+
+/* Two columns, the right one half a step lower; with three, one below. The
+   group moves as one. */
+.group {
+  --bubble: 112px;
+  --rise: 0px;
+  --time: 10s;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  align-self: center;
+  gap: 22px 12px;
+  width: 100%;
+  max-width: 316px;
+  padding-bottom: calc(var(--bubble) / 2);
+}
+
+.group > :nth-child(even) {
+  translate: 0 calc(var(--bubble) / 2);
+}
+
+/* Lower still, so that it touches neither as they sway. */
+.group > :nth-child(3):last-child {
+  grid-column: 1 / -1;
+  margin-top: calc(var(--bubble) / 3);
+}
+
+.group[data-motion="rise"] {
+  animation: rise var(--time) linear forwards;
+}
+
+/* All leave together, and can be tapped until they are gone. */
+.group[data-motion="leave"] {
+  animation: leave 600ms ease-in forwards;
+}
+
+.group[data-low] {
+  animation: none;
+}
+
+.group[data-paused],
+.group[data-paused] .bubble {
+  animation-play-state: paused;
+}
+
+@keyframes rise {
+  to {
+    transform: translateY(calc(-1 * var(--rise)));
+  }
+}
+
+@keyframes leave {
+  from {
+    transform: translateY(calc(-1 * var(--rise)));
+  }
+
+  to {
+    transform: translateY(calc(-1 * var(--rise) - 60px));
+    opacity: 0;
+  }
+}
+
+.bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: var(--bubble);
+  height: var(--bubble);
+  padding: 8px 6px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 24%,
+    var(--card) 45%,
+    var(--accent-soft)
+  );
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  cursor: pointer;
+}
+
+.bubble:disabled {
+  cursor: default;
+}
+
+.bubble:disabled:not([data-state]) {
+  opacity: 0.45;
+}
+
+.bubble span {
+  font-family: var(--font-chinese);
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+.bubble[data-size="2"] span {
+  font-size: 26px;
+}
+
+.bubble[data-size="3"] span {
+  font-size: 22px;
+}
+
+.bubble[data-size="4"] span {
+  font-size: 18px;
+}
+
+.bubble small {
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.bubble small[data-long] {
+  font-size: 11.5px;
+}
+
+.group:not([data-motion="still"]) .bubble {
+  animation: sway 2.6s ease-in-out infinite alternate;
+}
+
+.group > :nth-child(even) .bubble {
+  animation-delay: -1.3s;
+}
+
+@keyframes sway {
+  from {
+    translate: -4px 0;
+  }
+
+  to {
+    translate: 4px 0;
+  }
+}
+
+/* A right one pops and the others burst. */
+.group .bubble[data-state="pop"] {
+  border-color: var(--tone-border);
+  background: var(--tone-background);
+  animation: pop 400ms ease-out forwards;
+}
+
+.group .bubble[data-state="burst"] {
+  animation: burst 300ms ease-out forwards;
+}
+
+@keyframes pop {
+  55% {
+    scale: 1.12;
+  }
+}
+
+@keyframes burst {
+  to {
+    scale: 1.3;
+    opacity: 0;
+  }
+}
+
+/* The card of a caught word, green all through. */
+.caught {
+  position: relative;
+}
+
+.reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  text-align: center;
+}
+
+.reveal p,
+.reveal h2 {
+  margin: 0;
+}
+
+.reveal h2 {
+  font-size: 14px;
+}
+
+.caught .reveal h2 {
+  color: var(--tone-text);
+}
+
+/* The card of one that floated away: no red. */
+.gone h2 {
+  margin: 0;
+  color: var(--accent-text);
+  font-size: 14px;
+}
+
+@media (max-width: 350px) {
+  .group {
+    --bubble: 106px;
+    gap: 18px 10px;
+  }
+}
+
+@media (max-height: 640px) {
+  .group {
+    --bubble: 88px;
+    gap: 14px 10px;
+  }
+
+  /* The longest, such as zhōngxuéshēng, still inside the small circle. */
+  .bubble small[data-long] {
+    font-size: 10.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group .bubble,
+  .group .bubble[data-state] {
+    animation: none;
+  }
+
+  .group .bubble[data-state="burst"] {
+    opacity: 0;
+  }
+}

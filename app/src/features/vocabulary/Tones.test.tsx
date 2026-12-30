@@ -11,9 +11,17 @@ import {
   withTones,
   type ToneMemory,
 } from "../../lib/tones";
-import { wordsOfLevel, type Card } from "../../lib/words";
+import type { Card } from "../../lib/words";
 import { currentLearner, currentView } from "../../data/learner";
-import { blank, click, heading, open, shell } from "./testing";
+import {
+  blank,
+  cardsByClip,
+  click,
+  heading,
+  lastHeard,
+  open,
+  shell,
+} from "./testing";
 
 const chime = vi.hoisted(() => vi.fn());
 vi.mock("../../lib/chime", () => ({ chime }));
@@ -24,12 +32,7 @@ let cards: ReadonlyMap<string, Card>;
 beforeEach(async () => {
   chime.mockClear();
   media = fakeMedia();
-  cards = new Map(
-    [...(await wordsOfLevel(1)), ...(await wordsOfLevel(2))].map((card) => [
-      card.audio.word ?? "",
-      card,
-    ]),
-  );
+  cards = await cardsByClip([1, 2]);
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -48,8 +51,7 @@ const start = async () => {
 };
 // The word being asked, told by the clip that last played.
 function asked() {
-  const card = cards.get(media.played.at(-1) ?? "");
-  if (!card) throw new Error(`no clip of a word: ${String(media.played)}`);
+  const card = lastHeard(cards, media.played);
   const entry = list.find(({ wordId }) => wordId === card.id);
   if (!entry) throw new Error(`not in the list: ${card.id}`);
   return { card, tones: entry.tones };
@@ -233,12 +235,14 @@ test("Today leads to Games, and Games to Tones", async () => {
   await open(2);
   fireEvent.click(
     await screen.findByRole("link", {
-      name: "Games Sentences · Tones · Pairs",
+      name: "Games Sentences · Tones · Bubbles · Pairs",
     }),
   );
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Games");
   click("Back to Vocabulary");
-  await screen.findByRole("link", { name: "Games Sentences · Tones · Pairs" });
+  await screen.findByRole("link", {
+    name: "Games Sentences · Tones · Bubbles · Pairs",
+  });
 });
 
 // Keeps `memory` on the device before the game is opened from Today.

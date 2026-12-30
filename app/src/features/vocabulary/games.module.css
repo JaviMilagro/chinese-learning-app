@@ -49,6 +49,18 @@ h1.unseen {
   font-size: 18px;
 }
 
+.samples > .sampleBubble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  font-family: var(--font-chinese);
+  font-size: 18px;
+}
+
 /* Two tiles already joined. */
 .samples > .samplePair {
   width: auto;

@@ -41,7 +41,7 @@ for (const width of [390, 320])
     await page.setViewportSize({ width, height: 640 });
     await page.goto("/vocabulary");
     await page
-      .getByRole("link", { name: "Games Sentences · Tones · Pairs" })
+      .getByRole("link", { name: "Games Sentences · Tones · Bubbles · Pairs" })
       .click();
     await fits(page);
     await page.getByRole("link", { name: /^Tones/ }).click();

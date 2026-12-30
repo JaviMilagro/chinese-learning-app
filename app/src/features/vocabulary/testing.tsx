@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { BrowserRouter, useRoutes } from "react-router";
 import { signIn } from "../../data/fake-supabase";
 import { onboarded, setUpShell } from "../../data/test-shell";
+import { wordsOfLevel, type Card } from "../../lib/words";
 import { vocabularyRoutes } from "./routes";
 
 export const shell = setUpShell("vocabulary");
@@ -46,3 +47,23 @@ export const blank = (item_key: string) => ({
   last_reviewed_at: null,
   due_at: null,
 });
+
+// Every card with a recording, by the path of its clip.
+export const cardsByClip = async (
+  levels: readonly number[],
+): Promise<ReadonlyMap<string, Card>> =>
+  new Map(
+    (await Promise.all(levels.map(wordsOfLevel)))
+      .flat()
+      .map((card) => [card.audio.word ?? "", card]),
+  );
+
+// The word of the clip that last played.
+export function lastHeard(
+  cards: ReadonlyMap<string, Card>,
+  played: readonly string[],
+): Card {
+  const card = cards.get(played.at(-1) ?? "");
+  if (!card) throw new Error(`no clip of a word: ${String(played)}`);
+  return card;
+}

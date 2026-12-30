@@ -21,7 +21,15 @@ const ALL = [
     text: "Hear it, pick the tone",
     there: () => toneList.there,
   },
-  // Made from the word cards alone.
+  // These two are made from the word cards.
+  {
+    id: "bubbles",
+    path: "/vocabulary/games/bubbles",
+    name: "Bubbles",
+    title: "Bubbles",
+    text: "Hear it, catch it",
+    there: (level: number) => level <= CONTENT_MAX_LEVEL,
+  },
   {
     id: "pairs",
     path: "/vocabulary/games/pairs",

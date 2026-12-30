@@ -24,6 +24,11 @@ const SAMPLES = {
       <ToneShape tone={tone} />
     </span>
   )),
+  bubbles: ["买", "卖", "书"].map((word) => (
+    <span key={word} lang="zh-CN" className={styles.sampleBubble}>
+      {word}
+    </span>
+  )),
   // A word and its meaning, joined.
   pairs: ["茶", "tea"].map((text) => (
     <span
