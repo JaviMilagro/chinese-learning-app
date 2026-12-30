@@ -1,5 +1,6 @@
 import type { RouteObject } from "react-router";
 import { Build } from "./Build";
+import { Pairs } from "./GamePairs";
 import { Games } from "./Games";
 import { Hub } from "./Hub";
 import { Learn } from "./Learn";
@@ -13,6 +14,7 @@ export const vocabularyRoutes: RouteObject[] = [
   { path: "/vocabulary/games", element: <Games /> },
   { path: "/vocabulary/games/sentences", element: <Build /> },
   { path: "/vocabulary/games/tones", element: <Tones /> },
+  { path: "/vocabulary/games/pairs", element: <Pairs /> },
   { path: "/vocabulary/learn", element: <Learn /> },
   { path: "/vocabulary/quiz", element: <Quiz /> },
   { path: "/vocabulary/review", element: <Review /> },
