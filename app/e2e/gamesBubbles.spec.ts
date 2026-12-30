@@ -204,10 +204,17 @@ test("a right tap while they rise leaves them where they are", async ({
   const { at } = await target(page);
   await risen(page, 80);
   const before = (await group(page).boundingBox())?.y ?? 0;
+  // Read as the answer is taken: the card soon replaces the group.
+  await group(page).evaluate((box) => {
+    new MutationObserver(() => {
+      document.body.dataset.rise = getComputedStyle(box).animationPlayState;
+    }).observe(box, { attributeFilter: ["data-answered"] });
+  });
   await tap(page, at);
   await expect(group(page)).toHaveAttribute("data-answered", "true");
   const after = (await group(page).boundingBox())?.y ?? 0;
   expect(Math.abs(after - before)).toBeLessThan(20);
+  await expect(page.locator("body")).toHaveAttribute("data-rise", "paused");
   await expect(page.getByRole("heading", { level: 2 })).toHaveText("✓ Correct");
 });
 
@@ -234,6 +241,24 @@ test("a turn of the phone during the rise keeps them in the pond", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(group(page)).not.toHaveAttribute("data-low");
   await risen(page, 20);
+});
+
+// How long the group has been rising, in milliseconds.
+const risingFor = (page: Page) =>
+  group(page).evaluate((box) => Number(box.getAnimations()[0]?.currentTime));
+
+test("after a turn of the phone the bubbles start from the foot", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  await expect
+    .poll(() => risingFor(page), { timeout: 10_000 })
+    .toBeGreaterThan(5000);
+  await page.setViewportSize({ width: 390, height: 700 });
+  await expect
+    .poll(() => risingFor(page), { timeout: 3000 })
+    .toBeLessThan(4000);
 });
 
 test("at the top of the rise no bubble is cut off", async ({ page }) => {

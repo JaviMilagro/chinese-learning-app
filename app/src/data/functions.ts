@@ -98,6 +98,31 @@ export function useGames() {
   return [useView().games, changeGames] as const;
 }
 
+// When this device last finished each clip, and whether a question was missed,
+// by clip id (docs/listening.md §4.4). Never sent; signing out wipes it.
+export type FinishedClips = Readonly<
+  Record<string, { at: string; missed: boolean }>
+>;
+
+const NONE_FINISHED: FinishedClips = {};
+
+// Undefined until read.
+export function useFinishedClips(): FinishedClips | undefined {
+  const { heard } = useView();
+  return heard === null ? NONE_FINISHED : (heard as FinishedClips | undefined);
+}
+
+export async function noteFinished(
+  clipId: string,
+  finished: { at: string; missed: boolean },
+) {
+  const learner = await currentLearner();
+  await learner.changeHeard((kept) => ({
+    ...(kept as FinishedClips | undefined),
+    [clipId]: finished,
+  }));
+}
+
 // The talks whose finish the server has not answered yet, kept on this device
 // alone. `setTalk` keeps one as given, or takes it away with null.
 export async function openTalks() {

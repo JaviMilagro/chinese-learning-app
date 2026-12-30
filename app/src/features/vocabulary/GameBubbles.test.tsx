@@ -115,7 +115,7 @@ async function openAt(step: number, good = 0) {
       withBubbles((from) => ({ ...from, levels: { 2: { step, good } } })),
     );
   });
-  fireEvent.click(screen.getByRole("link", { name: /Games/ }));
+  fireEvent.click(await screen.findByRole("link", { name: /Games/ }));
   fireEvent.click(await screen.findByRole("link", { name: /^Bubbles/ }));
   await screen.findByRole("group", { name: "Words" });
 }

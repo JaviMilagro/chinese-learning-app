@@ -37,7 +37,9 @@ function partner(word: HTMLElement) {
     cards.some(
       (card) =>
         card.word === written(word) &&
-        card.gloss === tile.querySelector("span:not([lang])")?.textContent,
+        card.gloss ===
+          tile.querySelector("span:not([lang]):not([aria-hidden])")
+            ?.textContent,
     ),
   );
   if (!found) throw new Error(`no meaning for ${written(word)}`);
@@ -172,7 +174,8 @@ test("a whole round: two boards, the missed again, and its end", async () => {
   expect(heading()).toBe("Pairs, HSK 2, again: board 3");
   expect(tiles("Words")).toHaveLength(3);
   expect(tiles("Words").map(written)).toContain(missed);
-  miss(tiles("Words")[0] as HTMLElement);
+  // One that was not missed, so that a miss counted here would show.
+  miss(tiles("Words").find((tile) => written(tile) !== missed) as HTMLElement);
   joinAll();
   expect(count()).toBe("10");
   expect(said()).toMatch(/: joined\.$/);
@@ -375,13 +378,47 @@ test("a round's clips are asked for as it begins", async () => {
   });
 });
 
-test("a clip that fails with a connection is said so", async () => {
-  await start();
+const failNext = () => {
   media.play.mockImplementationOnce(() =>
     Promise.reject(new DOMException("none", "NotSupportedError")),
   );
-  join(tiles("Words")[0] as HTMLElement);
-  await vi.waitFor(() => {
-    expect(screen.getByRole("log")).toHaveTextContent("Audio unavailable");
+};
+const notice = () => screen.getByRole("log");
+// Whatever a play has to say has been said.
+const settled = () =>
+  act(async () => {
+    await new Promise((done) => setTimeout(done, 0));
   });
+
+test("a clip that fails with a connection is said so, once", async () => {
+  await start();
+  const [bad, good] = tiles("Words") as [HTMLElement, HTMLElement];
+  failNext();
+  join(bad);
+  await vi.waitFor(() => {
+    expect(notice()).toHaveTextContent("Audio unavailable");
+  });
+  click("Dismiss notice");
+  // A clip that plays says nothing.
+  join(good);
+  await settled();
+  expect(good).toHaveAttribute("data-state", "right");
+  expect(notice()).toBeEmptyDOMElement();
+  // The bad one, asked for again, fails again.
+  failNext();
+  fireEvent.click(bad);
+  await vi.waitFor(() => {
+    expect(notice()).toHaveTextContent("Audio unavailable");
+  });
+});
+
+test("with no connection only the app's own notice speaks", async () => {
+  await start();
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  failNext();
+  const [word] = tiles("Words") as [HTMLElement];
+  join(word);
+  await settled();
+  expect(word).toHaveAttribute("data-state", "right");
+  expect(notice()).toBeEmptyDOMElement();
 });

@@ -30,6 +30,13 @@ export const Check = () => (
   </Icon>
 );
 
+export const Missed = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 8v5m0 3.5v.1" />
+  </Icon>
+);
+
 export const Replay = () => <RoundAgain className={styles.line} />;
 
 export const Headphones = () => (

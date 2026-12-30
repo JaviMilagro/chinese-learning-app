@@ -196,6 +196,72 @@ test("those that fill up are written as long where there are enough", () => {
   expect(words(few)).toContain("电影院");
 });
 
+test("of those as long in writing, as many syllables come first", () => {
+  const fun = word("好玩儿", "hǎowánr");
+  const three = word("电影院", "diànyǐngyuàn");
+  const two = [word("面条儿", "miàntiáor"), word("男孩儿", "nánháir")];
+  const asked = question(fun, [three, ...two], 1, alikeness, inOrder);
+  expect(words(asked)).toEqual(words({ bubbles: [fun, ...two] }));
+});
+
+test("with none as long in writing, as many syllables come first", () => {
+  const fun = word("好玩儿", "hǎowánr");
+  const one = [word("书", "shū"), word("喝", "hē")];
+  const two = [word("休息", "xiūxi"), word("汽车", "qìchē")];
+  const asked = question(fun, [...one, ...two], 1, alikeness, inOrder);
+  expect(words(asked)).toEqual(words({ bubbles: [fun, ...two] }));
+});
+
+test("at step 3 one other at least is as long in writing", () => {
+  const fun = word("好玩儿", "hǎowánr");
+  const like = [word("好吃", "hǎochī"), word("好听", "hǎotīng")];
+  like.push(word("好看", "hǎokàn"));
+  const looks: Alikeness = {
+    ...alikeness,
+    chars: lookalikeChars([["玩", "吃", "听", "看"]]),
+  };
+  const three = word("电影院", "diànyǐngyuàn");
+  const two = word("面条儿", "miàntiáor");
+  const at = (step: 1 | 3, pool: BubbleWord[]) =>
+    words(question(fun, pool, step, looks, inOrder));
+  const kept = (last: BubbleWord) =>
+    words({ bubbles: [fun, ...like.slice(0, 2), last] });
+  // The last alike one gives its place, to one of as many syllables first.
+  expect(at(3, [...like, three, two])).toEqual(kept(two));
+  expect(at(3, [...like, three])).toEqual(kept(three));
+  // With none as long anywhere, the three alike stay.
+  expect(at(3, like)).toEqual(words({ bubbles: [fun, ...like] }));
+  // Step 1 takes none alike, however long.
+  expect(at(1, [word("好听儿", "hǎotīngr"), ...like])).not.toContain("好听儿");
+});
+
+// The words of HSK 1 to 3, and a seeded chance.
+async function realWords() {
+  const cards = (await Promise.all([1, 2, 3].map(wordsOfLevel))).flat();
+  const pool = bubblePool(gameWords(cards, 3));
+  const real: Alikeness = {
+    chars: lookalikeChars(groups.lookalikes),
+    pitched: new Set(),
+  };
+  let seed = 5;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  return { pool, real, random };
+}
+
+test("over the real words, step 3 never leaves a length alone", async () => {
+  const { pool, real, random } = await realWords();
+  const alone = bubbleTargets(pool, real).filter((target) =>
+    [1, 2, 3].some(() => {
+      const { bubbles } = question(target, pool, 3, real, random);
+      const length = Array.from(target.word).length;
+      return !bubbles.some(
+        (other) => other !== target && Array.from(other.word).length === length,
+      );
+    }),
+  );
+  expect(alone.map(({ word }) => word)).toEqual([]);
+}, 30_000);
+
 test("the first answer is kept, and the step per level", () => {
   const answered = bubbleAnswered(readBubbles(null), "买", false, 5);
   expect(answered.seen).toEqual({ 买: { at: 5, missed: false } });
@@ -205,14 +271,7 @@ test("the first answer is kept, and the step per level", () => {
 });
 
 test("over the real words, every question is as its step says", async () => {
-  const cards = (await Promise.all([1, 2, 3].map(wordsOfLevel))).flat();
-  const pool = bubblePool(gameWords(cards, 3));
-  const real: Alikeness = {
-    chars: lookalikeChars(groups.lookalikes),
-    pitched: new Set(),
-  };
-  let seed = 5;
-  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const { pool, real, random } = await realWords();
   for (const [i, target] of pool.entries()) {
     const step = ((i % 3) + 1) as 1 | 2 | 3;
     const { bubbles } = question(target, pool, step, real, random);

@@ -33,6 +33,7 @@ export interface Saved {
   talkPinyin?: string;
   // What the games remember. The same.
   games?: object;
+  heard?: object;
 }
 
 // A talk whose finish the server has not answered yet. Nothing that was said.
@@ -551,14 +552,17 @@ export async function openOutbox(userId: string, send: Send) {
     changed();
   }
 
-  // What the games remember, kept on this device alone. Read and written in one
-  // transaction, so that two tabs lose neither's.
-  async function changeGames(change: (kept: unknown) => object) {
+  // What the games or Listening remember, kept on this device alone. Read and
+  // written in one transaction, so that two tabs lose neither's.
+  async function changeOwn(
+    key: "games" | "heard",
+    change: (kept: unknown) => object,
+  ) {
     const transaction = database.transaction("profile", "readwrite", {
       durability: "strict",
     });
     const store = transaction.objectStore("profile");
-    store.put(change(await result(store.get("games"))), "games");
+    store.put(change(await result(store.get(key))), key);
     await committed(transaction);
     changed();
   }
@@ -661,6 +665,7 @@ export async function openOutbox(userId: string, send: Send) {
         talkHelp,
         talkPinyin,
         games,
+        heard,
       ] = await Promise.all([
         result(
           transaction.objectStore("queue").getAll() as IDBRequest<Queued[]>,
@@ -677,6 +682,7 @@ export async function openOutbox(userId: string, send: Send) {
         kept<string>("talkHelp"),
         kept<string>("talkPinyin"),
         kept<object>("games"),
+        kept<object>("heard"),
       ]);
       const { rows: newer = [], ...lists } = unkept ?? {};
       return {
@@ -690,6 +696,7 @@ export async function openOutbox(userId: string, send: Send) {
         talkHelp,
         talkPinyin,
         games,
+        heard,
         ...lists,
         // Of two rows of one item, the later one counts (rows.ts, viewOf).
         rows: [...rows, ...newer],
@@ -786,7 +793,7 @@ export async function openOutbox(userId: string, send: Send) {
     setExam: (exam: string | null) => own("exam", exam),
     setTalkHelp: (help: string) => own("talkHelp", help),
     setTalkPinyin: (shown: "on" | "off") => own("talkPinyin", shown),
-    changeGames,
+    changeOwn,
     openTalks,
     setTalk,
     refused: () => all<Refused>("refused"),

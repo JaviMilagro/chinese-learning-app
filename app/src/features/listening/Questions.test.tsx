@@ -81,7 +81,7 @@ test("a miss is quoted, marked in the review and rated again", async () => {
   await answer(3);
   await tap("See results & transcript (2 / 3)");
   expect(heading()).toHaveTextContent("Good listening!");
-  expect(screen.getByText("Added to Clips to review · due tomorrow"));
+  expect(screen.getByText("Added to review · due tomorrow"));
   expect(screen.getByText("Missed · Q1")).toBeInTheDocument();
   await tap("Missed (1)");
   expect(screen.getAllByRole("listitem")).toHaveLength(1);
@@ -217,11 +217,11 @@ test("in practice a skipped question brings the clip forward", async () => {
   expect(stored()).toMatchObject({ last_rating: "good", reps: 1 });
 });
 
-test("All clips leads to the hub", async () => {
+test("Back on the review leads to the hub", async () => {
   await start();
   await questions();
   await through();
-  await tap("All clips");
+  await tap("Back to Listening");
   await screen.findByRole("heading", { name: "Listening" });
 });
 

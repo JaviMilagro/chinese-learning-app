@@ -1,4 +1,4 @@
-# Long sentences: written by one reader, waiting for a second.
+# Long sentences: written by one reader and read by a second.
 1001 | 请你明天下班以前把参加会议的人的名单发给我。 | qǐng nǐ míngtiān xiàbān yǐqián bǎ cānjiā huìyì de rén de míngdān fā gěi wǒ | Please send me the list of people attending the meeting before you leave work tomorrow.
 1002 | 我新买的自行车昨天在学校门口被别人骑走了。 | wǒ xīn mǎi de zìxíngchē zuótiān zài xuéxiào ménkǒu bèi bié rén qí zǒu le | My new bicycle was ridden off by someone at the school gate yesterday.
 1003 | 如果明天天气好，我们就一起去公园骑自行车吧。 | rúguǒ míngtiān tiānqì hǎo wǒmen jiù yìqǐ qù gōngyuán qí zìxíngchē ba | If the weather is good tomorrow, let's go cycling in the park together.
@@ -30,7 +30,7 @@
 1029 | 我今天下午把昨天买的那件衬衫拿到商场换了一件大一点儿的。 | wǒ jīntiān xiàwǔ bǎ zuótiān mǎi de nà jiàn chènshān ná dào shāngchǎng huàn le yí jiàn dà yìdiǎnr de | This afternoon I took the shirt I bought yesterday to the mall and changed it for a slightly bigger one.
 1030 | 老师说只要我们每天练习半个小时，考试的时候就不用太担心。 | lǎoshī shuō zhǐyào wǒmen měi tiān liànxí bàn gè xiǎoshí kǎoshì de shíhou jiù búyòng tài dānxīn | The teacher says that as long as we practise for half an hour a day, we needn't worry much at exam time.
 1031 | 我们楼上的新邻居不但很热情，而且经常帮我照顾我家的小猫。 | wǒmen lóu shàng de xīn línjū búdàn hěn rèqíng érqiě jīngcháng bāng wǒ zhàogù wǒ jiā de xiǎo māo | Our new neighbours upstairs are not only friendly but also often help me look after my cat.
-1032 | 为了身体健康，爸爸现在每天下班以后都不开车，骑自行车回家。 | wèile shēntǐ jiànkāng bàba xiànzài měi tiān xiàbān yǐhòu dōu bù kāichē qí zìxíngchē huí jiā | For the sake of his health, Dad now leaves the car after work every day and cycles home.
+1032 | 为了身体健康，爸爸现在每天都不开车，骑自行车上班。 | wèile shēntǐ jiànkāng bàba xiànzài měi tiān dōu bù kāichē qí zìxíngchē shàngbān | For the sake of his health, Dad now leaves the car every day and cycles to work.
 1033 | 每天早上在我们学校门口卖包子的那位阿姨，今天怎么没来呢？ | měi tiān zǎoshang zài wǒmen xuéxiào ménkǒu mài bāozi de nà wèi āyí jīntiān zěnme méi lái ne | Why hasn't the woman who sells steamed buns at our school gate every morning come today?
 1034 | 我姐姐上大学的时候，每个周末都在学校附近的一家咖啡店工作。 | wǒ jiějie shàng dàxué de shíhou měi gè zhōumò dōu zài xuéxiào fùjìn de yì jiā kāfēi diàn gōngzuò | When my older sister was at university, she worked every weekend in a coffee shop near the campus.
 1035 | 虽然这个房子离地铁站比较远，但是比我们现在住的便宜多了。 | suīrán zhège fángzi lí dìtiězhàn bǐjiào yuǎn dànshì bǐ wǒmen xiànzài zhù de piányi duō le | Although this flat is rather far from the underground station, it is much cheaper than the one we live in now.
@@ -45,7 +45,7 @@
 1044 | 虽然我们两个人认识的时间不长，但是现在已经变成了很好的朋友。 | suīrán wǒmen liǎng gè rén rènshi de shíjiān bù cháng dànshì xiànzài yǐjīng biànchéng le hěn hǎo de péngyou | Although the two of us have not known each other long, we have already become very good friends.
 1045 | 如果你现在从家里出发，坐出租车大概二十分钟就能到机场。 | rúguǒ nǐ xiànzài cóng jiā lǐ chūfā zuò chūzūchē dàgài èrshí fēnzhōng jiù néng dào jīchǎng | If you leave home now, you can be at the airport in about twenty minutes by taxi.
 1046 | 这个介绍历史的节目我爷爷每天晚上都看，而且看得非常认真。 | zhège jièshào lìshǐ de jiémù wǒ yéye měi tiān wǎnshang dōu kàn érqiě kàn de fēicháng rènzhēn | My grandpa watches this history programme every evening, and watches it very attentively.
-1047 | 除了工作和锻炼身体以外，我们经理最大的兴趣就是周末跟家人去爬山。 | chúle gōngzuò hé duànliàn shēntǐ yǐwài wǒmen jīnglǐ zuì dà de xìngqù jiùshì zhōumò gēn jiārén qù pá shān | Apart from work and exercise, what our manager likes most is going hill walking with the family at weekends.
+1047 | 不工作的时候，我们经理最大的兴趣就是跟家人去爬山。 | bù gōngzuò de shíhou wǒmen jīnglǐ zuì dà de xìngqù jiùshì gēn jiārén qù pá shān | Outside work, what our manager likes most is going hill walking with the family.
 1048 | 我女儿对画画儿非常感兴趣，每天放学回家第一件事就是画画儿。 | wǒ nǚ'ér duì huà huàr fēicháng gǎn xìngqù měi tiān fàngxué huí jiā dì yī jiàn shì jiùshì huà huàr | My daughter loves drawing so much that it is the first thing she does when she gets home from school.
 1049 | 我们家附近那家饭店的菜又好吃又便宜，所以每到周末都要等很长时间。 | wǒmen jiā fùjìn nà jiā fàndiàn de cài yòu hǎochī yòu piányi suǒyǐ měi dào zhōumò dōu yào děng hěn cháng shíjiān | The food at the restaurant near our home is both good and cheap, so every weekend you have to wait a long time.
 1050 | 请你每天早上和晚上吃完饭以后吃一次药，三天以后再来医院。 | qǐng nǐ měi tiān zǎoshang hé wǎnshang chī wán fàn yǐhòu chī yí cì yào sān tiān yǐhòu zài lái yīyuàn | Please take the medicine once after your meal every morning and evening, and come back to the hospital in three days.
@@ -54,7 +54,7 @@
 1053 | 爸爸说我把自己的房间打扫干净以后才能出去跟同学们玩儿。 | bàba shuō wǒ bǎ zìjǐ de fángjiān dǎsǎo gānjìng yǐhòu cái néng chūqù gēn tóngxuémen wánr | Dad says I can only go out to play with my classmates after I have cleaned my own room.
 1054 | 我们昨天坐的那班飞机因为天气不好晚了两个多小时才起飞。 | wǒmen zuótiān zuò de nà bān fēijī yīnwèi tiānqì bù hǎo wǎn le liǎng gè duō xiǎoshí cái qǐfēi | The flight we took yesterday was delayed by bad weather and took off more than two hours late.
 1055 | 如果你下了地铁找不到我们公司，就在地铁站门口给我打电话。 | rúguǒ nǐ xià le dìtiě zhǎo bú dào wǒmen gōngsī jiù zài dìtiězhàn ménkǒu gěi wǒ dǎ diànhuà | If you get off the underground and can't find our company, phone me from the station entrance.
-1056 | 很多年轻人现在喜欢在网上买东西，因为比去商场买又方便又便宜。 | hěn duō niánqīng rén xiànzài xǐhuan zài wǎng shàng mǎi dōngxi yīnwèi bǐ qù shāngchǎng mǎi yòu fāngbiàn yòu piányi | Many young people now like shopping online, because it is easier and cheaper than going to a mall.
+1056 | 很多年轻人现在喜欢在网上买东西，因为比去商场买更方便，也更便宜。 | hěn duō niánqīng rén xiànzài xǐhuan zài wǎng shàng mǎi dōngxi yīnwèi bǐ qù shāngchǎng mǎi gèng fāngbiàn yě gèng piányi | Many young people now like shopping online, because it is easier and cheaper than going to a mall.
 1057 | 上个月我借给同事的那本汉语词典，他到现在还没有还给我呢。 | shàng gè yuè wǒ jiè gěi tóngshì de nà běn Hànyǔ cídiǎn tā dào xiànzài hái méiyǒu huán gěi wǒ ne | He still hasn't given me back the Chinese dictionary I lent my colleague last month.
 1058 | 这个周末我们打算先去看大熊猫，然后去附近的饭店吃午饭。 | zhège zhōumò wǒmen dǎsuàn xiān qù kàn dàxióngmāo ránhòu qù fùjìn de fàndiàn chī wǔfàn | This weekend we plan to go and see the pandas first, and then have lunch at a restaurant nearby.
 1059 | 我小时候，妈妈总是一边做晚饭，一边给我讲很多她小时候的故事。 | wǒ xiǎoshíhou māma zǒngshì yìbiān zuò wǎnfàn yìbiān gěi wǒ jiǎng hěn duō tā xiǎoshíhou de gùshi | When I was little, Mom would tell me stories from her own childhood while cooking dinner.

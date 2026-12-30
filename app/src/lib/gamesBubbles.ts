@@ -148,7 +148,7 @@ export interface Question<T extends BubbleWord = BubbleWord> {
 
 // The word among its wrong ones: as many alike as the step asks for, and words
 // that are not alike to fill up, written as long and of as many syllables where
-// there are enough.
+// there are enough. At step 3 one of them at least is as long in writing.
 export function question<T extends BubbleWord>(
   target: T,
   pool: readonly T[],
@@ -173,11 +173,24 @@ export function question<T extends BubbleWord>(
   const asWide = (word: T) => written(word) === written(target);
   const asLong = (word: T) => syllableCount(word) === syllableCount(target);
   take(1 + wanted, (word) => alike(target, word, alikeness));
+  const likes = chosen.length - 1;
   take(bubbles, (word) => asWide(word) && asLong(word) && unlike(word));
   take(bubbles, (word) => asWide(word) && unlike(word));
   take(bubbles, (word) => asLong(word) && unlike(word));
   // Too few of either, as of four syllables: any that is not alike.
   take(bubbles, unlike);
+  // Where the alike words took every place and none is as long in writing as
+  // the word, as with 好玩儿, the last of them gives its place to one that is.
+  if (step === 3 && !chosen.slice(1).some(asWide)) {
+    const at = Math.max(1, likes);
+    const rest = chosen.filter((_, i) => i !== at);
+    const wide = others.filter(
+      (word) =>
+        asWide(word) && rest.every((other) => together(word, other, alikeness)),
+    );
+    const found = wide.find(asLong) ?? wide[0];
+    if (found) chosen[at] = found;
+  }
   return { target, bubbles: shuffled(chosen, random) };
 }
 

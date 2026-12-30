@@ -1,0 +1,116 @@
+/* Rows of clips, on a pale card: straight on the page their quiet words would
+   not stand out enough. */
+.rows {
+  composes: list from "../../ui/shared.module.css";
+}
+
+ul.rows {
+  padding: 0 12px;
+  border-radius: var(--radius-medium);
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+}
+
+.rows li + li {
+  border-top: 1px solid var(--accent-line);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 48px;
+  padding: 7px 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.title {
+  flex: 1 1 8em;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.row[data-away] .title {
+  color: var(--secondary-text);
+  font-weight: 400;
+}
+
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px 8px;
+  margin-left: auto;
+}
+
+/* A word or a count in its tone, here and on the hub's To review. */
+.pill {
+  border: 1px solid var(--tone-border);
+  border-radius: var(--radius-card);
+  background: var(--tone-background);
+  color: var(--tone-text);
+}
+
+.missed {
+  composes: pill;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.missed svg {
+  width: 12px;
+  height: 12px;
+}
+
+.heard {
+  display: flex;
+  color: var(--accent-text);
+}
+
+.unseen {
+  composes: unseen from "../../ui/shared.module.css";
+}
+
+.length {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--secondary-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.play {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--accent-line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--accent-text);
+}
+
+.play svg {
+  width: 13px;
+  height: 13px;
+}
+
+button.more {
+  min-height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
