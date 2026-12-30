@@ -481,6 +481,7 @@ def wire(monkeypatch: pytest.MonkeyPatch, content: Path, out: Path) -> None:
     monkeypatch.setattr(S, "reader_of", lambda level, *_: reader(level, out))
     monkeypatch.setattr(S, "levels", lambda: [1])
     monkeypatch.setattr(S, "build", lambda level: make(level, content, out))
+    monkeypatch.setattr(S, "kept_waiting", lambda: "[]\n")
 
 
 def numbers(sentence: str) -> list[int]:
@@ -908,3 +909,24 @@ def test_the_person_of_one_clause_is_tried_in_the_other(tmp_path: Path) -> None:
         tmp_path, line, "因为太累了所以我睡觉了", "yīnwèi tài lèi le suǒyǐ wǒ shuìjiào le"
     )
     assert "因为我太累了所以睡觉了" in found
+
+
+def test_the_waiting_sentences_are_as_they_were_settled() -> None:
+    kept = (S.CUTS / "waiting.json").read_text(encoding="utf-8")
+    assert S.kept_waiting() == kept, "run scripts/sentences_build.py and read what changed"
+
+
+def test_the_list_of_a_move_goes_by_its_shape(tmp_path: Path) -> None:
+    line = "001 我 = Who:我 When:明天 Where:在家 Does:看书 % x"
+    [cut], _ = parsed(tmp_path, line, "我明天在家看书", "Wǒ míngtiān zài jiā kàn shū")
+    found = {S.said(cut, o): mark for o, mark in S.label_moves(cut, cut.orders).items()}
+    assert found["明天 我 在家 看书"] == "+"
+    assert "我 在家 明天 看书" not in found
+    again = {S.said(cut, o): m for o, m in S.label_moves(cut, [(1, 2, 0, 3)]).items()}
+    assert again["明天 我 在家 看书"] == "+"
+
+
+def test_a_time_stays_with_its_jiu(tmp_path: Path) -> None:
+    line = "Who:我 When:六点 Does:就起床了 % x"
+    found = moves(tmp_path, line, "我六点就起床了", "wǒ liù diǎn jiù qǐchuáng le")
+    assert "六点我就起床了" not in found

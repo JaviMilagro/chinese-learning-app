@@ -489,7 +489,7 @@ def unasked(cut: Cut, read: dict[str, Any]) -> list[str]:
 
 
 # the links a subject is said before or after
-SUBJECT_LINKS = ("因为", "虽然", "如果", "要是")
+SUBJECT_LINKS = ("因为", "虽然", "如果", "只要", "要是")
 
 
 def held(tiles: Sequence[Tile], ahead: Sequence[int], clause: int) -> bool:
@@ -497,66 +497,133 @@ def held(tiles: Sequence[Tile], ahead: Sequence[int], clause: int) -> bool:
     要 ... 了 that says something is about to happen."""
     ends = [t for t in tiles if t.clause == clause][-1].hanzi.endswith("了")
     words = [tiles[i] for i in ahead if tiles[i].clause == clause and tiles[i].role != "When"]
+    return any(("就" in t.hanzi and t.hanzi != "就是") or (ends and t.hanzi.endswith("要"))
+               for t in words)  # fmt: skip
+
+
+def parted(tiles: Sequence[Tile], order: Sequence[int]) -> bool:
+    """Whether a time is taken away from the 就 or 才 it is said with."""
     return any(
-        ("就" in t.hanzi and t.hanzi != "就是") or (ends and t.hanzi.endswith("要")) for t in words
+        t.role == "When"
+        and tiles[i + 1].hanzi.startswith(("就", "才"))
+        and order.index(i + 1) != order.index(i) + 1
+        for i, t in enumerate(tiles[:-1])
     )
 
 
-def label_moves(cut: Cut, orders: Iterable[tuple[int, ...]]) -> set[tuple[int, ...]]:
-    """The moves reviews keep finding, made by the labels: the person before or after the time,
-    the place or a 因为, 虽然 or 如果; the time before or after the place; either before or after
-    想 and the like; and the person of one clause said in the other, which has none. Only what
-    stands before its verb moves."""
+def shape_of(tiles: Sequence[Tile], order: Sequence[int], ahead: set[int]) -> str | None:
+    """Which list the shape of an order puts it in, by the person, time and place said before the
+    verb of each clause: "+" right, "~" spoken, None neither."""
+    mark = "+"
+    for clause in {t.clause for t in tiles}:
+        said_first = [i for i in order if i in ahead and tiles[i].clause == clause]
+        roles = [tiles[i].role for i in said_first if tiles[i].role in ("Who", "When", "Where")]
+        if "Where" not in roles:
+            continue
+        place = roles.index("Where")
+        if "When" in roles[place:]:  # place, then time, then person is heard; no other way is
+            if "Who" not in roles[roles.index("When", place) :]:
+                return None
+            mark = "~"
+        elif "Who" in roles[place:] and "When" not in roles:
+            mark = "~"
+    return mark
+
+
+def heard_only(tiles: Sequence[Tile], order: Sequence[int]) -> bool:
+    """A time that asks, said before the person; or the second clause said first."""
+    clauses = [tiles[i].clause for i in order]
+    if clauses[0] > clauses[-1] and not any(t.role == "Link" for t in tiles):
+        return True
+    return any(
+        tiles[a].role == "When"
+        and tiles[b].role == "Who"
+        and tiles[a].clause == tiles[b].clause
+        and any(word in tiles[a].hanzi for word in ASKING)
+        for n, a in enumerate(order)
+        for b in order[n:]
+    )
+
+
+def label_moves(cut: Cut, orders: Iterable[tuple[int, ...]]) -> dict[tuple[int, ...], str]:
+    """The orders the rule of README.md makes by shape from the right ones, each with the list it
+    goes in. Only what stands before its verb moves."""
     tiles = cut.tiles
-    before = set()
+    ahead = set()
     for clause in range(len(cut.rules)):
         for i, t in enumerate(tiles):
             if t.clause == clause:
                 if t.role in VERBS:
                     break
-                before.add(i)
-    out: set[tuple[int, ...]] = set()
+                ahead.add(i)
+    out: dict[tuple[int, ...], str] = {}
+
+    def add(order: tuple[int, ...], mark: str | None) -> None:
+        if mark and not parted(tiles, order) and out.get(order) != "+":
+            out[order] = mark
+
     for order in orders:
+        # the suggestion, request or reason said second, where no linking word forbids it
+        if len(cut.rules) == 2 and not any(t.role == "Link" for t in tiles):
+            add(tuple(sorted(order, key=lambda i: -tiles[i].clause)), "~")
         for i in order:
             t = tiles[i]
-            if i not in before or t.role not in ("Who", "When", "Where"):
+            if i not in ahead or t.role not in ("Who", "When", "Where"):
                 continue
             rest = [j for j in order if j != i]
-            places = []
+            places: list[tuple[int, bool]] = []  # where to, and whether it goes behind 想
             for n, j in enumerate(rest):
                 u = tiles[j]
-                if j not in before or u.clause != t.clause:
+                if j not in ahead or u.clause != t.clause:
                     continue
                 pair = {t.role, u.role}
-                if (
-                    pair in ({"Who", "When"}, {"Who", "Where"}, {"When", "Where"})
-                    or (t.role == "Who" and u.hanzi in SUBJECT_LINKS)
-                    or (t.role != "Who" and u.role == "Want/can")
+                if pair in ({"Who", "When"}, {"Who", "Where"}, {"When", "Where"}) or (
+                    t.role == "Who" and u.hanzi in SUBJECT_LINKS
                 ):
-                    places += [n, n + 1]
+                    places += [(n, False), (n + 1, False)]
+                elif t.role == "When" and u.role == "Want/can":
+                    places += [(n, False), (n + 1, True)]
             other = [n for n, j in enumerate(rest) if tiles[j].clause != t.clause]
             if (
                 t.role == "Who"
                 and other
-                and not any(tiles[j].role == "Who" and tiles[j].clause != t.clause for j in before)
+                and not any(tiles[j].role == "Who" and tiles[j].clause != t.clause for j in ahead)
             ):
                 at = other[0]
-                places.append(at)
+                places.append((at, False))
                 while at < len(rest) and tiles[rest[at]].role in ("Link", "When"):
                     at += 1
-                    places.append(at)
-            if t.role == "When":
-                places = [n for n in places if not held(tiles, rest[:n], t.clause)]
-            out |= {(*rest[:n], i, *rest[n:]) for n in places}
+                    places.append((at, False))
+            for n, behind in places:
+                moved = (*rest[:n], i, *rest[n:])
+                if t.role == "When" and held(tiles, rest[:n], t.clause):
+                    continue
+                # nothing of who does it goes behind 想 and the like
+                if any(
+                    tiles[a].role == "Want/can" and tiles[b].role == "Who" and b < a
+                    for x, a in enumerate(moved)
+                    for b in moved[x:]
+                    if tiles[a].clause == tiles[b].clause
+                ):
+                    continue
+                mark = shape_of(tiles, moved, ahead)
+                add(moved, "~" if mark and (behind or heard_only(tiles, moved)) else mark)
     return out
 
 
-def unlisted(level: int, cut: Cut, read: dict[str, Any] | None) -> list[tuple[int, ...]]:
-    """The label moves of a sentence that are in neither of its lists: each is to be decided."""
+def unlisted(
+    level: int, cut: Cut, read: dict[str, Any] | None
+) -> list[tuple[str, tuple[int, ...]]]:
+    """The moves by shape that are in neither list of a sentence, and the right ones that are only
+    heard in it: each is to be decided."""
     if read is None:  # waiting: as its writer has it
         read = {"listed": {}, "judged": {said(cut, o): "neutral" for o in cut.orders}}
     orders, spoken = split(cut, read)
-    return sorted(label_moves(cut, orders) - set(orders) - set(spoken))
+    return sorted(
+        (mark, order)
+        for order, mark in label_moves(cut, orders).items()
+        if order not in orders and (mark == "+" or order not in spoken)
+    )
 
 
 def recording(ident: str, hanzi: str, assets: Path) -> str | None:
@@ -628,6 +695,18 @@ def entry(level: int, cut: Cut, read: dict[str, Any], assets: Path = ASSETS) -> 
         "clauses": [{"label": label, "ruleId": rule} for rule, label in cut.rules],
         "audio": cut.source.audio or recording(ident, cut.source.hanzi, assets),
     }
+
+
+def as_lines(entries: Iterable[dict[str, Any]]) -> str:
+    """Entries as a file is written, one a line."""
+    lines = ",\n".join(json.dumps(e, ensure_ascii=False) for e in entries)
+    return f"[\n{lines}\n]\n"
+
+
+def kept_waiting() -> str:
+    """The sentences that wait for the second reader as their writer has them, so that a changed
+    cut does not pass unseen (waiting.json)."""
+    return as_lines(as_its_writer_has_it(n, c) for n in levels() for c in waiting(n))
 
 
 def released(cuts: Path = CUTS) -> dict[str, str]:
@@ -715,8 +794,7 @@ def build(
             errors.append(f"{cut.key}: {why_not}")
         else:
             entries.append(made)
-    lines = ",\n".join(json.dumps(e, ensure_ascii=False) for e in entries)
-    return f"[\n{lines}\n]\n", errors
+    return as_lines(entries), errors
 
 
 def levels(cuts: Path = CUTS) -> list[int]:
@@ -765,8 +843,9 @@ def main(args: list[str]) -> int:
         for c in parse(level)[0]:
             if played(level, c) and (found_moves := unlisted(level, c, reader.get(read_key(c)))):
                 print(c.number, " ".join(f"{i}{t.hanzi}" for i, t in enumerate(c.tiles)))
-                for o in found_moves:
-                    print("  ", "".join(map(str, o)), "".join(c.tiles[i].hanzi for i in o))
+                for mark, o in found_moves:
+                    text = "".join(c.tiles[i].hanzi for i in o)
+                    print(f"   {mark}{''.join(map(str, o))} {text}")
         return 0
     if args[:1] == ["--waiting"]:
         level = int(args[1])
@@ -793,6 +872,8 @@ def main(args: list[str]) -> int:
         held = len(waiting(level))
         note = f", {held} waiting for the second reader" if held else ""
         print(f"HSK {level}: {text.count(chr(10)) - 2} sentences{note}, {len(errors)} errors")
+    if not failed:
+        (CUTS / "waiting.json").write_text(kept_waiting(), encoding="utf-8", newline="\n")
     return 1 if failed else 0
 
 

@@ -71,16 +71,31 @@ time, and a spoken order that starts with an amount.
 Where a spoken order is odd in its sentence, the cut says so with `| no <part>: <reason>`. Every
 other order is wrong.
 
-## Moves reviews keep finding
+## Which list, by shape
 
-`python scripts/sentences_build.py --moves N` prints, by the labels, every order that is in neither
-list and that moves the person before or after the time, the place or 因为, 虽然, 如果; the time
-before or after the place; either before or after 想 and the like; or the person of one clause into
-the other, which has none. A time is not moved behind 就, nor behind the 要 of 要 … 了. Decide each
-order of a new batch: a right one (`| +…`), a spoken one (`| ~…`), or not Chinese (leave it).
+For every level and every new batch:
+
+- **Right** (`| +…` where the reader does not have it): the time, or the time and then the place,
+  before the person; the person before or after 因为, 虽然, 如果 or 只要; the person named in only one
+  of the two clauses, whichever, where both have the same person; the time before 想, 打算 or 都要.
+- **Spoken** (`| ~…`): place, then time, then person; the suggestion, request or reason moved to the
+  second place where no linking word forbids it; any part put in front for stress.
+- **Neither**: a time taken away from its 就 or 才; a time behind 就, or inside 要 … 了; a clause
+  whose missing person the reader would take for someone else.
+
+A sentence holds six right orders at most. Where the shapes give more, join tiles (the person with
+what is said of them, the day with the time, the place with what is done there).
+
+`python scripts/sentences_build.py --moves N` proposes by these shapes, with `+` or `~`, every
+order that is in neither list, and every right shape that is only spoken. It cannot tell who the
+reader takes a missing person to be, nor whether an order is Chinese: decide each one, and leave
+what is neither.
 
 The build refuses a tile ending 的时候 or 以后 that is not `When`, a 比 … tile that is not `Than`,
 and a 正在 tile that is not `How`.
+
+`waiting.json` is written by the build: the sentences waiting for the second reader, with both
+lists, as their writer has them. A test holds it to the cuts, so a changed line shows there.
 
 ## Recordings
 
