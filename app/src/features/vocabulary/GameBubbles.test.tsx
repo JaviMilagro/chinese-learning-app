@@ -2,15 +2,23 @@
 
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { readBubbles, withBubbles } from "../../lib/gamesBubbles";
+import { gameWords } from "../../lib/games";
+import { bubblePool, readBubbles, withBubbles } from "../../lib/gamesBubbles";
 import { fakeMedia } from "../../lib/test-media";
-import type { Card } from "../../lib/words";
+import { wordsOfLevel, type Card } from "../../lib/words";
 import { currentLearner, currentView } from "../../data/learner";
-import { cardsByClip, click, heading, lastHeard, open } from "./testing";
+import { click, heading, lastHeard, open } from "./testing";
 
 let media: ReturnType<typeof fakeMedia>;
 let cards: ReadonlyMap<string, Card>;
 let reduced = false;
+// What watches the pond's size.
+let turned: (() => void)[] = [];
+const turn = () => {
+  act(() => {
+    for (const look of turned) look();
+  });
+};
 
 beforeEach(async () => {
   reduced = false;
@@ -20,7 +28,26 @@ beforeEach(async () => {
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
   }));
-  cards = await cardsByClip([1, 2, 3]);
+  // As the game makes its pool: some cards share a recording with another.
+  const all = (await Promise.all([1, 2, 3].map(wordsOfLevel))).flat();
+  cards = new Map(
+    bubblePool(gameWords(all, 3)).map((card) => [card.audio.word ?? "", card]),
+  );
+  turned = [];
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(look: () => void) {
+        turned.push(look);
+      }
+      observe() {
+        return undefined;
+      }
+      disconnect() {
+        return undefined;
+      }
+    },
+  );
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -78,6 +105,20 @@ const clipOver = () => {
 const animated = (element: HTMLElement) => {
   fireEvent(element, new Event("webkitAnimationEnd", { bubbles: true }));
 };
+// Opens the game for a learner who stands at `step`.
+async function openAt(step: number, good = 0) {
+  await open(2);
+  await screen.findByRole("tablist");
+  await act(async () => {
+    const learner = await currentLearner();
+    await learner.changeGames(
+      withBubbles((from) => ({ ...from, levels: { 2: { step, good } } })),
+    );
+  });
+  fireEvent.click(screen.getByRole("link", { name: /Games/ }));
+  fireEvent.click(await screen.findByRole("link", { name: /^Bubbles/ }));
+  await screen.findByRole("group", { name: "Words" });
+}
 // The clip is refused as `name` says, this once or for good.
 const refusal = (name: string) => () =>
   Promise.reject(new DOMException("no sound", name));
@@ -119,11 +160,9 @@ test("at the top they leave together, and the word floated away", async () => {
   });
   click("Keep bubbles still");
   expect(
-    screen.getByRole("button", { name: "Bubbles stay still now" }),
+    await screen.findByRole("button", { name: "Bubbles stay still now" }),
   ).toBeDisabled();
-  await vi.waitFor(() => {
-    expect(kept().still).toBe(true);
-  });
+  expect(kept().still).toBe(true);
   await next();
   await sounding();
   clipOver();
@@ -213,7 +252,9 @@ test("a right bubble pops, the card comes and the word sounds again", async () =
   expect(bubbleOf(card)).toHaveAttribute("data-state", "pop");
   expect(said()).toBe(`Correct. ${card.pinyin}, ${card.gloss}`);
   // One answer only, and it floats away no more.
-  fireEvent.click(bubbles()[0] as HTMLElement);
+  fireEvent.click(
+    bubbles().find((bubble) => bubble !== bubbleOf(card)) as HTMLElement,
+  );
   animated(group());
   animated(group());
   expect(await screen.findByRole("heading", { level: 2 })).toHaveTextContent(
@@ -222,6 +263,78 @@ test("a right bubble pops, the card comes and the word sounds again", async () =
   await vi.waitFor(() => {
     expect(kept().seen[card.id]?.missed).toBe(false);
   });
+});
+
+test("a right tap while they rise leaves them where they are", async () => {
+  await start();
+  clipOver();
+  expect(group()).not.toHaveAttribute("data-answered");
+  answer(true);
+  expect(motion()).toBe("rise");
+  expect(group()).toHaveAttribute("data-answered");
+});
+
+test("a word that was cut off does not send them up", async () => {
+  await start();
+  media.interrupt();
+  expect(motion()).toBe("wait");
+  expect(bubbles()[0]).toBeEnabled();
+});
+
+test("a failed Hear again says so, and they stay", async () => {
+  await start();
+  clipOver();
+  media.play.mockImplementationOnce(refusal("NotSupportedError"));
+  await act(async () => {
+    fireEvent.click(speaker());
+    await Promise.resolve();
+  });
+  expect(speaker()).toHaveTextContent("Could not play. Tap to try again");
+  expect(said()).toBe("The word could not be played");
+  expect(motion()).toBe("wait");
+  expect(bubbles()[0]).toBeEnabled();
+  expect(screen.queryByRole("button", { name: "Skip this word" })).toBeNull();
+});
+
+test("a pond of another height is measured again, from the foot", async () => {
+  const height = vi
+    .spyOn(HTMLElement.prototype, "clientHeight", "get")
+    .mockReturnValue(500);
+  await start();
+  clipOver();
+  animated(group());
+  expect(motion()).toBe("leave");
+  // Of the same height, nothing changes.
+  turn();
+  expect(motion()).toBe("leave");
+  height.mockReturnValue(30);
+  turn();
+  expect(motion()).toBe("rise");
+  expect(group()).toHaveAttribute("data-low");
+  expect(group().style.animation).toBe("");
+  // Once answered they are left where they are.
+  answer(true);
+  height.mockReturnValue(500);
+  turn();
+  expect(group()).toHaveAttribute("data-low");
+});
+
+test("the room to rise is what the pond's padding leaves", async () => {
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(500);
+  await start();
+  const pond = group().parentElement as HTMLElement;
+  pond.style.padding = "16px 8px";
+  clipOver();
+  expect(group().style.getPropertyValue("--rise")).toBe("468px");
+});
+
+test.each([
+  [1, "12s"],
+  [2, "10s"],
+  [3, "8s"],
+])("at step %i they take %s to float up", async (step, time) => {
+  await openAt(step);
+  expect(group().style.getPropertyValue("--time")).toBe(time);
 });
 
 test("a wrong one shows both and plays both", async () => {
@@ -273,17 +386,7 @@ test("a whole round, the missed word again and still", async () => {
 });
 
 test("a second good round brings closer sounds, and four bubbles", async () => {
-  await open(2);
-  await screen.findByRole("tablist");
-  await act(async () => {
-    const learner = await currentLearner();
-    await learner.changeGames(
-      withBubbles((from) => ({ ...from, levels: { 2: { step: 2, good: 1 } } })),
-    );
-  });
-  fireEvent.click(screen.getByRole("link", { name: /Games/ }));
-  fireEvent.click(await screen.findByRole("link", { name: /^Bubbles/ }));
-  await screen.findByRole("group", { name: "Words" });
+  await openAt(2, 1);
   for (let i = 0; i < 10; i++) {
     await sounding();
     expect(bubbles()).toHaveLength(4);
@@ -307,7 +410,8 @@ test("where a tap is wanted first, the speaker asks for it", async () => {
 
 test("a word that cannot be heard is passed over, never judged", async () => {
   media.play.mockImplementationOnce(refusal("NotSupportedError"));
-  await open(2, "/vocabulary/games/bubbles");
+  // One more good round would move the step.
+  await openAt(1, 1);
   await screen.findByRole("button", { name: "Skip this word" });
   expect(speaker()).toHaveTextContent("Could not play. Tap to try again");
   expect(said()).toBe("The word could not be played");
@@ -324,14 +428,62 @@ test("a word that cannot be heard is passed over, never judged", async () => {
     await next();
   }
   expect(screen.getAllByRole("listitem")).toHaveLength(9);
-  await vi.waitFor(() => {
-    expect(Object.keys(kept().seen)).toHaveLength(9);
+  // What the next round saves is stored after anything this one saved.
+  await act(async () => {
+    click("Play again");
+    await Promise.resolve();
   });
-  expect(kept().levels).toEqual({});
+  await sounding();
+  answer(true);
+  await vi.waitFor(() => {
+    expect(Object.keys(kept().seen).length).toBeGreaterThan(9);
+  });
+  expect(kept().levels).toEqual({ 2: { step: 1, good: 1 } });
 }, 20_000);
 
 test("offline with no word on the device there is nothing to play", async () => {
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  await open(2, "/vocabulary/games/bubbles");
+  expect(
+    await screen.findByText("Connect once to get the sounds."),
+  ).toBeInTheDocument();
+});
+
+// With no connection, and these clips on the device.
+const offlineWith = (clips: readonly string[]) => {
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  const there = new Set(clips.map((clip) => `/audio/${clip}`));
+  vi.stubGlobal("caches", {
+    match: (url: string) =>
+      Promise.resolve(there.has(url) ? new Response() : undefined),
+  });
+};
+const clipsOf = (level: number) =>
+  [...cards.values()]
+    .filter((card) => card.level === level && card.say === null)
+    .map((card) => card.audio.word ?? "");
+
+test("offline only the words on the device float", async () => {
+  const onDevice = new Set(clipsOf(1).slice(0, 8));
+  offlineWith([...onDevice]);
+  await open(2, "/vocabulary/games/bubbles");
+  await screen.findByRole("group", { name: "Words" });
+  await sounding();
+  for (const bubble of bubbles()) {
+    const shown = bubble.querySelector('[lang="zh-CN"]')?.textContent;
+    expect([...onDevice].some((clip) => cards.get(clip)?.word === shown)).toBe(
+      true,
+    );
+  }
+});
+
+// At step 1 neither of two that sound alike can be the other's wrong one.
+test("offline with nothing to tell a word from, there is nothing to play", async () => {
+  offlineWith(
+    [...cards.values()]
+      .filter((card) => card.word === "四" || card.word === "是")
+      .map((card) => card.audio.word ?? ""),
+  );
   await open(2, "/vocabulary/games/bubbles");
   expect(
     await screen.findByText("Connect once to get the sounds."),

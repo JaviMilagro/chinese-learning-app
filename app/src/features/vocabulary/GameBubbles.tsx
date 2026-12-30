@@ -22,6 +22,7 @@ import {
   bubbleRound,
   bubblesDone,
   bubbleStep,
+  bubbleTargets,
   PLAN,
   readBubbles,
   withBubbles,
@@ -130,7 +131,22 @@ function Reveal({
   );
 }
 
-type Outcome = { kind: "right" | "gone" } | { kind: "wrong"; picked: Card };
+// How far the group has to rise: what is free in the pond.
+function measureRise(group: HTMLElement, pond: HTMLElement) {
+  const { paddingTop, paddingBottom } = getComputedStyle(pond);
+  const padding =
+    (parseFloat(paddingTop) || 0) + (parseFloat(paddingBottom) || 0);
+  const room = pond.clientHeight - padding - group.offsetHeight;
+  group.style.setProperty("--rise", `${String(room)}px`);
+  group.toggleAttribute("data-low", room < LEAST_RISE);
+}
+
+type Motion = "still" | "wait" | "rise" | "leave";
+type Outcome =
+  // A right one is popped where the group was tapped.
+  | { kind: "right"; motion: Motion }
+  | { kind: "gone" }
+  | { kind: "wrong"; picked: Card };
 
 // One word, from its sound to what came of it.
 function Item({
@@ -154,11 +170,10 @@ function Item({
   onAnswer: (missed: boolean) => void;
   onNext: () => void;
 }) {
-  const { playAll, refused, playing, heard, failed } = useInTurn();
+  const { playAll, refused, playing, heard, ended, failed } = useInTurn();
   const [outcome, setOutcome] = useState<Outcome>();
   // Whether the card of a right answer has taken the bubbles' place.
   const [popped, setPopped] = useState(false);
-  const [kept, setKept] = useState(false);
   const [leaving, setLeaving] = useState(false);
   // Under the keyboard's focus they rest where they are.
   const [held, setHeld] = useState(false);
@@ -172,11 +187,19 @@ function Item({
   const clip = audioUrl(clipOf(target));
   // Nothing is answered, and nothing moves, before the word has begun to sound.
   const sounded = heard.has(clip);
-  const lost = !sounded && failed.has(clip);
+  const broke = failed.has(clip);
+  const lost = !sounded && broke;
   const fixed = reduced || again;
-  const over = sounded && !playing;
-  const motion =
-    fixed || still ? "still" : !over ? "wait" : leaving ? "leave" : "rise";
+  // They rise only once the word has sounded to its end: not when it was cut.
+  const flying: Motion =
+    fixed || still
+      ? "still"
+      : !ended.has(clip)
+        ? "wait"
+        : leaving
+          ? "leave"
+          : "rise";
+  const motion = outcome?.kind === "right" ? outcome.motion : flying;
   const card =
     outcome && (outcome.kind !== "right" || popped) ? outcome : undefined;
 
@@ -185,11 +208,8 @@ function Item({
   }, [playAll, clip]);
   // How far there is to rise, measured as the rise begins.
   useLayoutEffect(() => {
-    const box = group.current;
-    if (motion !== "rise" || !box || !pond.current) return;
-    const room = pond.current.clientHeight - box.offsetHeight;
-    box.style.setProperty("--rise", `${String(room)}px`);
-    box.toggleAttribute("data-low", room < LEAST_RISE);
+    if (motion !== "rise" || !group.current || !pond.current) return;
+    measureRise(group.current, pond.current);
   }, [motion]);
   useEffect(() => {
     if (outcome?.kind !== "right") return;
@@ -205,6 +225,28 @@ function Item({
   }, [outcome, reduced]);
   // What was tapped has gone: the way on takes its focus.
   const shown = card !== undefined;
+  // A pond of another height, as on a turn of the phone, is measured again and
+  // the group starts from its foot.
+  useEffect(() => {
+    const sky = pond.current;
+    if (!sky || typeof ResizeObserver === "undefined") return;
+    let height = sky.clientHeight;
+    const sizes = new ResizeObserver(() => {
+      const box = group.current;
+      if (!box || answered.current || sky.clientHeight === height) return;
+      height = sky.clientHeight;
+      box.style.animation = "none";
+      measureRise(box, sky);
+      // Read, so that the animation is a new one when it is given back.
+      box.getBoundingClientRect();
+      box.style.animation = "";
+      setLeaving(false);
+    });
+    sizes.observe(sky);
+    return () => {
+      sizes.disconnect();
+    };
+  }, [shown]);
   useEffect(() => {
     if (shown) next.current?.focus({ preventScroll: true });
   }, [shown]);
@@ -220,7 +262,9 @@ function Item({
     const right = picked === target;
     // With the tap, so that the browser lets them sound.
     playAll(right ? [clip] : [audioUrl(clipOf(picked)), clip]);
-    setOutcome(right ? { kind: "right" } : { kind: "wrong", picked });
+    setOutcome(
+      right ? { kind: "right", motion: flying } : { kind: "wrong", picked },
+    );
     onAnswer(!right);
   };
   const floated = () => {
@@ -231,7 +275,7 @@ function Item({
   };
 
   const said = !outcome
-    ? lost
+    ? broke
       ? "The word could not be played"
       : ""
     : outcome.kind === "right"
@@ -257,10 +301,10 @@ function Item({
             >
               <span>
                 <svg aria-hidden="true" viewBox="0 0 24 24">
-                  <path d={ICONS[lost ? "failed" : "speaker"]} />
+                  <path d={ICONS[broke ? "failed" : "speaker"]} />
                 </svg>
               </span>
-              {lost
+              {broke
                 ? "Could not play. Tap to try again"
                 : playing
                   ? "Playing…"
@@ -294,6 +338,7 @@ function Item({
               className={styles.group}
               data-motion={motion}
               data-paused={held || hidden || undefined}
+              data-answered={outcome?.kind === "right" || undefined}
               style={{ "--time": `${String(seconds)}s` } as CSSProperties}
               onAnimationEnd={(event) => {
                 // Not a bubble's own, such as its pop.
@@ -362,18 +407,15 @@ function Item({
           >
             It floated away
           </Reveal>
-          {!again && (
-            <Button
-              variant="neutral"
-              disabled={kept}
-              onClick={() => {
-                setKept(true);
-                onStill(true);
-              }}
-            >
-              {kept ? "Bubbles stay still now" : "Keep bubbles still"}
-            </Button>
-          )}
+          <Button
+            variant="neutral"
+            disabled={still}
+            onClick={() => {
+              onStill(true);
+            }}
+          >
+            {still ? "Bubbles stay still now" : "Keep bubbles still"}
+          </Button>
         </>
       )}
       {card?.kind === "wrong" && (
@@ -426,7 +468,8 @@ async function prepare(
   // With too few words on the device there is nothing to tell apart.
   const playable = round.filter((asked) => asked.bubbles.length > 1);
   void prefetchClips(bubbleClips(playable));
-  return { words: playable, pool, step: bubbleStep(memory, level) };
+  const targets = bubbleTargets(pool, alikeness);
+  return { words: playable, targets, step: bubbleStep(memory, level) };
 }
 
 type Asked = Question<Card>;
@@ -434,7 +477,7 @@ type Asked = Question<Card>;
 function Round({
   level,
   words,
-  pool,
+  targets,
   step,
   memory,
   onSave,
@@ -444,7 +487,8 @@ function Round({
 }: {
   level: number;
   words: readonly Asked[];
-  pool: readonly Card[];
+  // Every word that can be asked, to tell whether there are new ones left.
+  targets: readonly Card[];
   step: BubbleStep;
   memory: BubblesMemory;
   onSave: (change: (memory: BubblesMemory) => BubblesMemory) => void;
@@ -468,7 +512,7 @@ function Round({
       passed.size === 0 ? bubblesDone(from, level, right, words.length) : from;
     onSave(done);
     const after = done(memory);
-    const unseen = pool.some(
+    const unseen = targets.some(
       (card) =>
         !after.seen[card.id] && !words.some(({ target }) => target === card),
     );
@@ -559,12 +603,12 @@ export function Bubbles() {
           prepare={(from) => prepare(cards, level, from, items, data)}
           onLeave={onLeave}
         >
-          {({ words, pool, step }, turns) => (
+          {({ words, targets, step }, turns) => (
             <Round
               key={turns.n}
               level={level}
               words={words}
-              pool={pool}
+              targets={targets}
               step={step}
               memory={readBubbles(kept)}
               onSave={(next) => {

@@ -109,7 +109,7 @@ const alike = (
   a: BubbleWord,
   b: BubbleWord,
   { chars }: Pick<Alikeness, "chars">,
-) => soundAlike(a, b) || lookAlike(a, b, chars);
+) => soundAlike(a, b) || toneOnly(a, b) || lookAlike(a, b, chars);
 
 // Whether two words may float side by side.
 const together = (
@@ -121,6 +121,25 @@ const together = (
   !sameSound(a, b) &&
   (!toneOnly(a, b) || (pitched.has(a.id) && pitched.has(b.id)));
 
+const written = ({ word }: BubbleWord) => Array.from(word).length;
+
+// The words that can be asked. Not one of two readings, as nobody knows which
+// its clip has, nor one that no other is written as long as: its length would
+// give it away.
+export const bubbleTargets = <T extends BubbleWord>(
+  pool: readonly T[],
+  alikeness: Alikeness,
+) =>
+  pool.filter(
+    (target) =>
+      !target.pinyin.includes("/") &&
+      pool.some(
+        (other) =>
+          written(other) === written(target) &&
+          together(target, other, alikeness),
+      ),
+  );
+
 export interface Question<T extends BubbleWord = BubbleWord> {
   target: T;
   // The word and the wrong ones, as they float.
@@ -128,7 +147,8 @@ export interface Question<T extends BubbleWord = BubbleWord> {
 }
 
 // The word among its wrong ones: as many alike as the step asks for, and words
-// of as many syllables that are not alike to fill up.
+// that are not alike to fill up, written as long and of as many syllables where
+// there are enough.
 export function question<T extends BubbleWord>(
   target: T,
   pool: readonly T[],
@@ -149,16 +169,19 @@ export function question<T extends BubbleWord>(
         chosen.push(word);
     }
   };
-  const long = syllableCount(target);
   const unlike = (word: T) => !alike(target, word, alikeness);
+  const asWide = (word: T) => written(word) === written(target);
+  const asLong = (word: T) => syllableCount(word) === syllableCount(target);
   take(1 + wanted, (word) => alike(target, word, alikeness));
-  take(bubbles, (word) => syllableCount(word) === long && unlike(word));
-  // Too few of its length, as of four syllables: any that is not alike.
+  take(bubbles, (word) => asWide(word) && asLong(word) && unlike(word));
+  take(bubbles, (word) => asWide(word) && unlike(word));
+  take(bubbles, (word) => asLong(word) && unlike(word));
+  // Too few of either, as of four syllables: any that is not alike.
   take(bubbles, unlike);
   return { target, bubbles: shuffled(chosen, random) };
 }
 
-// A round: the first ten ranked words, each among its wrong ones. Step 2 takes
+// A round: the first ten ranked targets, each among its wrong ones. Step 2 takes
 // a word that none is like only when there is no other.
 export function bubbleRound<T extends BubbleWord>(
   pool: readonly T[],
@@ -178,7 +201,7 @@ export function bubbleRound<T extends BubbleWord>(
   },
 ): Question<T>[] {
   const step = bubbleStep(memory, level);
-  const ranked = rankWords(pool, {
+  const ranked = rankWords(bubbleTargets(pool, alikeness), {
     level,
     history: memory.seen,
     started,

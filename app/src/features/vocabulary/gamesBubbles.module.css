@@ -136,11 +136,6 @@
   animation: none;
 }
 
-.group[data-paused],
-.group[data-paused] .bubble {
-  animation-play-state: paused;
-}
-
 @keyframes rise {
   to {
     transform: translateY(calc(-1 * var(--rise)));
@@ -232,6 +227,13 @@
   to {
     translate: 4px 0;
   }
+}
+
+/* After the animations it stops, whose shorthands would start them again. */
+.group[data-paused],
+.group[data-paused] .bubble,
+.group[data-answered] {
+  animation-play-state: paused;
 }
 
 /* A right one pops and the others burst. */

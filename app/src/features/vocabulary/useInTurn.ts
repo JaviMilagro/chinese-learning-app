@@ -1,7 +1,7 @@
 // Clips one after the other. The first starts with the tap that asked; where the
 // browser refuses one, the rest are dropped and the screen offers a tap. Which
-// ones have begun to sound, and which could not be played, is kept for the
-// screen to show.
+// ones have begun to sound, have sounded to their end and could not be played
+// is kept for the screen to show.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAudio } from "../../lib/audio";
@@ -17,6 +17,7 @@ export function useInTurn() {
   const [refused, setRefused] = useState(false);
   const [heard, setHeard] = useState(NONE);
   const [failed, setFailed] = useState(NONE);
+  const [ended, setEnded] = useState(NONE);
 
   const next = useCallback(
     async function go(): Promise<void> {
@@ -39,10 +40,11 @@ export function useInTurn() {
   const playAll = useCallback(
     (sources: readonly string[]) => {
       setRefused(false);
-      // Asked for again, they have not failed.
-      setFailed(
-        (set) => new Set([...set].filter((src) => !sources.includes(src))),
-      );
+      // Asked for again, they have neither failed nor ended.
+      const others = (set: ReadonlySet<string>) =>
+        new Set([...set].filter((src) => !sources.includes(src)));
+      setFailed(others);
+      setEnded(others);
       waiting.current = [...sources];
       void next();
     },
@@ -52,8 +54,9 @@ export function useInTurn() {
   useEffect(() => {
     // One that breaks after it began to sound.
     if (broken) setFailed((set) => including(set, current.current));
+    if (state === "ended") setEnded((set) => including(set, current.current));
     if (state === "ended" || broken) void next();
   }, [state, broken, next]);
 
-  return { playAll, refused, playing, heard, failed };
+  return { playAll, refused, playing, heard, ended, failed };
 }

@@ -7,6 +7,7 @@ import {
   bubbleAnswered,
   bubbleClips,
   bubblePool,
+  bubbleTargets,
   bubbleRound,
   bubblesDone,
   bubbleStep,
@@ -15,7 +16,13 @@ import {
   type Alikeness,
   type BubbleWord,
 } from "./gamesBubbles";
-import { lookalikeChars, sameSound, soundAlike, toneOnly } from "./gamesSounds";
+import {
+  lookalikeChars,
+  sameSound,
+  soundAlike,
+  syllableCount,
+  toneOnly,
+} from "./gamesSounds";
 import { wordsOfLevel } from "./words";
 
 const word = (
@@ -125,8 +132,9 @@ test("step 2 takes a word that none is like only when there is no other", () => 
   const memory = readBubbles({
     bubbles: { levels: { 1: { step: 2, good: 0 } }, seen: {}, still: false },
   });
-  // In the order given, so the two that are alike also come first of the rest.
-  const round = bubbleRound([BUY, SELL, ...plain], {
+  // In the order given: one that is alike is ranked first and one last, past
+  // the ten.
+  const round = bubbleRound([BUY, ...plain, SELL], {
     level: 1,
     memory,
     started: new Set(),
@@ -136,6 +144,56 @@ test("step 2 takes a word that none is like only when there is no other", () => 
   const targets = round.map((asked) => asked.target.word);
   expect(new Set(targets).size).toBe(10);
   expect(targets).toEqual(expect.arrayContaining(["买", "卖"]));
+});
+
+test("two written alike never float together", () => {
+  const pool = [word("长", "cháng"), { ...word("长", "zhǎng"), id: "长2" }];
+  const asked = question(BUY, pool, 1, alikeness, inOrder);
+  expect(words(asked)).toEqual(["买", "长"].sort());
+});
+
+test("two that differ in tones only are alike, in every syllable too", () => {
+  const driver = word("司机", "sījī");
+  const seasons = word("四季", "sìjì");
+  const others = [word("米饭", "mǐfàn"), word("喜欢", "xǐhuan")];
+  const both: Alikeness = {
+    ...alikeness,
+    pitched: new Set(["司机", "四季"]),
+  };
+  const pool = [seasons, ...others];
+  expect(words(question(driver, pool, 1, both, inOrder))).not.toContain("四季");
+  expect(words(question(driver, pool, 2, both, inOrder))).toContain("四季");
+});
+
+test("of two readings the first counts, and such a word is not asked", () => {
+  const who = word("谁", "shéi/shuí");
+  const asked = question(who, UNLIKE, 1, alikeness, inOrder);
+  expect(asked.bubbles).toHaveLength(3);
+  expect(syllableCount(who)).toBe(1);
+  expect(bubbleTargets([who, ...UNLIKE], alikeness)).toEqual(UNLIKE);
+});
+
+test("a word no other is written as long as is not asked", () => {
+  const sorry = word("不好意思", "bù hǎoyìsi");
+  expect(bubbleTargets([sorry, ...UNLIKE], alikeness)).toEqual(UNLIKE);
+});
+
+test("those that fill up are written as long where there are enough", () => {
+  const fun = word("好玩儿", "hǎowánr");
+  const long = [word("面条儿", "miàntiáor"), word("电影院", "diànyǐngyuàn")];
+  const short = [word("休息", "xiūxi"), word("女儿", "nǚ'ér")];
+  const asked = question(fun, [...short, ...long], 1, alikeness, inOrder);
+  expect(words(asked)).toEqual(words({ bubbles: [fun, ...long] }));
+  // With one as long, one of another length makes up the number.
+  const few = question(
+    fun,
+    [...short, ...long.slice(1)],
+    1,
+    alikeness,
+    inOrder,
+  );
+  expect(few.bubbles).toHaveLength(3);
+  expect(words(few)).toContain("电影院");
 });
 
 test("the first answer is kept, and the step per level", () => {

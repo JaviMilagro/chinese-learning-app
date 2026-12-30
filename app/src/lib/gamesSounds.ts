@@ -47,7 +47,8 @@ function syllables(pinyin: string): Syllable[] {
 const read = new Map<string, readonly Syllable[]>();
 function heard(pinyin: string) {
   let found = read.get(pinyin);
-  if (!found) read.set(pinyin, (found = syllables(pinyin)));
+  // Of two readings parted by a slash, the first counts.
+  if (!found) read.set(pinyin, (found = syllables(pinyin.replace(/\/.*/, ""))));
   return found;
 }
 

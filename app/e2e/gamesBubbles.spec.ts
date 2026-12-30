@@ -6,12 +6,15 @@ import { fits } from "./fits";
 import { signedIn } from "./learner";
 import { heard, listen } from "./toneGame";
 
-const CARDS = [1, 2, 3].flatMap(
-  (level) =>
-    JSON.parse(
-      readFileSync(`../data/content/words/hsk${String(level)}.json`, "utf8"),
-    ) as { word: string; audio: { word: string } }[],
-);
+const CARDS = [1, 2, 3]
+  .flatMap(
+    (level) =>
+      JSON.parse(
+        readFileSync(`../data/content/words/hsk${String(level)}.json`, "utf8"),
+      ) as { word: string; say: string | null; audio: { word: string } }[],
+    // Not those recorded inside a phrase, whose clip is the phrase's too.
+  )
+  .filter((card) => card.say === null);
 
 test.beforeEach(async ({ context, page }) => {
   await signedIn(context);
@@ -178,6 +181,73 @@ test("the keyboard's focus stops the rise", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(bubbles(page).first()).toBeFocused();
   await expect(group(page)).toHaveCSS("animation-play-state", "paused");
+  // Their sway too.
+  await expect(bubbles(page).first()).toHaveCSS(
+    "animation-play-state",
+    "paused",
+  );
+});
+
+// Waits until the rise has taken the group up by `by` pixels.
+const risen = async (page: Page, by: number) => {
+  await expect(group(page)).toHaveAttribute("data-motion", "rise");
+  const top = async () => (await group(page).boundingBox())?.y ?? 0;
+  const from = await top();
+  await expect.poll(top, { timeout: 15_000 }).toBeLessThan(from - by);
+};
+
+test("a right tap while they rise leaves them where they are", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const { at } = await target(page);
+  await risen(page, 80);
+  const before = (await group(page).boundingBox())?.y ?? 0;
+  await tap(page, at);
+  await expect(group(page)).toHaveAttribute("data-answered", "true");
+  const after = (await group(page).boundingBox())?.y ?? 0;
+  expect(Math.abs(after - before)).toBeLessThan(20);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText("✓ Correct");
+});
+
+// Where the bubbles stand against the pond that clips them.
+const inPond = (page: Page) =>
+  group(page).evaluate((box) => {
+    const pond = (box.parentElement as HTMLElement).getBoundingClientRect();
+    return [...box.querySelectorAll("button")].every((bubble) => {
+      const { top, bottom } = bubble.getBoundingClientRect();
+      return top >= pond.top - 1 && bottom <= pond.bottom + 1;
+    });
+  });
+
+test("a turn of the phone during the rise keeps them in the pond", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  await risen(page, 120);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(group(page)).toHaveAttribute("data-low", "");
+  expect(await inPond(page)).toBe(true);
+  // Upright again, they rise from the foot.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(group(page)).not.toHaveAttribute("data-low");
+  await risen(page, 20);
+});
+
+test("at the top of the rise no bubble is cut off", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  await expect(group(page)).toHaveAttribute("data-motion", "rise");
+  // Taken to the end of the rise at once, and held there.
+  await group(page).evaluate((box) => {
+    for (const animation of box.getAnimations()) {
+      animation.pause();
+      animation.currentTime = 11_990;
+    }
+  });
+  expect(await inPond(page)).toBe(true);
 });
 
 test("every bubble word's clip is asked for as the round begins", async ({
