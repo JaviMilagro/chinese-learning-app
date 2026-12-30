@@ -349,6 +349,33 @@ test("a browser that wants a tap first leaves the recording on Listen", async ()
   ).not.toHaveAccessibleName(/could not play/);
 });
 
+test("a finger's tap just after Next places no tile", async () => {
+  await start();
+  answer(true);
+  fingerTap(screen.getByRole("button", { name: "Next" }), 2_000_000);
+  const [first] = words().getAllByRole("button");
+  fingerTap(first as HTMLElement, 2_000_150);
+  expect(placed().queryByRole("button")).toBeNull();
+  fingerTap(first as HTMLElement, 2_000_600);
+  expect(placed().getAllByRole("button")).toHaveLength(1);
+});
+
+test("the box for the sentence keeps room for its longest arrangement", async () => {
+  // jsdom lays nothing out: 100 px of box, and tiles of 60 by 40, one a row.
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100);
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+    width: 60,
+    height: 40,
+    left: 0,
+    top: 0,
+  } as DOMRect);
+  await start();
+  const rows = asked().tiles.length;
+  expect(group("Your sentence").style.getPropertyValue("--room")).toBe(
+    `${String(rows * 40)}px`,
+  );
+});
+
 test("a finger's double tap takes back one tile, and the next tap counts", async () => {
   await start();
   const sentence = asked();

@@ -108,15 +108,25 @@ export const isSpoken = (sentence: Sentence, order: readonly number[]) =>
 export const lineOf = (sentence: Sentence, order: readonly number[]) =>
   textOf(sentence, order).join("");
 
-// The tiles of an order by their clause, the clause said first first.
+// The tiles of an order by their clause, the clause said first first. Where the
+// order mixes the clauses (one comes back after another began), blocks would
+// read as another sentence: it is one block then, as said, without a name.
 export function blocksOf(sentence: Sentence, order: readonly number[]) {
   const tiles = order.map((i) => sentence.tiles[i] as Tile);
-  return [...new Set(tiles.map((tile) => tile.clause))].map((clause) => ({
+  const clauses = clausesOf(tiles);
+  const turns = tiles.filter((t, i) => t.clause !== tiles[i - 1]?.clause);
+  if (turns.length > clauses.length)
+    return [{ clause: tiles[0]?.clause ?? 0, label: null, tiles }];
+  return clauses.map((clause) => ({
     clause,
     label: sentence.clauses[clause]?.label ?? null,
     tiles: tiles.filter((tile) => tile.clause === clause),
   }));
 }
+
+const clausesOf = (tiles: readonly Tile[]) => [
+  ...new Set(tiles.map((tile) => tile.clause)),
+];
 
 // One line for each clause, in the order shown, none twice.
 export function whyLines(
@@ -124,12 +134,42 @@ export function whyLines(
   order: readonly number[],
   rules: readonly Rule[],
 ): string[] {
-  const lines = blocksOf(sentence, order).flatMap(({ clause }) => {
+  const said = order.map((i) => sentence.tiles[i] as Tile);
+  const lines = clausesOf(said).flatMap((clause) => {
     const id = sentence.clauses[clause]?.ruleId;
     const line = rules.find((rule) => rule.id === id)?.line;
     return line ? [line] : [];
   });
   return [...new Set(lines)];
+}
+
+// The most rows that tiles of these widths can wrap to, in whatever order they
+// stand: what the box for the answer keeps room for, so that it never grows.
+export function mostRows(
+  widths: readonly number[],
+  room: number,
+  gap: number,
+): number {
+  // For each set of tiles, its worst order: the most rows, and then the fullest
+  // last row. No other order of the set can wrap to more later on.
+  const worst: (readonly [rows: number, used: number])[] = [[1, 0]];
+  for (let set = 1; set < 1 << widths.length; set++) {
+    let most: readonly [number, number] = [1, 0];
+    widths.forEach((width, i) => {
+      if (!(set & (1 << i))) return;
+      const [rows, used] = worst[set ^ (1 << i)] as [number, number];
+      // A hundredth for what the browser rounds.
+      const next: readonly [number, number] = !used
+        ? [rows, width]
+        : used + gap + width <= room + 0.01
+          ? [rows, used + gap + width]
+          : [rows + 1, width];
+      if (next[0] > most[0] || (next[0] === most[0] && next[1] > most[1]))
+        most = next;
+    });
+    worst[set] = most;
+  }
+  return worst.at(-1)?.[0] ?? 1;
 }
 
 // The line under a right answer: the recorded order where the learner's is

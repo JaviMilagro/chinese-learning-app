@@ -37,8 +37,16 @@ export const tapTile = (page: Page, group: string, hanzi: string) =>
 export async function answer(page: Page, right = true) {
   const sentence = await askedSentence(page);
   const [main = []] = sentence.orders;
-  for (const i of right ? main : [...main].reverse())
+  // The words stay where they are, however long the answer grows.
+  const top = () =>
+    page
+      .getByRole("group", { name: "Words" })
+      .evaluate((words: HTMLElement) => words.offsetTop);
+  const before = await top();
+  for (const i of right ? main : [...main].reverse()) {
     await tapTile(page, "Words", sentence.tiles[i]?.hanzi ?? "");
+    expect(await top()).toBe(before);
+  }
   await page.getByRole("button", { name: "Check" }).click();
   return sentence;
 }
