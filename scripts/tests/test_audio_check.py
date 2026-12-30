@@ -113,8 +113,6 @@ def test_a_joined_clip_is_stale_when_a_line_changes(change: str, tmp_path: Path)
         ("目的地", ["目的的", "目的的"], False),
         ("土地", ["土的", "土的"], False),
         ("我得走。", ["我的走", "我的走"], False),
-        ("高兴地唱歌", ["高兴的唱歌", "高兴的唱歌"], True),
-        ("你说得很好", ["你说的很好", "你说的很好"], True),
         ("我有15本书", ["我有十五本书", "我有十五本书"], True),
         ("我们学习汉语", ["我們學習漢語", "我们学习汉语"], True),
         ("B 超", ["超", "超"], False),
@@ -147,51 +145,15 @@ def test_a_joined_clip_is_stale_when_a_line_changes(change: str, tmp_path: Path)
         ("一共一千零五块。", ["一共1005块"] * 2, True),
         ("这个一百二十块。", ["这个102块"] * 2, False),
         ("我有两本书呢。", ["我有二本书呢"] * 2, False),  # only digits are read as 两
-        # 的, 得 and 地 where the text has the particle, and not elsewhere
-        ("你说得真好。", ["你说的真好"] * 2, True),
+        # without pinyin 的 is the particle, 得 and 地 are only themselves
         ("这是我的书吗", ["这是我得书吗"] * 2, False),
         ("你得去医院。", ["你的去医院"] * 2, False),
-        ("我们得走了。", ["我们的走了"] * 2, False),
-        ("他慢慢地走了。", ["他慢慢的走了"] * 2, True),
-        ("这个地方很好。", ["这个的方很好"] * 2, False),
-        # 得: after 觉记认懂 and, as 难得, for 男的
-        ("我觉得很好。", ["我觉的很好"] * 2, True),
-        ("他取得了好成绩。", ["他取的了好成绩"] * 2, False),
-        ("他得到了一本书。", ["他的到了一本书"] * 2, False),
-        # 得: a listed verb before it and how it goes after it
-        ("他跑得很快。", ["他跑的很快"] * 2, True),
-        ("篮球打得很好。", ["篮球打的很好"] * 2, True),  # pypinyin reads 打的 as dī
-        ("他唱得好多了。", ["他唱的好多了"] * 2, True),
-        ("晚饭吃得少了。", ["晚饭吃的少了"] * 2, True),
-        ("你回来得多穿衣服。", ["你回来的多穿衣服"] * 2, False),
-        ("你回来得快点吃饭。", ["你回来的快点吃饭"] * 2, False),
-        ("我们现在得吃药了。", ["我们现在的吃药了"] * 2, False),
-        ("你总得吃饭吧。", ["你总的吃饭吧"] * 2, False),
-        ("必须得今天做完。", ["必须的今天做完"] * 2, False),
-        ("现在得上课了。", ["现在的上课了"] * 2, False),
-        ("大家得看这本书。", ["大家的看这本书"] * 2, False),
-        ("我们总得吃饭吧。", ["我们总的吃饭吧"] * 2, False),
-        ("你们以后得早睡。", ["你们以后的早睡"] * 2, False),
-        ("今年得学会开车。", ["今年的学会开车"] * 2, False),
-        ("星期一得交作业。", ["星期一的交作业"] * 2, False),
-        ("他非得现在买票。", ["他非的现在买票"] * 2, False),
-        ("一个人得有钱才行。", ["一个人的有钱才行"] * 2, False),
-        # r11/vs_22_28 and vs_30_16: after a comma 得 follows no verb
-        ("这个字我不认识，得查一下词典。", ["这个字我不认识,的查一下词典"] * 2, False),
-        ("我明天家里有事，得跟经理请假。", ["我明天家里有事,的跟经理请假"] * 2, False),
-        ("你们先吃，得很长时间。", ["你们先吃,的很长时间"] * 2, False),
-        # 地: only after a listed adverb
-        ("他认真地看书。", ["他认真的看书"] * 2, True),
-        ("请看看地图上面。", ["请看看的图上面"] * 2, False),
-        ("你看看地图上的中国。", ["你看看的图上的中国"] * 2, False),
-        ("我妈妈地里有菜。", ["我妈妈的里有菜"] * 2, False),
-        ("爸爸地铁上看书呢。", ["爸爸的铁上看书呢"] * 2, False),
-        ("弟弟地址在哪儿呢？", ["弟弟的址在哪儿呢"] * 2, False),
-        # where the text has the particle, a heard 地 or 得 that is not one is another sound
-        ("他的图很好看。", ["他地图很好看"] * 2, False),
-        ("这是我们的方法。", ["这是我们地方法"] * 2, False),
-        ("我们的走了。", ["我们得走了"] * 2, False),
+        ("你得去医院。", ["你得去医院"] * 2, True),
+        ("你说得真好。", ["你说的真好"] * 2, False),
         ("这是目的地。", ["这是木的地"] * 2, False),  # 目的 is dì, not the particle
+        ("打得很好。", ["打的很好"] * 2, False),
+        ("问：男的几点去？", ["问难得几点去"] * 2, True),  # how a model writes 男的
+        ("很难得啊。", ["很难的啊"] * 2, False),
         # numbers: 两 and 二
         ("我们两点去吧。", ["我们2點去吧"] * 2, True),  # simplified before the digits are read
         ("三年级有两个班。", ["3年级有2个班"] * 2, True),
@@ -232,10 +194,97 @@ def test_a_joined_clip_is_stale_when_a_line_changes(change: str, tmp_path: Path)
         ("在三零六块。", ["在306块"] * 2, False),
         ("他学了一二年。", ["他学了12年"] * 2, False),
         ("第两个很好吃。", ["第2个很好吃"] * 2, False),
+        # a room or a bus by what follows: digit by digit too, and a date is not one
+        ("忘在四零二教室了。", ["忘在402教室了"] * 2, True),
+        ("我住五零二号。", ["我住502号"] * 2, True),
+        ("坐三零二路。", ["坐302路"] * 2, True),
+        ("今天一二号。", ["今天12号"] * 2, False),
+        ("有三零二个。", ["有302个"] * 2, False),
+        # 层 and 班 are numbered or counted
+        ("在二层二班。", ["在2层2班"] * 2, True),
+        ("有两层两班。", ["有2层2班"] * 2, True),
+        ("在第两层。", ["在第2层"] * 2, False),
+        ("他上二年级。", ["他上2年級"] * 2, True),
+        ("周二下午见。", ["周2下午见"] * 2, True),
+        ("周两下午见。", ["周2下午见"] * 2, False),
+        # the short way of saying a round number
+        ("一百八十块是一百八。", ["180块是180"] * 2, True),
+        ("一共两千二。", ["一共2200"] * 2, True),
+        ("一共二百六。", ["一共260"] * 2, True),
+        ("一共一百一。", ["一共110"] * 2, True),
+        ("一共一百八。", ["一共108"] * 2, False),
+        ("一共一千零二。", ["一共1020"] * 2, False),
+        # full-width digits and signs, any dash, a leading zero
+        ("一共三十五。", ["一共3：15"] * 2, False),
+        ("有百分之五十的学生。", ["有５０％的学生"] * 2, True),
+        ("气温是五度。", ["气温是–5度"] * 2, False),
+        ("气温是五度。", ["气温是—5度"] * 2, False),
+        ("气温是五度。", ["气温是- 5度"] * 2, False),
+        ("他是零五年来的。", ["他是05年来的"] * 2, True),
+        ("他是五年来的。", ["他是05年来的"] * 2, False),
+        # a short line is measured over all its readings
+        ("三零二室。", ["302室"] * 2, True),
+        ("三零二室。", ["302室了"] * 2, False),
     ],
 )
 def test_ok(text: str, heard: list[str], ok: bool) -> None:
     assert A.is_ok("w.mp4", [text], heard, READING) is ok
+
+
+@pytest.mark.parametrize(
+    ("text", "pinyin", "heard", "ok"),
+    [
+        # "de" in the pinyin: the text's character or 的, and no other
+        ("你说得很好", "nǐ shuō de hěn hǎo", "你说的很好", True),
+        ("你说得很好", "nǐ shuō de hěn hǎo", "你说得很好", True),
+        ("你说得很好", "nǐ shuō de hěn hǎo", "你说地很好", False),
+        ("高兴地唱歌", "gāoxìng de chàng gē", "高兴的唱歌", True),
+        # pypinyin reads 打的 as "take a taxi", which is how a model may write 打得
+        ("他打得很好。", "tā dǎ de hěn hǎo.", "他打的很好", True),
+        ("他认真地看书。", "tā rènzhēn de kàn shū.", "他认真的看书", True),
+        # any other reading is strict
+        ("晚上得好好睡觉", "wǎnshang děi hǎohāo shuìjiào", "晚上的好好睡觉", False),
+        ("睡觉得关灯", "shuìjiào děi guān dēng", "睡觉的关灯", False),
+        ("取得好成绩", "qǔdé hǎo chéngjì", "取的好成绩", False),
+        ("看看地图", "kànkan dìtú", "看看的图", False),
+        # each 得 and 地 by its own syllable
+        ("跑得快，得去", "pǎo de kuài, děi qù", "跑的快得去", True),
+        ("跑得快，得去", "pǎo de kuài, děi qù", "跑得快的去", False),
+        # a heard 地 or 得 is no particle where the text has another character
+        ("他的图很好看。", "tā de tú hěn hǎokàn.", "他地图很好看", False),
+        ("我们的走了。", "wǒmen de zǒu le.", "我们得走了", False),
+        # the 儿 of the text does not shift which is which
+        ("玩儿得很高兴", "wánr de hěn gāoxìng", "玩的很高兴", True),
+        # pinyin that is not of this text vouches for nothing
+        ("你说得很好", "nǐ shuō de hěn", "你说的很好", False),
+        ("你说得很好", "xyz", "你说的很好", False),
+    ],
+)
+def test_the_particle_is_where_the_pinyin_says(
+    text: str, pinyin: str, heard: str, ok: bool
+) -> None:
+    assert A.is_ok("listening/x.mp4", [text], [heard, heard], READING, pinyin) is ok
+
+
+@pytest.mark.parametrize("own", [True, False])
+def test_the_pinyin_of_a_released_line_reaches_its_clips(own: bool, tmp_path: Path) -> None:
+    (tmp_path / "r11").mkdir()
+    (tmp_path / "full.mp4").write_bytes(b"both")
+    (tmp_path / "r11" / "a.mp4").write_bytes(b"line")
+    (tmp_path / "r11" / "manifest.json").write_text('{"a": "跑得快"}', encoding="utf-8")
+    lines = tmp_path / "clips.json"
+    pinyin = "pǎo de kuài" if own else "pǎo děi kuài"
+    lines.write_text(
+        '[{"audio": {"full": "full.mp4", "lines": {"1": "r11/a.mp4"}}, '
+        f'"lines": [{{"id": 1, "zh": "跑得快", "pinyin": "{pinyin}"}}]}}]',
+        encoding="utf-8",
+    )
+    names = ("full.mp4", "r11/a.mp4")
+    heard = {name: entry(tmp_path, name, "跑的快", lines) for name in names}
+    for found in heard.values():
+        found.pop("pinyin")
+    record = A.listen(heard, READING, tmp_path, lines)
+    assert [record[name]["ok"] for name in names] == [own, own]
 
 
 @pytest.mark.parametrize(
@@ -250,8 +299,7 @@ def test_ok_in_an_exam(text: str, heard: str, ok: bool) -> None:
 
 
 MEASURES = (
-    "点个块元本口件只杯岁天年分位名斤家间条张次辆双瓶碗对下回周头面"
-    "包班笔把种米声句段层节毛封遍页角刻"
+    "点个块元本口件只杯岁天年分位名斤家间条张次辆双瓶碗对下回周头面包笔把种米声句段节毛封遍页角刻"
 )
 
 
@@ -318,7 +366,7 @@ def test_a_joined_clip_of_recorded_drafts_is_heard_line_by_line(tmp_path: Path) 
     shorts: list[list[list[str]]] = [[[], []], [["你好吗"] * 2, ["很好"]]]
     for short in shorts:
         record["listening/c.mp4"].update(heard=short)
-        assert not A.judge("listening/c.mp4", record["listening/c.mp4"], READING)
+        assert not A.judge("listening/c.mp4", record["listening/c.mp4"], READING, ["", ""])
     record["listening/c.mp4"].update(heard=good["heard"])
     # a changed slot is heard again
     lines.write_text(content.replace('"endSec": 5', '"endSec": 6'), encoding="utf-8")

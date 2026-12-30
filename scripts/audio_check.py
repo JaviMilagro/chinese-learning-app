@@ -8,9 +8,10 @@ the manifests give it, both transcripts and `ok`. A joined Listening clip (LINES
 its lines' text, and also keeps their clips' sha256. A clip is `ok` when the transcripts read as the
 text reads: a sentence in both of them; up to four syllables in either, with neither hearing more.
 A number written in digits reads as that number; 3:15 as a time, 3.5 as 三点五, 50% as 百分之五十,
-and digit by digit only in a room, a phone number or a year. 的 is the unstressed particle, and so
-are 得 and 地 only where PARTICLE lists them: there a transcript may write any of the three.
-Anywhere else 得 and 地 are sounds of their own (dei, di4) and have to be heard as they are.
+180 also as 一百八, and digit by digit in a room, a phone number or a year. 的 is the unstressed
+particle. 得 and 地 are it only where the pinyin of a Listening line writes "de": there a transcript
+may write that character or 的. Everywhere else, and in every text without such pinyin (spoken
+questions, words, papers), they are sounds of their own and have to be heard as they are.
 
 The joined clips that audio_clips.py makes (listening/) are heard line by line instead, each line
 in its own slot cut out of the joined file: on a long clip with pauses the models leave out whole
@@ -21,9 +22,11 @@ it was judged, or what is wrong with it. A changed file, text, line or slot is h
 its note.
 
 What it misses: a wrong tone that the models still write as the same word; a word of up to four
-syllables that only one model confirmed; a cut sound or a stray one that neither model writes. It
-refuses some right ones: a particle that PARTICLE does not list, heard as another of the three. Only
-the joined clips of clips.json are tied to their lines: tml_full and the other joined clips are not.
+syllables that only one model confirmed; a cut sound or a stray one that neither model writes; 得 or
+地 said wrong and still written as the text writes it. It refuses some right ones: a particle heard
+as another character without pinyin to vouch for it; 地 for 得 and the like; numbers said in a way
+not listed above (98年 as 九八年, 打120, 90后, a room with no word that says so). Only the joined
+clips of clips.json are tied to their lines: tml_full and the other joined clips are not.
 
 SenseVoice hears the same clip the same way only since 2026-12-26, when its frontend's random noise
 (dither) was switched off; clips heard before then keep the transcript they got.
@@ -50,10 +53,12 @@ import hashlib
 import json
 import re
 import sys
-from collections.abc import Callable
+import unicodedata
+from collections.abc import Callable, Collection
 from pathlib import Path
 from typing import Any
 
+import vocab_check as V
 import words_export as W
 from console import utf8_output
 
@@ -71,24 +76,17 @@ LINES = W.ROOT / "data" / "content" / "listening" / "clips.json"
 # 儿 that ends a word and is mostly left unsaid or unwritten; in 女儿, 儿子 and the like it is a
 # syllable of its own.
 SUFFIX = re.compile("(?<=.)(?<![女幼婴孤少胎])[儿兒](?![子童女科歌])")
-# where 得 and 地 are the unstressed particle, said like 的. Listed, not the other way round: what
-# is not here is refused when the models write another character, and a retake costs less than a
-# wrong recording.
-PARTICLE = re.compile(
-    "(?<=[觉记认懂难])得"  # 觉得, 记得; a model writes 男的 as 难得
-    # a verb or adjective, then 得, then how it goes
-    "|(?<=[上下住做写冷到卖去吃学展差开忘打来游照玩画睡站考讲说起跑跳过送长高兴唱路飞习])得"
-    "(?=很|太|真|好|不|更|比|这么|那么|怎么|特别|非常|认真|高兴|便宜|人都|跳|晚|快(?![点一])|[多少](?=[吗了。，！？,.!?]|$))"
-    "|(?<=慢慢|高兴|认真|紧张|好好)地"
-)
 # what a digit 2 counts when it is said 两
 MEASURE = re.compile(
     "(?!年级)(?:公斤|小时|[点个块元本口件只杯岁天年分位名斤家间条张次辆双瓶碗对下回周头面"
-    "包班笔把种米声句段层节毛封遍页角刻])"
+    "包笔把种米声句段节毛封遍页角刻])"
 )
+# floors and classes are counted and numbered: 2 is said either way
+EITHER = ("层", "班")
 # after these 2 is 二
-ORDINAL = re.compile("(?:第|星期)$")
-# digits said one by one: a room, a year, a phone number of seven digits or more
+ORDINAL = re.compile("(?:第|星期|周)$")
+# digits also said one by one: a room or a bus, by what follows or what comes before
+ROOM_AFTER = ("房", "室", "教室", "号", "路")
 ROOM = re.compile("(?:房间|电话|号码)[号是]*$")
 # 在308 that ends a phrase is a room too
 AT = re.compile("(?<!现)在$")
@@ -101,17 +99,18 @@ SPEAKER = re.compile("[男女]：")
 HAN = re.compile(r"[\u3400-\u9fff]")
 
 Entry = dict[str, Any]
-# Chinese text -> its syllables with tone numbers
-Reading = Callable[[str], list[str]]
+# Chinese text -> its syllables with tone numbers; the second argument says which of its 得 and 地,
+# counted from 0, are the particle
+Reading = Callable[..., list[str]]
 
 
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def joined(lines: Path) -> dict[str, tuple[str, list[str], list[list[Any]]]]:
+def joined(lines: Path) -> dict[str, tuple[str, list[str], list[list[Any]], list[str]]]:
     """A full clip -> (what its lines say, their clips, the [start, end, text] of each line's slot
-    in seconds: only of the clips audio_clips.py makes)."""
+    in seconds: only of the clips audio_clips.py makes, the pinyin of each line)."""
     if not lines.is_file():
         return {}
     found = {}
@@ -123,6 +122,7 @@ def joined(lines: Path) -> dict[str, tuple[str, list[str], list[list[Any]]]]:
             [[n["startSec"], n["endSec"], n["zh"]] for n in clip["lines"]]
             if full.startswith("listening/")
             else [],
+            [line.get("pinyin", "") for line in clip["lines"]],
         )
     return found
 
@@ -135,8 +135,12 @@ def clips(folder: Path, lines: Path = LINES) -> dict[str, Entry]:
     for path in sorted(folder.rglob("*.mp4")):
         name = path.relative_to(folder).as_posix()
         found[name] = {"sha256": digest(path), "texts": sorted(said.get(name, ()))}
-    for name, (text, parts, slots) in joined(lines).items():
+    for name, (text, parts, slots, pinyin) in joined(lines).items():
+        for part, own in zip(parts, pinyin, strict=True):
+            if part in found:
+                found[part]["pinyin"] = [own]
         if name in found:
+            found[name]["pinyin"] = pinyin
             found[name]["texts"] = [text]
             found[name]["parts"] = [found.get(part, {}).get("sha256") for part in parts]
             if slots:
@@ -150,14 +154,16 @@ def current(entry: Entry | None, clip: Entry) -> bool:
     )
 
 
-def judge(name: str, entry: Entry, reading: Reading) -> bool:
-    """Whether what was heard is what the clip says: in each line's slot, or in the whole."""
+def judge(name: str, entry: Entry, reading: Reading, pinyin: list[str]) -> bool:
+    """Whether what was heard is what the clip says: in each line's slot, or in the whole. `pinyin`
+    is that of its lines, none for a clip that is not of a Listening line."""
     if "slots" not in entry:
-        return is_ok(name, entry["texts"], [entry["whisper"], entry["sensevoice"]], reading)
+        heard = [entry["whisper"], entry["sensevoice"]]
+        return is_ok(name, entry["texts"], heard, reading, " ".join(pinyin))
     heard = entry.get("heard", [])
     return len(heard) == len(entry["slots"]) and all(
-        len(found) == 2 and is_ok(name, [text], found, reading)
-        for (_, _, text), found in zip(entry["slots"], heard, strict=True)
+        len(found) == 2 and is_ok(name, [text], found, reading, own)
+        for (_, _, text), found, own in zip(entry["slots"], heard, pinyin, strict=True)
     )
 
 
@@ -189,7 +195,7 @@ def problems(
         if entry is None or not current(entry, clip):
             errors.append(f"{name}: new or changed; run python scripts/audio_check.py")
             continue
-        ok = judge(name, entry, reading)
+        ok = judge(name, entry, reading, clip.get("pinyin", []))
         if entry["ok"] != ok:
             errors.append(f"{name}: `ok` does not follow from the transcripts; it should be {ok}")
         elif not ok and not entry.get("note"):
@@ -203,24 +209,56 @@ def suffixless(text: str) -> str:
     return SUFFIX.sub("", text)
 
 
-def is_ok(name: str, texts: list[str], heard: list[str], reading: Reading) -> bool:
+def particles(text: str, pinyin: str) -> set[int]:
+    """Which of the 得 and 地 of the text, counted from 0, its pinyin reads "de". None when the
+    pinyin does not read the text syllable for character."""
+    hanzi = HAN.findall(text)
+    try:
+        syllables = V.tokenize(pinyin)
+    except ValueError:
+        return set()
+    if len(syllables) != len(hanzi):
+        return set()
+    own = [syllable for char, syllable in zip(hanzi, syllables, strict=True) if char in "得地"]
+    return {n for n, syllable in enumerate(own) if syllable.lower() == "de"}
+
+
+def is_ok(
+    name: str, texts: list[str], heard: list[str], reading: Reading, pinyin: str = ""
+) -> bool:
     # A row that describes a clip in English cannot be compared.
     if len(texts) != 1 or re.search("[A-Za-z]", texts[0]):
         return False
     text = SPEAKER.sub("", texts[0]) if name.startswith("exams/") else texts[0]
-    wanted = reading(suffixless(text))
+    marked = particles(text, pinyin)
+    wanted = reading(suffixless(text), marked)
     if not wanted:
         return False
     # A transcript often leaves 儿 out. In a word it may not add it: 哪儿 is not 哪.
     if len(wanted) <= SHORT:
-        whole = reading(text)
+        whole = reading(text, marked)
         said = any(matches(wanted, t, reading) or matches(whole, t, reading) for t in heard)
-        return said and all(len(reading(suffixless(t))) <= len(wanted) for t in heard)
+        return said and all(
+            min(len(reading(suffixless(v))) for v in numbers(t)) <= len(wanted) for t in heard
+        )
     return all(matches(wanted, suffixless(t), reading) for t in heard)
 
 
+def same(wanted: list[str], heard: list[str]) -> bool:
+    """Where the text has 得 or 地 as the particle ("de/得"), that character or 的 is that sound."""
+    return len(wanted) == len(heard) and all(
+        w == h or (w.startswith("de/") and (h == "de" or h.startswith(w[3:])))
+        for w, h in zip(wanted, heard, strict=True)
+    )
+
+
 def matches(wanted: list[str], transcript: str, reading: Reading) -> bool:
-    return any(wanted == reading(v) for v in numbers(transcript))
+    # a model writes 男的 as 难得
+    return any(
+        same(wanted, reading(v))
+        for written in {transcript, transcript.replace("难得", "男的")}
+        for v in numbers(written)
+    )
 
 
 def cardinal(n: int) -> str:
@@ -265,34 +303,41 @@ def spelled(match: re.Match[str]) -> list[str]:
             said = ["零" + said[0], said[0]]
         found = [count(hour, "点") + "点" + m for m in said]
         # 分 is said or not when it is not written
-        return (
-            [f + fen for f in found] if fen else found + [f + "分" for f in found if f[-1] != "点"]
-        )
+        if fen:
+            return [f + fen for f in found]
+        return found + [f + "分" for f in found if f[-1] != "点"]
     single = "".join(DIGITS[int(c)] for c in whole)
     if decimals:
         said = [cardinal(int(whole)) + "点" + "".join(DIGITS[int(c)] for c in decimals)]
-    elif len(whole) >= 7:
+    elif len(whole) >= 7 or (len(whole) > 1 and whole[0] == "0"):
         said = [single]
     elif (
         len(whole) >= 3
         and (
-            after.startswith(("房", "室"))
+            after.startswith(ROOM_AFTER)
             or ROOM.search(before)
             or (AT.search(before) and not HAN.match(after))
         )
     ) or (len(whole) == 4 and after.startswith("年")):
         said = [cardinal(int(whole)), single]
+    elif whole == "2" and after.startswith(EITHER) and not ORDINAL.search(before):
+        said = ["二", "两"]
     else:
         said = [count(whole, after)]
+        # 一百八 is 180, 两千二 is 2200
+        if re.search("[百千万][一二三四五六七八九][十百千]$", said[0]):
+            said.append(said[0][:-1])
     return ["百分之" + s for s in said] if percent else said
 
 
 def numbers(text: str) -> list[str]:
     """The text in simplified characters with its digits written out, in each way they may have
     been said."""
-    text = converter().convert(text)
+    # full-width digits and signs become plain ones
+    text = converter().convert(unicodedata.normalize("NFKC", text))
     text = re.sub(r"(?<=\d),(?=\d{3})", "", text)  # 1,000
-    text = re.sub(r"[-−－~～/+](?=\d)", "负", text)  # a sign left out would change the number
+    # a sign left out would change the number; any dash counts as a minus
+    text = re.sub(r"[-‐‑‒–—―−~/+]\s*(?=\d)", "负", text)
     found, end = [""], 0
     for match in NUMBER.finditer(text):
         before = text[end : match.start()]
@@ -325,13 +370,10 @@ def save(record: dict[str, Entry]) -> None:
 def pinyin_reading() -> Reading:
     from pypinyin import Style, lazy_pinyin
 
-    def reading(text: str) -> list[str]:
-        """The syllables with tone numbers. The unstressed particle is "de", whichever of 的, 得
-        and 地 writes it; 得 and 地 elsewhere keep their character."""
-        said = numbers(text)[0]
-        # looked for with the punctuation still there: 得 after a comma follows no verb
-        particles = {len(HAN.findall(said[: m.start()])) for m in PARTICLE.finditer(said)}
-        chars = "".join(HAN.findall(said))
+    def reading(text: str, marked: Collection[int] = ()) -> list[str]:
+        """The syllables with tone numbers. 的 is "de"; 得 and 地 keep their character, and those
+        of `marked` are "de/得", "de/地"."""
+        chars = "".join(HAN.findall(numbers(text)[0]))
         # 二百 and 两百 are one number, said either way
         chars = re.sub("(?<![十第])二(?=[百千万])", "两", chars)
         # the 问 that opens a spoken question is read alone: 问难 would be another word
@@ -341,12 +383,14 @@ def pinyin_reading() -> Reading:
             for part in parts
             for syllable in lazy_pinyin(part, style=Style.TONE3, neutral_tone_with_five=True)
         ]
+        n = 0
         for i, char in enumerate(chars):
             # di1 is how pypinyin reads 打的, "take a taxi", which a model may write for 打得
-            if i in particles or (char == "的" and found[i] in ("de5", "di1")):
+            if char == "的" and found[i] in ("de5", "di1"):
                 found[i] = "de"
             elif char in "得地":
-                found[i] = char + found[i]
+                found[i] = f"de/{char}" if n in marked else char + found[i]
+                n += 1
         return found
 
     return reading
@@ -445,14 +489,16 @@ def listen(
     found = clips(folder, lines or LINES)
     kept = {name: record[name] for name, clip in found.items() if current(record.get(name), clip)}
     for name, entry in kept.items():
-        entry["ok"] = judge(name, entry, reading)
+        entry["ok"] = judge(name, entry, reading, found[name].get("pinyin", []))
     stale = [name for name in found if name not in kept]
     if not stale:
         return kept
     listener = listener or Listener()
     for n, name in enumerate(stale, 1):
-        entry = {**found[name], **hear(listener, folder / name, found[name])}
-        kept[name] = {**entry, "ok": judge(name, entry, reading)}
+        pinyin = found[name].get("pinyin", [])
+        held = {key: value for key, value in found[name].items() if key != "pinyin"}
+        entry = {**held, **hear(listener, folder / name, found[name])}
+        kept[name] = {**entry, "ok": judge(name, entry, reading, pinyin)}
         if n % 100 == 0:
             print(f"{n} of {len(stale)}", flush=True)
             save({**record, **kept})
