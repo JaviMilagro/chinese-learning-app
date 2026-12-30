@@ -13,7 +13,7 @@
         "level": { "$ref": "defs.schema.json#/$defs/level" },
         "type": { "enum": ["phrases", "dialogue", "monologue", "interview", "lecture", "debate"] },
         "examPart": { "$ref": "#/$defs/examPart" },
-        "topics": { "type": "array", "items": { "$ref": "defs.schema.json#/$defs/text" } },
+        "topics": { "type": "array", "items": { "$ref": "defs.schema.json#/$defs/text" }, "minItems": 1 },
         "grammarIds": { "$ref": "defs.schema.json#/$defs/grammarIds" },
         "titleEn": { "$ref": "defs.schema.json#/$defs/text" },
         "titleZh": { "$ref": "defs.schema.json#/$defs/text" },

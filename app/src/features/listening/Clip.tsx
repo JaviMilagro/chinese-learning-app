@@ -1,9 +1,16 @@
 // One clip, in three steps: listen, answer, review (docs/listening.md §2, §3).
 
 import { useEffect, useState } from "react";
-import { Navigate, useSearchParams } from "react-router";
 import {
+  Navigate,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
+import {
+  noteFinished,
   putReviews,
+  useFinishedClips,
   useProfile,
   useReviewItems,
   type ReviewItem,
@@ -15,20 +22,58 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { useClipPlayer } from "../../ui/useClipPlayer";
 import { useExamPlayback } from "../../ui/useExamPlayback";
 import { useLeave } from "../../ui/useLeave";
-import { finish, newAttempt, type Attempt } from "./attempt";
-import { clipById, recordingsOf, type Clip } from "./clips";
+import { finish, missedOf, newAttempt, type Attempt } from "./attempt";
+import { clipAddress, clipById, recordingsOf, type Clip } from "./clips";
 import { Listen } from "./Listen";
 import { Questions } from "./Questions";
+import { aheadOf, nextAfter } from "./next";
+import type { Origin } from "./origin";
 import { Review } from "./Review";
+import { useClipsOfLevel, useFetchAhead, useStored } from "./useShelf";
 
 type Step = "listen" | "questions" | "review";
 
-function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
+// Exam conditions, kept from one clip to the next.
+interface Exam {
+  on: boolean;
+  set: (on: boolean) => void;
+}
+
+// The clip offered after this one, and the recordings to have for later
+// (docs/listening.md §3, §8).
+function useAfter(clip: Clip, rows: readonly ReviewItem[], ended: boolean) {
+  const clips = useClipsOfLevel(clip.level);
+  const finished = useFinishedClips();
+  const stored = useStored(clips);
+  const from = (useLocation().state ?? {}) as Origin;
+  const now = new Date();
+  // The clip just finished may not be in either yet.
+  const done = finished && {
+    ...finished,
+    [clip.id]: finished[clip.id] ?? { at: now.toISOString(), missed: false },
+  };
+  useFetchAhead(ended && done ? aheadOf(clips, rows, done, now) : []);
+  if (!ended || !finished || stored === undefined) return undefined;
+  const next = nextAfter(clips, rows, finished, clip.id, from, stored, now);
+  return next && { clip: next, from };
+}
+
+function Player({
+  clip,
+  rows,
+  exam,
+}: {
+  clip: Clip;
+  rows: readonly ReviewItem[];
+  exam: Exam;
+}) {
+  const navigate = useNavigate();
   const leave = useLeave("/listening");
   const player = useClipPlayer({
     clip: clip.audio.full,
     lines: clip.lines,
     plays: byId(clip.level).exam.listenPlays,
+    examFirst: exam.on,
   });
   const row = () => rows.find((item) => item.itemKey === clip.id) ?? null;
   const [step, setStep] = useState<Step>("listen");
@@ -44,6 +89,7 @@ function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
   useEffect(() => {
     void prefetchClips(recordingsOf([clip]));
   }, [clip]);
+  const after = useAfter(clip, rows, step === "review");
   if (player.heardSlowly && !attempt.slow)
     setAttempt({ ...attempt, slow: true });
 
@@ -56,8 +102,13 @@ function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
     const next = { ...attempt, picks: [...attempt.picks, option] };
     if (next.picks.length < clip.questions.length) return next;
     // The one time an attempt writes.
-    const done = finish(next, clip, new Date());
+    const now = new Date();
+    const done = finish(next, clip, now);
     void putReviews(done.writes);
+    void noteFinished(clip.id, {
+      at: now.toISOString(),
+      missed: missedOf(clip, next.picks).length > 0,
+    });
     return { ...next, result: done.result };
   };
   const skip = () => {
@@ -84,6 +135,7 @@ function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
             setExam: (on) => {
               asking.reset();
               player.setExam(on);
+              exam.set(on);
             },
           }}
           stage={stage}
@@ -136,6 +188,17 @@ function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
           picks={attempt.picks}
           result={attempt.result}
           onLeave={leave}
+          exam={player.examOn}
+          next={after?.clip}
+          onNext={() => {
+            if (!after) return;
+            scrollTo(0, 0);
+            // In this one's place: Back still leads where the learner started.
+            void navigate(clipAddress(after.clip.id), {
+              replace: true,
+              state: after.from,
+            });
+          }}
           onAgain={() => {
             setAttempt(newAttempt(row(), new Date()));
             setStage(0);
@@ -149,19 +212,23 @@ function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
   );
 }
 
-function WithRows({ clip }: { clip: Clip }) {
+function WithRows({ clip, exam }: { clip: Clip; exam: Exam }) {
   // An attempt is judged by the row as it begins, so the rows come first.
   const rows = useReviewItems("clip");
-  return rows ? <Player clip={clip} rows={rows} /> : <Loading />;
+  return rows ? <Player clip={clip} rows={rows} exam={exam} /> : <Loading />;
 }
 
 export function ClipScreen() {
   const [params] = useSearchParams();
+  // Off again after a reload, or once the learner leaves the clip screens.
+  const [examOn, setExamOn] = useState(false);
   const highest = useProfile()?.highestUnlockedLevel;
   const clip = clipById(params.get("clip"));
   if (highest === undefined || highest === null) return <Loading />;
   // Only a clip of a level the learner can practise.
   if (!clip || levelState(clip.level, highest) !== "selectable")
     return <Navigate to="/listening" replace />;
-  return <WithRows key={clip.id} clip={clip} />;
+  return (
+    <WithRows key={clip.id} clip={clip} exam={{ on: examOn, set: setExamOn }} />
+  );
 }
