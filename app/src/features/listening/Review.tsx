@@ -3,7 +3,7 @@
 
 import { useId, useState } from "react";
 import { audioUrl, useAudio } from "../../lib/audio";
-import { optionLetter } from "../../lib/format";
+import { duration, optionLetter } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { hasHanzi } from "../../lib/pinyin";
 import { formatDue } from "../../lib/srs";
@@ -17,7 +17,7 @@ import { TranscriptLine } from "../../ui/TranscriptLine";
 import { usePauseWhenHidden } from "../../ui/useClipPlayer";
 import { useNow } from "../../ui/useNow";
 import { missedOf, type Attempt } from "./attempt";
-import { markedLines, type Clip } from "./clips";
+import { markedLines, seconds, type Clip } from "./clips";
 import { Pattern } from "../../ui/Pattern";
 import styles from "./review.module.css";
 
@@ -43,7 +43,7 @@ function schedule(
       ? `Practice only · due again ${due}`
       : `Practice only · next review ${due}`;
   return missed > 0
-    ? `Added to Clips to review · due ${due}`
+    ? `Added to review · due ${due}`
     : `Scheduled for review · due ${due}`;
 }
 
@@ -53,12 +53,20 @@ export function Review({
   result,
   onLeave,
   onAgain,
+  onNext,
+  next,
+  exam,
 }: {
   clip: Clip;
   picks: Attempt["picks"];
   result: NonNullable<Attempt["result"]>;
   onLeave: () => void;
   onAgain: () => void;
+  onNext: () => void;
+  // The clip offered next, if there is one.
+  next: Clip | undefined;
+  // Exam conditions are on.
+  exam: boolean;
 }) {
   const total = clip.questions.length;
   const missed = missedOf(clip, picks);
@@ -220,10 +228,32 @@ export function Review({
         ))}
       </ul>
       <Dock long>
-        <Button variant="secondary" onClick={onLeave}>
-          All clips
-        </Button>
-        <Button onClick={onAgain}>Listen again</Button>
+        {next && (
+          <p className={styles.next}>
+            Next: <strong>{next.titleEn}</strong> · {duration(seconds(next))}
+            {exam && " · Exam conditions"}
+          </p>
+        )}
+        <div className={styles.actions}>
+          {/* The second tap of a double tap does nothing. */}
+          <Button
+            variant={next ? "secondary" : "primary"}
+            onClick={(clicks) => {
+              if (clicks <= 1) onAgain();
+            }}
+          >
+            Listen again
+          </Button>
+          {next && (
+            <Button
+              onClick={(clicks) => {
+                if (clicks <= 1) onNext();
+              }}
+            >
+              Next clip
+            </Button>
+          )}
+        </div>
       </Dock>
     </>
   );
