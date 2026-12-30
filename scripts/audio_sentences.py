@@ -13,7 +13,9 @@ heard as written stays without `audio` and is listed; so does one whose recordin
 
 A release writes assets/audio/games/<id>.mp4 and its line in manifest.json there, builds the game's
 files again (sentences_build.py sets `audio` where the manifest says the sentence's present text)
-and runs audio_check.py over the recordings and content_check.py over the content.
+and runs audio_check.py over the recordings and content_check.py over the content. A run first
+builds the game's files from what is there, so a run that was broken off is finished by the same
+command, and it removes each recording and manifest line that no sentence names any more.
 
 A real run needs what audio_clips.py needs. --plan needs neither a key nor the models.
 """
@@ -37,7 +39,6 @@ from console import utf8_output
 # 310, which is the pace of the word cards' examples. A take is kept as it came, so another pace
 # costs nothing: empty assets/audio/games/ and run again.
 PACE: int | None = None
-LEVELS = (1, 2, 3)
 
 
 def folder(paths: R.Paths) -> Path:
@@ -54,42 +55,62 @@ def built(paths: R.Paths) -> tuple[dict[int, str], list[str]]:
     """The game's files as sentences_build.py would write them now, and why it cannot."""
     cuts = paths.root / "scripts" / "sentences"
     files, errors = {}, []
-    for level in LEVELS:
+    for level in R.LEVELS:
         if (cuts / f"hsk{level}.txt").is_file():
             files[level], wrong = S.build(level, paths.content, cuts, paths.assets)
             errors += wrong
     return files, errors
 
 
-def write_games(paths: R.Paths) -> list[str]:
-    files, errors = built(paths)
-    if not errors:
-        for level, text in files.items():
-            R.write(paths.content / "games" / "sentences" / f"hsk{level}.json", text)
-    return errors
+def write_games(paths: R.Paths, files: dict[int, str]) -> None:
+    for level, text in files.items():
+        R.write(paths.content / "games" / "sentences" / f"hsk{level}.json", text)
+
+
+def entries(files: dict[int, str]) -> list[dict[str, Any]]:
+    return [e for text in files.values() for e in json.loads(text)]
 
 
 def silent(paths: R.Paths, files: dict[int, str]) -> dict[str, R.Said]:
     """id -> what there is to say, of each sentence that has no recording."""
     cuts = paths.root / "scripts" / "sentences"
+    quiet = {e["id"] for e in entries(files) if e["audio"] is None}
     found: dict[str, R.Said] = {}
-    for level, text in files.items():
-        entries = {e["id"]: e for e in json.loads(text)}
+    for level in files:
         for cut in S.parse(level, paths.content, cuts)[0]:
             ident = f"hsk{level}-s-{cut.number:03}"
-            if ident in entries and entries[ident]["audio"] is None:
+            if ident in quiet:
                 said = cut.source.text
                 key = R.sentence_key(R.SENTENCE_VOICE, said)
                 found[ident] = R.Said(key, R.SENTENCE_VOICE, said, said, PACE, cut.source.pinyin)
     return found
 
 
-def settle(paths: R.Paths) -> None:
-    """A recording the manifest does not name is what a stopped release left: it goes."""
-    named = manifest(paths)
-    for path in [*folder(paths).glob("*.mp4"), *folder(paths).glob("*.part")]:
-        if path.suffix == ".part" or path.stem not in named:
+def settle(paths: R.Paths, files: dict[int, str]) -> None:
+    """A recording or a manifest line that no sentence names goes: of a changed or removed
+    sentence, or left by a release that stopped. So does the record of a recording that went."""
+    named = {Path(e["audio"]).stem for e in entries(files) if e["audio"]}
+    for path in folder(paths).glob("*.mp4"):
+        if path.stem not in named:
             path.unlink()
+    lines = manifest(paths)
+    kept = {i: text for i, text in lines.items() if i in named}
+    if kept != lines:
+        write_manifest(paths, kept)
+    record: dict[str, A.Entry] = R.read(paths.record) if paths.record.is_file() else {}
+    audio = paths.assets / "audio"
+    left = {
+        name: entry
+        for name, entry in record.items()
+        if not name.startswith("games/") or (audio / name).is_file()
+    }
+    if len(left) != len(record):
+        R.write(paths.record, A.render(left))
+
+
+def write_manifest(paths: R.Paths, lines: dict[str, str]) -> None:
+    text = json.dumps(lines, ensure_ascii=False, indent=1) + "\n"
+    R.write(folder(paths) / "manifest.json", text)
 
 
 def release(
@@ -99,13 +120,7 @@ def release(
     or the take was picked by hand."""
     with tempfile.TemporaryDirectory() as aside:
         staged = Path(aside) / f"{ident}.mp4"
-        try:
-            samples, first, last = studio.line(take)
-            speed = R.tempo(own.text, last - first, own.pace)
-            if speed < 1:
-                samples = studio.slow(samples, speed)[0]
-        except R.UNREADABLE:
-            sys.exit(f"{own.key}: the take picked has no sound that can be cut")
+        samples = R.cut_take(studio, take, own)[0]
         studio.encode(samples, staged)
         found = studio.listener.transcripts(studio.listener.samples(staged))
         if not (takes.passes(own.text, found, own.pinyin) or own.key in takes.picks):
@@ -114,26 +129,29 @@ def release(
             return False
         folder(paths).mkdir(parents=True, exist_ok=True)
         shutil.move(staged, folder(paths) / f"{ident}.mp4")
-    named = manifest(paths) | {ident: own.text}
-    R.write(folder(paths) / "manifest.json", json.dumps(named, ensure_ascii=False, indent=1) + "\n")
+    write_manifest(paths, manifest(paths) | {ident: own.text})
     return True
 
 
 def record(paths: R.Paths, args: argparse.Namespace, make_studio: Any) -> int:
     takes = R.Takes(args.takes, A.pinyin_reading())
-    if not args.plan:
-        settle(paths)
     files, errors = built(paths)
-    errors = errors or R.draft_errors(paths)
+    if not errors and not args.plan:
+        # before the content is checked: what was recorded and not yet written, and what is left
+        # over, would each be an error of it
+        write_games(paths, files)
+        settle(paths, files)
+        errors = R.draft_errors(paths)
     if errors:
         print("\n".join(errors))
         print("Nothing recorded: the content has errors.")
         return 1
     waiting = silent(paths, files)
-    unknown = [i for i in args.ids if i not in waiting]
+    unknown = [i for i in args.ids if i not in {e["id"] for e in entries(files)}]
     if unknown:
-        sys.exit(f"no sentence without a recording: {', '.join(unknown)}")
-    batch = {i: waiting[i] for i in dict.fromkeys(args.ids or waiting)}
+        sys.exit(f"no such sentence: {', '.join(unknown)}")
+    # a named one that has its recording is done
+    batch = {i: waiting[i] for i in args.ids or waiting if i in waiting}
     drafted = [c for p in R.draft_files(paths) for c in R.read(p)]
     stray = takes.stray(paths, drafted + R.read(paths.released))
     if stray:
@@ -152,25 +170,26 @@ def record(paths: R.Paths, args: argparse.Namespace, make_studio: Any) -> int:
         return 1
 
     studio = make_studio()
-    if not R.fetch(wanted, takes, studio, args.limit):
-        return 1
+    complete, spent = R.fetch(wanted, takes, studio, args.limit)
     held = 0
     for ident, own in batch.items():
         takes.listen(own, studio)
         take = takes.chosen(own)
         if take is None:
-            heard = [takes.verdict(p, own.pace) for p in takes.of(own.key).values()]
-            print(f"{ident}: {own.key} {own.text} not heard as written: {heard}")
+            print(f"{ident}: {own.key} {own.text} {R.why_not(takes, own)}")
             held += 1
         elif not release(paths, ident, own, take, studio, takes):
             held += 1
 
-    errors = write_games(paths)
+    files, errors = built(paths)
+    if not errors:
+        write_games(paths, files)
     unjudged = R.check_recordings(paths, studio, takes.reading)
     errors = errors or R.draft_errors(paths)
     print("\n".join([*unjudged, *errors]))
     print(f"{len(batch) - held} sentences recorded, {held} still without audio.")
-    return 1 if held or unjudged or errors else 0
+    print(spent)
+    return 1 if held or unjudged or errors or not complete else 0
 
 
 def run(paths: R.Paths, args: argparse.Namespace, make_studio: Any) -> int:

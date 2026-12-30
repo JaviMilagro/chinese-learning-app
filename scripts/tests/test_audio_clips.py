@@ -37,6 +37,7 @@ class Studio:
     def __init__(self) -> None:
         self.said: list[str] = []
         self.cost: int | None = None  # what ElevenLabs says the last request cost
+        self.quota: int | None = None  # the requests the key's own limit allows
         self.wrong: set[str] = set()  # texts no model hears as written, in a first take
         self.fail_at: int | None = None
         self.listener = self
@@ -48,6 +49,8 @@ class Studio:
     def speak(self, voice: str, text: str) -> bytes:
         if self.fail_at == len(self.said):
             raise SystemExit("ElevenLabs did not answer")
+        if self.quota == len(self.said):
+            raise R.QuotaExceeded
         self.said.append(text)
         heard = text.removeprefix("[slowly] ")  # a tag is not read aloud
         return f"{voice}|{self.said.count(text)}|{heard}".encode()
@@ -363,6 +366,52 @@ def test_the_cost_is_what_the_answer_says(
 def test_the_price_is_three_credits_for_seven_characters() -> None:
     assert R.estimate("一二三四五六七") == 3 and R.estimate("一二三四五六七八") == 4
     assert R.cost([R.said("zen", "我很好。", 2)] * 2) == ("8 characters, about 4 credits", 4)
+
+
+@pytest.mark.parametrize(
+    ("code", "body", "stop"),
+    [
+        (401, b'{"detail":{"status":"quota_exceeded"}}', R.QuotaExceeded),
+        (401, b'{"detail":{"status":"invalid_api_key"}}', SystemExit),
+        (429, b'{"detail":{"status":"quota_exceeded"}}', SystemExit),
+    ],
+)
+def test_the_keys_own_limit_is_told_apart(
+    monkeypatch: pytest.MonkeyPatch, code: int, body: bytes, stop: type[BaseException]
+) -> None:
+    def answer(request: Any, timeout: int) -> io.BytesIO:
+        raise urllib.error.HTTPError("", code, "", {}, io.BytesIO(body))  # type: ignore[arg-type]
+
+    monkeypatch.setattr(urllib.request, "urlopen", answer)
+    monkeypatch.setattr(A, "Listener", object)
+    with pytest.raises(stop):
+        R.Studio("not-a-key").speak("yun", "我在家。")
+
+
+@pytest.mark.usefixtures("unchecked")
+@pytest.mark.parametrize("why", ["limit", "quota"])
+def test_a_stopped_run_releases_what_is_complete(repo: R.Paths, capsys: Any, why: str) -> None:
+    first = R.of_clip(R.read(DRAFTS)[0])
+    studio = Studio()
+    if why == "quota":
+        studio.quota = len(first)
+        assert run(repo, studio) == 1
+    else:
+        speak = studio.speak
+
+        def dear(voice: str, text: str) -> bytes:  # counted as ten times its estimate
+            studio.cost = 10 * R.estimate(text)
+            return speak(voice, text)
+
+        studio.speak = dear  # type: ignore[method-assign]
+        limit = 10 * sum(R.estimate(s.sent) for s in first) + 1
+        assert run(repo, studio, "--limit", str(limit)) == 1
+    out = capsys.readouterr().out
+    assert len(studio.said) == len(first)
+    assert FIRST in W.lines(repo.ids) and SECOND not in W.lines(repo.ids)
+    assert "has no take yet" in out and "1 clips released, 1 still drafts." in out
+    assert ("quota_exceeded" in out) == (why == "quota")
+    assert out.rstrip().splitlines()[-1].startswith("Credits of this run: ")
 
 
 def test_an_empty_answer_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -9,7 +9,10 @@ default settings. At HSK 1 "[slowly] " is sent before each text. ElevenLabs take
 for each character sent with this model (3 for 7), so --plan says the characters and an estimate of
 the credits. A run whose estimate is over --limit stops before it asks for anything. What each
 answer says it cost (its `character-cost` header) is counted as the run goes, the estimate where it
-says nothing, and the run stops before a request that would pass the limit.
+says nothing, and the run stops before a request that would pass the limit; once an answer counts
+more than its estimate, the next estimates are raised in the same ratio. It stops the same way if
+ElevenLabs says the key's own limit of credits is used up (quota_exceeded). A stopped run still
+releases every clip whose takes are all there.
 
 The voices read fast, so a take is slowed when it is trimmed, its pitch kept, to the pace of the
 clip's level (PACES, in Chinese characters a minute from the first to the last sound), and never
@@ -76,6 +79,7 @@ API = "https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_441
 SPEAKERS = {"A": "yun", "B": "zen", "narrator": "zen"}
 ASKER = "nostos"
 SENTENCE_VOICE = "yun"  # as the word cards' examples are read (audio_sentences.py)
+LEVELS = (1, 2, 3)  # of the sentences of Build the sentence
 FOLDER = "listening"
 # docs/listening.md 7.2: the quiet between two lines at each level, in seconds
 PAUSES = {1: 0.9, 2: 0.75, 3: 0.6, 4: 0.45, 5: 0.35, 6: 0.3, 7: 0.25}
@@ -191,6 +195,10 @@ def tempo(text: str, seconds: float, pace: int | None) -> float:
     return min(1.0, max(FLOOR, pace / now))
 
 
+class QuotaExceeded(Exception):
+    """ElevenLabs says the key may spend no more."""
+
+
 class Studio:
     """What a run needs from outside: ElevenLabs, the two models and the sound. The tests stand in
     for all of it."""
@@ -215,6 +223,8 @@ class Studio:
                 self.cost = int(said) if said.isdecimal() else None
         except urllib.error.HTTPError as error:
             why = error.read().decode("utf-8", "replace").replace(self.key, "***")[:300]
+            if error.code == 401 and "quota_exceeded" in why:
+                raise QuotaExceeded from None
             sys.exit(f"ElevenLabs answered {error.code} for {text}: {why}")
         except http.client.HTTPException:
             sys.exit(f"ElevenLabs' answer for {text} was cut short")
@@ -386,7 +396,7 @@ def sentence_keys(paths: Paths) -> set[str]:
     cuts = paths.root / "scripts" / "sentences"
     return {
         sentence_key(SENTENCE_VOICE, source.text)
-        for level in (1, 2, 3)
+        for level in LEVELS
         for source in sentences_build.sources(level, paths.content, cuts).values()
     }
 
@@ -477,6 +487,16 @@ class Takes:
         return found[R.choose(line.text, good, self.reading, line.pinyin)[0]] if good else None
 
 
+def cut_take(studio: Studio, take: Path, own: Said) -> tuple[Any, float, float]:
+    """The take trimmed, and slowed to its pace if it is faster."""
+    try:
+        samples, first, last = studio.line(take)
+        speed = tempo(own.text, last - first, own.pace)
+        return studio.slow(samples, speed) if speed < 1 else (samples, first, last)
+    except UNREADABLE:
+        sys.exit(f"{own.key}: the take picked has no sound that can be cut")
+
+
 def build(
     paths: Paths, clip: Clip, chosen: dict[str, Path], studio: Studio, takes: Takes
 ) -> Clip | None:
@@ -493,13 +513,7 @@ def build(
             return f"{FOLDER}/{name}.mp4"
 
         def cut(line: Said) -> tuple[Any, float, float]:
-            """The take trimmed, and slowed to the level's pace if it is faster."""
-            try:
-                samples, first, last = studio.line(chosen[line.key])
-                speed = tempo(line.text, last - first, line.pace)
-                return studio.slow(samples, speed) if speed < 1 else (samples, first, last)
-            except UNREADABLE:
-                sys.exit(f"{line.key}: the take picked has no sound that can be cut")
+            return cut_take(studio, chosen[line.key], line)
 
         audio: dict[str, Any] = {"full": f"{FOLDER}/{cid}.mp4", "lines": {}}
         lines, parts, start = [], [], 0
@@ -576,6 +590,11 @@ def build(
             moved["audio"] = audio
         moved[field] = value
     return moved | {"lines": lines, "questions": asked}
+
+
+def why_not(takes: Takes, line: Said) -> str:
+    heard = [takes.verdict(p, line.pace) for p in takes.of(line.key).values()]
+    return f"not heard as written: {heard}" if heard else "has no take yet"
 
 
 def release(
@@ -685,24 +704,40 @@ def run(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
         return record(paths, args, make_studio)
 
 
-def fetch(wanted: list[Said], takes: Takes, studio: Studio, limit: int) -> bool:
-    """Record a take of each, saved as it arrives. False if the limit stopped it: what the answers
-    say they cost may be more than was estimated."""
-    spent, counted = 0, False
+def fetch(wanted: list[Said], takes: Takes, studio: Studio, limit: int) -> tuple[bool, str]:
+    """Record a take of each, saved as it arrives. False if the limit stopped it, ours or the
+    key's; and in words what was spent, as counted by ElevenLabs and as estimated."""
+    counted = estimated = 0
+    ratio = Fraction(1)  # of the most an answer has counted over its estimate
+    complete = True
     for n, line in enumerate(wanted, 1):
-        if spent + estimate(line.sent) > limit:
+        spent, expected = counted + estimated, estimate(line.sent)
+        due = math.ceil(expected * ratio)
+        if spent + due > limit:
             print(
-                f"Stopped at {n} of {len(wanted)}: {spent} credits spent, and {line.text} would "
-                f"pass the limit of {limit}. The takes are saved."
+                f"Stopped at {n} of {len(wanted)}: {line.text} would pass the limit of {limit} "
+                f"with {spent} credits spent. The takes are saved."
             )
-            return False
-        takes.save(line.key, studio.speak(line.voice, line.sent))
-        counted = counted or studio.cost is not None
-        spent += estimate(line.sent) if studio.cost is None else studio.cost
+            complete = False
+            break
+        try:
+            sound = studio.speak(line.voice, line.sent)
+        except QuotaExceeded:
+            print(
+                f"Stopped at {n} of {len(wanted)}: ElevenLabs says the key's own limit of credits "
+                "is used up (quota_exceeded). The takes are saved."
+            )
+            complete = False
+            break
+        takes.save(line.key, sound)
+        if studio.cost is None:
+            estimated += due
+        else:
+            counted += studio.cost
+            ratio = max(ratio, Fraction(studio.cost, expected or 1))
         print(f"{n}/{len(wanted)} {line.key} {line.text}", flush=True)
-    if counted:
-        print(f"ElevenLabs counted {spent} credits for this run.")
-    return True
+    said = f"{counted} counted by ElevenLabs and {estimated} estimated"
+    return complete, f"Credits of this run: {said}."
 
 
 def record(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
@@ -739,8 +774,7 @@ def record(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
         return 1
 
     studio = make_studio()
-    if not fetch(wanted, takes, studio, args.limit):
-        return 1
+    complete, spent = fetch(wanted, takes, studio, args.limit)
     for line in lines.values():
         takes.listen(line, studio)
 
@@ -752,8 +786,7 @@ def record(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
             held.append(clip["id"])
             for s in of_clip(clip):
                 if s.key not in chosen:
-                    heard = [takes.verdict(p, s.pace) for p in takes.of(s.key).values()]
-                    print(f"{clip['id']}: {s.key} {s.text} not heard as written: {heard}")
+                    print(f"{clip['id']}: {s.key} {s.text} {why_not(takes, s)}")
             continue
         if not release(paths, clip, chosen, studio, takes):
             held.append(clip["id"])
@@ -764,7 +797,8 @@ def record(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
     errors = draft_errors(paths)
     print("\n".join([*unjudged, *errors]))
     print(f"{len(batch) - len(held)} clips released, {len(held)} still drafts.")
-    return 1 if held or unjudged or errors else 0
+    print(spent)
+    return 1 if held or unjudged or errors or not complete else 0
 
 
 def clean_key(found: str | None) -> str:
