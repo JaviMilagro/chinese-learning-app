@@ -12,6 +12,7 @@ import {
   isRight,
   isSpoken,
   lineOf,
+  mostRows,
   NEW_BUILD,
   otherOrder,
   readBuild,
@@ -255,4 +256,46 @@ test("the made-up sentences have the fields and roles of the schema", () => {
       expect(tiles.properties.role.enum).toContain(part.role);
     }
   }
+});
+
+const shipped = Object.values(
+  import.meta.glob<Sentence[]>(
+    [
+      "../../../data/content/games/sentences/hsk*.json",
+      "../../e2e/games/sentences/hsk*.json",
+    ],
+    { import: "default", eager: true },
+  ),
+).flat();
+
+test("whatever order is shown, the blocks spell it", () => {
+  expect(shipped.length).toBeGreaterThan(100);
+  for (const s of shipped)
+    for (const order of [...s.orders, ...s.spoken]) {
+      const said = blocksOf(s, order).flatMap((block) => block.tiles);
+      expect(said, s.id).toEqual(order.map((i) => s.tiles[i]));
+    }
+});
+
+test("clauses that mix make one block without a name, and keep both lines", () => {
+  const mixed = sentence("mixed", {
+    tiles: [tile("今天", 1), tile("路上", 0), tile("所以", 1)],
+    clauses: [
+      { label: "Why", ruleId: "a" },
+      { label: "So", ruleId: "b" },
+    ],
+  });
+  expect(blocksOf(mixed, [0, 1, 2])).toEqual([
+    { clause: 1, label: null, tiles: mixed.tiles },
+  ]);
+  expect(blocksOf(mixed, [1, 0, 2]).map((b) => b.label)).toEqual(["Why", "So"]);
+  expect(whyLines(mixed, [0, 1, 2], rules)).toEqual(["Second.", "First."]);
+});
+
+test("the most rows tiles can wrap to, in any order", () => {
+  expect(mostRows([], 100, 9)).toBe(1);
+  expect(mostRows([40, 40], 100, 9)).toBe(1);
+  // Only with a wide one between the narrow ones does it take three.
+  expect(mostRows([30, 30, 80], 100, 9)).toBe(3);
+  expect(mostRows([200, 200], 100, 9)).toBe(2);
 });

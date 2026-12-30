@@ -1,21 +1,15 @@
 // The shared buttons take no second tap of a double tap, where every tap of a
 // finger counts as the first (lib/once).
 
-import { fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
+import { fingerTap } from "../lib/test-touch";
 import { QuizOption } from "./QuizOption";
 import { RatingBar } from "./RatingBar";
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
-
-function tap(name: RegExp, at: number) {
-  vi.spyOn(performance, "now").mockReturnValue(at);
-  const button = screen.getByRole("button", { name });
-  fireEvent.pointerDown(button, { pointerType: "touch" });
-  fireEvent.click(button, { detail: 1 });
-}
+const tap = (name: RegExp, at: number) => {
+  fingerTap(screen.getByRole("button", { name }), at);
+};
 
 test("a rating takes no second tap", () => {
   const rate = vi.fn();

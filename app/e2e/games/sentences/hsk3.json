@@ -182,5 +182,49 @@
       }
     ],
     "audio": "r11/vs_25_28.mp4"
+  },
+  {
+    "id": "hsk3-s-004",
+    "level": 3,
+    "step": 3,
+    "wordId": null,
+    "english": "Last night my good friend and I read Chinese books in the school library for over two hours.",
+    "tiles": [
+      {
+        "hanzi": "我和我的好朋友",
+        "pinyin": "wǒ hé wǒ de hǎo péngyou",
+        "role": "Who",
+        "clause": 0
+      },
+      {
+        "hanzi": "昨天晚上",
+        "pinyin": "zuótiān wǎnshang",
+        "role": "When",
+        "clause": 0
+      },
+      {
+        "hanzi": "在学校的图书馆里",
+        "pinyin": "zài xuéxiào de túshūguǎn li",
+        "role": "Where",
+        "clause": 0
+      },
+      { "hanzi": "看了", "pinyin": "kàn le", "role": "Does", "clause": 0 },
+      {
+        "hanzi": "两个多小时",
+        "pinyin": "liǎng gè duō xiǎoshí",
+        "role": "How long",
+        "clause": 0
+      },
+      {
+        "hanzi": "中文书",
+        "pinyin": "Zhōngwén shū",
+        "role": "What",
+        "clause": 0
+      }
+    ],
+    "orders": [[0, 1, 2, 3, 4, 5]],
+    "spoken": [],
+    "clauses": [{ "label": null, "ruleId": "when-where-first" }],
+    "audio": null
   }
 ]
