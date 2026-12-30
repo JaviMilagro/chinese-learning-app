@@ -6162,8 +6162,8 @@
       {
         "id": 7,
         "speaker": "A",
-        "zh": "吃三天还不舒服，就再来看医生。",
-        "pinyin": "Chī sān tiān hái bù shūfu, jiù zài lái kàn yīshēng.",
+        "zh": "药吃三天还不舒服，就再来看医生。",
+        "pinyin": "Yào chī sān tiān hái bù shūfu, jiù zài lái kàn yīshēng.",
         "english": "If you're still unwell after taking it for three days, come and see the doctor again."
       }
     ],
@@ -6264,9 +6264,9 @@
         ],
         "evidenceRange": [
           0,
-          7
+          8
         ],
-        "evidenceQuotePy": "Chī sān tiān hái bù shūfu",
+        "evidenceQuotePy": "Yào chī sān tiān hái bù shūfu",
         "grammarIds": [
           "G2-019"
         ],
@@ -6546,8 +6546,8 @@
         "id": "hsk2-swim-lesson/q2",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：男的现在每个星期游几次泳？",
-        "promptPinyin": "Wèn: Nán de xiànzài měi gè xīngqī yóu jǐ cì yǒng?",
+        "promptZh": "问：男的现在每个星期游泳几次？",
+        "promptPinyin": "Wèn: Nán de xiànzài měi gè xīngqī yóuyǒng jǐ cì?",
         "options": [
           {
             "text": "三次",
@@ -9332,9 +9332,9 @@
       {
         "id": 1,
         "speaker": "A",
-        "zh": "您好，这里是新新饭馆。",
-        "pinyin": "Nín hǎo, zhèlǐ shì Xīnxīn Fànguǎn.",
-        "english": "Hello, Xinxin Restaurant."
+        "zh": "您好，这里是好朋友饭馆。",
+        "pinyin": "Nín hǎo, zhèlǐ shì Hǎo Péngyou Fànguǎn.",
+        "english": "Hello, Good Friends Restaurant."
       },
       {
         "id": 2,
@@ -11916,8 +11916,8 @@
       {
         "id": 2,
         "speaker": "B",
-        "zh": "二零八？这个楼没有二零八啊。",
-        "pinyin": "Èr líng bā? Zhège lóu méiyǒu èr líng bā a.",
+        "zh": "二零八？这个楼没有二零八。",
+        "pinyin": "Èr líng bā? Zhège lóu méiyǒu èr líng bā.",
         "english": "208? There's no 208 in this building."
       },
       {
@@ -12120,9 +12120,9 @@
       {
         "id": 6,
         "speaker": "B",
-        "zh": "打，明天下午，在学校后面。",
-        "pinyin": "Dǎ, míngtiān xiàwǔ, zài xuéxiào hòumiàn.",
-        "english": "Yes, tomorrow afternoon, behind the school."
+        "zh": "还打，明天下午，在学校后面。",
+        "pinyin": "Hái dǎ, míngtiān xiàwǔ, zài xuéxiào hòumiàn.",
+        "english": "Yes, we are: tomorrow afternoon, behind the school."
       },
       {
         "id": 7,
