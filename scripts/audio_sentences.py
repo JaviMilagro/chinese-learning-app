@@ -215,7 +215,9 @@ def main(argv: list[str]) -> int:
     args = arguments(argv)
 
     def studio() -> R.Studio:
-        return R.Studio(R.clean_key(os.environ.get("ELEVENLABS_API_KEY")))
+        # a run that may spend nothing asks the service for nothing
+        key = os.environ.get("ELEVENLABS_API_KEY")
+        return R.Studio("" if args.limit == 0 else R.clean_key(key))
 
     return run(R.Paths(C.ROOT), args, studio)
 
