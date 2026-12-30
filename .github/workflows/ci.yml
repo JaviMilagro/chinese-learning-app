@@ -87,26 +87,29 @@ jobs:
           test "$CHECKS" = success
           test "$BROWSER" = success
 
-  data:
+  # The data checks but for the pytest of scripts/; `data` below answers for both.
+  data-checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - &setup_python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       # vocab_build.py and dc_check.py run JavaScript with node.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &setup_scripts_node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: app/.nvmrc
-      - run: pip install --require-hashes -r scripts/requirements.txt
+      - &install_scripts
+        run: pip install --require-hashes -r scripts/requirements.txt
       - run: ruff check scripts
       - run: ruff format --check scripts
       - run: mypy --config-file scripts/pyproject.toml
-      # one worker a core: the tests are independent, and reading the word files is their time
-      - run: pytest -n auto scripts/tests
       - run: python scripts/words_export.py
       - run: python scripts/characters_export.py
       - run: python scripts/content_check.py
@@ -121,7 +124,8 @@ jobs:
           echo "$ok of ${#screens[@]} screens ok"
           test "$ok" -eq "${#screens[@]}"
       # git status also lists new files, which git diff alone does not.
-      - run: |
+      - &data_unchanged
+        run: |
           changes=$(git status --porcelain -- data)
           if [ -n "$changes" ]; then
             echo "$changes"
@@ -129,6 +133,42 @@ jobs:
             git diff -- data
             exit 1
           fi
+
+  # The pytest of scripts/, in parts that run side by side.
+  data-tests:
+    strategy:
+      # Every part says what it found.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *setup_python
+      - *setup_scripts_node
+      - *install_scripts
+      # one worker a core: the tests are independent. --shard is scripts/tests/conftest.py's,
+      # and the number of parts is the length of the matrix above.
+      - run: pytest -n auto scripts/tests --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      # No test may write into the repository's data.
+      - *data_unchanged
+
+  data:
+    needs: [data-checks, data-tests]
+    # Also when one of them failed or was skipped: a required check that is
+    # skipped itself would pass.
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          CHECKS: ${{ needs.data-checks.result }}
+          TESTS: ${{ needs.data-tests.result }}
+        run: |
+          echo "data-checks: $CHECKS, data-tests: $TESTS"
+          test "$CHECKS" = success
+          test "$TESTS" = success
 
   server:
     runs-on: ubuntu-24.04
