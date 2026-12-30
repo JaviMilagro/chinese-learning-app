@@ -657,6 +657,24 @@ def test_a_release_stopped_before_clips_json_leaves_nothing_behind(
     assert not list(repo.manifest.parent.glob(f"{FIRST}*"))
 
 
+@pytest.mark.usefixtures("unchecked")
+def test_a_run_that_may_spend_nothing_needs_no_key(
+    repo: R.Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    keys: list[str] = []
+
+    def studio(key: str) -> Studio:
+        keys.append(key)
+        return Studio()
+
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    monkeypatch.setattr(R, "Studio", studio)
+    monkeypatch.setattr("content_check.ROOT", repo.root)
+    assert run(repo, Studio()) == 0  # the takes are bought
+    assert R.main([str(repo.root / "takes"), "--limit", "0"]) == 0
+    assert keys == [""]
+
+
 def test_a_run_without_a_key_stops(repo: R.Paths, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
     monkeypatch.setattr(R, "Paths", lambda root: repo)

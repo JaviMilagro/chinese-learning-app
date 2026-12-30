@@ -831,9 +831,9 @@ def main(argv: list[str]) -> int:
     args = arguments(argv)
 
     def studio() -> Studio:
-        # a rebuild asks the service for nothing
-        key = "" if args.rebuild else clean_key(os.environ.get("ELEVENLABS_API_KEY"))
-        return Studio(key)
+        # a rebuild, and a run that may spend nothing, ask the service for nothing
+        free = args.rebuild or args.limit == 0
+        return Studio("" if free else clean_key(os.environ.get("ELEVENLABS_API_KEY")))
 
     return run(Paths(C.ROOT), args, studio)
 
