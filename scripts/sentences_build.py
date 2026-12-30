@@ -488,14 +488,14 @@ def unasked(cut: Cut, read: dict[str, Any]) -> list[str]:
     return sorted((orders | set(variants(cut, orders))) - set(said_by))
 
 
-def recording(ident: str, hanzi: str, assets: Path) -> str | None:
-    """The recording made for a sentence the cards have none of: its line is in the manifest."""
-    path = assets / "audio" / "games" / "manifest.json"
-    line = read(path).get(ident) if path.is_file() else None
-    if line is None:
+def recording(ident: str, text: str, assets: Path) -> str | None:
+    """The recording made for a sentence the cards have none of (audio_sentences.py): its line is
+    in the manifest, and says the text as it is now. A changed text has none."""
+    folder = assets / "audio" / "games"
+    path = folder / "manifest.json"
+    said = read(path).get(ident) if path.is_file() else None
+    if said != text or not (folder / f"{ident}.mp4").is_file():
         return None
-    if hanzi_of(line) != hanzi:
-        raise ValueError(f"{ident} is recorded saying {line}")
     return f"games/{ident}.mp4"
 
 
@@ -555,7 +555,7 @@ def entry(level: int, cut: Cut, read: dict[str, Any], assets: Path = ASSETS) -> 
         "orders": [list(o) for o in orders],
         "spoken": [list(o) for o in spoken],
         "clauses": [{"label": label, "ruleId": rule} for rule, label in cut.rules],
-        "audio": cut.source.audio or recording(ident, cut.source.hanzi, assets),
+        "audio": cut.source.audio or recording(ident, cut.source.text, assets),
     }
 
 

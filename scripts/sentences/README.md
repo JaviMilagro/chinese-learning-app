@@ -101,7 +101,26 @@ lists, as their writer has them. A test holds it to the cuts, so a changed line 
 
 ## Recordings
 
-A sentence cut from a card has the card's recording. One written for the game is recorded to
-`assets/audio/games/<id>.mp4`, with `"<id>": "<the sentence>"` in `assets/audio/games/manifest.json`;
-the build then sets `audio`, and refuses a line that is not the sentence. The script that records
-them is a change of its own.
+A sentence cut from a card has the card's recording. The others (those written for the game and
+those from `order_words` quiz items) are recorded by `scripts/audio_sentences.py`:
+
+```
+python scripts/audio_sentences.py TAKES --plan [ID ...]            what a run would spend
+python scripts/audio_sentences.py TAKES --limit CREDITS [ID ...]   record and release
+```
+
+It takes every sentence whose `audio` is null, or the ids named. The takes folder, the saved takes,
+the two listening models, `picks.json`, `--retake`, the price and the one run at a time are those of
+`scripts/audio_clips.py`. **Yun** reads the sentence as written, as the cards' examples are read: no
+tag, and no slowing (`PACE` in the script is the one setting; the takes are kept, so for another pace
+set it, empty `assets/audio/games/` and run again, which costs nothing).
+
+A run first builds the game's files from what is there, so a run that was broken off is finished by
+the same command, and it removes each recording and manifest line that no sentence names any more (a
+changed or removed sentence). `scripts/content_check.py` names one that is left.
+
+A release writes `assets/audio/games/<id>.mp4` and `"<id>": "<the sentence>"` in
+`assets/audio/games/manifest.json`, builds the game's files and checks them. The build sets `audio`
+only where the file is there and the manifest says the sentence's present text, punctuation
+included: a changed text gives null again, and the next run records it. A text the models do not
+hear as written stays without `audio` and is listed.

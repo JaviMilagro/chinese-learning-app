@@ -333,6 +333,7 @@ class Checker:
         self.formats: dict[int, Any] = {}
         self.topics: dict[int, set[str]] = {}
         self.sentences_said: set[str] = set()  # one round mixes the levels
+        self.sentence_audio: set[str] = set()  # the recordings the sentences name
         self.sentence_rule_ids: set[str] = set()
         self.recorded = W.recordings(assets / "audio")
         # who reads each clip: the README's column, and Yun for every clip of r11/
@@ -622,6 +623,7 @@ class Checker:
             self.need(card is not None, f"{item}: no word card {s['wordId']}")
             self.need(card is None or card["level"] <= level, f"{item}: {s['wordId']} is above")
         if audio := s["audio"]:
+            self.sentence_audio.add(audio)
             heard = {"".join(V.HAN.findall(text)) for text in self.recorded.get(audio, ())}
             self.need(said in heard, f"{item}: {audio} does not say {said}")
         most = PLAYED[level]
@@ -1028,6 +1030,20 @@ def _check_drafts(checker: Checker, content: Path, drafts: Path) -> int:
     return len(files)
 
 
+def _leftover_recordings(checker: Checker, assets: Path) -> None:
+    """A recording of games/, or a line of its manifest, that no sentence names would be shipped
+    with the app, and judged without the pinyin of its sentence."""
+    folder = assets / "audio" / "games"
+    manifest = folder / "manifest.json"
+    there = {p.stem for p in folder.glob("*.mp4")}
+    there |= set(read(manifest)) if manifest.is_file() else set()
+    for ident in sorted(there - {Path(a).stem for a in checker.sentence_audio}):
+        checker.errors.append(
+            f"assets/audio/games/{ident}: no sentence names this recording; "
+            "scripts/audio_sentences.py removes it"
+        )
+
+
 def check(
     content: Path,
     assets: Path = ROOT / "assets",
@@ -1044,6 +1060,7 @@ def check(
     for name in sorted(expected.keys() - left.keys()):
         checker.errors.append(f"{name}: expected file is missing")
     checker.released = any(re.fullmatch(r"exams/[^/]+\.json", name) for name in left)
+    sentences = any(re.fullmatch(r"games/sentences/hsk\d\.json", name) for name in left)
     for pattern, schema in FILES:
         validator = schema_validator(schema)
         for name in sorted(left):
@@ -1051,6 +1068,8 @@ def check(
                 wanted = expected.get(name)
                 _check_file(checker, name, left.pop(name), schema, validator, match, wanted)
     checker.errors += [f"{name}: not a content file of docs/contracts/content.md" for name in left]
+    if sentences:
+        _leftover_recordings(checker, assets)
     if drafts and drafts.is_dir():
         count += _check_drafts(checker, content, drafts)
     return Result(count, checker.errors, checker.resplit, checker.warnings)

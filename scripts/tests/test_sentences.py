@@ -820,27 +820,25 @@ def test_a_new_sentence_keeps_its_number(released: dict[str, str], said: str) ->
 
 
 @pytest.mark.parametrize(
-    ("line", "said"),
-    [("我喝水。", "games/hsk1-s-1001.mp4"), (None, None)],
+    ("line", "file", "said"),
+    [
+        ("我喝水。", True, "games/hsk1-s-1001.mp4"),
+        (None, True, None),
+        ("我喝水。", False, None),  # the manifest alone records nothing
+        ("我喝茶。", True, None),  # the sentence has changed since
+        ("我喝水？", True, None),  # so has its tune
+    ],
 )
 def test_a_recorded_new_sentence_gets_its_audio(
-    tmp_path: Path, line: str | None, said: str | None
+    tmp_path: Path, line: str | None, file: bool, said: str | None
 ) -> None:
-    path = tmp_path / "audio" / "games" / "manifest.json"
-    path.parent.mkdir(parents=True)
-    path.write_text(json.dumps({"hsk1-s-1001": line} if line else {}), encoding="utf-8")
-    assert S.recording("hsk1-s-1001", "我喝水", tmp_path) == said
-
-
-def test_a_recording_of_another_sentence_is_refused(tmp_path: Path) -> None:
-    content, out = folders(tmp_path, "001 喝 drop: x\n" + NEW_CUT)
-    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
-    path = tmp_path / "audio" / "games" / "manifest.json"
-    path.parent.mkdir(parents=True)
-    path.write_text('{"hsk1-s-1001": "我喝茶。"}', encoding="utf-8")
-    [cut], _ = S.parse(1, content, out)
-    with pytest.raises(ValueError, match="is recorded saying"):
-        S.entry(1, cut, {"listed": {}, "judged": {}}, tmp_path)
+    folder = tmp_path / "audio" / "games"
+    folder.mkdir(parents=True)
+    lines = {"hsk1-s-1001": line} if line else {}
+    (folder / "manifest.json").write_text(json.dumps(lines), encoding="utf-8")
+    if file:
+        (folder / "hsk1-s-1001.mp4").write_bytes(b"sound")
+    assert S.recording("hsk1-s-1001", "我喝水。", tmp_path) == said
 
 
 def test_a_recorded_sentence_passes_the_content_check(tmp_path: Path) -> None:
