@@ -1211,3 +1211,42 @@ def test_a_spoken_order_is_of_the_tiles_and_in_one_list(
     docs = copy.deepcopy(GOOD)
     docs[GS][0]["spoken"] = spoken
     assert any(error in e for e in run(tmp_path, docs))
+
+
+def guess_clips(heard_right: int, place: int | None = None, long: bool = False) -> list[Any]:
+    """60 HSK 1 questions, each with one option heard: the right one in `heard_right` of them."""
+    clips = []
+    for n in range(60):
+        right = n % 3 if place is None else place
+        said = right if n < heard_right else (right + 1) % 3
+        texts = ["米饭", "面包", "牛奶"]
+        if long:
+            texts[right] = "一个大" + texts[right]
+        options = [{"text": t} for t in texts]
+        question = {"format": "spoken_mcq", "options": options, "correct": right}
+        lines = [{"zh": f"我要{texts[said]}。"}]
+        clips.append({"level": 1, "lines": lines, "questions": [question]})
+    return clips
+
+
+@pytest.mark.parametrize(
+    ("clips", "messages"),
+    [
+        (guess_clips(30), []),
+        (guess_clips(58), ["the only option heard is right in 58 of 60"]),
+        (guess_clips(2), ["the only option heard is right in 2 of 60"]),
+        (guess_clips(30, long=True), ["the longest option is right in 60 of 60"]),
+        (guess_clips(30, place=0), ["option A", "option B", "option C"]),
+        (guess_clips(58)[:29], []),  # too few to judge
+    ],
+)
+def test_answers_that_need_no_understanding(clips: list[Any], messages: list[str]) -> None:
+    """docs/listening.md §5.3."""
+    found = C.guessable(clips)
+    assert len(found) == len(messages)
+    assert all(message in line for line, message in zip(found, messages, strict=True))
+
+
+def test_the_content_check_reports_them(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(C, "GUESS_CASES", 1)
+    assert any("HSK 1: option A" in e for e in run(tmp_path, GOOD))

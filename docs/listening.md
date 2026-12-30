@@ -151,6 +151,13 @@ Every clip is built for the learner's target **HSK 3.0 (2025 syllabus)** level a
 
 ---
 
+### 5.3 Answers that need understanding
+The options are printed, so they must not give the answer away. `scripts/content_check.py` holds each level to these, from 30 cases on:
+
+- Where exactly one option is heard word for word in the clip, it is the right one in 25 % to 53 % of the questions (HSK 1: to 63 %; the aim is half). Put what the clip says into wrong options that answer something else, or say the right answer in other words of the level.
+- The longest option, where one is longest, is right in no more than 45 %.
+- A, B and C are each right in 28 % to 39 %.
+
 ## 6. Clips (HSK 1–3 — 2025 Syllabus)
 
 The recorded clips, with their lines, times, questions, evidence, topics and grammar, are in `data/content/listening/clips.json`, which is the reviewed copy. Clips not recorded yet wait in `data/drafts/listening/`.

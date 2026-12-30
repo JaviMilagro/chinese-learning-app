@@ -119,6 +119,12 @@ SPOKEN_PARTS = {1: {"L2", "L4"}, 2: {"L3"}, 3: {"L2", "L3"}}
 ASKS = {"spoken_mcq": ("promptZh", "spoken"), "teaching_mcq": ("promptEn",)}
 # docs/listening.md §7.2: the most Chinese characters the lines of a clip may hold
 CLIP_CAPS = {1: 80, 2: 150, 3: 300}
+# docs/listening.md 5.3: what a learner gets who does not understand but takes the only option that
+# was heard, the longest one, or always the same place. Judged from this many cases on.
+GUESS_CASES = 30
+HEARD_RIGHT = {1: (0.25, 0.63), 2: (0.25, 0.53), 3: (0.25, 0.53)}
+LONGEST_RIGHT = 0.45
+PLACE_SHARE = (0.28, 0.39)
 # what only a recording gives a clip: a draft has none of it
 RECORDED = {
     "clip": ["audio"],
@@ -312,6 +318,45 @@ def toneless(word_id: str) -> str:
     pinyin = word_id.partition("|")[2].lower()
     marks = unicodedata.normalize("NFD", pinyin).replace("u\u0308", "v")
     return re.sub("[^a-z]", "", marks)
+
+
+def guessable(clips: list[Any]) -> list[str]:
+    """The levels whose questions can be answered without understanding (listening.md 5.3)."""
+    found: list[str] = []
+    for level, (least, most) in HEARD_RIGHT.items():
+        heard: list[bool] = []  # where one option alone was heard: was it the right one?
+        longest: list[bool] = []
+        places: list[int] = []
+        for clip in (c for c in clips if c["level"] == level):
+            lines = ["".join(V.HAN.findall(n["zh"])) for n in clip["lines"]]
+            for q in (q for q in clip["questions"] if q["format"] == "spoken_mcq"):
+                texts = ["".join(V.HAN.findall(o.get("text", ""))) for o in q["options"]]
+                if not all(texts):  # pictures or English: nothing to match
+                    continue
+                places.append(q["correct"])
+                said = [i for i, t in enumerate(texts) if any(t in line for line in lines)]
+                if len(said) == 1:
+                    heard.append(said[0] == q["correct"])
+                top = [i for i, t in enumerate(texts) if len(t) == max(map(len, texts))]
+                if len(top) == 1:
+                    longest.append(top[0] == q["correct"])
+        where = f"HSK {level}"
+        if len(heard) >= GUESS_CASES and not least <= sum(heard) / len(heard) <= most:
+            found.append(
+                f"{where}: the only option heard is right in {sum(heard)} of {len(heard)} "
+                f"questions, outside {least:.0%} to {most:.0%}"
+            )
+        if len(longest) >= GUESS_CASES and sum(longest) / len(longest) > LONGEST_RIGHT:
+            found.append(
+                f"{where}: the longest option is right in {sum(longest)} of {len(longest)} "
+                f"questions, over {LONGEST_RIGHT:.0%}"
+            )
+        if len(places) >= GUESS_CASES:
+            for place in range(3):
+                share = places.count(place) / len(places)
+                if not PLACE_SHARE[0] <= share <= PLACE_SHARE[1]:
+                    found.append(f"{where}: option {'ABC'[place]} is right in {share:.0%}")
+    return found
 
 
 class Checker:
@@ -750,6 +795,9 @@ class Checker:
                 self.need(ok, f"{q['id']}: spoken.sec is {spoken['sec']}, the recording {real} s")
 
     def listening_clips(self, doc: Any, _: str) -> None:
+        if not self.draft:  # a draft is a part of a level
+            for message in guessable(doc):
+                self.need(False, message)
         for clip in doc:
             cid, lv = clip["id"], clip["level"]
             self.unique("clip", cid)
