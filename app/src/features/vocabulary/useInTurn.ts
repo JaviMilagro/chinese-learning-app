@@ -39,9 +39,12 @@ export function useInTurn() {
   const playAll = useCallback(
     (sources: readonly string[]) => {
       setRefused(false);
-      // Asked for again, they have not failed.
-      setFailed(
-        (set) => new Set([...set].filter((src) => !sources.includes(src))),
+      // Asked for again, they have not failed. With none of them among the
+      // failed the set is the same one: nothing has newly failed.
+      setFailed((set) =>
+        sources.some((src) => set.has(src))
+          ? new Set([...set].filter((src) => !sources.includes(src)))
+          : set,
       );
       waiting.current = [...sources];
       void next();

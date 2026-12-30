@@ -202,6 +202,8 @@ describe("the words of Bubbles and Pairs", () => {
     const ranked = rankWords(words, {
       level: 2,
       now,
+      // In the order given, so that only the ranks can change it.
+      random: () => 0.999,
       started: new Set([
         "right-lately",
         "studied-new",

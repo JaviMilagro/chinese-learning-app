@@ -128,15 +128,12 @@ function boardOf(
   const apart = (word: PairWord) =>
     board.every((other) => !related(word, other, alikes));
   // Two more that are alike, with room left for both.
-  const couple = (
-    like: (a: PairWord, b: PairWord) => boolean,
-    also: (word: PairWord) => boolean = () => true,
-  ) => {
+  const couple = (like: (a: PairWord, b: PairWord) => boolean) => {
     if (board.length > ON_A_BOARD - 2) return false;
     for (const first of near) {
-      if (!also(first) || !joins(first)) continue;
+      if (!joins(first)) continue;
       const second = near.find(
-        (word) => like(first, word) && also(word) && joins(word, [first]),
+        (word) => like(first, word) && joins(word, [first]),
       );
       if (second) {
         board.push(first, second);
@@ -149,8 +146,10 @@ function boardOf(
   add(ranked);
   const [head] = board;
   if (!head) return board;
+  // With no partner for the first word near it, no word that may join is alike
+  // to it, so neither of another couple is.
   if (step === 2 && !add(near, (word) => related(head, word, alikes)))
-    couple((a, b) => related(a, b, alikes), apart);
+    couple((a, b) => related(a, b, alikes));
   while (board.length < ON_A_BOARD) {
     const added =
       step === 3

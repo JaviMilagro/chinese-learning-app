@@ -111,6 +111,23 @@ test("every board begins with the next word, and looks no further than 40", () =
   }
 });
 
+test("a couple never brings a word that clashes with one on the board", () => {
+  const pool = [
+    word("学", "to study"),
+    word("电学", "electricity"),
+    word("电话", "telephone"),
+    ...PLAIN,
+  ];
+  const [first] = pairBoards(pool, 3, alikes, inOrder);
+  expect(ids(first)).toBe("学 电话 一 二 三");
+});
+
+test("at step 3 a first word with one partner gets it", () => {
+  const pool = [word("电话", "telephone"), ...PLAIN, word("电脑", "computer")];
+  const [first] = pairBoards(pool, 3, alikes, inOrder);
+  expect(ids(first)).toContain("电话 电脑");
+});
+
 test("the ten words of a round never clash, over both boards", () => {
   const pool = [
     word("学", "to study"),
