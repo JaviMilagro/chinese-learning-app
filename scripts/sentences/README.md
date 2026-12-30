@@ -21,6 +21,8 @@ the reader (it asks only about what changed), then the build.
 - Each `| 1023` is one more neutral order, as tile indexes from 0.
 - `| no 两个包子: <reason>` says that this part is odd in front as the topic (see below).
 - A sentence is dropped when it has fewer than three parts.
+- A level starts at a step of its own (HSK 2 at step 2, HSK 3 at step 3). A cut that is easier than
+  that is kept here, but it is not asked about and not written.
 - `released.json` keeps the word and the text of every id that was written: no id may change its
   sentence, so a changed example takes a new number.
 

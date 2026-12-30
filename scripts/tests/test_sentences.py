@@ -207,6 +207,22 @@ def test_nothing_is_written_before_the_reader_is_asked(tmp_path: Path) -> None:
     assert "has not been asked" in errors[0]
 
 
+@pytest.mark.parametrize(("level", "asked"), [(1, True), (2, False), (3, False)])
+def test_a_sentence_below_the_first_step_of_its_level_is_not_written_or_asked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, level: int, asked: bool
+) -> None:
+    content, out = folders(tmp_path, CUT)
+    wire(monkeypatch, content, out)
+    (content / "words" / f"hsk{level}.json").write_text(json.dumps([TEA]), encoding="utf-8")
+    (out / f"hsk{level}.txt").write_text(CUT, encoding="utf-8")
+    text, errors = S.build(level)
+    assert (json.loads(text), bool(errors)) == ([], asked)
+    prompts: list[str] = []
+    monkeypatch.setattr(R, "ask", lambda p, m: prompts.append(p) or {})
+    R.listing(level, "m")
+    assert bool(prompts) == asked
+
+
 def test_the_differences_name_both_sides(tmp_path: Path) -> None:
     content, out = folders(tmp_path, CUT.strip() + " | 201")
     read(out, 茶喝我="neutral")
