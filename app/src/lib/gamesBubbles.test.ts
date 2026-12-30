@@ -125,16 +125,17 @@ test("step 2 takes a word that none is like only when there is no other", () => 
   const memory = readBubbles({
     bubbles: { levels: { 1: { step: 2, good: 0 } }, seen: {}, still: false },
   });
-  const round = bubbleRound([...plain, BUY, SELL], {
+  // In the order given, so the two that are alike also come first of the rest.
+  const round = bubbleRound([BUY, SELL, ...plain], {
     level: 1,
     memory,
     started: new Set(),
     alikeness,
+    random: inOrder,
   });
-  expect(round).toHaveLength(10);
-  expect(round.map((asked) => asked.target.word)).toEqual(
-    expect.arrayContaining(["买", "卖"]),
-  );
+  const targets = round.map((asked) => asked.target.word);
+  expect(new Set(targets).size).toBe(10);
+  expect(targets).toEqual(expect.arrayContaining(["买", "卖"]));
 });
 
 test("the first answer is kept, and the step per level", () => {
