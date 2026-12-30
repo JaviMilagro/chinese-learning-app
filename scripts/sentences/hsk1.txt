@@ -3,11 +3,11 @@
 002 了 drop: what was had or done, with its number, can be said first; the rule has no such order
 003 在 = Who:小王 Is:在 Where:学校 End:吗 % ma-end
 004 是 = Who:我爸爸 Is:是 What:医生 % shi-links
-005 我 = Who:我 Does:很喜欢 What:喝牛奶 % who-does-what
+005 我 = Who:我 Does:很喜欢 Does:喝牛奶 % who-does-what | ~201
 006 和 = Who:我和妹妹 Also:都 Does:喜欢 Who:猫 % also-before
 007 有 = Who:我 Does:有 Who:一个哥哥 % you-has
 008 你 = Who:你 Does:住在 Where:哪儿 % question-in-place
-009 也 = Who:我妈妈 Also:也 Does:喜欢 What:喝茶 % also-before
+009 也 = Who:我妈妈 Also:也 Does:喜欢 Does:喝茶 % also-before | ~3012
 010 这 = What:这 Is:是 What:什么菜 % question-in-place
 011 不 = Who:我 When:今天 Can:不想 Does:上班 % want-first | 1023
 012 他 = Who:他 Is:是 What:我的同学 % shi-links
@@ -23,7 +23,7 @@
 022 两 = What:这两本书 Also:都 Is:很好看 % also-before
 023 没有 = Where:家里 Not:没有牛奶 End:了 % le-end
 024 很 = When:今天 Where:外边 Is:很冷 % quality | 102
-025 她 = Who:她 Does:很喜欢 What:唱歌 % who-does-what
+025 她 = Who:她 Does:很喜欢 Does:唱歌 % who-does-what | ~201
 026 可以 = Who:我 Can:可以 Does:坐这里 End:吗 % ma-end | 0213
 027 这个 = What:这个电影 How:很 Is:好看 % quality
 028 能 drop: readers differ on where the day goes
@@ -31,7 +31,7 @@
 030 想 = Who:我 Can:想 Does:学习 What:中文 % want-first
 031 那 = What:那 Is:是 Whose:你的 What:杯子 End:吗 % ma-end | 03124
 032 天 = Who:他 Does:病了 Long:两天了 % how-long
-033 吧 = What:时间 Is:不早了 // Who:我们 Does:回家 End:吧 % le-end@Why, ba-end@So
+033 吧 = What:时间 Is:不早了 // Who:我们 Does:回家 End:吧 % le-end@Why, ba-end@So | +23401
 034 什么 drop: readers differ on where the meal goes
 035 现在 drop: only two parts
 036 太 = What:这件衣服 Is:太贵 End:了 % quality
@@ -138,7 +138,7 @@
 137 女儿 = Who:他女儿 Is:是 What:大学生 % shi-links
 138 名字 = Whose:你的 What:名字 Is:真好听 % quality
 139 第 = When:今天 Is:是 What:我上班的第一天 % shi-links
-140 高兴 = Does:见到 Who:你 Is:很高兴 % feeling-either | 201 | no 你: whom one is glad to see cannot be parted from seeing them
+140 高兴 = Does:见到 Who:你 Is:很高兴 % feeling-either | 201
 141 爸爸 = Who:我爸爸 Can:会 Does:开车 % want-first
 142 姐姐 = Who:我 Does:有 Who:一个姐姐 Link:和 Who:一个弟弟 % you-has | 01432
 143 家人 = Who:我 With:和家人 Does:住在 Where:中国 % with-before
@@ -155,12 +155,12 @@
 154 去 = When:星期六 Who:我们 Goes:去 Does:看电影 % go-then-do | 1023
 155 给 = Can:请 Does:给 For:我 What:一点儿水 % qing-first
 156 元 drop: only two parts
-157 看 = When:晚上 Who:我 Does:喜欢 What:看电视 % time-before | 1023 | 1203 | no 看电视: the liked action cannot be parted from its time
+157 看 = When:晚上 Who:我 Does:喜欢 Does:看电视 % time-before | 1023 | 1203
 158 下 = When:下星期 Who:我 Is:很忙 % quality | 102
 159 新 = Who:我 Can:想 Does:买新衣服 % want-first
 160 小 = What:这个房间 Is:太小 End:了 % quality
 161 里 drop: the thing had can be put in front here, which the rule for 有 does not cover
-162 前 = When:睡觉前 Who:我 Does:喜欢 What:看书 % time-before | 1023 | 1203 | no 看书: the liked action cannot be parted from its time
+162 前 = When:睡觉前 Who:我 Does:喜欢 Does:看书 % time-before | 1023 | 1203
 163 真 = Which:这里的 What:菜 Is:真好吃 % quality
 164 再 = Who:我 Can:想 Also:再 Does:吃 What:一个包子 % zai-before
 165 吃 = Who:小狗 Does:在吃 What:东西 % zai-doing | no 东西: “things” is too vague to be a topic
@@ -174,21 +174,21 @@
 173 买 = Who:妈妈 Goes:去超市 Does:买菜 End:了 % go-then-do
 174 开 = Who:你 Can:可以 Does:开一下 What:电视 End:吗 % ma-end | 02314
 175 觉得 = Who:你 Does:觉得 What:这件衣服 How:怎么样 % question-in-place
-176 不要 = Who:你 Is:病了 // Not:不要 Goes:去上班 End:了 % le-end@Why, not-before@So
+176 不要 = Who:你 Is:病了 // Not:不要 Goes:去上班 End:了 % le-end@Why, not-before@So | +23401
 177 钱 = When:这个月 Who:我 Not:没有钱了 % le-end | 102
-178 听 = Who:你 Does:听 // Where:外边 Does:下雨了 % who-does-what@Listen, le-end@What is new
+178 听 = Who:你 Does:听 // Where:外边 Does:下雨了 % who-does-what@Listen, le-end@What is new | +2301
 179 回 = Who:我们 When:几点 Goes:回 To:学校 % question-in-place
 180 东西 = What:你的东西 Also:都 Is:在 Where:这里 End:吗 % ma-end
-181 正在 = Who:他们 When:正在 Does:上课 % zai-doing
+181 正在 = Who:他们 How:正在 Does:上课 % zai-doing
 182 件 drop: what was had or done, with its number, can be said first; the rule has no such order
 183 少 = When:今天 Where:商店里 Who:人 Is:很少 % quality | 1023
 184 电话 = Call:李老师 Who:您的 What:电话 % call-first
-185 睡 = Is:太晚了 // Who:我 Can:要 Does:睡了 % too-much@Why, want-first@So
+185 睡 = Is:太晚了 // Who:我 Can:要 Does:睡了 % too-much@Why, want-first@So | +1230
 186 玩 drop: whether the place can go in front of the bare verb is in doubt
-187 穿 = When:今天 Is:很冷 // Who:你 How:多 Does:穿 Much:一点儿 % quality@Why, duo-before@So
+187 穿 = When:今天 Is:很冷 // Who:你 How:多 Does:穿 Much:一点儿 % quality@Why, duo-before@So | +234501
 188 喝 = Who:你 Can:想 Does:喝 What:什么 % question-in-place
 189 块 drop: 三 cannot be cut from 块钱, and two parts are left
-190 早 = When:现在 Is:还很早 // Who:你 Does:再睡一下 End:吧 % quality@Why, ba-end@So
+190 早 = When:现在 Is:还很早 // Who:你 Does:再睡一下 End:吧 % quality@Why, ba-end@So | +23401
 191 医院 drop: the readers differ on where 今天 and 在医院 go
 192 坐 = Who:大家 Also:都 Does:坐在 Where:椅子上 % also-before
 193 晚 = Call:对不起 // Who:我 Does:来晚了 % call-first@Sorry, result-after@What happened
@@ -197,7 +197,7 @@
 196 卖 = What:这个商店 Does:卖 What:水果 End:吗 % ma-end
 197 冷 drop: only two parts
 198 病 = Whose:小王的 What:病 Does:好了 End:吗 % ma-end
-199 热 = What:水 Is:太热了 // Who:我 Can:不想 Does:喝 % quality@Why, want-first@So
+199 热 = What:水 Is:太热了 // Who:我 Can:不想 Does:喝 % quality@Why, want-first@So | +23401
 200 电视 = Whose:我们家的 What:电视 Is:是新的 % owner-first
 201 狗 = Who:小王 Does:很喜欢 Who:狗 % who-does-what
 202 些 = Who:你 How:多 Does:喝些水 % duo-before
@@ -239,7 +239,7 @@
 238 晚饭 = When:今天 What:晚饭 Does:我来做 % topic-first | 021
 239 生病 drop: the readers differ on 生病了 at the end
 240 面包 drop: what was had or done, with its number, can be said first; the rule has no such order
-241 看病 = Who:他 Does:生病了 // When:今天 Goes:去看病 % le-end@Why, go-then-do@So
+241 看病 = Who:他 Does:生病了 // When:今天 Goes:去看病 % le-end@Why, go-then-do@So | +2301
 242 椅子 = Where:椅子上 Does:有 Who:一只猫 % place-has
 243 做饭 = Who:爸爸 Can:很会 Does:做饭 % want-first
 244 书店 = Where:书店里 Does:有 Who:很多学生 % place-has
@@ -263,7 +263,7 @@
 262 学习 = Who:我 Where:在学校 Does:学习 What:汉语 % place-before | 1023
 263 学校 drop: only two parts in a fixed order
 264 写 = Can:请 Where:在这里 Does:写 What:你的名字 % qing-first | 1023 | 3021
-265 学 = Who:我 Can:想 Does:学 What:做饭 % want-first
+265 学 = Who:我 Can:想 Does:学 Does:做饭 % want-first | ~3012
 266 书 drop: what was had or done, with its number, can be said first; the rule has no such order
 267 字 = Whose:这本书的 What:字 Is:太小了 % owner-first
 268 老师 = Who:她 Is:是 Whose:我的 What:汉语老师 % owner-first
@@ -281,7 +281,7 @@
 280 汉语 = Who:你 Does:学了 Long:几年 What:汉语 % how-long
 281 小学生 = Who:我儿子 Is:是 What:小学生 % shi-links
 282 中学生 drop: the thing had can be put in front here, which the rule for 有 does not cover
-283 下课 = Happens:下课了 // Who:我们 Goes:去玩 End:吧 % le-end@Why, ba-end@So
+283 下课 = Happens:下课了 // Who:我们 Goes:去玩 End:吧 % le-end@Why, ba-end@So | +1230
 284 汉字 drop: what was had or done, with its number, can be said first; the rule has no such order
 285 来 = Who:小王 When:今天 Not:不 Does:来上班 % not-before | 1023
 286 做 = What:这件事 Who:我 Does:来做 % topic-first | 120
@@ -314,11 +314,11 @@
 1008 +1008 = Who:老师 When:下午 Can:要 For:给我们 Does:看 What:一个中国电影 % for-before | 102345
 1009 +1009 = Who:我 When:今天晚上 Can:想 For:给姐姐 Does:打电话 % for-before | 10234 | 10243 | 01243 | 02143 | 02134
 1010 +1010 = Whose:我家的 Who:小狗 Still:正在 Where:椅子上 Does:睡觉 End:呢 % zai-doing
-1011 +1011 = When:今天天气 Is:太热了 // Who:我 Can:不想 Goes:去上学 % too-much@First, not-before@Then
-1012 +1012 = When:昨天 Happens:下雨了 // Who:我们 Also:都 Not:没去 Does:看电影 % time-before@First, not-before@Then
-1013 +1013 = Who:我 When:今天 Happens:生病了 // Can:不能 Goes:去公司 Does:上班 % le-end@First, not-before@Then | 102345 | 021345
-1014 +1014 = What:这个苹果 Is:很好吃 // Who:你 Also:也 Does:吃一个 End:吧 % quality@First, ba-end@Then
-1015 +1015 = Whose:那个商店的 What:衣服 Is:太贵了 // Who:我们 Not:不买 % too-much@First, not-before@Then
+1011 +1011 = What:今天天气 Is:太热了 // Who:我 Can:不想 Goes:去上学 % too-much@First, not-before@Then | +23401
+1012 +1012 = When:昨天 Happens:下雨了 // Who:我们 Also:都 Not:没去 Does:看电影 % time-before@First, not-before@Then | +234501
+1013 +1013 = Who:我 When:今天 Happens:生病了 // Can:不能 Goes:去公司 Does:上班 % le-end@First, not-before@Then | 102345 | 021345 | +345012
+1014 +1014 = What:这个苹果 Is:很好吃 // Who:你 Also:也 Does:吃一个 End:吧 % quality@First, ba-end@Then | +234501
+1015 +1015 = Whose:那个商店的 What:衣服 Is:太贵了 // Who:我们 Not:不买 % too-much@First, not-before@Then | +34012
 1016 +1016 = Who:爸爸 When:早上七点 How:开车 Goes:去公司 Does:上班 % way-first | 10234
 1017 +1017 = Who:我妹妹 When:今年 Also:也 Can:想 Goes:去中国 Does:学汉语 % go-then-do | 102345 | 023145
 1018 +1018 = Who:我们 When:下午三点 Where:在电影院外边 Does:见 End:吧 % place-before | 10234
@@ -326,35 +326,35 @@
 1020 +1020 = Who:我们 When:中午 Where:在公司的饭店 Does:吃 What:面条儿 % place-before | 10234
 1021 +1021 = Who:我 When:今天下课后 Can:想 Goes:去书店 Does:买 What:两本书 % go-then-do | 102345 | 021345
 1022 +1022 = Who:那只小猫 Does:很喜欢 Where:在我的椅子上 Does:睡觉 % place-before
-1023 +1023 = Who:天气 Is:很冷 // Who:你 Does:多穿 What:一件衣服 End:吧 % quality@First, ba-end@Then
-1024 +1024 = Who:我 Not:没有时间 // When:今天 Can:不能 With:和你 Does:去看电影 % you-has@First, not-before@Then | 201345 | 021345
+1023 +1023 = Who:天气 Is:很冷 // Who:你 Does:多穿 What:一件衣服 End:吧 % quality@First, ba-end@Then | +234501
+1024 +1024 = Who:我 Not:没有时间 // When:今天 Can:不能 With:和你 Does:去看电影 % you-has@First, not-before@Then | 201345 | 021345 | +234501
 1025 +1025 = Whose:我姐姐的 Who:女儿 When:今年 Much:两岁半 End:了 % le-end | 20134
 1026 +1026 = Whose:我们学校的 Who:中文老师 How:非常 Is:漂亮 % quality
 1027 +1027 = Who:他 When:现在 Where:在一个很大的公司 Does:工作 % place-before | 1023
-1028 +1028 = Whose:妈妈做的 What:饺子 Is:很好吃 // Who:大家 Also:都 Does:爱吃 % owner-first@First, also-before@Then
-1029 +1029 = Link:请 Who:你 When:明天早上八点 Goes:来 To:我的房间 % qing-first | no 我的房间: after 请 the room is not said first | 20134
-1030 +1030 = Who:医生 Does:说 Who:爸爸 Can:要 Does:在家休息 Long:两天 % say-first | no 爸爸: who rests cannot be parted from what the doctor says
+1028 +1028 = Whose:妈妈做的 What:饺子 Is:很好吃 // Who:大家 Also:都 Does:爱吃 % owner-first@First, also-before@Then | +345012
+1029 +1029 = Can:请 Who:你 When:明天早上八点 Goes:来 To:我的房间 % qing-first | no 我的房间: after 请 the room is not said first | 20134
+1030 +1030 = Who:医生 Does:说 Who:爸爸 Can:要 Does:在家休息 Long:两天 % say-first
 1031 +1031 = Who:你 When:晚上 When:睡觉前 Does:喝 What:一杯牛奶 End:吧 % time-before | 102345 | 120345
 1032 +1032 = Who:我们家的人 Also:都 Does:很喜欢 Does:吃 What:鸡蛋 % also-before
 1033 +1033 = Who:你们 How:坐火车 Goes:去那儿 Can:要 Long:几个小时 % way-first
 1034 +1034 = When:明年九月 Who:我儿子 Can:要 Does:上小学 End:了 % le-end | 10234
 1035 +1035 = Who:我 When:昨天晚上 Does:看了 Long:两个小时的 What:书 % how-long | 10234 | no 书: cut off from the 的 before it
 1036 +1036 = Who:弟弟 Where:在中国的大学 Does:学了 Long:两年 What:汉语 % place-before
-1037 +1037 = Call:喂 Link:请问 Who:你妈妈 When:现在 Where:在家 End:吗 % ma-end | 013245
+1037 +1037 = Call:喂 Call:请问 Who:你妈妈 When:现在 Where:在家 End:吗 % ma-end | 013245
 1038 +1038 = Call:对不起 Who:我 When:现在 Not:没有时间 With:和你 Does:说话 % call-first | 021345
 1039 +1039 = Where:那边 Which:那个 Which:穿新衣服的 Who:人 Is:是谁 % owner-first | 02134
-1040 +1040 = Who:我 Can:很想 Does:知道 Who:她 Does:叫 What:什么名字 % question-in-place | no 什么名字: the name asked about stays with 叫 | no 她: who is named cannot be parted from 叫
+1040 +1040 = Who:我 Can:很想 Does:知道 Who:她 Does:叫 What:什么名字 % question-in-place | no 什么名字: the name asked about stays with 叫
 1041 +1041 = Who:你 Does:知道 What:去超市的车 When:几点 Does:开 End:吗 % ma-end | 234015
-1042 +1042 = When:中午 Is:太热了 // Who:我们 Where:在家里 Does:吃饭 End:吧 % too-much@First, ba-end@Then
-1043 +1043 = What:这本书 Is:很好看 // Who:你 Also:也 Does:读一下 End:吧 % quality@First, ba-end@Then
+1042 +1042 = When:中午 Is:太热了 // Who:我们 Where:在家里 Does:吃饭 End:吧 % too-much@First, ba-end@Then | +234501
+1043 +1043 = What:这本书 Is:很好看 // Who:你 Also:也 Does:读一下 End:吧 % quality@First, ba-end@Then | +234501
 1044 +1044 = When:下雨的时候 Who:我 Does:喜欢 Where:在家 Does:睡觉 % when-time | 10234 | 12034
 1045 +1045 = When:我回家的时候 Who:妈妈 Still:正在 Does:做 What:晚饭 End:呢 % when-time
-1046 +1046 = Who:我爸爸 What:工作 Is:很忙 // Often:很少 Where:在家 Does:吃晚饭 % quality@First, place-before@Then
-1047 +1047 = Who:我们 When:明天 Not:不上课 // Who:你 Can:想 Goes:去哪儿玩 % not-before@First, question-in-place@Then | 102345
-1048 +1048 = When:现在 Is:十点半了 // Who:孩子们 Also:都 Does:睡了 % le-end@First, also-before@Then | 12034 | 10234
+1046 +1046 = Who:我爸爸 What:工作 Is:很忙 // Often:很少 Where:在家 Does:吃晚饭 % quality@First, place-before@Then | +345012
+1047 +1047 = Who:我们 When:明天 Not:不上课 // Who:你 Can:想 Goes:去哪儿玩 % not-before@First, question-in-place@Then | 102345 | +345012
+1048 +1048 = When:现在 Is:十点半了 // Who:孩子们 Also:都 Does:睡了 % le-end@First, also-before@Then | 12034 | 10234 | +23401
 1049 +1049 = Who:我的同学们 Also:都 Does:觉得 What:汉字 Is:很好看 % also-before
 1050 +1050 = Who:爸爸 Does:叫 For:我 Goes:去外边 Does:买 What:一些面包 % pivot
-1051 +1051 = Whose:那个超市的 What:东西 Is:很便宜 // Who:很多人 Does:去买 % owner-first@First, go-then-do@Then
+1051 +1051 = Whose:那个超市的 What:东西 Is:很便宜 // Who:很多人 Does:去买 % owner-first@First, go-then-do@Then | +34012
 1052 +1052 = What:你的电脑 Can:能不能 For:给我 Does:看一下 % topic-first | 1230
 1053 +1053 = Who:我女朋友 Does:非常喜欢 Does:听 What:中文歌 % who-does-what
 1054 +1054 = Whose:他的 Who:儿子和女儿 When:现在 Also:都是 What:大学生 % also-before | 20134
@@ -373,8 +373,8 @@
 1067 +1067 = Who:妈妈 Where:在房间里 Does:睡觉 End:呢 % place-before
 1068 +1068 = Who:我们 When:星期一上午 Does:有 What:汉语课 % you-has | 1023
 1069 +1069 = Who:那个小孩子 Does:很喜欢 Who:小猫 % who-does-what
-1070 +1070 = Call:先生 Link:请问 When:现在 Is:几点了 % call-first | 1023
-1071 +1071 = When:明天天气 Is:很热 // Does:多喝 What:水 % quality@First, duo-before@Then | no 水: 多喝 water is not set in front
+1070 +1070 = Call:先生 Call:请问 When:现在 Is:几点了 % call-first | 1023
+1071 +1071 = What:明天天气 Is:很热 // Does:多喝 What:水 % quality@First, duo-before@Then | no 水: 多喝 water is not set in front | +2301
 1072 +1072 = Who:他们 When:星期天 Where:在朋友家 Does:看 What:电影 % place-before | 10234
 1073 +1073 = Who:我 Can:想 For:给爸爸 Does:买 What:一个新手机 % for-before | 01342
 1074 +1074 = Who:她 When:早上 Where:在学校 Does:学习 What:汉语 % place-before | 10234
@@ -399,5 +399,5 @@
 1093 +1093 = Who:我们 When:星期六 With:和老师 Does:吃 What:午饭 % with-before | 10234 | 02134
 1094 +1094 = Who:妈妈 When:现在 Where:在商店 For:给我 Does:买衣服 End:呢 % for-before | 102345 | 012435 | 102435
 1095 +1095 = Who:你 When:今天晚上 Can:想 With:和我们 Does:吃饭 End:吗 % with-before | 102345 | 021345
-1096 +1096 = Who:那个女学生 Can:很喜欢 Where:在学校 Does:看书 % place-before | 0213
+1096 +1096 = Who:那个女学生 Does:很喜欢 Where:在学校 Does:看书 % place-before | 0213
 1097 +1097 = Who:我朋友 When:昨天 How:坐火车 Goes:回 To:家 End:了 % way-first | 102345 | 012354 | 102354 | no 家: 回家 is one expression
