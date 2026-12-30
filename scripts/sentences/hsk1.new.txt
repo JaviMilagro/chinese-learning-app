@@ -18,7 +18,6 @@
 1017 | 我妹妹今年也想去中国学汉语。 | wǒ mèimei jīnnián yě xiǎng qù Zhōngguó xué Hànyǔ | My younger sister also wants to go to China to study Chinese this year.
 1018 | 我们下午三点在电影院外边见吧。 | wǒmen xiàwǔ sān diǎn zài diànyǐngyuàn wàibian jiàn ba | Let's meet outside the cinema at three in the afternoon.
 1019 | 哥哥的新手机是他女朋友买的。 | gēge de xīn shǒujī shì tā nǚpéngyou mǎi de | My older brother's new phone was bought by his girlfriend.
-1020 | 我们中午在公司的饭店吃面条儿。 | wǒmen zhōngwǔ zài gōngsī de fàndiàn chī miàntiáor | At noon we eat noodles at the company restaurant.
 1021 | 我今天下课后想去书店买两本书。 | wǒ jīntiān xiàkè hòu xiǎng qù shūdiàn mǎi liǎng běn shū | After class today I want to go to the bookshop to buy two books.
 1022 | 那只小猫很喜欢在我的椅子上睡觉。 | nà zhī xiǎo māo hěn xǐhuan zài wǒ de yǐzi shàng shuìjiào | That kitten really likes sleeping on my chair.
 1023 | 天气很冷，你多穿一件衣服吧。 | tiānqì hěn lěng nǐ duō chuān yí jiàn yīfu ba | It is cold, so put on one more piece of clothing.
@@ -80,19 +79,19 @@
 1079 | 我下午想和同学看书。 | wǒ xiàwǔ xiǎng hé tóngxué kàn shū | This afternoon I want to read with my classmates.
 1080 | 妈妈明天上午要去买衣服。 | māma míngtiān shàngwǔ yào qù mǎi yīfu | Tomorrow morning Mom is going to go and buy clothes.
 1081 | 我晚上在房间里写汉字。 | wǒ wǎnshang zài fángjiān lǐ xiě Hànzì | In the evening I write Chinese characters in my room.
-1082 | 我们星期天坐飞机去中国。 | wǒmen xīngqītiān zuò fēijī qù Zhōngguó | On Sunday we are flying to China.
 1083 | 弟弟中午在学校吃米饭。 | dìdi zhōngwǔ zài xuéxiào chī mǐfàn | At noon my younger brother eats rice at school.
 1084 | 儿子今天不想在家吃饭。 | érzi jīntiān bù xiǎng zài jiā chī fàn | My son does not want to eat at home today.
 1085 | 你明天能和我去商店吗？ | nǐ míngtiān néng hé wǒ qù shāngdiàn ma | Can you go to the shop with me tomorrow?
 1086 | 我姐姐在医院做医生。 | wǒ jiějie zài yīyuàn zuò yīshēng | My older sister works as a doctor at a hospital.
 1087 | 我朋友下午在商店买水果。 | wǒ péngyou xiàwǔ zài shāngdiàn mǎi shuǐguǒ | This afternoon my friend is buying fruit at the shop.
 1088 | 他们上午在饭店喝茶。 | tāmen shàngwǔ zài fàndiàn hē chá | In the morning they drink tea at a restaurant.
-1089 | 小狗现在在椅子上睡觉。 | xiǎo gǒu xiànzài zài yǐzi shàng shuìjiào | The puppy is sleeping on the chair now.
 1090 | 我们下午坐出租车去饭店吧。 | wǒmen xiàwǔ zuò chūzūchē qù fàndiàn ba | Let us take a taxi to the restaurant this afternoon.
 1091 | 她今天晚上在房间里学习汉语。 | tā jīntiān wǎnshang zài fángjiān lǐ xuéxí Hànyǔ | This evening she is studying Chinese in her room.
-1092 | 爸爸明天上午要在家看电脑。 | bàba míngtiān shàngwǔ yào zài jiā kàn diànnǎo | Tomorrow morning Dad is going to be on the computer at home.
 1093 | 我们星期六和老师吃午饭。 | wǒmen xīngqīliù hé lǎoshī chī wǔfàn | On Saturday we are having lunch with the teacher.
 1094 | 妈妈现在在商店给我买衣服呢。 | māma xiànzài zài shāngdiàn gěi wǒ mǎi yīfu ne | Mom is at the shop buying clothes for me right now.
 1095 | 你今天晚上想和我们吃饭吗？ | nǐ jīntiān wǎnshang xiǎng hé wǒmen chī fàn ma | Would you like to eat with us this evening?
 1096 | 那个女学生很喜欢在学校看书。 | nàge nǚ xuéshēng hěn xǐhuan zài xuéxiào kàn shū | That girl student really likes reading at school.
 1097 | 我朋友昨天坐火车回家了。 | wǒ péngyou zuótiān zuò huǒchē huí jiā le | My friend went home by train yesterday.
+1098 | 爸爸明天上午要在家玩电脑。 | bàba míngtiān shàngwǔ yào zài jiā wán diànnǎo | Dad is going to play on the computer at home tomorrow morning.
+1100 | 爸爸现在在公司外边打电话。 | bàba xiànzài zài gōngsī wàibian dǎ diànhuà | Dad is on the phone outside the company now.
+1101 | 我们星期天去姐姐家吃晚饭。 | wǒmen xīngqītiān qù jiějie jiā chī wǎnfàn | On Sunday we are going to my sister's home for dinner.

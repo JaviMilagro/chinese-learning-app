@@ -27,11 +27,14 @@ from typing import Any, NamedTuple
 import vocab_check as V
 from console import utf8_output
 from content_check import PLAYED, read, step_for
+from items_check import GAP
+from paper_check import _filled as filled
 
 ROOT = Path(__file__).resolve().parent.parent
 CUTS = ROOT / "scripts" / "sentences"
 CONTENT = ROOT / "data" / "content"
 OUT = CONTENT / "games" / "sentences"
+ASSETS = ROOT / "assets"
 
 ROLES = {
     "Who": "Who", "When": "When", "Where": "Where", "With": "With whom", "How": "How",
@@ -63,7 +66,7 @@ AMOUNT = re.compile(
     f"(?:很|太|好|许|那么|这么)多|不少|[〇零一二两三四五六七八九十百千万几半][多来]?(?:{MEASURES})"
 )
 # a verb that ends in a measure word (换个, 喝点): what follows it is counted by it
-COUNTING = re.compile("(?:个|点|点儿|些|件|条|张|本|杯|碗|瓶|双|只|次)$")
+COUNTING = re.compile("(?:个|点|些|件|条|张|本|杯|碗|瓶|双|只|次)$")
 # what a Link tile may be: linking words and nothing else, or a frame round its own words
 LINKING = re.compile(
     "(?:因为|所以|虽然|但是|可是|不过|只是|如果|要是|的话|只要|只有|才能|不但|而且|然后|还是|或者|一边|看来|直到|比如|当然|其实|好像|越来越|"
@@ -124,20 +127,28 @@ def texts(value: Any) -> Iterable[str]:
 
 
 def in_app(content: Path) -> str:
-    """The hanzi of everything the app says, the games apart. A card's example and an order_words
-    answer are stored in parts, so they are joined first."""
+    """The hanzi of everything the app says, the games apart. What is stored in parts is joined
+    first: a card's example, a character card's sentence, an order_words answer, a gapped item."""
     found = []
     for path in content.rglob("*.json"):
-        if "games" in path.parts:
+        if "games" in path.relative_to(content).parts:
             continue
         doc = read(path)
         found += list(texts(doc))
         if path.parent.name == "words":
             found += [c["example"]["before"] + c["word"] + c["example"]["after"]
                       for c in doc if "example" in c]  # fmt: skip
-        if path.parent.name == "quiz":
-            found += ["".join(i["answer"]["correctOrder"])
-                      for i in doc["items"] if i["type"] == "order_words"]  # fmt: skip
+        if path.parent.name == "characters":
+            found += [c["recall"]["before"] + c["char"] + c["recall"]["after"]
+                      for c in doc if "recall" in c]  # fmt: skip
+        if not isinstance(doc, dict):
+            continue
+        stimuli = {x["stimulusId"]: x for x in doc.get("stimuli", [])}
+        for item in doc.get("items", []):
+            answer, prompt = item.get("answer") or {}, item.get("prompt") or {}
+            found.append("".join(answer.get("correctOrder") or []))
+            if GAP in str(prompt.get("hanzi")):
+                found.append(filled(item, stimuli.get(item.get("stimulusId")) or {}))
     return " ".join(hanzi_of(t) for t in found)
 
 
@@ -466,6 +477,17 @@ def unasked(cut: Cut, read: dict[str, Any]) -> list[str]:
     return sorted((orders | set(variants(cut, orders))) - set(said_by))
 
 
+def recording(ident: str, hanzi: str, assets: Path) -> str | None:
+    """The recording made for a sentence the cards have none of: its line is in the manifest."""
+    path = assets / "audio" / "games" / "manifest.json"
+    line = read(path).get(ident) if path.is_file() else None
+    if line is None:
+        return None
+    if hanzi_of(line) != hanzi:
+        raise ValueError(f"{ident} is recorded saying {line}")
+    return f"games/{ident}.mp3"
+
+
 def split(cut: Cut, read: dict[str, Any]) -> tuple[list[tuple[int, ...]], list[tuple[int, ...]]]:
     """The two lists that are written. The sentence as written is right without being asked."""
     said_by = verdicts(read)
@@ -506,13 +528,14 @@ def differences(cut: Cut, read: dict[str, Any]) -> tuple[list[str], list[str]]:
     return sorted(theirs), sorted(mine)
 
 
-def entry(level: int, cut: Cut, read: dict[str, Any]) -> dict[str, Any]:
+def entry(level: int, cut: Cut, read: dict[str, Any], assets: Path = ASSETS) -> dict[str, Any]:
     chars = len(cut.source.hanzi)
     orders, spoken = split(cut, read)
     if why := amount_in_front(cut, orders, spoken):
         raise ValueError(why)
+    ident = f"hsk{level}-s-{cut.number:03}"
     return {
-        "id": f"hsk{level}-s-{cut.number:03}",
+        "id": ident,
         "level": level,
         "step": step_for(chars, len(cut.tiles), len(cut.rules)),
         "wordId": cut.source.word_id,
@@ -521,7 +544,7 @@ def entry(level: int, cut: Cut, read: dict[str, Any]) -> dict[str, Any]:
         "orders": [list(o) for o in orders],
         "spoken": [list(o) for o in spoken],
         "clauses": [{"label": label, "ruleId": rule} for rule, label in cut.rules],
-        "audio": cut.source.audio,
+        "audio": cut.source.audio or recording(ident, cut.source.hanzi, assets),
     }
 
 
@@ -567,16 +590,25 @@ def stands_for(cut: Cut) -> str:
     return f"{cut.key} {cut.source.hanzi}"
 
 
+def same(released: str, what: str) -> bool:
+    """A sentence written for the game is its text, whatever number it is given."""
+    if released.startswith("+") and what.startswith("+"):
+        return released.split()[1] == what.split()[1]
+    return released == what
+
+
 def moved(ids: dict[str, str], new: str, what: str) -> str | None:
     """Why the id `new` may not stand for `what`."""
     if ids.get(new, what) != what:
         return f"{new} was released for {ids[new]}"
     level = new.split("-")[0]
-    other = [i for i, w in ids.items() if w == what and i != new and i.startswith(f"{level}-")]
+    other = [i for i, w in ids.items() if i != new and i.startswith(f"{level}-") and same(w, what)]
     return f"released as {other[0]}" if other else None
 
 
-def build(level: int, content: Path = CONTENT, cuts: Path = CUTS) -> tuple[str, list[str]]:
+def build(
+    level: int, content: Path = CONTENT, cuts: Path = CUTS, assets: Path = ASSETS
+) -> tuple[str, list[str]]:
     """The file of a level as text, and why it cannot be written."""
     found, errors = parse(level, content, cuts)
     reader, ids = reader_of(level, cuts), released(cuts)
@@ -591,7 +623,7 @@ def build(level: int, content: Path = CONTENT, cuts: Path = CUTS) -> tuple[str, 
             errors.append(f"{cut.key}: the second reader has not been asked (sentences_read.py)")
             continue
         try:
-            made = entry(level, cut, answers)
+            made = entry(level, cut, answers, assets)
         except ValueError as why:
             errors.append(f"{cut.key}: {why}")
             continue

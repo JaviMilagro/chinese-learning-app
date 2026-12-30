@@ -194,8 +194,11 @@ def moved_forward(order: list[int], usual: list[int], tiles: list[dict[str, Any]
 
 @pytest.mark.parametrize("level", S.levels())
 def test_a_shipped_spoken_order_only_takes_a_part_forward(level: int) -> None:
+    by_hand = {f"hsk{level}-s-{c.number:03}": c.heard for c in S.parse(level)[0]}
     for entry in json.loads((S.OUT / f"hsk{level}.json").read_text(encoding="utf-8")):
         for order in entry["spoken"]:
+            if tuple(order) in by_hand[entry["id"]]:
+                continue  # a review listed it in the cut
             assert any(moved_forward(order, usual, entry["tiles"]) for usual in entry["orders"]), (
                 entry["id"],
                 order,
@@ -704,3 +707,134 @@ def test_a_spoken_order_that_starts_with_an_amount_is_refused(tmp_path: Path) ->
     line = "001 我 = Who:我 Does:喝 What:两杯茶 % who-does-what | ~201"
     [cut], _ = parsed(tmp_path, line, "我喝两杯茶", "Wǒ hē liǎng bēi chá")
     assert S.amount_in_front(cut, cut.orders, cut.heard) == "an amount in front: 两杯茶 我 喝"
+
+
+def test_the_build_refuses_a_listed_spoken_order_with_an_amount_in_front(tmp_path: Path) -> None:
+    two = card("喝", "我", "两杯茶。", "Wǒ hē liǎng bēi chá.")
+    line = "001 喝 = Who:我 Does:喝 What:两杯茶 % who-does-what | ~201\n"
+    content, out = folders(tmp_path, line, [two])
+    doc = {"我 喝 两杯茶 | about 喝": {"model": "m", "listed": {}, "judged": {}}}
+    orders = [
+        "我 喝 两杯茶",
+        "我 两杯茶 喝",
+        "喝 我 两杯茶",
+        "喝 两杯茶 我",
+        "两杯茶 我 喝",
+        "两杯茶 喝 我",
+    ]
+    doc["我 喝 两杯茶 | about 喝"]["judged"] = dict.fromkeys(orders, "wrong")
+    (out / "hsk1.read.json").write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    _, errors = S.build(1, content, out)
+    assert errors == ["喝: an amount in front: 两杯茶 我 喝"]
+
+
+@pytest.mark.parametrize(
+    ("added", "said"),
+    [
+        (" | +012", "not another order"),
+        (" | +102 | ~102", "not another order"),
+        (" | 102 | ~102", "not another order"),
+    ],
+)
+def test_one_order_is_listed_once(tmp_path: Path, added: str, said: str) -> None:
+    content, out = folders(tmp_path, CUT.rstrip() + added + "\n")
+    assert said in S.parse(1, content, out)[1][0]
+
+
+def test_the_most_right_orders_counts_those_a_review_added(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content, out = folders(tmp_path, CUT.rstrip() + " | 021 | +102\n")
+    assert S.parse(1, content, out)[1] == []
+    monkeypatch.setattr(S, "MAX_ORDERS", 2)
+    assert "more than 2 right orders" in S.parse(1, content, out)[1][0]
+
+
+def test_an_order_a_review_made_right_is_not_also_spoken(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, CUT.rstrip() + " | +201\n")
+    read(out)
+    entry = built(content, out)
+    assert [2, 0, 1] in entry["orders"]
+    assert [2, 0, 1] not in entry["spoken"]
+
+
+ITEM = {
+    "itemId": "q1", "type": "read_gap_choice", "stimulusId": None,
+    "prompt": {"hanzi": "我____水。"},
+    "options": [{"key": "A", "word": "喝"}],
+    "answer": {"correctKey": "A", "targetChar": None, "correctOrder": None},
+}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("path", "doc"),
+    [
+        ("characters/hsk2.json", [{"char": "喝", "recall": {"before": "我", "after": "水。"}}]),
+        ("quiz/hsk2.json", {"items": [ITEM]}),
+        (
+            "quiz/hsk2.json",
+            {"items": [{"type": "order_words", "answer": {"correctOrder": ["我", "喝", "水"]}}]},
+        ),
+        (
+            "exams/hsk2.json",
+            {
+                "items": [
+                    ITEM
+                    | {"prompt": {"hanzi": "____"}, "options": [{"key": "A", "word": "我喝水"}]}
+                ]
+            },
+        ),
+    ],
+)
+def test_what_the_app_stores_in_parts_is_no_new_sentence(
+    tmp_path: Path, path: str, doc: Any
+) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n")
+    (content / path).parent.mkdir(parents=True, exist_ok=True)
+    (content / path).write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    with pytest.raises(ValueError, match="in the app already"):
+        S.new_sources(1, content, out)
+
+
+def test_the_games_own_files_do_not_count_as_said_already(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n")
+    (content / "games").mkdir()
+    (content / "games" / "made.json").write_text('["我喝水。"]', encoding="utf-8")
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    assert list(S.new_sources(1, content, out)) == ["+1001"]
+
+
+@pytest.mark.parametrize(
+    ("released", "said"),
+    [
+        ({"hsk1-s-1001": "+1001 我喝水"}, "released as hsk1-s-1001"),
+        ({"hsk1-s-1001": "+1001 我喝水", "hsk1-s-2001": "+2001 我喝水"}, "released as hsk1-s-1001"),
+    ],
+)
+def test_a_new_sentence_keeps_its_number(released: dict[str, str], said: str) -> None:
+    assert S.moved(released, "hsk1-s-2001", "+2001 我喝水") == said
+
+
+@pytest.mark.parametrize(
+    ("line", "said"),
+    [("我喝水。", "games/hsk1-s-1001.mp3"), (None, None)],
+)
+def test_a_recorded_new_sentence_gets_its_audio(
+    tmp_path: Path, line: str | None, said: str | None
+) -> None:
+    path = tmp_path / "audio" / "games" / "manifest.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"hsk1-s-1001": line} if line else {}), encoding="utf-8")
+    assert S.recording("hsk1-s-1001", "我喝水", tmp_path) == said
+
+
+def test_a_recording_of_another_sentence_is_refused(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n" + NEW_CUT)
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    path = tmp_path / "audio" / "games" / "manifest.json"
+    path.parent.mkdir(parents=True)
+    path.write_text('{"hsk1-s-1001": "我喝茶。"}', encoding="utf-8")
+    [cut], _ = S.parse(1, content, out)
+    with pytest.raises(ValueError, match="is recorded saying"):
+        S.entry(1, cut, {"listed": {}, "judged": {}}, tmp_path)

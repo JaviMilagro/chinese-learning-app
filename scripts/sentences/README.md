@@ -70,3 +70,10 @@ time, and a spoken order that starts with an amount.
 
 Where a spoken order is odd in its sentence, the cut says so with `| no <part>: <reason>`. Every
 other order is wrong.
+
+## Recordings
+
+A sentence cut from a card has the card's recording. One written for the game is recorded to
+`assets/audio/games/<id>.mp3`, with `"<id>": "<the sentence>"` in `assets/audio/games/manifest.json`;
+the build then sets `audio`, and refuses a line that is not the sentence. The script that records
+them is a change of its own.
