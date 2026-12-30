@@ -1,4 +1,4 @@
-# Long sentences: written by one reader, waiting for a second.
+# Long sentences: written by one reader and read by a second.
 1001 | 我们昨天晚上在朋友家看了两个小时电视。 | wǒmen zuótiān wǎnshang zài péngyou jiā kàn le liǎng gè xiǎoshí diànshì | We watched TV for two hours at a friend's home last night.
 1002 | 爸爸每天早上开车送妹妹去学校上课。 | bàba měi tiān zǎoshang kāichē sòng mèimei qù xuéxiào shàngkè | Every morning Dad drives my younger sister to school for class.
 1003 | 姐姐昨天在商店给奶奶买了一条红色的裤子。 | jiějie zuótiān zài shāngdiàn gěi nǎinai mǎi le yì tiáo hóngsè de kùzi | Yesterday my older sister bought Grandma a pair of red trousers at the shop.
@@ -47,14 +47,14 @@
 1049 | 这次考试的题比上次的多很多，很多人都没做完。 | zhè cì kǎoshì de tí bǐ shàng cì de duō hěn duō hěn duō rén dōu méi zuò wán | The questions in this exam were far more than last time, and many people didn't finish.
 1050 | 因为弟弟昨天玩儿手机玩儿得太晚，所以现在还没起床。 | yīnwèi dìdi zuótiān wánr shǒujī wánr de tài wǎn suǒyǐ xiànzài hái méi qǐchuáng | My younger brother played on his phone too late yesterday, so he still isn't up.
 1051 | 昨天我们到电影院的时候电影已经开始十分钟了。 | zuótiān wǒmen dào diànyǐngyuàn de shíhou diànyǐng yǐjīng kāishǐ shí fēnzhōng le | When we got to the cinema yesterday, the film had already been on for ten minutes.
-1052 | 虽然工作很忙，但是妈妈每天给我们做好吃的饭。 | suīrán gōngzuò hěn máng dànshì māma měi tiān gěi wǒmen zuò hǎochī de fàn | Although work is busy, Mom cooks us something good every day.
+1052 | 虽然工作很忙，但是妈妈每天都给我们做好吃的饭。 | suīrán gōngzuò hěn máng dànshì māma měi tiān dōu gěi wǒmen zuò hǎochī de fàn | Although work is busy, Mom cooks us something good every day.
 1053 | 请你告诉他，我们明天下午三点在学校门口见。 | qǐng nǐ gàosu tā wǒmen míngtiān xiàwǔ sān diǎn zài xuéxiào ménkǒu jiàn | Please tell him that we will meet at the school gate at three tomorrow afternoon.
 1054 | 我觉得从我们学校坐地铁去机场比打车快多了。 | wǒ juéde cóng wǒmen xuéxiào zuò dìtiě qù jīchǎng bǐ dǎchē kuài duō le | I think going from our school to the airport by underground is much quicker than by taxi.
 1055 | 他从小就很喜欢画画儿，所以现在画得非常好看。 | tā cóngxiǎo jiù hěn xǐhuan huà huàr suǒyǐ xiànzài huà de fēicháng hǎokàn | He has loved drawing since he was little, so now he draws beautifully.
 1056 | 这个星期我太累了，星期天想在家多睡一会儿。 | zhège xīngqī wǒ tài lèi le xīngqītiān xiǎng zài jiā duō shuì yíhuìr | I am worn out this week; on Sunday I want to stay home and sleep a bit longer.
 1057 | 爷爷虽然快八十岁了，但是身体还是很不错。 | yéye suīrán kuài bāshí suì le dànshì shēntǐ háishi hěn búcuò | Grandpa is nearly eighty, but he is still in very good health.
 1058 | 我昨天晚上给你打了两次电话，你都没听见吗？ | wǒ zuótiān wǎnshang gěi nǐ dǎ le liǎng cì diànhuà nǐ dōu méi tīngjiàn ma | I phoned you twice last night. Didn't you hear it at all?
-1059 | 老师让我们回去看看书，好好儿准备明天的考试。 | lǎoshī ràng wǒmen huíqù kànkan shū hǎohāor zhǔnbèi míngtiān de kǎoshì | The teacher told us to go home and read our books to get ready for tomorrow's exam.
+1059 | 老师让我们回去看看书，准备明天的考试。 | lǎoshī ràng wǒmen huíqù kànkan shū zhǔnbèi míngtiān de kǎoshì | The teacher told us to go home and read our books to get ready for tomorrow's exam.
 1060 | 我们学校有一位从中国来的老师，我们都很喜欢她。 | wǒmen xuéxiào yǒu yí wèi cóng Zhōngguó lái de lǎoshī wǒmen dōu hěn xǐhuan tā | Our school has a teacher from China, and we all like her very much.
 1061 | 你已经看了三个多小时电脑了，快出去走走吧。 | nǐ yǐjīng kàn le sān gè duō xiǎoshí diànnǎo le kuài chūqù zǒuzou ba | You have been at the computer for over three hours. Go out for a walk!
 1062 | 我妻子在一家很大的公司工作，每天都很忙。 | wǒ qīzi zài yì jiā hěn dà de gōngsī gōngzuò měi tiān dōu hěn máng | My wife works at a very big company and is busy every day.
@@ -63,7 +63,7 @@
 1065 | 因为这家饭店的菜很好吃，所以每天都有很多人。 | yīnwèi zhè jiā fàndiàn de cài hěn hǎochī suǒyǐ měi tiān dōu yǒu hěn duō rén | The food at this restaurant is very good, so it is full of people every day.
 1066 | 虽然外面很冷，但是孩子们还是想出去玩儿雪。 | suīrán wàimiàn hěn lěng dànshì háizimen háishi xiǎng chūqù wánr xuě | Although it is cold outside, the children still want to go out and play in the snow.
 1067 | 我姐姐每天早上起床做的第一件事就是看手机。 | wǒ jiějie měi tiān zǎoshang qǐchuáng zuò de dì yī jiàn shì jiùshì kàn shǒujī | The first thing my older sister does when she gets up every morning is look at her phone.
-1068 | 医生让我每天吃完饭吃一次药，还叫我多休息。 | yīshēng ràng wǒ měi tiān chī wán fàn chī yí cì yào hái jiào wǒ duō xiūxi | The doctor told me to take the medicine once a day after a meal, and also to get more rest.
+1068 | 医生让我每天吃完晚饭吃一次药，还叫我多休息。 | yīshēng ràng wǒ měi tiān chī wán wǎnfàn chī yí cì yào hái jiào wǒ duō xiūxi | The doctor told me to take the medicine once a day after dinner, and also to get more rest.
 1069 | 我喜欢一个人旅游，因为想去哪儿就去哪儿。 | wǒ xǐhuan yí gè rén lǚyóu yīnwèi xiǎng qù nǎr jiù qù nǎr | I like travelling on my own, because I can go wherever I like.
 1071 | 虽然他汉语说得不太好，但是很喜欢跟中国人说话。 | suīrán tā Hànyǔ shuō de bú tài hǎo dànshì hěn xǐhuan gēn Zhōngguó rén shuōhuà | Although his Chinese is not very good, he loves talking with Chinese people.
 1072 | 爸爸昨天下班回家的时候给我买了一个新书包。 | bàba zuótiān xiàbān huí jiā de shíhou gěi wǒ mǎi le yí gè xīn shūbāo | On his way home from work yesterday Dad bought me a new school bag.
