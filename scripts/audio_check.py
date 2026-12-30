@@ -146,6 +146,19 @@ def clips(folder: Path, lines: Path = LINES) -> dict[str, Entry]:
             found[name]["parts"] = [found.get(part, {}).get("sha256") for part in parts]
             if slots:
                 found[name]["slots"] = slots
+    for name, own in sentence_pinyin(lines.parent.parent).items():
+        if name in found:
+            found[name]["pinyin"] = [own]
+    return found
+
+
+def sentence_pinyin(content: Path) -> dict[str, str]:
+    """A recording of a sentence of Build the sentence -> the pinyin of its words as written."""
+    found = {}
+    for path in sorted((content / "games" / "sentences").glob("hsk*.json")):
+        for s in json.loads(path.read_text(encoding="utf-8")):
+            if (s["audio"] or "").startswith("games/"):
+                found[s["audio"]] = " ".join(s["tiles"][i]["pinyin"] for i in s["orders"][0])
     return found
 
 

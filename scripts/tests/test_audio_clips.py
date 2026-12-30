@@ -36,6 +36,7 @@ class Studio:
 
     def __init__(self) -> None:
         self.said: list[str] = []
+        self.cost: int | None = None  # what ElevenLabs says the last request cost
         self.wrong: set[str] = set()  # texts no model hears as written, in a first take
         self.fail_at: int | None = None
         self.listener = self
@@ -138,7 +139,7 @@ def run(paths: R.Paths, studio: Studio, *options: str) -> int:
 
 
 def credits() -> int:
-    return sum(len(s.sent) for s in R.of_batch(R.read(DRAFTS)).values())
+    return sum(R.estimate(s.sent) for s in R.of_batch(R.read(DRAFTS)).values())
 
 
 def tagged(text: str) -> str:
@@ -158,7 +159,7 @@ def locks(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPa
 def test_a_batch_is_recorded_and_released(repo: R.Paths, capsys: Any) -> None:
     studio = Studio()
     assert run(repo, studio) == 0, capsys.readouterr().out
-    assert sum(map(len, studio.said)) == credits()
+    assert sum(map(R.estimate, studio.said)) == credits()
     assert f"{credits()} credits" in capsys.readouterr().out
 
     clips = {c["id"]: c for c in R.read(repo.released)}
@@ -192,8 +193,10 @@ def test_a_plan_asks_and_writes_nothing(repo: R.Paths, capsys: Any) -> None:
     assert R.run(repo, args, never) == 0
     clip = R.read(DRAFTS)[1]
     texts = [n["zh"] for n in clip["lines"]] + [q["promptZh"] for q in R.questions(clip)]
-    one = sum(len(tagged(t)) for t in texts)
-    assert f"1 clips, 10 recordings: 10 takes to record, {one} credits." in capsys.readouterr().out
+    characters = sum(len(tagged(t)) for t in texts)
+    one = sum(R.estimate(tagged(t)) for t in texts)
+    said = f"10 takes to record, {characters} characters, about {one} credits."
+    assert f"1 clips, 10 recordings: {said}" in capsys.readouterr().out
     assert repo.released.read_bytes() == before and not (repo.root / "takes").exists()
 
 
@@ -212,7 +215,7 @@ def test_a_run_that_stopped_records_nothing_twice(repo: R.Paths) -> None:
     with pytest.raises(SystemExit, match="did not answer"):
         run(repo, studio)
     studio.fail_at = None
-    left = credits() - sum(map(len, studio.said))
+    left = credits() - sum(map(R.estimate, studio.said))
     assert run(repo, studio, "--limit", str(left)) == 0
     assert len(studio.said) == len(set(studio.said))
     again = Studio()
@@ -340,6 +343,26 @@ def test_the_request_to_elevenlabs(monkeypatch: pytest.MonkeyPatch) -> None:
     assert request.full_url.startswith("https://api.elevenlabs.io/v1/text-to-speech/omWy4HQ")
     assert request.get_header("Xi-api-key") == "not-a-key"
     assert json.loads(request.data) == {"text": "[slowly] 喂。", "model_id": "eleven_v4"}
+
+
+@pytest.mark.parametrize(("header", "cost"), [("3", 3), (None, None), ("three", None)])
+def test_the_cost_is_what_the_answer_says(
+    monkeypatch: pytest.MonkeyPatch, header: str | None, cost: int | None
+) -> None:
+    class Answer(io.BytesIO):
+        headers = {} if header is None else {"character-cost": header}
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda request, timeout: Answer(b"sound"))
+    monkeypatch.setattr(A, "Listener", object)
+    monkeypatch.setattr(R.Studio, "decodes", lambda self, sound: True)
+    studio = R.Studio("not-a-key")
+    studio.speak("yun", "我在家。")
+    assert studio.cost == cost
+
+
+def test_the_price_is_three_credits_for_seven_characters() -> None:
+    assert R.estimate("一二三四五六七") == 3 and R.estimate("一二三四五六七八") == 4
+    assert R.cost([R.said("zen", "我很好。", 2)] * 2) == ("8 characters, about 4 credits", 4)
 
 
 def test_an_empty_answer_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -108,6 +108,7 @@ The files of `talk/` are reviewed by hand, converted once from the prototypes. I
   - `clauses[]` has one `{ label, ruleId }` for each clause. `label` names the block when there are two ("Although", "But") and is `null` when there is one.
   - `role` is one of: Who, When, Where, With whom, How, Does, Goes, Happens, Is, Not, Want/can, What, Where to, How long, How often, How much, Link, Still, Also, 把 + thing, 被 + who, Than, Ending, Call (a greeting, or who is spoken to), To whom (a person), What for (为了…), To what (对 and a thing: 对牙), Whose, Which (words with 的 that pick out which one). The part after 是 is always `What`, a person too (我爸爸是医生). Everywhere else `Who` is a person or an animal: a thing is `What`, a day or time `When`, a place `Where`.
 - A sentence cut from a card's example takes its pinyin from that card, and its tiles rebuild the recorded text.
+  - Any other sentence is recorded by `scripts/audio_sentences.py` to `games/<id>.mp4`. `audio` names it only while `audio/games/manifest.json` has the sentence's present text under its id.
 
 ## Quiz and exam items
 

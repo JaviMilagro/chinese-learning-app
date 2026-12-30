@@ -5,8 +5,11 @@ r"""Record draft Listening clips and release them.
 
 The batch is every draft of data/drafts/listening/, or the clips named. Lines are read by Yun (A)
 and Zen (B and a narrator), spoken questions by Nostos, with ElevenLabs eleven_v4 and the voices'
-default settings. At HSK 1 "[slowly] " is sent before each text. A credit is a character of the text
-sent. A run that would spend more than --limit stops before it asks for anything.
+default settings. At HSK 1 "[slowly] " is sent before each text. ElevenLabs takes about 0.43 credit
+for each character sent with this model (3 for 7), so --plan says the characters and an estimate of
+the credits. A run whose estimate is over --limit stops before it asks for anything. What each
+answer says it cost (its `character-cost` header) is counted as the run goes, the estimate where it
+says nothing, and the run stops before a request that would pass the limit.
 
 The voices read fast, so a take is slowed when it is trimmed, its pitch kept, to the pace of the
 clip's level (PACES, in Chinese characters a minute from the first to the last sound), and never
@@ -65,12 +68,14 @@ import audio_check as A
 import audio_record as R
 import content_check as C
 import paper_check
+import sentences_build
 from console import utf8_output
 
 MODEL = "eleven_v4"
 API = "https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_128"
 SPEAKERS = {"A": "yun", "B": "zen", "narrator": "zen"}
 ASKER = "nostos"
+SENTENCE_VOICE = "yun"  # as the word cards' examples are read (audio_sentences.py)
 FOLDER = "listening"
 # docs/listening.md 7.2: the quiet between two lines at each level, in seconds
 PAUSES = {1: 0.9, 2: 0.75, 3: 0.6, 4: 0.45, 5: 0.35, 6: 0.3, 7: 0.25}
@@ -83,6 +88,8 @@ PACES = {1: 200, 2: 230, 3: 260}
 FLOOR = 0.75
 # what is sent before a text at these levels; it is not part of what the models compare with
 TAGS = {1: "[slowly] "}
+# ElevenLabs' price on MODEL: 3 credits for 7 characters
+CREDITS = Fraction(3, 7)
 
 Clip = dict[str, Any]
 # what reading a file that is no sound, or has none, raises; av's errors are among these
@@ -145,6 +152,23 @@ def line_said(line: Clip, level: int) -> Said:
     return said(SPEAKERS[line["speaker"]], line["zh"], level, line["pinyin"])
 
 
+def estimate(text: str) -> int:
+    """The credits a request for the text is expected to cost."""
+    return math.ceil(len(text) * CREDITS)
+
+
+def cost(wanted: list[Said]) -> tuple[str, int]:
+    """What recording these asks for, in words and as estimated credits."""
+    credits = sum(estimate(s.sent) for s in wanted)
+    characters = sum(len(s.sent) for s in wanted)
+    return f"{characters} characters, about {credits} credits", credits
+
+
+def sentence_key(voice: str, text: str) -> str:
+    """The key of a sentence of Build the sentence: it is sent as written."""
+    return f"{voice}.{R.digest(voice, text)}"
+
+
 def questions(clip: Clip) -> list[Clip]:
     return [q for q in clip["questions"] if q["format"] == "spoken_mcq"]
 
@@ -173,6 +197,7 @@ class Studio:
 
     def __init__(self, key: str) -> None:
         self.key = key
+        self.cost: int | None = None  # what the last answer said it cost
         self.listener = A.Listener()  # loaded before anything is paid for
 
     def speak(self, voice: str, text: str) -> bytes:
@@ -186,6 +211,8 @@ class Studio:
         try:
             with urllib.request.urlopen(request, timeout=120) as answer:
                 sound: bytes = answer.read()
+                said = str(getattr(answer, "headers", {}).get("character-cost", ""))
+                self.cost = int(said) if said.isdecimal() else None
         except urllib.error.HTTPError as error:
             why = error.read().decode("utf-8", "replace").replace(self.key, "***")[:300]
             sys.exit(f"ElevenLabs answered {error.code} for {text}: {why}")
@@ -355,6 +382,15 @@ def settle(paths: Paths) -> None:
     drop_drafts(paths, {c["id"] for c in clips})
 
 
+def sentence_keys(paths: Paths) -> set[str]:
+    cuts = paths.root / "scripts" / "sentences"
+    return {
+        sentence_key(SENTENCE_VOICE, source.text)
+        for level in (1, 2, 3)
+        for source in sentences_build.sources(level, paths.content, cuts).values()
+    }
+
+
 def draft_errors(paths: Paths) -> list[str]:
     result = C.check(paths.content, paths.assets, drafts=paths.drafts)
     exam, quiz = (C.schema_validator(n).is_valid for n in ("exam", "quiz"))
@@ -420,9 +456,11 @@ class Takes:
         self.heard[content if pace is None else f"{content}@{pace}"] = heard
         write(self.folder / "heard.json", json.dumps(self.heard, ensure_ascii=False))
 
-    def stray(self, clips: list[Clip]) -> list[str]:
-        """Picks of no line or question of these clips."""
-        return sorted(set(self.picks) - set(of_batch(clips)))
+    def stray(self, paths: Paths, clips: list[Clip]) -> list[str]:
+        """Picks of no line or question of these clips, and of no sentence of the game: the two
+        commands share the folder."""
+        left = set(self.picks) - set(of_batch(clips))
+        return sorted(left - sentence_keys(paths)) if left else []
 
     def chosen(self, line: Said) -> Path | None:
         found = self.of(line.key)
@@ -581,7 +619,8 @@ def rebuild(paths: Paths, args: argparse.Namespace, takes: Takes, make_studio: A
             print(f"{cid}: {missing} of {len(needed)} takes missing, left as it is")
         else:
             batch.append(clip)
-    stray = takes.stray([c for p in draft_files(paths) for c in read(p)] + [*released.values()])
+    drafted = [c for p in draft_files(paths) for c in read(p)]
+    stray = takes.stray(paths, drafted + [*released.values()])
     if stray:
         sys.exit(f"picks.json: no line of a clip has the key {', '.join(stray)}")
 
@@ -646,6 +685,26 @@ def run(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
         return record(paths, args, make_studio)
 
 
+def fetch(wanted: list[Said], takes: Takes, studio: Studio, limit: int) -> bool:
+    """Record a take of each, saved as it arrives. False if the limit stopped it: what the answers
+    say they cost may be more than was estimated."""
+    spent, counted = 0, False
+    for n, line in enumerate(wanted, 1):
+        if spent + estimate(line.sent) > limit:
+            print(
+                f"Stopped at {n} of {len(wanted)}: {spent} credits spent, and {line.text} would "
+                f"pass the limit of {limit}. The takes are saved."
+            )
+            return False
+        takes.save(line.key, studio.speak(line.voice, line.sent))
+        counted = counted or studio.cost is not None
+        spent += estimate(line.sent) if studio.cost is None else studio.cost
+        print(f"{n}/{len(wanted)} {line.key} {line.text}", flush=True)
+    if counted:
+        print(f"ElevenLabs counted {spent} credits for this run.")
+    return True
+
+
 def record(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
     takes = Takes(args.takes, A.pinyin_reading())
     if not args.plan:
@@ -663,7 +722,7 @@ def record(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
         sys.exit(f"no such draft: {', '.join(unknown)}")
     batch = [drafts[i] for i in dict.fromkeys(args.clips)] if args.clips else list(drafts.values())
     lines = of_batch(batch)
-    stray = takes.stray([*drafts.values(), *read(paths.released)])
+    stray = takes.stray(paths, [*drafts.values(), *read(paths.released)])
     if stray:
         sys.exit(f"picks.json: no line of a clip has the key {', '.join(stray)}")
 
@@ -671,21 +730,17 @@ def record(paths: Paths, args: argparse.Namespace, make_studio: Any) -> int:
     uses = [s for clip in batch for s in of_clip(clip)]
     again = {s.key for s in uses if args.retake and takes.refused(s)}
     wanted = [s for s in lines.values() if not takes.of(s.key) or s.key in again]
-    credits = sum(len(s.sent) for s in wanted)
-    print(
-        f"{len(batch)} clips, {len(lines)} recordings: {len(wanted)} takes to record, "
-        f"{credits} credits."
-    )
+    asked, credits = cost(wanted)
+    print(f"{len(batch)} clips, {len(lines)} recordings: {len(wanted)} takes to record, {asked}.")
     if args.plan:
         return 0
     if credits > args.limit:
-        print(f"Nothing recorded: {credits} credits is over the limit of {args.limit}.")
+        print(f"Nothing recorded: about {credits} credits is over the limit of {args.limit}.")
         return 1
 
     studio = make_studio()
-    for n, line in enumerate(wanted, 1):
-        takes.save(line.key, studio.speak(line.voice, line.sent))
-        print(f"{n}/{len(wanted)} {line.key} {line.text}", flush=True)
+    if not fetch(wanted, takes, studio, args.limit):
+        return 1
     for line in lines.values():
         takes.listen(line, studio)
 
