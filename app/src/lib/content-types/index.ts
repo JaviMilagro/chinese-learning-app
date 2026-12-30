@@ -391,6 +391,9 @@ export interface ClipDocument {
    * Part code only
    */
   examPart: string | null;
+  /**
+   * @minItems 1
+   */
   topics: string[];
   grammarIds: GrammarIds;
   titleEn: string;

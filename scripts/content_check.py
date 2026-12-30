@@ -31,6 +31,8 @@ from console import utf8_output
 ROOT = Path(__file__).resolve().parent.parent
 HSK = ROOT / "data" / "hsk" / "2025"
 SCHEMAS = ROOT / "shared" / "schemas"
+# docs/listening.md §3: the topics of the clips that each tile of the app holds
+TILES = ROOT / "data" / "listening-topics.json"
 
 # The content files that have been exported, each with its number of entries (see size()). Add a
 # file here in the pull request that exports it: after that it cannot disappear or change size
@@ -331,6 +333,7 @@ class Checker:
         self.words: dict[str, Any] = {}  # id -> card
         self.alike: list[list[str]] = []  # the synonym groups
         self.formats: dict[int, Any] = {}
+        self.tiled: set[str] = {t for of in read(TILES).values() for t in of}
         self.topics: dict[int, set[str]] = {}
         self.sentences_said: set[str] = set()  # one round mixes the levels
         self.sentence_audio: set[str] = set()  # the recordings the sentences name
@@ -764,6 +767,9 @@ class Checker:
                 macro = topic.split(":")[0]
                 known = macro in self.topics.get(lv, set())
                 self.need(known, f"{cid}: {macro} is no topic of HSK {lv}")
+            # listening.md §3: the app sorts a clip by its first topic, "Macro: Sub"
+            first = clip["topics"][0].split(": ", 1)
+            self.need(bool(self.tiled & set(first)), f"{cid}: no tile for {clip['topics'][0]}")
             if not self.draft:
                 self.recordings_of(clip)
             # listening.md 5.2
