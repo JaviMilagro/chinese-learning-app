@@ -12120,9 +12120,9 @@
       {
         "id": 6,
         "speaker": "B",
-        "zh": "还打，明天下午，在学校后面。",
-        "pinyin": "Hái dǎ, míngtiān xiàwǔ, zài xuéxiào hòumiàn.",
-        "english": "Yes, we are: tomorrow afternoon, behind the school."
+        "zh": "明天下午还打，在学校后面。",
+        "pinyin": "Míngtiān xiàwǔ hái dǎ, zài xuéxiào hòumiàn.",
+        "english": "We are playing again tomorrow afternoon, behind the school."
       },
       {
         "id": 7,
