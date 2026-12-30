@@ -14,6 +14,7 @@ variable with the same name is not a call), plus the units those units call. The
 top of the script, because tables like EXAM_PASS can be read by top-level code before the component.
 """
 
+import functools
 import glob
 import os
 import re
@@ -623,6 +624,8 @@ TEMPLATE_EXPR = re.compile(r"\$\{([^}]*)\}")
 STRINGS = re.compile(r"'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|`(?:\\.|[^`\\])*`")
 
 
+# used() asks for the same script once a unit, and stripping it is what takes the time
+@functools.lru_cache(maxsize=4)
 def code_only(code: str) -> str:
     """The script without strings and comments: a name inside either is not a use, and '//' in a
     string is not a comment."""
