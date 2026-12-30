@@ -416,14 +416,30 @@ describe("the strip follows the sound", () => {
   const EACH = 40;
 
   let scrolled: number;
+  let wide: number;
+  let resize: () => void;
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   beforeEach(() => {
     scrolled = 0;
+    wide = WIDE;
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(changed: () => void) {
+          resize = changed;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
       function (this: Element) {
         const strip = this.getAttribute("role") === "group";
         const index = [...(this.parentElement?.children ?? [])].indexOf(this);
         const left = strip ? 0 : index * EACH - scrolled;
-        return new DOMRect(left, 0, strip ? WIDE : EACH, 48);
+        return new DOMRect(left, 0, strip ? wide : EACH, 48);
       },
     );
     vi.spyOn(Element.prototype, "scrollLeft", "set").mockImplementation(
@@ -438,6 +454,7 @@ describe("the strip follows the sound", () => {
   const drag = (to: number) => {
     fireEvent.touchStart(strip(), { touches: [{}] });
     scrolled = to;
+    fireEvent.scroll(strip());
     fireEvent.touchEnd(strip(), { touches: [] });
   };
   const hear = (line: number) => {
@@ -494,11 +511,11 @@ describe("the strip follows the sound", () => {
 
   test("a line still on its way does not stop the following", async () => {
     await playing();
-    hear(2);
+    hear(4);
     // The glide has not got there when the next line starts.
     scrolled = 0;
-    hear(3);
-    expect(scrolled).toBe(3 * EACH);
+    hear(5);
+    expect(scrolled).toBe(5 * EACH);
   });
 
   test.each([
@@ -531,5 +548,155 @@ describe("the strip follows the sound", () => {
       media.end();
     });
     expect(scrolled).toBe(7 * EACH);
+  });
+
+  // The line changes too, and the one before is out of view: only the tap
+  // brings it.
+  test("a segment tapped while playing is brought, the strip dragged away", async () => {
+    await playing();
+    drag(4.5 * EACH);
+    await tap(/^Line 5 of 8/);
+    expect(scrolled).toBe(4 * EACH);
+  });
+
+  test("Line while playing brings the same line back", async () => {
+    await playing();
+    media.reach(8);
+    drag(5 * EACH);
+    await tap(/^Line: /);
+    expect(scrolled).toBe(2 * EACH);
+  });
+
+  test("the start of the exam brings back a line scrolled away", async () => {
+    render(<Harness plays={1} lines={MANY} />);
+    await tap("Exam");
+    drag(5 * EACH);
+    await tap("Start exam playback");
+    expect(scrolled).toBe(0);
+  });
+
+  test("a mouse on the scroll bar is a hand", async () => {
+    await playing();
+    fireEvent.pointerDown(strip());
+    scrolled = 5 * EACH;
+    hear(1);
+    expect(scrolled).toBe(5 * EACH);
+  });
+
+  test.each([
+    ["focus moving", () => fireEvent.focus(button(/^Line 6 of 8/))],
+    ["an arrow key", () => fireEvent.keyDown(strip(), { key: "ArrowRight" })],
+    ["the End key", () => fireEvent.keyDown(strip(), { key: "End" })],
+  ])("%s in the strip is a hand", async (_, use) => {
+    await playing();
+    use();
+    scrolled = 5 * EACH;
+    hear(1);
+    expect(scrolled).toBe(5 * EACH);
+  });
+
+  test("a key that does not scroll is not a hand", async () => {
+    await playing();
+    fireEvent.keyDown(strip(), { key: "a" });
+    scrolled = 5 * EACH;
+    hear(1);
+    expect(scrolled).toBe(EACH);
+  });
+
+  test("a tap that focuses a segment brings the following back", async () => {
+    await playing();
+    drag(5 * EACH);
+    fireEvent.pointerDown(button(/^Line 6 of 8/));
+    fireEvent.focus(button(/^Line 6 of 8/));
+    await tap(/^Line 6 of 8/);
+    hear(6);
+    hear(7);
+    expect(scrolled).toBe(7 * EACH);
+  });
+
+  test("a finger elsewhere on the screen does not hold the strip", async () => {
+    await playing();
+    fireEvent.touchStart(strip(), { touches: [{}] });
+    fireEvent.touchEnd(strip(), { touches: [{ target: document.body }] });
+    hear(2);
+    expect(scrolled).toBe(2 * EACH);
+    fireEvent.touchStart(strip(), { touches: [{}] });
+    fireEvent.touchCancel(strip(), { touches: [{ target: document.body }] });
+    hear(3);
+    hear(4);
+    expect(scrolled).toBe(4 * EACH);
+  });
+
+  test("a second finger still on the strip holds it", async () => {
+    await playing();
+    fireEvent.touchStart(strip(), { touches: [{}] });
+    fireEvent.touchEnd(strip(), {
+      touches: [{ target: button(/^Line 2 of 8/) }],
+    });
+    hear(2);
+    expect(scrolled).toBe(0);
+  });
+
+  test("a pause does not move a strip nudged by hand", async () => {
+    await playing();
+    hear(2);
+    drag(2.25 * EACH);
+    await tap("Pause clip");
+    expect(scrolled).toBe(2.25 * EACH);
+  });
+
+  test("half a pixel of rounding moves nothing", async () => {
+    await playing();
+    media.reach(8);
+    scrolled = 2 * EACH + 0.4;
+    await tap(/^Line: /);
+    expect(scrolled).toBe(2 * EACH + 0.4);
+  });
+
+  // The phone is turned: the strip had room for every line, and has not now.
+  const turn = () => {
+    wide = WIDE;
+    act(resize);
+  };
+  async function heardWide() {
+    wide = MANY.length * EACH;
+    await playing();
+    hear(6);
+    expect(scrolled).toBe(0);
+  }
+
+  test("a new size brings the line being followed", async () => {
+    await heardWide();
+    turn();
+    expect(scrolled).toBe(6 * EACH);
+  });
+
+  test("a new size during a glide still brings the line", async () => {
+    await playing();
+    hear(6);
+    scrolled = 0;
+    fireEvent.scroll(strip());
+    turn();
+    expect(scrolled).toBe(6 * EACH);
+  });
+
+  test("a new size leaves a strip scrolled away", async () => {
+    await playing();
+    hear(6);
+    drag(0);
+    turn();
+    expect(scrolled).toBe(0);
+    // Until the line is asked for again.
+    await tap(/^Line: /);
+    scrolled = 0;
+    turn();
+    expect(scrolled).toBeGreaterThan(0);
+  });
+
+  test("a new size moves nothing under a finger", async () => {
+    await heardWide();
+    fireEvent.touchStart(strip(), { touches: [{}] });
+    turn();
+    expect(scrolled).toBe(0);
   });
 });

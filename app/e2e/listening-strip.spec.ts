@@ -6,7 +6,7 @@ import { atLevel3 } from "./learner";
 
 // The clips' players are never in the page: the one that was played is kept, to
 // move its sound on.
-async function open(page: Page) {
+async function open(page: Page, clip = "hsk3-dialogue-office") {
   await page.addInitScript(() => {
     const play = Object.getOwnPropertyDescriptor(
       HTMLMediaElement.prototype,
@@ -17,8 +17,8 @@ async function open(page: Page) {
       return play.call(this);
     };
   });
-  // Six lines, of which a 320 px screen shows five.
-  await page.goto("/listening/clip?clip=hsk3-dialogue-office");
+  // The one by default has six lines, of which a 320 px screen shows five.
+  await page.goto(`/listening/clip?clip=${clip}`);
 }
 
 const strip = (page: Page) =>
@@ -36,9 +36,9 @@ async function play(page: Page) {
   await expect(page.getByText("Playing… · 1×")).toBeVisible();
 }
 
-// Moves the sound into the last line, at the speed of the clip.
-async function reachLast(page: Page) {
-  const at = await segment(page, 6).getAttribute("aria-label");
+// Moves the sound into a line, at the speed of the clip.
+async function moveTo(page: Page, line: number) {
+  const at = await segment(page, line).getAttribute("aria-label");
   const [minutes = 0, seconds = 0] = (at?.split("at ")[1] ?? "")
     .split(":")
     .map(Number);
@@ -48,8 +48,10 @@ async function reachLast(page: Page) {
     },
     minutes * 60 + seconds + 1,
   );
-  await expect(segment(page, 6)).toHaveAttribute("aria-current", "true");
+  await expect(segment(page, line)).toHaveAttribute("aria-current", "true");
 }
+
+const reachLast = (page: Page) => moveTo(page, 6);
 
 test.use({ viewport: { width: 320, height: 640 } });
 test.beforeEach(async ({ context }) => atLevel3(context));
@@ -60,11 +62,15 @@ test("the line being heard comes into view, and the page stays", async ({
   await open(page);
   await play(page);
   await expect(segment(page, 6)).not.toBeInViewport({ ratio: 1 });
-  // The strip is partly off the top, where scrolling it into view would show.
-  await page.evaluate(() => {
-    const box = document.querySelector('[aria-label="Lines of the clip"]');
-    scrollBy(0, (box?.getBoundingClientRect().top ?? 0) + 30);
+  // A low screen, so that the strip can be partly off the top, where scrolling
+  // it into view would move the page.
+  await page.setViewportSize({ width: 320, height: 320 });
+  await strip(page).evaluate((box) => {
+    scrollBy(0, box.getBoundingClientRect().top + 30);
   });
+  const top = () =>
+    strip(page).evaluate((box) => box.getBoundingClientRect().top);
+  expect(await top()).toBeLessThan(0);
   const down = await page.evaluate(() => scrollY);
   expect(down).toBeGreaterThan(0);
   expect(await behaviour(page)).toBe("smooth");
@@ -110,4 +116,39 @@ test("under reduced motion it jumps", async ({ page }) => {
   await play(page);
   await reachLast(page);
   expect(await scrolled(page)).toBeGreaterThan(0);
+});
+
+test("a strip scrolled with the keyboard is left there", async ({ page }) => {
+  await open(page, "hsk3-morning-headache");
+  await play(page);
+  await segment(page, 1).focus();
+  for (let press = 1; press < 12; press++) await page.keyboard.press("Tab");
+  await expect(segment(page, 12)).toBeFocused();
+  // The focus has scrolled the strip to its end.
+  await expect(segment(page, 1)).not.toBeInViewport();
+  await expect(segment(page, 12)).toBeInViewport();
+  // Its glide comes to rest.
+  let at = 0;
+  await expect
+    .poll(async () => {
+      const before = at;
+      at = await scrolled(page);
+      return at > 0 && at === before;
+    })
+    .toBe(true);
+  await moveTo(page, 2);
+  // Time for a glide, had one started.
+  await page.waitForTimeout(1000);
+  await expect(segment(page, 12)).toBeInViewport();
+  expect(await scrolled(page)).toBe(at);
+});
+
+test("a turned phone keeps the line being heard in view", async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 320 });
+  await open(page, "hsk3-morning-headache");
+  await play(page);
+  await moveTo(page, 12);
+  await expect(segment(page, 12)).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(segment(page, 12)).toBeInViewport({ ratio: 1 });
 });
