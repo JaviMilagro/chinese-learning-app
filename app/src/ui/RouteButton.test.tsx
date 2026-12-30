@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import { fingerTap } from "../lib/test-touch";
 import { RouteButton } from "./RouteButton";
 
 afterEach(cleanup);
@@ -26,4 +27,11 @@ test("once sent it says so and does nothing, and keeps the focus", () => {
   expect(button).toBeEnabled();
   fireEvent.click(button);
   expect(onSend).not.toHaveBeenCalled();
+});
+
+test("a finger's second tap sends nothing", () => {
+  const { onSend, button } = draw(false);
+  fingerTap(button, 10_000);
+  fingerTap(button, 10_150);
+  expect(onSend).toHaveBeenCalledOnce();
 });

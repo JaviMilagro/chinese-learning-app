@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { fakeMedia, tap } from "../../lib/test-media";
+import { fingerTap } from "../../lib/test-touch";
 import type { MockStimulus, TestItem } from "../../lib/content-types";
 import { Question } from "./Question";
 import { quizOfLevel } from "./quizFile";
@@ -230,4 +231,16 @@ test("tiles have no pinyin until the order is checked", () => {
   fireEvent.click(button("我"));
   fireEvent.click(button("Check word order"));
   expect(main()).toContain("wǒ");
+});
+
+// Where every tap of a finger counts as the first, the second is told by the
+// time between them.
+test("a finger's second tap does not move on", async () => {
+  await ask(GAP);
+  onNext.mockClear();
+  fingerTap(button(/not sure/), 10_000);
+  fingerTap(button("Next question"), 10_150);
+  expect(onNext).not.toHaveBeenCalled();
+  fingerTap(button("Next question"), 10_600);
+  expect(onNext).toHaveBeenCalledOnce();
 });

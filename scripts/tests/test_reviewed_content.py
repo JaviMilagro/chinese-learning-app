@@ -56,9 +56,11 @@ TIMES = {
 
 
 def test_the_measured_times_stay() -> None:
-    """listening.md 7: a moved boundary lights the wrong line, and no check can hear it."""
+    """listening.md 7: a moved boundary lights the wrong line, and no check can hear it. These
+    are the clips timed by hand; audio_clips.py measures the later ones."""
     found = {
         c["id"]: [n["startSec"] for n in c["lines"]] + [c["lines"][-1]["endSec"]]
         for c in load("listening/clips.json")
+        if c["id"] in TIMES
     }
     assert found == TIMES

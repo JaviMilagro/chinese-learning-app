@@ -87,6 +87,16 @@ const SENTENCE_STEPS: Readonly<Record<number, readonly [number, number]>> = {
   3: [3, 6],
 };
 
+// A round of longer sentences has fewer, to stay near three minutes.
+export const sentenceRoundSize = (step: number) =>
+  [ROUND, ROUND, ROUND, 8, 6, 5][step - 1] ?? ROUND;
+
+// The step a level plays at: its lowest to begin with.
+export function sentenceStep(level: number, step?: number): number {
+  const [low, high] = SENTENCE_STEPS[level] ?? [1, 1];
+  return Math.min(high, Math.max(low, step ?? low));
+}
+
 export interface SentenceState {
   step: number;
   // Good rounds in a row at this step.
@@ -109,7 +119,7 @@ export function nextSentenceStep(
   total: number,
 ): SentenceState {
   const [low, high] = SENTENCE_STEPS[level] ?? [1, 1];
-  const step = Math.min(high, Math.max(low, state?.step ?? low));
+  const step = sentenceStep(level, state?.step);
   if (right * 10 <= total * BAD)
     return { step: Math.max(low, step - 1), good: 0 };
   if (right * 10 < total * GOOD) return { step, good: 0 };
@@ -165,3 +175,15 @@ export const startedKeys = (
   new Set(
     items.filter((item) => item.startedAt !== null).map((item) => item.itemKey),
   );
+
+// One game's part of what the device keeps for all of them: read, and changed
+// with the others' left as they are.
+export function gameMemory<T>(game: string, fresh: T) {
+  const read = (kept: unknown): T =>
+    (kept as Partial<Record<string, T>> | null | undefined)?.[game] ?? fresh;
+  const write = (change: (memory: T) => T) => (kept: unknown) => ({
+    ...(kept as object | null | undefined),
+    [game]: change(read(kept)),
+  });
+  return { read, write };
+}

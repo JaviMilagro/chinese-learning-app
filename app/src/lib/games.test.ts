@@ -7,6 +7,8 @@ import {
   missedPair,
   NO_PAIRS,
   nextSentenceStep,
+  sentenceRoundSize,
+  sentenceStep,
   startedKeys,
   nextToneStep,
   pairIndex,
@@ -130,6 +132,19 @@ test("after a round, a pair with no miss drops by 1", () => {
   expect(decayedPairs([3, 3, 0, 0, 0, 0], new Set([1]))).toEqual([
     2, 3, 0, 0, 0, 0,
   ]);
+});
+
+test("sentences: longer steps have shorter rounds", () => {
+  expect([1, 2, 3, 4, 5, 6].map(sentenceRoundSize)).toEqual([
+    10, 10, 10, 8, 6, 5,
+  ]);
+  expect(sentenceRoundSize(9)).toBe(10);
+});
+
+test("sentences: a level begins at its lowest step", () => {
+  expect([1, 2, 3].map((level) => sentenceStep(level))).toEqual([1, 2, 3]);
+  expect(sentenceStep(3, 9)).toBe(6);
+  expect(sentenceStep(9, 4)).toBe(1);
 });
 
 test("the words started", () => {

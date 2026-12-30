@@ -32,6 +32,7 @@ import {
 } from "./reviewRound";
 import { ReviewSummary } from "./ReviewSummary";
 import { useLeave } from "../../ui/useLeave";
+import { tapCounts } from "../../lib/once";
 import { WithCards } from "./WithCards";
 
 function Round({
@@ -127,7 +128,7 @@ function Round({
           className={styles.end}
           onClick={(event) => {
             // Not the second click of a double tap on the last rating.
-            if (event.detail > 1) return;
+            if (!tapCounts(event.detail)) return;
             say(null);
             // With nothing rated there is nothing to sum up.
             if (rated.length === 0) onLeave();

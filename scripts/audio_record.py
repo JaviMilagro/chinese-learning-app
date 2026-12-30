@@ -174,13 +174,15 @@ def encode(y: Samples, path: Path) -> None:
             container.mux(packet)
 
 
-def choose(text: str, heard: dict[int, list[str]], reading: A.Reading) -> tuple[int, int]:
+def choose(
+    text: str, heard: dict[int, list[str]], reading: A.Reading, pinyin: str = ""
+) -> tuple[int, int]:
     """(take, how many of the two models hear it as written) for the best take, the first of the
     best."""
-    wanted = reading(A.suffixless(text))
+    wanted = reading(A.suffixless(text), A.particles(text, pinyin))
 
     def score(n: int) -> int:
-        return sum(reading(A.suffixless(t)) == wanted for t in heard[n])
+        return sum(A.matches(wanted, A.suffixless(t), reading) for t in heard[n])
 
     best = max(sorted(heard), key=score)
     return best, score(best)

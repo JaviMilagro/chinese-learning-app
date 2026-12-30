@@ -167,6 +167,7 @@ CITATION_READINGS = {
     "处": "chù",  # 到处 dàochù
     "假": "jià",  # 假期 jiàqī
     "应": "yīng",  # 应该 yīnggāi
+    "了": "liǎo",  # 了解 liǎojiě; 忘不了, 走不了
 }
 for char, reading in CITATION_READINGS.items():
     level = min((level for level, _ in WORDS.get(char, [])), default=9)  # 9: not in the lists

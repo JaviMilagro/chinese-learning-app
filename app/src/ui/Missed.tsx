@@ -1,6 +1,7 @@
 // What the two lists of missed questions have in common, a quiz's and a mock's.
 
 import { plural } from "../lib/format";
+import { tapCounts } from "../lib/once";
 import { Button } from "./Button";
 import styles from "./Missed.module.css";
 
@@ -35,7 +36,7 @@ export function SaveAll({
         // Not `disabled`, which would drop the focus.
         unavailable={left === 0}
         onClick={(clicks) => {
-          if (clicks < 2 && left > 0) onSave();
+          if (tapCounts(clicks) && left > 0) onSave();
         }}
       >
         {left > 0 ? label : done}

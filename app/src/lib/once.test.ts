@@ -23,9 +23,15 @@ test("the second click in a row does nothing", () => {
 test("a tap of a finger soon after another does nothing", () => {
   expect(clicked(5000, "touch")).toBe(true);
   expect(clicked(5150, "touch")).toBe(false);
-  // Counted from the one before, taken or not.
-  expect(clicked(5450, "touch")).toBe(false);
-  expect(clicked(5800, "touch")).toBe(true);
+  // Counted from the one taken: the one left out does not hold it back.
+  expect(clicked(5450, "touch")).toBe(true);
+});
+
+test("tapping every 300 ms, every other tap gets through", () => {
+  const got = [0, 300, 600, 900, 1200].map((at) =>
+    clicked(20000 + at, "touch"),
+  );
+  expect(got).toEqual([true, false, true, false, true]);
 });
 
 test("a mouse and the keyboard are not held back by the time", () => {
