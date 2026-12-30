@@ -107,26 +107,35 @@ def link(source: str, target: str) -> None:
         shutil.copy(source, target)
 
 
+def first_release(paths: R.Paths, monkeypatch: pytest.MonkeyPatch) -> list[Any]:
+    """The content and assets as after the first release: only the nine clips timed by hand are
+    released. Every run checks them all, so the hundreds recorded since would slow each test."""
+    shutil.copytree(C.ROOT / "data" / "content", paths.content)
+    shutil.copytree(
+        C.ROOT / "assets",
+        paths.assets,
+        copy_function=link,
+        ignore=shutil.ignore_patterns(R.FOLDER),
+    )
+    nine: list[Any] = R.read(paths.released)[:NINE]
+    R.write(paths.released, R.one_per_line(nine))
+    monkeypatch.setitem(C.EXPECTED, "listening/clips.json", NINE)
+    return nine
+
+
 @pytest.fixture
 def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> R.Paths:
     """The repository with the nine clips timed by hand and two drafts."""
     paths = R.Paths(tmp_path / "repo")
-    shutil.copytree(C.ROOT / "data" / "content", paths.content)
-    shutil.copytree(C.ROOT / "data" / "drafts", paths.drafts)
-    shutil.rmtree(paths.drafts / "listening", ignore_errors=True)
-    shutil.copytree(C.ROOT / "assets", paths.assets, copy_function=link)
-    shutil.rmtree(paths.manifest.parent, ignore_errors=True)
-    nine = R.read(paths.released)[:NINE]
-    R.write(paths.released, R.one_per_line(nine))
+    nine = first_release(paths, monkeypatch)
     ids = [c["id"] for c in nine] + [q["id"] for c in nine for q in c["questions"]]
     R.write(paths.ids, "".join(f"{i}\n" for i in ids))
     R.write(paths.checker, f'    "listening/clips.json": {NINE},\n')
     paths.record.parent.mkdir(parents=True)
     shutil.copy(C.ROOT / "scripts" / "audio" / "checked.json", paths.record)
-    (paths.drafts / "listening").mkdir()
+    (paths.drafts / "listening").mkdir(parents=True)
     shutil.copy(DRAFTS, paths.drafts / "listening" / "one.json")
     monkeypatch.setattr(A, "RECORD", paths.record)
-    monkeypatch.setitem(C.EXPECTED, "listening/clips.json", NINE)
     return paths
 
 
