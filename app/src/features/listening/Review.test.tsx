@@ -16,6 +16,7 @@ const office = clipById("hsk3-dialogue-office") as Clip;
 const right = office.questions.map((question) => question.correct);
 const leave = vi.fn();
 const again = vi.fn();
+const onward = vi.fn();
 
 function review(picks: (number | null)[], rated = true, clip = office) {
   render(
@@ -25,6 +26,9 @@ function review(picks: (number | null)[], rated = true, clip = office) {
       result={{ rated, dueAt: "2099-01-01T00:00:00+00:00" }}
       onLeave={leave}
       onAgain={again}
+      onNext={onward}
+      next={clipById("hsk3-monologue-train")}
+      exam={false}
     />,
   );
 }
@@ -65,14 +69,17 @@ test("a line that cannot be played says so", async () => {
 
 test("the Dock of the review is told that the lines are long", () => {
   review(right);
-  expect(button("All clips").closest("[data-long]")).not.toBeNull();
+  expect(button("Listen again").closest("[data-long]")).not.toBeNull();
 });
 
-test("the two ways on", () => {
+test("the two ways on, and what comes next", () => {
   review(right);
-  button("All clips").click();
+  expect(button("Next clip").closest("[data-long]")).toHaveTextContent(
+    /^Next: The train to Shanghai · \d:\d\dListen againNext clip$/,
+  );
+  button("Next clip").click();
   button("Listen again").click();
-  expect(leave).toHaveBeenCalledOnce();
+  expect(onward).toHaveBeenCalledOnce();
   expect(again).toHaveBeenCalledOnce();
 });
 
@@ -145,7 +152,7 @@ test("half right is still good", () => {
 });
 
 test.each([
-  [true, [1], /^Added to Clips to review · due in \d+ days$/],
+  [true, [1], /^Added to review · due in \d+ days$/],
   [true, [], /^Scheduled for review · due in \d+ days$/],
   [false, [1], /^Practice only · due again in \d+ days$/],
   [false, [], /^Practice only · next review in \d+ days$/],
