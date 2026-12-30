@@ -40,6 +40,14 @@ Each is cut in `hsk<N>.txt` as `1001 +1001 = …`. The number is written, not co
 1001 and no line above it can change it. They have no word card and no recording. The build refuses
 one that is anywhere in the app's content already.
 
+A new sentence that the second reader has not been asked about, and that was never written, waits:
+the build leaves it out and says how many there are. `python scripts/sentences_build.py --waiting N`
+prints them as their writer has them. `content_check`'s rules are tried on them by a test.
+
+To finish: run `sentences_read.py`, settle where the reader differs, run the build and add the counts
+to `content_check.py`. Then change the first line of `hsk<N>.new.txt`, which says that the
+sentences wait for a second reader. `waiting.json` is left with no entry.
+
 ## Right orders
 
 `orders` in the content are the neutral written sentences a teacher would offer: listed here and
@@ -47,9 +55,8 @@ called neutral by the second reader too. The reader first lists orders without s
 judges every one-tile move and swap. `python scripts/sentences_build.py --variants N` prints where
 the two differ: settle each, by adding the order here if it is right.
 
-`spoken` orders are not written by hand. The build makes them, the same way for every sentence, from
-the right ones: one part goes to the front of its clause (after a greeting or a link) as the topic.
-The part is
+The build makes `spoken` orders, the same way for every sentence, from the right ones: one part goes
+to the front of its clause (after a greeting or a link) as the topic. The part is
 
 - a place said before the verb, where another part stands behind the verb;
 - a destination (`To:`); or
@@ -63,8 +70,34 @@ thing (看到 孩子们 玩), or one that would leave who does it alone behind t
 The build also refuses a `Link` tile that is more than linking words, a `When` tile that names no
 time, and a spoken order that starts with an amount.
 
-Where a spoken order is odd in its sentence, the cut says so with `| no <part>: <reason>`. Every
-other order is wrong.
+Where a spoken order is odd in its sentence, the cut says so with `| no <part>: <reason>`; a review
+lists with `| ~…` a spoken order that the build does not make. Every other order is wrong.
+
+## Which list, by shape
+
+The rule of `docs/vocabulary.md` §5.7, for every level and every new batch:
+
+- **Right** (`| +…` where the reader does not have it): the time, or the time and then the place,
+  before the person; the person before or after 因为, 虽然, 如果 or 只要; the person named in only one
+  of the two clauses, whichever, where both have the same person; the time before 想, 打算 or 都要.
+- **Spoken** (`| ~…`): place, then time, then person; the time after 想, 打算 or 都要; a time that
+  asks, before the person; a suggestion, request or reason said second, where no linking word
+  forbids it (no other change of the two clauses counts); any part put in front for stress.
+- **Neither**: a time taken away from its 就 or 才; a time behind 就, or inside 要 … 了; a clause
+  whose missing person the reader would take for someone else; anything moved behind its verb.
+
+A sentence holds six right orders at most. Where the shapes give more, join tiles (the person with
+what is said of them, the day with the time, the place with what is done there).
+
+`python scripts/sentences_moves.py` prints, for the sentences waiting for the second reader, the
+orders in neither list that a few moves give; with ids (`hsk2-s-157`), for those sentences. It does
+not say which list one belongs in: decide each by the rule, and leave what is neither.
+
+The build refuses a tile ending 的时候 or 以后 that is not `When`, a 比 … tile that is not `Than`,
+and a 正在 tile that is not `How`.
+
+`waiting.json` is written by the build: the sentences waiting for the second reader, with both
+lists, as their writer has them. A test holds it to the cuts, so a changed line shows there.
 
 ## Recordings
 

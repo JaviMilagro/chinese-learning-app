@@ -3,6 +3,7 @@
 usage: python scripts/sentences_build.py              write hsk<N>.json for every level with cuts
        python scripts/sentences_build.py --sources N  the sentences of level N still to be cut
        python scripts/sentences_build.py --variants N where the second reader and the writer differ
+       python scripts/sentences_build.py --waiting N  the new sentences no second reader has read
        (exit 1 on any error)
 
 docs: the cut format and the two lists of orders are in scripts/sentences/README.md. `orders` are
@@ -10,7 +11,8 @@ the neutral written ones that the writer (the cut file) and the second reader (h
 from sentences_read.py) both accept. `spoken` are made from those by one shape only: a place or the
 thing the action is done to, put in front as the topic; the writer marks where that is odd, with
 the reason. Every other order is wrong. Nothing is written for a sentence the reader has not been
-asked about. An order a review settled is written whatever the reader said of it.
+asked about: a new sentence without an id yet waits, left out, and any other is an error.
+An order a review settled is written whatever the reader said of it.
 hsk<N>.new.txt holds the sentences written for the game, under numbers of their own.
 released.json keeps the word and text of every id ever written, so that no id changes its sentence.
 """
@@ -220,6 +222,15 @@ def spans(pinyin: str) -> list[tuple[int, int]]:
     return out
 
 
+def label_of(hanzi: str) -> str | None:
+    """The one label a tile can have, where its words say which."""
+    if hanzi.endswith(("的时候", "以后")):
+        return "When"
+    if hanzi.startswith("比") and not hanzi.startswith(("比赛", "比较", "比如")):
+        return "Than"
+    return "How" if hanzi == "正在" else None
+
+
 def split_pinyin(source: Source, parts: Sequence[str], names: set[str]) -> list[str]:
     """The source's own pinyin cut where the tiles are cut."""
     where = spans(source.pinyin)
@@ -297,6 +308,8 @@ def _cut(source: Source, number: int, match: re.Match[str], names: set[str]) -> 
             raise ValueError(f"{tile.hanzi} is no linking word: give it its own role")
         if tile.role == "When" and not TIME.search(tile.hanzi):
             raise ValueError(f"{tile.hanzi} is no time")
+        if (role := label_of(tile.hanzi)) and tile.role != role:
+            raise ValueError(f"{tile.hanzi} is {role}, not {tile.role}")
     rules = []
     for field in match[4].split(", "):
         rule, _, label = field.strip().partition("@")
@@ -546,6 +559,18 @@ def entry(level: int, cut: Cut, read: dict[str, Any], assets: Path = ASSETS) -> 
     }
 
 
+def as_lines(entries: Iterable[dict[str, Any]]) -> str:
+    """Entries as a file is written, one a line."""
+    lines = ",\n".join(json.dumps(e, ensure_ascii=False) for e in entries)
+    return f"[\n{lines}\n]\n"
+
+
+def kept_waiting() -> str:
+    """The sentences that wait for the second reader as their writer has them, so that a changed
+    cut does not pass unseen (waiting.json)."""
+    return as_lines(as_its_writer_has_it(n, c) for n in levels() for c in waiting(n))
+
+
 def released(cuts: Path = CUTS) -> dict[str, str]:
     """What each released id stands for: the card's word and the sentence."""
     path = cuts / "released.json"
@@ -560,6 +585,27 @@ def played(level: int, cut: Cut) -> bool:
     except ValueError:
         return True  # fits no step, which the build reports
     return step >= FIRST_PLAYED[level]
+
+
+def waits(level: int, cut: Cut, ids: dict[str, str]) -> bool:
+    """A new sentence that was never written may wait for the second reader."""
+    return cut.source.key.startswith("+") and f"hsk{level}-s-{cut.number:03}" not in ids
+
+
+def waiting(level: int, content: Path = CONTENT, cuts: Path = CUTS) -> list[Cut]:
+    """The new sentences the level plays that only their writer has read."""
+    reader, ids = reader_of(level, cuts), released(cuts)
+    return [
+        c
+        for c in parse(level, content, cuts)[0]
+        if played(level, c) and waits(level, c, ids) and read_key(c) not in reader
+    ]
+
+
+def as_its_writer_has_it(level: int, cut: Cut) -> dict[str, Any]:
+    """What would be written if the second reader accepted every order: for review and checks."""
+    judged = {said(cut, o): "neutral" for o in cut.orders}
+    return entry(level, cut, {"listed": {}, "judged": judged})
 
 
 def stands_for(cut: Cut) -> str:
@@ -594,6 +640,8 @@ def build(
         if not played(level, cut):
             continue
         answers = reader.get(read_key(cut))
+        if answers is None and waits(level, cut, ids):
+            continue
         if answers is None or unasked(cut, answers):
             errors.append(f"{cut.key}: the second reader has not been asked (sentences_read.py)")
             continue
@@ -608,8 +656,7 @@ def build(
             errors.append(f"{cut.key}: {why_not}")
         else:
             entries.append(made)
-    lines = ",\n".join(json.dumps(e, ensure_ascii=False) for e in entries)
-    return f"[\n{lines}\n]\n", errors
+    return as_lines(entries), errors
 
 
 def levels(cuts: Path = CUTS) -> list[int]:
@@ -652,6 +699,18 @@ def main(args: list[str]) -> int:
                 print(f"{c.number:03} {c.source.english} | second only {theirs} | mine {mine}")
         print("\n".join(errors))
         return 1 if errors else 0
+    if args[:1] == ["--waiting"]:
+        level = int(args[1])
+        for c in waiting(level):
+            e = as_its_writer_has_it(level, c)
+            parts = [t["hanzi"] for t in e["tiles"]]
+            print(f"{c.number} step {e['step']} {c.source.english}")
+            print("  tiles  " + " | ".join(parts))
+            for name in ("orders", "spoken"):
+                for order in e[name]:
+                    print(f"  {name:6} " + "".join(parts[i] for i in order))
+            print("  why    " + ", ".join(f"{r}@{label}" if label else r for r, label in c.rules))
+        return 0
     failed = 0
     OUT.mkdir(parents=True, exist_ok=True)
     for level in levels():
@@ -662,7 +721,11 @@ def main(args: list[str]) -> int:
         (OUT / f"hsk{level}.json").write_text(text, encoding="utf-8", newline="\n")
         if not errors:
             release(level, text, CUTS)
-        print(f"HSK {level}: {text.count(chr(10)) - 2} sentences, {len(errors)} errors")
+        held = len(waiting(level))
+        note = f", {held} waiting for the second reader" if held else ""
+        print(f"HSK {level}: {text.count(chr(10)) - 2} sentences{note}, {len(errors)} errors")
+    if not failed:
+        (CUTS / "waiting.json").write_text(kept_waiting(), encoding="utf-8", newline="\n")
     return 1 if failed else 0
 
 
