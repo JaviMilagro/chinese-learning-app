@@ -1,6 +1,7 @@
 """Cutting, asking the second reader and assembling the sentences of Build the sentence."""
 
 import json
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -9,6 +10,7 @@ import pytest
 
 import content_check as C
 import sentences_build as S
+import sentences_moves as M
 import sentences_read as R
 
 
@@ -363,6 +365,39 @@ def test_a_new_sentence_that_may_not_be_added_is_refused(
         S.sources(1, content, out)
 
 
+@pytest.mark.parametrize(("released", "wrong"), [(False, False), (True, True)])
+def test_a_new_sentence_nobody_has_read_waits_unless_it_was_written(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    released: bool,
+    wrong: bool,
+) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n" + NEW_CUT)
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    if released:
+        (out / "released.json").write_text('{"hsk1-s-1001": "+1001 我喝水"}', encoding="utf-8")
+    text, errors = S.build(1, content, out)
+    assert (json.loads(text), bool(errors)) == ([], wrong)
+    assert [c.number for c in S.waiting(1, content, out)] == ([] if released else [1001])
+    wire(monkeypatch, content, out)
+    monkeypatch.setattr(S, "released", lambda cuts=out: {})
+    assert S.main(["--waiting", "1"]) == 0
+    assert "我喝水" in capsys.readouterr().out
+
+
+def test_the_waiting_sentences_would_pass_the_content_checks(tmp_path: Path) -> None:
+    content = tmp_path / "content"
+    shutil.copytree(S.CONTENT, content)
+    for level in S.levels():
+        path = content / "games" / "sentences" / f"hsk{level}.json"
+        entries = json.loads(path.read_text(encoding="utf-8"))
+        entries += [S.as_its_writer_has_it(level, c) for c in S.waiting(level)]
+        path.write_text(json.dumps(entries, ensure_ascii=False), encoding="utf-8")
+    errors = C.check(content, expected={}).errors
+    assert [e for e in errors if "games/sentences" in e and "EXPECTED" not in e] == []
+
+
 def test_a_new_sentence_keeps_its_number_in_the_cut(tmp_path: Path) -> None:
     content, out = folders(tmp_path, "001 喝 drop: x\n" + NEW_CUT.replace("1001 +", "1002 +"))
     (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
@@ -447,6 +482,7 @@ def wire(monkeypatch: pytest.MonkeyPatch, content: Path, out: Path) -> None:
     monkeypatch.setattr(S, "reader_of", lambda level, *_: reader(level, out))
     monkeypatch.setattr(S, "levels", lambda: [1])
     monkeypatch.setattr(S, "build", lambda level: make(level, content, out))
+    monkeypatch.setattr(S, "kept_waiting", lambda: "[]\n")
 
 
 def numbers(sentence: str) -> list[int]:
@@ -583,6 +619,7 @@ def test_the_build_exits_with_an_error_and_releases_no_id(
         read(out)
     assert S.main([]) == code
     assert S.released(out) == ({"hsk1-s-001": "喝 我喝茶"} if asked else {})
+    assert (out / "waiting.json").exists() is asked
 
 
 @pytest.mark.parametrize("reply", ['```json\n{"1": []}\n```', 'Here: {"1": []}'])
@@ -823,3 +860,169 @@ def test_a_recorded_sentence_passes_the_content_check(tmp_path: Path) -> None:
     counts = {"games/sentences/rules.json": len(C.read(rules)), "games/sentences/hsk1.json": 1}
     checked = C.check(tmp_path / "shipped", tmp_path / "assets", expected=counts)
     assert (entry["audio"], checked.errors) == ("games/hsk1-s-1001.mp4", [])
+
+
+@pytest.mark.parametrize(
+    ("hanzi", "role"),
+    [("睡觉的时候", "When"), ("下课以后", "When"), ("比他", "Than"), ("正在", "How"),
+     ("比赛", None), ("比较远", None), ("正在门口", None)],
+)  # fmt: skip
+def test_a_label_the_words_say_is_known(hanzi: str, role: str | None) -> None:
+    assert S.label_of(hanzi) == role
+
+
+def test_a_label_the_words_deny_is_refused(tmp_path: Path) -> None:
+    line = "001 我 = Who:我 How:下课以后 Goes:回家 % x"
+    errors = parsed(tmp_path, line, "我下课以后回家", "Wǒ xià kè yǐhòu huí jiā")[1]
+    assert any("下课以后 is When, not How" in e for e in errors)
+
+
+def test_the_waiting_sentences_are_as_they_were_settled() -> None:
+    kept = (S.CUTS / "waiting.json").read_text(encoding="utf-8")
+    assert S.kept_waiting() == kept, "run scripts/sentences_build.py and read what changed"
+
+
+def one_move(tmp_path: Path, line: str, text: str, pinyin: str) -> set[str]:
+    rules = "a@Why, b@So" if " // " in line else "x"
+    [cut], errors = parsed(tmp_path, f"001 {text[0]} = {line} % {rules}", text, pinyin)
+    assert errors == []
+    return {"".join(cut.tiles[i].hanzi for i in o) for o in M.moves(cut.tiles, cut.orders[0])}
+
+
+@pytest.mark.parametrize(
+    ("line", "text", "pinyin", "found"),
+    [
+        ("Who:我 When:明天 Goes:回家", "我明天回家", "wǒ míngtiān huí jiā", "明天我回家"),
+        ("Link:所以 Who:我 When:明天 Goes:回家", "所以我明天回家",
+         "suǒyǐ wǒ míngtiān huí jiā", "所以明天我回家"),
+        ("When:明天 Who:我 Goes:回家", "明天我回家", "míngtiān wǒ huí jiā", "我明天回家"),
+        ("Link:因为 Who:我 Is:很忙", "因为我很忙", "yīnwèi wǒ hěn máng", "我因为很忙"),
+        ("Who:我 When:今天 Link:虽然 Is:很忙", "我今天虽然很忙",
+         "wǒ jīntiān suīrán hěn máng", "今天虽然我很忙"),
+        ("Is:太累了 // Who:我 Does:睡觉了", "太累了我睡觉了",
+         "tài lèi le wǒ shuìjiào le", "我太累了睡觉了"),
+        ("When:昨天 Is:很累 // Who:我 Does:睡觉了", "昨天很累我睡觉了",
+         "zuótiān hěn lèi wǒ shuìjiào le", "昨天我很累睡觉了"),
+        ("Who:我 When:明天 Can:想 Goes:回家", "我明天想回家",
+         "wǒ míngtiān xiǎng huí jiā", "我想明天回家"),
+        ("Who:我 Can:想 When:明天 Goes:回家", "我想明天回家",
+         "wǒ xiǎng míngtiān huí jiā", "我明天想回家"),
+        ("Who:我 Does:喝茶 // Does:睡觉", "我喝茶睡觉", "wǒ hē chá shuìjiào", "睡觉我喝茶"),
+    ],
+    ids=["time-ahead", "after-the-link", "person-ahead", "before-because", "after-though",
+         "other-clause", "other-clause-after-its-time", "behind-the-wish", "before-the-wish",
+         "clauses-over"],
+)  # fmt: skip
+def test_a_move_is_proposed(tmp_path: Path, line: str, text: str, pinyin: str, found: str) -> None:
+    assert found in one_move(tmp_path, line, text, pinyin)
+
+
+@pytest.mark.parametrize(
+    ("line", "text", "pinyin", "never"),
+    [
+        ("Who:我 Does:知道 When:明天 Can:能 Goes:回家", "我知道明天能回家",
+         "wǒ zhīdào míngtiān néng huí jiā", "我知道能明天回家"),
+        ("Who:我 When:六点 Does:就起床了", "我六点就起床了",
+         "wǒ liù diǎn jiù qǐchuáng le", "六点我就起床了"),
+        ("Who:我 When:六点 Does:才起床", "我六点才起床",
+         "wǒ liù diǎn cái qǐchuáng", "六点我才起床"),
+        ("When:明天 Who:我 Link:就 Can:能 Goes:回家", "明天我就能回家",
+         "míngtiān wǒ jiù néng huí jiā", "我就能明天回家"),
+        ("Who:我 When:明天 Can:要 Goes:回家 End:了", "我明天要回家了",
+         "wǒ míngtiān yào huí jiā le", "我要明天回家了"),
+    ],
+    ids=["behind-the-verb", "leaves-jiu", "leaves-cai", "behind-jiu", "inside-about-to"],
+)  # fmt: skip
+def test_a_move_that_may_not_be_made_is_not_proposed(
+    tmp_path: Path, line: str, text: str, pinyin: str, never: str
+) -> None:
+    assert never not in one_move(tmp_path, line, text, pinyin)
+
+
+@pytest.mark.parametrize(
+    ("line", "text", "pinyin", "found"),
+    [
+        ("Who:我 When:明天 Can:要 Goes:回家", "我明天要回家",
+         "wǒ míngtiān yào huí jiā", "我要明天回家"),
+        ("Who:我 Does:就走了 // Who:他 When:明天 Can:能 Goes:来", "我就走了他明天能来",
+         "wǒ jiù zǒu le tā míngtiān néng lái", "我就走了他能明天来"),
+    ],
+    ids=["yao-without-le", "jiu-of-the-other-clause"],
+)  # fmt: skip
+def test_a_time_goes_where_no_guard_holds_it(
+    tmp_path: Path, line: str, text: str, pinyin: str, found: str
+) -> None:
+    assert found in one_move(tmp_path, line, text, pinyin)
+
+
+OLD_HOME = card("回", "我今天", "家。", "Wǒ jīntiān huí jiā.")
+NEW_HOME = "1001 | 我明天回家。 | wǒ míngtiān huí jiā | I go home tomorrow.\n"
+
+
+def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mark: str = "") -> Path:
+    """A recorded sentence and a new one that waits, each with one move to make."""
+    cuts = (
+        "001 回 = Who:我 When:今天 Does:回 What:家 % x\n"
+        f"1001 +1001 = Who:我 When:明天 Does:回 What:家 % x{mark}\n"
+    )
+    content, out = folders(tmp_path, cuts, [OLD_HOME])
+    (out / "hsk1.new.txt").write_text(NEW_HOME, encoding="utf-8")
+    wire(monkeypatch, content, out)
+    monkeypatch.setattr(S, "released", lambda cuts=out: {})
+    return out
+
+
+@pytest.mark.parametrize(
+    ("mark", "printed"), [("", True), (" | +1023", False), (" | ~1023", False)]
+)
+def test_only_an_order_in_neither_list_of_a_waiting_sentence_is_printed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    mark: str,
+    printed: bool,
+) -> None:
+    home(tmp_path, monkeypatch, mark)
+    assert M.main([]) == 0
+    said = capsys.readouterr().out
+    assert ("1023 明天我回家" in said, "hsk1-s-001" in said) == (printed, False)
+
+
+@pytest.mark.parametrize(("judged", "printed"), [("wrong", True), ("neutral", False)])
+def test_a_named_sentence_is_looked_at_with_what_the_reader_said(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    judged: str,
+    printed: bool,
+) -> None:
+    out = home(tmp_path, monkeypatch)
+    cuts = (out / "hsk1.txt").read_text(encoding="utf-8")
+    (out / "hsk1.txt").write_text(cuts.replace("家 % x\n1001", "家 % x | 1023\n1001"), "utf-8")
+    answers = {"model": "m", "listed": {}, "judged": {"今天 我 回 家": judged}}
+    doc = {"我 今天 回 家 | about 回": answers}
+    (out / "hsk1.read.json").write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    assert M.main(["hsk1-s-001"]) == 0
+    said = capsys.readouterr().out
+    assert ("1023 今天我回家" in said, "hsk1-s-1001" in said) == (printed, False)
+
+
+def test_a_sentence_that_is_not_there_cannot_be_named(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home(tmp_path, monkeypatch)
+    with pytest.raises(ValueError, match="no such sentence"):
+        M.main(["hsk1-s-002"])
+
+
+@pytest.mark.parametrize("why", ["waits", "read", "not-played"])
+def test_a_sentence_waits_only_while_it_is_played_and_not_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, why: str
+) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n" + NEW_CUT)
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    if why == "read":
+        (out / "hsk1.read.json").write_text('{"我 喝 水 | I drink water.": {}}', encoding="utf-8")
+    if why == "not-played":
+        monkeypatch.setitem(S.FIRST_PLAYED, 1, 2)
+    assert len(S.waiting(1, content, out)) == (why == "waits")
