@@ -119,7 +119,7 @@
 119 疼 = What:我的手 Is:很疼 // Not:不能 Does:写字了 % quality@Why, le-end@So | +2301
 120 路上 = Who:我 When:现在 Is:在去机场的 Where:路上 % time-before | 1023
 121 生日 = When:明天 Is:是 What:我妈妈的生日 % shi-links | 210
-122 上来 = Call:小王 Who:你 Goes:上来一下 // Who:我 What:有事 Does:找你 % call-first@Call, reason-after@Why | 012354 | 035412 | 034512 | no 有事: it says why, and is no topic | ~345012
+122 上来 = Call:小王 Who:你 Goes:上来一下 // Who:我 What:有事 Does:找你 % call-first@Call, why-either@Why | 012354 | 035412 | 034512 | no 有事: it says why, and is no topic | ~345012
 123 咖啡 = Who:我 When:早上 Does:喝 Much:一杯 What:咖啡 % time-before | 10234
 124 上网 = Who:我 When:每天晚上 How:上网 Does:看电影 % time-before | 1023
 125 地铁 = Who:我 When:每天 How:坐地铁 Does:上班 % way-first | 1023

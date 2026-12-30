@@ -51,6 +51,7 @@
 {"id": "from-to", "line": "从 and 到 say where or when it starts and ends."},
 {"id": "away-from", "line": "To say how far apart: one, then 离, then the other, then how far."},
 {"id": "reason-first", "line": "The reason usually comes first; the result follows it, often with 所以."},
+{"id": "why-either", "line": "One part says why and the other what to do; either can be said first."},
 {"id": "reason-after", "line": "The reason can also come second, to explain what was just said."},
 {"id": "although", "line": "虽然 opens what is true anyway; 但是 or 但 then brings the contrast."},
 {"id": "but-second", "line": "但是, 但, 可是 or 不过 opens the part that goes the other way."},
