@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 
+import content_check as C
 import sentences_build as S
 import sentences_read as R
 
@@ -783,7 +784,7 @@ def test_a_new_sentence_keeps_its_number(released: dict[str, str], said: str) ->
 
 @pytest.mark.parametrize(
     ("line", "said"),
-    [("我喝水。", "games/hsk1-s-1001.mp3"), (None, None)],
+    [("我喝水。", "games/hsk1-s-1001.mp4"), (None, None)],
 )
 def test_a_recorded_new_sentence_gets_its_audio(
     tmp_path: Path, line: str | None, said: str | None
@@ -803,3 +804,22 @@ def test_a_recording_of_another_sentence_is_refused(tmp_path: Path) -> None:
     [cut], _ = S.parse(1, content, out)
     with pytest.raises(ValueError, match="is recorded saying"):
         S.entry(1, cut, {"listed": {}, "judged": {}}, tmp_path)
+
+
+def test_a_recorded_sentence_passes_the_content_check(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n" + NEW_CUT)
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    audio = tmp_path / "assets" / "audio" / "games"
+    audio.mkdir(parents=True)
+    (audio / "manifest.json").write_text('{"hsk1-s-1001": "我喝水。"}', encoding="utf-8")
+    (audio / "hsk1-s-1001.mp4").write_bytes(b"clip")
+    [cut], _ = S.parse(1, content, out)
+    entry = S.entry(1, cut, {"listed": {}, "judged": {}}, tmp_path / "assets")
+    shipped = tmp_path / "shipped" / "games" / "sentences"
+    shipped.mkdir(parents=True)
+    rules = S.CONTENT / "games" / "sentences" / "rules.json"
+    (shipped / "rules.json").write_bytes(rules.read_bytes())
+    (shipped / "hsk1.json").write_text(json.dumps([entry], ensure_ascii=False), encoding="utf-8")
+    counts = {"games/sentences/rules.json": len(C.read(rules)), "games/sentences/hsk1.json": 1}
+    checked = C.check(tmp_path / "shipped", tmp_path / "assets", expected=counts)
+    assert (entry["audio"], checked.errors) == ("games/hsk1-s-1001.mp4", [])

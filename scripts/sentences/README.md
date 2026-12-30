@@ -69,6 +69,6 @@ other order is wrong.
 ## Recordings
 
 A sentence cut from a card has the card's recording. One written for the game is recorded to
-`assets/audio/games/<id>.mp3`, with `"<id>": "<the sentence>"` in `assets/audio/games/manifest.json`;
+`assets/audio/games/<id>.mp4`, with `"<id>": "<the sentence>"` in `assets/audio/games/manifest.json`;
 the build then sets `audio`, and refuses a line that is not the sentence. The script that records
 them is a change of its own.

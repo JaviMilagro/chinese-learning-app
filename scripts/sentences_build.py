@@ -483,7 +483,7 @@ def recording(ident: str, hanzi: str, assets: Path) -> str | None:
         return None
     if hanzi_of(line) != hanzi:
         raise ValueError(f"{ident} is recorded saying {line}")
-    return f"games/{ident}.mp3"
+    return f"games/{ident}.mp4"
 
 
 def split(cut: Cut, read: dict[str, Any]) -> tuple[list[tuple[int, ...]], list[tuple[int, ...]]]:
