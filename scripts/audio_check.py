@@ -24,9 +24,10 @@ its note.
 What it misses: a wrong tone that the models still write as the same word; a word of up to four
 syllables that only one model confirmed; a cut sound or a stray one that neither model writes; 得 or
 地 said wrong and still written as the text writes it. It refuses some right ones: a particle heard
-as another character without pinyin to vouch for it; 地 for 得 and the like; numbers said in a way
-not listed above (98年 as 九八年, 打120, 90后, a room with no word that says so). Only the joined
-clips of clips.json are tied to their lines: tml_full and the other joined clips are not.
+as another character without pinyin to vouch for it; 地 for 得 and the like; 不记得 written
+不记的, where 不 then reads another tone; numbers said in a way not listed above (98年 as
+九八年, 打120, 90后, a room with no word that says so, as in 在205考试). Only the joined clips
+of clips.json are tied to their lines: tml_full and the other joined clips are not.
 
 SenseVoice hears the same clip the same way only since 2026-12-26, when its frontend's random noise
 (dither) was switched off; clips heard before then keep the transcript they got.
