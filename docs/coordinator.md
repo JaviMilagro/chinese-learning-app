@@ -42,7 +42,7 @@ On 27 Dec 2026 the owner allowed the image tool of their ElevenLabs plan for the
 
 The owner asks you to merge every pull request that meets all of these, without asking each time:
 
-- CI is green on the latest commit. A skipped, cancelled or missing check is not green.
+- CI is green on the latest commit. A skipped, cancelled or missing check is not green. The `data` check runs in parts (`data-checks` and `data-tests`), and `data` itself is green only when all of them are.
 - The flow was used in a real browser, with a screenshot or log as evidence. This applies to anything a learner can see.
 - Both reviews are finished, and no Blocker or Major finding is open. A Minor one may stay open if it is listed in the pull request.
 - It changes only folders its builder owns.
@@ -60,7 +60,7 @@ Everything the specs already answer, and anything small that is cheap to undo. F
 
 Ask once, with a recommendation, and carry on with work that does not depend on the answer.
 
-- **Money. The spending limit is €0**: no paid service, plan, credit or generated audio until the owner sets a budget here. Images within the existing Antigravity allowance are fine. One budget is set (27 Dec 2026): up to 60,000 credits of the ElevenLabs plan the owner already has, for all recordings and, since the same day, the mock pictures together. Nothing beyond that plan. About 59,500 were used by the end of that day, so it is spent. For tests with the real services the owner allowed, the same day, up to 20,000 more credits of that plan and about 5 dollars once at Anthropic, paid ahead, with no automatic reload. On 29 Dec 2026 the owner allowed up to 60,000 more credits of their existing ElevenLabs plan, for the recordings of the new listening clips and of the new game sentences. Nothing is bought.
+- **Money. The spending limit is €0**: no paid service, plan, credit or generated audio until the owner sets a budget here. Images within the existing Antigravity allowance are fine. One budget is set (27 Dec 2026): up to 60,000 credits of the ElevenLabs plan the owner already has, for all recordings and, since the same day, the mock pictures together. Nothing beyond that plan. About 59,500 were used by the end of that day, so it is spent. For tests with the real services the owner allowed, the same day, up to 20,000 more credits of that plan and about 5 dollars once at Anthropic, paid ahead, with no automatic reload. On 29 Dec 2026 the owner allowed up to 60,000 more credits of their existing ElevenLabs plan, for the recordings of the new listening clips and of the new game sentences. Nothing is bought. About 24,000 of these were used by the end of 30 Dec; `eleven_v4` costs about 0.43 credit a character.
 - Accounts, sign-ins and keys that only the owner can create.
 - Deleting data, a database, a branch with unmerged work, or anything outside this repository.
 - Deploying the app, or making it public in any way.
