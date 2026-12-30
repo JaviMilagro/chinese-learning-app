@@ -9381,9 +9381,9 @@
       {
         "id": 8,
         "speaker": "B",
-        "zh": "有一位先生不能吃鱼，请多准备点儿肉和菜吧。",
-        "pinyin": "Yǒu yí wèi xiānsheng bù néng chī yú, qǐng duō zhǔnbèi diǎnr ròu hé cài ba.",
-        "english": "One gentleman cannot eat fish, so please make more meat and vegetable dishes."
+        "zh": "鱼不要了，有一位先生不能吃鱼，请多准备点儿肉和菜吧。",
+        "pinyin": "Yú bú yào le, yǒu yí wèi xiānsheng bù néng chī yú, qǐng duō zhǔnbèi diǎnr ròu hé cài ba.",
+        "english": "No fish, thank you. One gentleman cannot eat fish, so please make more meat and vegetable dishes."
       }
     ],
     "questions": [
@@ -9482,8 +9482,8 @@
           8
         ],
         "evidenceRange": [
-          0,
-          9
+          5,
+          14
         ],
         "evidenceQuotePy": "Yǒu yí wèi xiānsheng bù néng chī yú",
         "grammarIds": [
@@ -10877,8 +10877,8 @@
     ],
     "grammarIds": [
       "G1-018",
-      "G1-052",
-      "G2-013"
+      "G2-013",
+      "G2-058"
     ],
     "titleEn": "A question he cannot do",
     "titleZh": "这个题我不会",
@@ -11001,7 +11001,7 @@
         ],
         "evidenceQuotePy": "Zhège tí shì wèn hái yǒu jǐ kuài qián, bú shì huā le jǐ kuài qián",
         "grammarIds": [
-          "G1-052"
+          "G2-058"
         ],
         "grammarSummary": "是问还有几块钱 (shì wèn hái yǒu jǐ kuài qián)",
         "explanation": "It asks how much money is left."
@@ -11216,7 +11216,7 @@
     "grammarIds": [
       "G1-052",
       "G2-026",
-      "G2-037"
+      "G2-048"
     ],
     "titleEn": "A good test result",
     "titleZh": "这次考得很好",
@@ -11355,36 +11355,36 @@
         "id": "hsk2-score-after-test/q3",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：男的今天晚上要做什么？",
-        "promptPinyin": "Wèn: Nán de jīntiān wǎnshang yào zuò shénme?",
+        "promptZh": "问：女的写错了几个汉字？",
+        "promptPinyin": "Wèn: Nǚ de xiě cuò le jǐ ge Hànzì?",
         "options": [
           {
-            "text": "请吃饭",
-            "pinyin": "qǐng chīfàn"
+            "text": "两个",
+            "pinyin": "liǎng ge"
           },
           {
-            "text": "教汉字",
-            "pinyin": "jiāo Hànzì"
+            "text": "一个",
+            "pinyin": "yí ge"
           },
           {
-            "text": "看电影",
-            "pinyin": "kàn diànyǐng"
+            "text": "三个",
+            "pinyin": "sān ge"
           }
         ],
         "correct": 0,
         "evidenceLineIds": [
-          8
+          7
         ],
         "evidenceRange": [
-          4,
-          16
+          0,
+          9
         ],
-        "evidenceQuotePy": "Jīntiān wǎnshang wǒ qǐng nǐ hé jiějie chīfàn",
+        "evidenceQuotePy": "Yǒu liǎng ge Hànzì wǒ xiě cuò le",
         "grammarIds": [
-          "G2-037"
+          "G2-048"
         ],
-        "grammarSummary": "我请你和姐姐吃饭 (wǒ qǐng nǐ hé jiějie chīfàn)",
-        "explanation": "He is taking them out for a meal."
+        "grammarSummary": "写错 (xiě cuò)",
+        "explanation": "She wrote two characters wrong."
       }
     ]
   },
@@ -13418,7 +13418,7 @@
     ],
     "grammarIds": [
       "G1-005",
-      "G1-019",
+      "G2-016",
       "G2-048"
     ],
     "titleEn": "This morning",
@@ -13578,7 +13578,7 @@
         ],
         "evidenceQuotePy": "Xiàwǔ wàimiàn hái yǒu xuě ne",
         "grammarIds": [
-          "G1-019"
+          "G2-016"
         ],
         "grammarSummary": "还有雪呢 (hái yǒu xuě ne)",
         "explanation": "The snow will still be there."
