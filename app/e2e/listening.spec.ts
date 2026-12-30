@@ -385,8 +385,10 @@ test.describe("with no connection", () => {
   }) => {
     test.setTimeout(90_000);
     const state = await database(context);
-    // Due for review, which the hub fetches ahead whatever else the level holds.
-    state.rows.set(`clip ${subway.id}`, due());
+    // Due for review, which the hub fetches ahead whatever else the level holds. Not missed, so
+    // that only the answers below can make it so.
+    const seeded = { ...due(), last_rating: "good" };
+    state.rows.set(`clip ${subway.id}`, seeded);
     await page.goto(address);
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
@@ -414,6 +416,8 @@ test.describe("with no connection", () => {
     await context.setOffline(true);
     await page.reload();
     await travel(page).click();
+    // Not the hub, whose card can link to the same clip.
+    await expect(heading(page)).toHaveText("Travel");
     await reveal(page);
     await card(page).click();
     await plays(page);
@@ -421,8 +425,9 @@ test.describe("with no connection", () => {
     await marked(page);
     await replay(page);
     await expect(page.getByText(/could not play|unavailable/i)).toHaveCount(0);
-    expect(state.rows.get(`clip ${subway.id}`)).toEqual(due());
+    expect(state.rows.get(`clip ${subway.id}`)).toEqual(seeded);
     await button(page, "Back to Listening").click();
+    await expect(heading(page)).toHaveText("Travel");
     await reveal(page);
     await expect(card(page)).toContainText("Missed");
     // A level with nothing on the device.
@@ -437,7 +442,18 @@ test.describe("with no connection", () => {
     state.offline = false;
     await context.setOffline(false);
     await expect
-      .poll(() => state.rows.get(`clip ${subway.id}`), { timeout: 30_000 })
-      .toMatchObject({ last_rating: "again" });
+      .poll(
+        () =>
+          state.sent.some(
+            (row) =>
+              row.item_key === subway.id &&
+              row.last_reviewed_at !== seeded.last_reviewed_at,
+          ),
+        { timeout: 30_000 },
+      )
+      .toBe(true);
+    expect(state.rows.get(`clip ${subway.id}`)).toMatchObject({
+      last_rating: "again",
+    });
   });
 });
