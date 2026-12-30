@@ -6,6 +6,7 @@ import type { FinishedClips, ReviewItem } from "../../data/functions";
 import { plural } from "../../lib/format";
 import { daysUntil } from "../../lib/srs";
 import { clipsToReview, recordingsOf, seconds, type Clip } from "./clips";
+import type { Origin } from "./origin";
 import { topicOf } from "./topics";
 
 // What these read of a clip's row. A clip with a row is heard.
@@ -43,6 +44,10 @@ export function isMissed(
 
 const sameDay = (at: number, now: Date) =>
   new Date(at).toDateString() === now.toDateString();
+
+// Whether a clip can be played: with a connection (`stored` null) any can.
+export const onDevice = (stored: ReadonlySet<string> | null, clip: Clip) =>
+  stored === null || stored.has(clip.id);
 
 export const byLength = (a: Clip, b: Clip) =>
   seconds(a) - seconds(b) || a.id.localeCompare(b.id);
@@ -82,7 +87,7 @@ export function nextClip(
   const pool = clips.filter(
     (clip) =>
       (topic === undefined || topicOf(clip).slug === topic) &&
-      (stored === null || stored.has(clip.id)),
+      onDevice(stored, clip),
   );
   // What was finished today waits, unless that is all there is.
   let open = pool.filter((clip) => !sameDay(at(clip.id), now));
@@ -101,6 +106,39 @@ export function nextClip(
   return oldest.find((clip) => isMissed(clip.id, items, finished)) ?? oldest[0];
 }
 
+// What the end of a clip offers, by where the learner came from: from To review
+// the next due clip not finished today, and otherwise the next of the topic or
+// of the level. Undefined when that is nothing but the clip just finished.
+export function nextAfter(
+  clips: readonly Clip[],
+  rows: readonly Row[],
+  finished: FinishedClips,
+  justDone: string,
+  from: Origin,
+  stored: ReadonlySet<string> | null,
+  now: Date,
+): Clip | undefined {
+  const items = byKey(rows);
+  const due =
+    from.review &&
+    clipsToReview(clips, items, now).find(
+      (clip) =>
+        clip.id !== justDone &&
+        onDevice(stored, clip) &&
+        !sameDay(finishedAt(clip.id, items, finished), now),
+    );
+  const next =
+    due ||
+    nextClip(
+      clips,
+      rows,
+      finished,
+      { topic: from.topic, stored, justDone },
+      now,
+    );
+  return next?.id === justDone ? undefined : next;
+}
+
 // How many clips ahead, and how many due ones, are fetched for no connection.
 const FETCHED_AHEAD = 5;
 
@@ -114,17 +152,20 @@ export function aheadOf(
 ): string[] {
   const upcoming: Clip[] = [];
   const heard = [...rows];
-  const done: Record<string, FinishedClips[string]> = { ...finished };
   while (upcoming.length < FETCHED_AHEAD) {
     const justDone = upcoming.at(-1)?.id;
-    const clip = nextClip(clips, heard, done, { stored: null, justDone }, now);
+    const clip = nextClip(
+      clips,
+      heard,
+      finished,
+      { stored: null, justDone },
+      now,
+    );
     if (!clip || upcoming.includes(clip)) break;
     upcoming.push(clip);
-    const at = now.toISOString();
-    done[clip.id] = { at, missed: false };
     heard.push({
       itemKey: clip.id,
-      lastReviewedAt: at,
+      lastReviewedAt: now.toISOString(),
       lastRating: null,
       dueAt: null,
     });

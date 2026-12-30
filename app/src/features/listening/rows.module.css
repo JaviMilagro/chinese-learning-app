@@ -48,15 +48,20 @@ ul.rows {
   margin-left: auto;
 }
 
-.missed {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
+/* A word or a count in its tone, here and on the hub's To review. */
+.pill {
   border: 1px solid var(--tone-border);
   border-radius: var(--radius-card);
   background: var(--tone-background);
   color: var(--tone-text);
+}
+
+.missed {
+  composes: pill;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
   font-size: 11.5px;
   font-weight: 600;
 }

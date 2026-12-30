@@ -2,7 +2,7 @@
 
 import { Link, useNavigate } from "react-router";
 import { setLevel, useProfile } from "../../data/functions";
-import { statusTone } from "../../lib/theme";
+import { statusTone, toneVariables } from "../../lib/theme";
 import { CardLink } from "../../ui/CardLink";
 import { ChevronRight } from "../../ui/Chevron";
 import { HubHeader } from "../../ui/HubHeader";
@@ -10,7 +10,7 @@ import { Loading } from "../../ui/Loading";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { clipsToReview, type Clip } from "./clips";
 import { Check, Headphones, Replay } from "./icons";
-import { aheadOf, byKey, isMissed, nextClip, reasonOf } from "./next";
+import { aheadOf, byKey, isMissed, nextClip, onDevice, reasonOf } from "./next";
 import { NextCard } from "./NextCard";
 import { TOPICS, topicOf } from "./topics";
 import { useFetchAhead, useShelf, type Shelf } from "./useShelf";
@@ -71,17 +71,19 @@ function ReviewRow({
       state={{ review: true }}
       icon={<Replay />}
       tone={statusTone.due}
-      title="To review"
-      text={`Next: ${first.titleEn}`}
-      trailing={
-        <span className={styles.due}>
-          {waiting.length}
-          <span className={styles.unseen}>
-            {" "}
-            {waiting.length === 1 ? "clip" : "clips"} to review
+      title={
+        <>
+          To review{" "}
+          <span className={styles.due} style={toneVariables(statusTone.due)}>
+            {waiting.length}
+            <span className={styles.unseen}>
+              {" "}
+              {waiting.length === 1 ? "clip" : "clips"} to review
+            </span>
           </span>
-        </span>
+        </>
       }
+      text={`Next: ${first.titleEn}`}
     />
   );
 }
@@ -95,7 +97,7 @@ function Offers({ level }: { level: number }) {
   const { clips, rows, finished, stored, now } = shelf;
   const next = nextClip(clips, rows, finished, { stored }, now);
   const waiting = clipsToReview(
-    clips.filter((clip) => stored === null || stored.has(clip.id)),
+    clips.filter((clip) => onDevice(stored, clip)),
     byKey(rows),
     now,
   ).filter((clip) => clip !== next);

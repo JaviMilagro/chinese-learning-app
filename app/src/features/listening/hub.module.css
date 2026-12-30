@@ -94,11 +94,14 @@ a.review {
 }
 
 .due {
+  composes: pill from "./rows.module.css";
+  display: inline-block;
   min-width: 22px;
-  padding: 1px 7px;
-  border: 1px solid var(--tone-border, var(--accent-line));
-  border-radius: var(--radius-card);
+  margin-left: 4px;
+  padding: 0 7px;
   text-align: center;
+  vertical-align: 2px;
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;

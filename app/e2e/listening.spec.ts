@@ -292,6 +292,28 @@ for (const width of [320, 390]) {
   });
 }
 
+// The Review's buttons stand where the next screen has Answer questions.
+for (const name of ["Next clip", "Listen again"])
+  test(`a double tap on ${name} stays on the Listen step`, async ({
+    page,
+    context,
+  }) => {
+    await database(context);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/listening/clip?clip=${subway.id}`);
+    await answer(page);
+    // Apart, as a hand taps: the next screen is up by the second click.
+    const at = await button(page, name).boundingBox();
+    const x = (at?.x ?? 0) + (at?.width ?? 0) / 2;
+    const y = (at?.y ?? 0) + (at?.height ?? 0) / 2;
+    await page.mouse.click(x, y);
+    await page.waitForTimeout(150);
+    await page.mouse.down({ clickCount: 2 });
+    await page.mouse.up({ clickCount: 2 });
+    await expect(button(page, "Play clip")).toBeVisible();
+    await expect(button(page, /^Answer questions/)).toBeVisible();
+  });
+
 // Every screen of clips still fits with its text twice the size.
 test("the hub, a topic and Hear again fit large text at 320 px", async ({
   page,

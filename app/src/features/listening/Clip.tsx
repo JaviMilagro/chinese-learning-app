@@ -23,16 +23,10 @@ import { useClipPlayer } from "../../ui/useClipPlayer";
 import { useExamPlayback } from "../../ui/useExamPlayback";
 import { useLeave } from "../../ui/useLeave";
 import { finish, missedOf, newAttempt, type Attempt } from "./attempt";
-import {
-  clipAddress,
-  clipById,
-  clipsToReview,
-  recordingsOf,
-  type Clip,
-} from "./clips";
+import { clipAddress, clipById, recordingsOf, type Clip } from "./clips";
 import { Listen } from "./Listen";
 import { Questions } from "./Questions";
-import { aheadOf, byKey, finishedAt, nextClip } from "./next";
+import { aheadOf, nextAfter } from "./next";
 import type { Origin } from "./origin";
 import { Review } from "./Review";
 import { useClipsOfLevel, useFetchAhead, useStored } from "./useShelf";
@@ -60,29 +54,8 @@ function useAfter(clip: Clip, rows: readonly ReviewItem[], ended: boolean) {
   };
   useFetchAhead(ended && done ? aheadOf(clips, rows, done, now) : []);
   if (!ended || !finished || stored === undefined) return undefined;
-  const items = byKey(rows);
-  const due =
-    from.review &&
-    clipsToReview(
-      clips.filter((each) => stored === null || stored.has(each.id)),
-      items,
-      now,
-    ).find(
-      (each) =>
-        each.id !== clip.id &&
-        new Date(finishedAt(each.id, items, finished)).toDateString() !==
-          now.toDateString(),
-    );
-  const next =
-    due ||
-    nextClip(
-      clips,
-      rows,
-      finished,
-      { topic: from.topic, stored, justDone: clip.id },
-      now,
-    );
-  return next && next.id !== clip.id ? { clip: next, from } : undefined;
+  const next = nextAfter(clips, rows, finished, clip.id, from, stored, now);
+  return next && { clip: next, from };
 }
 
 function Player({

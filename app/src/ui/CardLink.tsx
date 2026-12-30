@@ -23,7 +23,8 @@ export function CardLink({
   // What the history entry it leads to is given.
   state?: unknown;
   icon: ReactNode;
-  title: string;
+  // Words, and what stands beside them, such as a count.
+  title: ReactNode;
   text: string;
   // Before the arrow, such as how many wait.
   trailing?: ReactNode;

@@ -3,7 +3,15 @@
 import { describe, expect, test } from "vitest";
 import type { FinishedClips } from "../../data/functions";
 import { clipById, clipsOfLevel, recordingsOf, type Clip } from "./clips";
-import { ago, aheadOf, isMissed, nextClip, reasonOf, type Row } from "./next";
+import {
+  ago,
+  aheadOf,
+  isMissed,
+  nextAfter,
+  nextClip,
+  reasonOf,
+  type Row,
+} from "./next";
 import { TOPICS, topicOf } from "./topics";
 
 const NOW = new Date(2026, 5, 15, 12);
@@ -66,6 +74,16 @@ describe("not heard", () => {
     expect(next(two, [row("done", 1), row("older", 3)])).toBe("b");
   });
 
+  test("the third shortest is looked at", () => {
+    const clips = [
+      clip("done", 5),
+      clip("a", 10),
+      clip("b", 11),
+      clip("c", 12, "travel"),
+    ];
+    expect(next(clips, [row("done", 1)])).toBe("c");
+  });
+
   test("the fourth shortest is not looked at", () => {
     const clips = [
       clip("done", 5),
@@ -106,7 +124,8 @@ describe("all heard", () => {
 
   test("then any other, the longest since finished first", () => {
     expect(next(clips, [row("a", 3), row("b", 9), row("c", 5)])).toBe("b");
-    expect(next(clips, [row("c", 3), row("b", 3), row("a", 3)])).toBe("a");
+    const ties = [row("c", 3), row("b", 3), row("a", 3)];
+    expect(next(clips.toReversed(), ties)).toBe("a");
   });
 
   test("this device's finish counts where it is later than the row's", () => {
@@ -159,6 +178,55 @@ test("with no connection only the clips on the device are picked", () => {
   expect(next(clips, [], { stored: new Set() })).toBeUndefined();
 });
 
+describe("after a clip", () => {
+  const clips = [
+    clip("a", 5),
+    clip("b", 6),
+    clip("c", 7, "travel"),
+    clip("d", 8, "travel"),
+  ];
+  const due = (id: string, days: number) =>
+    row(id, 30, { dueAt: daysAgo(days) });
+  const rows = [due("a", 9), due("c", 5), due("d", 2)];
+  const after = (
+    from: { review?: boolean; topic?: string },
+    {
+      finished = {},
+      stored = null,
+    }: { finished?: FinishedClips; stored?: ReadonlySet<string> | null } = {},
+  ) => nextAfter(clips, rows, finished, "a", from, stored, NOW)?.id;
+
+  test("from To review, the next due clip", () => {
+    expect(after({ review: true })).toBe("c");
+  });
+
+  test("but not one finished today", () => {
+    const finished = { c: { at: daysAgo(0, 9), missed: true } };
+    expect(after({ review: true }, { finished })).toBe("d");
+  });
+
+  test("and with no connection only one on the device", () => {
+    expect(after({ review: true }, { stored: new Set(["d"]) })).toBe("d");
+  });
+
+  test("with none due, the level's next", () => {
+    expect(after({})).toBe("b");
+    const finished = {
+      c: { at: daysAgo(0, 9), missed: false },
+      d: { at: daysAgo(0, 9), missed: false },
+    };
+    expect(after({ review: true }, { finished })).toBe("b");
+  });
+
+  test("a topic stays in it", () => {
+    expect(after({ topic: "travel" })).toBe("c");
+  });
+
+  test("nothing but the clip just finished is nothing", () => {
+    expect(after({}, { stored: new Set(["a"]) })).toBeUndefined();
+  });
+});
+
 describe("missed", () => {
   const items = (more: Partial<Row>) => new Map([["a", row("a", 5, more)]]);
 
@@ -185,6 +253,8 @@ test("the reason says why", () => {
   const clips = [clip("a", 5), clip("b", 6)];
   const [a, b] = clips as [Clip, Clip];
   expect(reasonOf(a, clips, [], {}, NOW)).toBe("First clip");
+  // What was heard at another level does not count.
+  expect(reasonOf(a, clips, [row("other", 1)], {}, NOW)).toBe("First clip");
   expect(reasonOf(b, clips, [row("a", 1)], {}, NOW)).toBe("New");
   expect(
     reasonOf(a, clips, [row("a", 1, { lastRating: "again" })], {}, NOW),

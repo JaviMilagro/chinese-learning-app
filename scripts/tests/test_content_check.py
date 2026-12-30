@@ -969,6 +969,7 @@ def test_a_character_is_in_the_file_of_its_handwriting_level(
         (put(L, 0, "id", value="hsk1-water"), "not the full recording"),
         (put(L, 0, "lines", 0, "startSec", value=0.5), "does not start where"),
         (put(L, 0, "topics", value=["Nonsense"]), "Nonsense is no topic of HSK 1"),
+        (put(L, 0, "topics", value=[]), "$[0].topics: [] should be non-empty"),
         (put(L, 0, "topics", value=["Daily Life: Knitting"]), "no tile for Daily Life: Knitting"),
         # the macro's tile takes a sub-topic the table does not name, and only the first counts
         (put(L, 0, "topics", value=["Daily Life: Dining", "Daily Life: Knitting"]), None),

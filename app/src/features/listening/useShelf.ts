@@ -17,8 +17,12 @@ export function useStored(
   const online = useOnline();
   const [found, setFound] = useState<{
     of: readonly Clip[];
-    ids: ReadonlySet<string>;
+    ids: ReadonlySet<string> | null;
   }>();
+  // Kept when the connection goes, until the device has been looked at: a
+  // screen that is up stays as it is.
+  if (online && (found?.of !== clips || found.ids !== null))
+    setFound({ of: clips, ids: null });
   useEffect(() => {
     if (online) return;
     let left = false;

@@ -176,7 +176,9 @@ test("to review counts the due clips but the card's", async () => {
   completed(c.id, reviewed(2, { dueAt: daysFromNow(2) }));
   await open(1);
   await card();
-  expect(review()).toHaveTextContent(`To review Next: ${b.titleEn}2 clips`);
+  expect(review()).toHaveTextContent(
+    `To review 2 clips to review Next: ${b.titleEn}`,
+  );
   expect(review()).toHaveAttribute("href", `/listening/clip?clip=${b.id}`);
 });
 
@@ -409,4 +411,34 @@ test("Back leads Home", async () => {
   expect(
     await screen.findByRole("heading", { name: "Elsewhere" }),
   ).toBeInTheDocument();
+});
+
+test("a clip comes due while the app is away", async () => {
+  const [first] = clipsOfLevel(1);
+  completed(the(first).id, { ...reviewed(3), dueAt: daysFromNow(1) });
+  await open(1);
+  await card();
+  expect(review()).toBeNull();
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(Date.now() + 2 * DAY);
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  expect(review()).toHaveTextContent(the(first).titleEn);
+  vi.useRealTimers();
+});
+
+test("the list stays while the device is looked at", async () => {
+  await open(1, "/listening/topic?t=food");
+  await card("Next clip in Food");
+  fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+  const before = rows().length;
+  const focused = document.activeElement;
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  vi.spyOn(media, "clipsKept").mockReturnValue(new Promise(() => undefined));
+  act(() => {
+    dispatchEvent(new Event("offline"));
+  });
+  expect(rows()).toHaveLength(before);
+  expect(document.activeElement).toBe(focused);
 });

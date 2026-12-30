@@ -87,6 +87,16 @@ test("To review gives the next due clip, then the level's next", async () => {
 const tap_link = async (name: RegExp) =>
   fireEvent.click(await screen.findByRole("link", { name }));
 
+test("after an attempt the next clips are fetched ahead", async () => {
+  await open(1, "/listening/clip?clip=hsk1-rest");
+  await finishClip();
+  await vi.waitFor(() => {
+    expect(vi.mocked(audio.prefetchClips).mock.calls.flat(2)).toContain(
+      clipById("hsk1-fruit")?.audio.full,
+    );
+  });
+});
+
 test("a clip opened by its address goes Back to the hub", async () => {
   await open(1, "/listening/clip?clip=hsk1-fruit");
   await finishClip();

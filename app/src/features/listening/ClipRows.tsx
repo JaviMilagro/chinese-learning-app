@@ -6,7 +6,7 @@ import { Link } from "react-router";
 import { statusTone, toneVariables } from "../../lib/theme";
 import { clipAddress, type Clip } from "./clips";
 import { Check, Missed, Play } from "./icons";
-import { isMissed } from "./next";
+import { byKey, isMissed, onDevice } from "./next";
 import type { Origin } from "./origin";
 import type { Shelf } from "./useShelf";
 import styles from "./rows.module.css";
@@ -32,8 +32,7 @@ export function ClipRows({
 }) {
   const { rows, finished, stored } = shelf;
   const [count, setCount] = useState(first);
-  const heard = new Set(rows.map((row) => row.itemKey));
-  const byKey = new Map(rows.map((row) => [row.itemKey, row]));
+  const items = byKey(rows);
   const shown = clips.length <= allUpTo ? clips : clips.slice(0, count);
   // The first row that Show more brought takes the focus.
   const list = useRef<HTMLUListElement>(null);
@@ -50,12 +49,12 @@ export function ClipRows({
     <>
       <ul ref={list} className={styles.rows} aria-label={label}>
         {shown.map((clip) => {
-          const opens = stored === null || stored.has(clip.id);
+          const opens = onDevice(stored, clip);
           const inside = (
             <>
               <span className={styles.title}>{clip.titleEn}</span>{" "}
               <span className={styles.end}>
-                {isMissed(clip.id, byKey, finished) ? (
+                {isMissed(clip.id, items, finished) ? (
                   <span
                     className={styles.missed}
                     style={toneVariables(statusTone.mistake)}
@@ -64,7 +63,7 @@ export function ClipRows({
                     Missed
                   </span>
                 ) : (
-                  heard.has(clip.id) && (
+                  items.has(clip.id) && (
                     <span className={styles.heard}>
                       <Check />
                       <span className={styles.unseen}>Heard</span>
