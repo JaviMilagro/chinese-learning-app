@@ -10,6 +10,7 @@ import styles from "./CardLink.module.css";
 
 export function CardLink({
   to,
+  state,
   icon,
   title,
   text,
@@ -19,8 +20,11 @@ export function CardLink({
   ...marks
 }: {
   to?: string | undefined;
+  // What the history entry it leads to is given.
+  state?: unknown;
   icon: ReactNode;
-  title: string;
+  // Words, and what stands beside them, such as a count.
+  title: ReactNode;
   text: string;
   // Before the arrow, such as how many wait.
   trailing?: ReactNode;
@@ -52,7 +56,7 @@ export function CardLink({
       {inside}
     </div>
   ) : (
-    <Link to={to} className={card} {...marks}>
+    <Link to={to} state={state} className={card} {...marks}>
       {inside}
       <ChevronRight className={styles.arrow} />
     </Link>

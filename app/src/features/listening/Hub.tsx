@@ -1,184 +1,138 @@
 // The Listening hub (docs/listening.md §3).
 
-import { useEffect } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
-import { setLevel, useProfile, useReviewItems } from "../../data/functions";
-import { prefetchClips, SLOW_RATE } from "../../lib/audio";
-import { duration, plural, rate } from "../../lib/format";
-import { byId } from "../../lib/levels";
-import { statusTone } from "../../lib/theme";
+import { Link, useNavigate } from "react-router";
+import { setLevel, useProfile } from "../../data/functions";
+import { statusTone, toneVariables } from "../../lib/theme";
 import { CardLink } from "../../ui/CardLink";
+import { ChevronRight } from "../../ui/Chevron";
 import { HubHeader } from "../../ui/HubHeader";
 import { Loading } from "../../ui/Loading";
 import { SectionBackground } from "../../ui/SectionBackground";
-import { SegmentedTabs } from "../../ui/SegmentedTabs";
-import { StatusTag } from "../../ui/StatusTag";
-import { useNow } from "../../ui/useNow";
-import {
-  clipAddress,
-  clipsOfLevel,
-  clipStatus,
-  clipsToReview,
-  recordingsOf,
-  seconds,
-  TYPES,
-  typesOf,
-  type Clip,
-} from "./clips";
-import { Check, Headphones, Play, Replay } from "./icons";
+import { clipsToReview, type Clip } from "./clips";
+import { Check, Headphones, Replay } from "./icons";
+import { aheadOf, byKey, isMissed, nextClip, onDevice, reasonOf } from "./next";
+import { NextCard } from "./NextCard";
+import { TOPICS, topicOf } from "./topics";
+import { useFetchAhead, useShelf, type Shelf } from "./useShelf";
 import styles from "./hub.module.css";
 
-function ClipCard({
-  clip,
-  state,
-  recommended,
-}: {
-  clip: Clip;
-  state: ReturnType<typeof clipStatus>;
-  recommended: boolean;
-}) {
+// The topics the level has, each with how much of it is heard.
+function Topics({ shelf }: { shelf: Shelf }) {
+  const { clips, rows, finished } = shelf;
+  const items = byKey(rows);
   return (
-    <li>
-      <Link
-        to={clipAddress(clip.id)}
-        className={styles.clip}
-        data-recommended={recommended || undefined}
-      >
-        <span className={styles.meta}>
-          <span>
-            {TYPES[clip.type].one} · {duration(seconds(clip))} ·{" "}
-            {plural(clip.questions.length, "question")}
-          </span>{" "}
-          {state ? (
-            <StatusTag status={state} />
-          ) : (
-            <span className={styles.state}>
-              {recommended ? "Recommended" : "Unplayed"}
-            </span>
-          )}
-        </span>{" "}
-        <span className={styles.body}>
-          <span className={styles.titles}>
-            <strong>{clip.titleEn}</strong>{" "}
-            <span className={styles.chinese}>
-              <span lang="zh-CN">{clip.titleZh}</span> ·{" "}
-              <span lang="zh-Latn">{clip.titlePinyin}</span>
-            </span>
-          </span>
-          <span className={styles.play}>
-            <Play />
-          </span>
-        </span>
-      </Link>
-    </li>
+    <section className={styles.topics}>
+      <h2>Topics</h2>
+      <ul>
+        {TOPICS.map((topic) => {
+          const of = clips.filter((clip) => topicOf(clip) === topic);
+          if (of.length === 0) return null;
+          const heard = of.filter((clip) => items.has(clip.id)).length;
+          const done =
+            heard === of.length &&
+            !of.some((clip) => isMissed(clip.id, items, finished));
+          return (
+            <li key={topic.slug}>
+              <Link
+                to={`/listening/topic?t=${topic.slug}`}
+                className={styles.tile}
+                data-done={done || undefined}
+              >
+                <span className={styles.name}>{topic.name}</span>{" "}
+                <span className={styles.count}>
+                  {done && <Check />}
+                  {heard}/{of.length}
+                  <span className={styles.unseen}>
+                    {" "}
+                    heard{done && ", complete"}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
-function ReviewCard({
-  level,
+function ReviewRow({
   waiting,
 }: {
-  level: number;
+  // The due clips other than the card's, the longest waiting first.
   waiting: readonly Clip[];
 }) {
   const [first] = waiting;
-  return first ? (
+  if (!first) return null;
+  return (
     <CardLink
-      data-review
       className={styles.review}
-      to={clipAddress(first.id)}
+      to={`/listening/clip?clip=${first.id}`}
+      state={{ review: true }}
       icon={<Replay />}
-      tone={statusTone.mistake}
-      title="Clips to review"
-      text={
-        waiting.length === 1
-          ? first.titleEn
-          : `${plural(waiting.length, "clip")} · next: ${first.titleEn}`
+      tone={statusTone.due}
+      title={
+        <>
+          To review{" "}
+          <span className={styles.due} style={toneVariables(statusTone.due)}>
+            {waiting.length}
+            <span className={styles.unseen}>
+              {" "}
+              {waiting.length === 1 ? "clip" : "clips"} to review
+            </span>
+          </span>
+        </>
       }
-    />
-  ) : (
-    <CardLink
-      data-review
-      className={styles.review}
-      icon={<Check />}
-      title="All caught up"
-      text={`No ${byId(level).label} clips are due`}
+      text={`Next: ${first.titleEn}`}
     />
   );
 }
 
-function Clips({ level }: { level: number }) {
-  const [params, setParams] = useSearchParams();
-  const rows = useReviewItems("clip");
-  const now = useNow(rows);
-  const clips = clipsOfLevel(level);
-  const types = typesOf(clips);
-  const asked = types.find((type) => type === params.get("type"));
-  const shown = asked ? clips.filter((clip) => clip.type === asked) : clips;
-  const items = new Map(rows?.map((item) => [item.itemKey, item]));
-  // Of the level, whatever the filter shows.
-  const recommended = clips.find(
-    (clip) => clipStatus(items.get(clip.id), now) === null,
+function Offers({ level }: { level: number }) {
+  const shelf = useShelf(level);
+  useFetchAhead(
+    shelf ? aheadOf(shelf.clips, shelf.rows, shelf.finished, shelf.now) : [],
   );
-  // So that the level's clips play without a connection (docs/listening.md §8).
-  useEffect(() => {
-    void prefetchClips(recordingsOf(clipsOfLevel(level)));
-  }, [level]);
+  if (!shelf) return <Loading />;
+  const { clips, rows, finished, stored, now } = shelf;
+  const next = nextClip(clips, rows, finished, { stored }, now);
+  const waiting = clipsToReview(
+    clips.filter((clip) => onDevice(stored, clip)),
+    byKey(rows),
+    now,
+  ).filter((clip) => clip !== next);
   return (
-    <SegmentedTabs
-      label="Clip type"
-      tabs={[
-        { id: "all", label: "All" },
-        ...types.map((id) => ({ id, label: TYPES[id].filter })),
-      ]}
-      value={asked ?? "all"}
-      onChange={(type) => {
-        setParams(type === "all" ? {} : { type }, { replace: true });
-      }}
-    >
-      {rows === undefined ? (
-        <Loading />
-      ) : (
-        <>
-          <div className={styles.listHead}>
-            <h2>
-              {byId(level).label} · {asked ? TYPES[asked].heading : "All clips"}
-            </h2>
-            <span>{plural(shown.length, "clip")}</span>
-          </div>
-          <ul className={styles.list}>
-            {shown.map((clip) => (
-              <ClipCard
-                key={clip.id}
-                clip={clip}
-                state={clipStatus(items.get(clip.id), now)}
-                recommended={clip === recommended}
-              />
-            ))}
-          </ul>
-          {shown.length < 3 && (
-            <p className={styles.tip}>
-              <Headphones />
-              <span>
-                Practice with replay &amp; {rate(SLOW_RATE)}, or switch on Exam
-                conditions inside the player.
-              </span>
-            </p>
-          )}
-          <ReviewCard
-            level={level}
-            waiting={clipsToReview(clips, items, now)}
-          />
-        </>
+    <>
+      <NextCard
+        label="Next clip"
+        clip={next}
+        reason={next ? reasonOf(next, clips, rows, finished, now) : ""}
+        topic={next && topicOf(next).name}
+        from={{}}
+      />
+      {/* Until a first clip is completed, at any level. */}
+      {rows.length === 0 && (
+        <p className={styles.note}>
+          <Headphones />
+          <span>Listen first. The text stays hidden.</span>
+        </p>
       )}
-    </SegmentedTabs>
+      <ReviewRow waiting={waiting} />
+      <Topics shelf={shelf} />
+      {clips.some((clip) => rows.some((row) => row.itemKey === clip.id)) && (
+        <Link to="/listening/heard" className={styles.again}>
+          <Headphones />
+          <span>Hear again</span>
+          <ChevronRight />
+        </Link>
+      )}
+    </>
   );
 }
 
 export function Hub() {
   const profile = useProfile();
   const navigate = useNavigate();
-  const [, setParams] = useSearchParams();
   const level = profile?.hskLevel;
   return (
     <SectionBackground section="listening" hub>
@@ -187,17 +141,15 @@ export function Hub() {
         title="Listening"
         level={level}
         highestUnlockedLevel={profile?.highestUnlockedLevel}
+        onLevel={(next) => {
+          void setLevel(next);
+        }}
         onBack={() => {
           void navigate("/");
         }}
-        onLevel={(next) => {
-          // The filter may name a type the new level does not have.
-          setParams({}, { replace: true });
-          void setLevel(next);
-        }}
       />
       {/* The guard sends away anyone without a level. */}
-      {level ? <Clips level={level} /> : <Loading />}
+      {level ? <Offers key={level} level={level} /> : <Loading />}
     </SectionBackground>
   );
 }

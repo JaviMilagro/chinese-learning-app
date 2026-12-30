@@ -1,39 +1,14 @@
-.listHead {
-  composes: listHead from "../../ui/shared.module.css";
-  padding: 0 2px;
+/* The Listening hub and a topic's top: the clip to hear now, the clips to
+   review, the topics and the way to what was heard. */
+
+.next {
+  composes: card from "../../ui/shared.module.css";
 }
 
-.listHead h2 {
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--accent-text);
-}
-
-.list {
-  composes: list from "../../ui/shared.module.css";
+section.next {
   gap: 12px;
-}
-
-.clip,
-.tip {
-  color: var(--text);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.clip {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 15px 16px;
-  border: 1.5px solid var(--accent-line);
-  border-radius: var(--radius-card);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-}
-
-.clip[data-recommended] {
-  border-color: var(--action);
+  padding: 16px 18px;
+  border: 1.5px solid var(--action);
 }
 
 .meta {
@@ -42,93 +17,199 @@
   justify-content: space-between;
   align-items: center;
   gap: 4px 8px;
-  font-size: 12px;
+  margin: 0;
+  font-size: 13px;
   font-weight: 500;
   color: var(--secondary-text);
 }
 
-.state {
-  font-size: 11.5px;
+.reason {
+  padding: 4px 10px;
+  border-radius: var(--radius-card);
+  background: var(--accent-tint);
+  color: var(--accent-text);
+  font-size: 12px;
   font-weight: 600;
 }
 
-[data-recommended] .state {
-  padding: 3px 8px;
-  border-radius: var(--radius-small);
-  background: var(--accent-tint);
-  color: var(--accent-text);
-}
-
-.body {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.titles {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  gap: 2px;
-}
-
-.body strong {
+.titles h2 {
+  margin: 0;
   font-family: var(--font-title);
-  font-size: 18px;
+  font-size: 23px;
   font-weight: 600;
   line-height: 1.2;
 }
 
-.chinese {
-  font-size: 13px;
+.titles p {
+  margin: 4px 0 0;
+  font-size: 14px;
   color: var(--secondary-text);
 }
 
-.chinese [lang="zh-CN"] {
+.titles [lang="zh-CN"] {
   font-weight: 500;
   color: var(--accent-text);
 }
 
-.play {
+a.listen {
   display: flex;
-  flex-shrink: 0;
-  align-items: center;
   justify-content: center;
-  width: var(--tap);
-  height: var(--tap);
-  border-radius: 50%;
-  background: var(--accent-tint);
-  color: var(--accent-text);
-}
-
-[data-recommended] .play {
+  align-items: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 8px 18px;
+  border-radius: var(--radius-medium);
   background: var(--action);
   color: var(--card);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-action);
 }
 
-/* Edged as the clip cards beside it are. */
-div.review,
-a.review {
-  border: 1px solid var(--accent-line);
+.none {
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
 }
 
-.tip {
+.note,
+.sofar {
+  margin: -4px 4px 0;
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 0;
-  padding: 14px 16px;
-  border-radius: var(--radius-medium);
-  background: color-mix(in srgb, var(--card) 72%, transparent);
+  gap: 8px;
   font-size: 13px;
   color: var(--secondary-text);
 }
 
-/* Contrast themes drop the backgrounds: the marks keep an edge. */
+.sofar {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+a.review {
+  border: 1px solid var(--accent-line);
+}
+
+.due {
+  composes: pill from "./rows.module.css";
+  display: inline-block;
+  min-width: 22px;
+  margin-left: 4px;
+  padding: 0 7px;
+  text-align: center;
+  vertical-align: 2px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.topics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.topics h2 {
+  margin: 0;
+  padding: 0 2px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+/* Two tiles side by side while their words fit. */
+.topics ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8em), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topics li {
+  display: flex;
+}
+
+a.tile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 9px 13px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-medium);
+  background: color-mix(in srgb, var(--card) 90%, transparent);
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.tile[data-done] {
+  border-color: var(--accent);
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--secondary-text);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-done] .count {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.count svg {
+  width: 14px;
+  height: 14px;
+}
+
+.unseen {
+  composes: unseen from "../../ui/shared.module.css";
+}
+
+a.again {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-medium);
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.again span {
+  flex: 1;
+}
+
+/* Contrast themes drop the backgrounds: what is pressed keeps an edge. */
 @media (forced-colors: active) {
-  .play,
-  .clip[data-recommended] {
+  section.next,
+  a.listen,
+  a.tile[data-done] {
     border: 2px solid CanvasText;
   }
 }

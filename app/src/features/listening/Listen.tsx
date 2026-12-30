@@ -4,6 +4,7 @@
 import { useId } from "react";
 import { times } from "../../lib/format";
 import { byId } from "../../lib/levels";
+import { once } from "../../lib/once";
 import { sectionVariables } from "../../lib/theme";
 import { AudioPlayer } from "../../ui/AudioPlayer";
 import { Button } from "../../ui/Button";
@@ -95,7 +96,9 @@ export function Listen({
         onStage={onStage}
       />
       <Dock long={stage > 0}>
-        <Button onClick={onAnswer}>
+        {/* Not the second tap of a double tap on the Review's buttons, which
+            stood here. */}
+        <Button onClick={once(onAnswer)}>
           Answer questions ({clip.questions.length})
         </Button>
       </Dock>

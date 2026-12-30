@@ -610,7 +610,6 @@
   "twice"
  ],
  "listening-clips: *.topics": [
-  "empty",
   "first only",
   "first repeated",
   "one more",
