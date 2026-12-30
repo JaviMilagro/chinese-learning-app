@@ -56,7 +56,7 @@ EXPECTED: dict[str, int] = {
     "exams/hsk1-full-2.json": 64,
     "exams/hsk1-full-1.json": 64,
     "exams/hsk1-mini-1.json": 21,
-    "listening/clips.json": 9,
+    "listening/clips.json": 303,
     "quiz/hsk1.json": 168,
     "quiz/hsk2.json": 168,
     "quiz/hsk3.json": 158,
