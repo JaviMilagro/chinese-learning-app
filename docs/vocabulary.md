@@ -146,7 +146,7 @@ Main.dc.html (Home)
            │                                                                                                     ├── "Review these" ─▶ VocabularyReview.dc.html
            │                                                                                                     ├── "Play again" ───▶ VocabularyQuiz.dc.html
            │                                                                                                     └── "Done" ─────────▶ Vocabulary.dc.html
-           ├── "Games" ─────────────────▶ VocabularyGames.dc.html (Build the sentence, Tones: §5.7)
+           ├── "Games" ─────────────────▶ VocabularyGames.dc.html (Build the sentence, Tones, Pairs: §5.7)
            ├── Saved word / CTA tap ────▶ VocabularyLearn.dc.html
            ├── Browse word row tap ─────▶ VocabularyLearn.dc.html
            └── HSK 4, coming later ────▶ ProfilePreview.dc.html
@@ -244,13 +244,13 @@ Picks travel across screens in browser storage (`hskApp.<key>`) via `writeSessio
 
 ### 5.7 `design/VocabularyGames.dc.html` — Games
 
-Two games, **Build the sentence** and **Tones**. Bubbles and Pairs come later. The files they read are in `docs/contracts/content.md`.
+Three games, **Build the sentence**, **Tones** and **Pairs**. Bubbles comes later. The files the first two read are in `docs/contracts/content.md`; Pairs is made from the word cards alone.
 
 #### Entry and rounds
-- **Entry:** one row **Games** (`Sentences · Tones`) on Vocabulary › Today, under Word quiz, opens **Games**: one large card for each game that exists. Today may then scroll a little in a phone browser.
-- **Round:** 10 items (fewer for long sentences, see the steps). No lives, percentage, timer or streak. Header: `BUILD · HSK 3` or `TONES · HSK 3`, and `3 / 10`.
-- **A missed item** comes back once, at the end of the round, marked `AGAIN`. The counter stays at the round's size. Missed again, it shows the answer and the round goes on. The second try does not count for steps or tone pairs.
-- **Never "nothing left":** first what has not been seen, then what was missed, then what was seen longest ago. Among the unseen, words that are due or started come first. Items are of the learner's level and below, that level's first. Saved words above the level are not used.
+- **Entry:** one row **Games** (`Sentences · Tones · Pairs`) on Vocabulary › Today, under Word quiz, opens **Games**: one large card for each game that exists. Today may then scroll a little in a phone browser.
+- **Round:** 10 items (fewer for long sentences, see the steps). No lives, percentage, timer or streak. Header: `BUILD · HSK 3`, `TONES · HSK 3` or `PAIRS · HSK 3`, and `3 / 10`.
+- **A missed item** (in Pairs, on a board of its own) comes back once, at the end of the round, marked `AGAIN`. The counter stays at the round's size. Missed again, it shows the answer and the round goes on. The second try does not count for steps or tone pairs.
+- **Never "nothing left":** in Build the sentence and Tones, first what has not been seen, then what was missed, then what was seen longest ago. Among the unseen, words that are due or started come first. Items are of the learner's level and below, that level's first. Saved words above the level are not used. Pairs has its own order.
 - **A game never moves a review date** (`docs/srs.md`).
 - **Feel:** a tile slides to its place (150 ms); when right, the parts of the pattern rise one after another and the sentence is heard; a tone shape draws itself as the word sounds. **Round done** shows one stamp for each item (the word; for a sentence, its card's word), one line on what comes next, `Play again` and `Done`, with a two-note chime made in code. With reduced motion every final state shows at once.
 - **Offline:** the data ships with the app. A round fetches its clips at its start, and Round done fetches the next round's. Sentences work without sound (`Audio unavailable offline`). Tones only uses words whose clip is on the device; with none it says `Connect once to get the sounds.`
@@ -284,8 +284,21 @@ A level starts at its lowest step. **Up:** two rounds in a row with at least 80 
 - **The recording is what counts.** Left out: words recorded inside a phrase (a card with `say`), neutral tones, two third tones in a row (by ear the same as 2 + 3), and words of three or more syllables. So are a word with an erhua 儿 (哪儿; the 儿 is a written syllable with no tone) and 谁 (nothing says whether its clip says shéi or shuí), and a later sense that shares a recording (过去, 站) is listed once. For 不 and 一 the card's pinyin already writes the spoken tone, and the answer adds `不 is bù, but bú before a 4th tone.` or `一 is yī alone, yí before a 4th tone, yì before a 1st, 2nd or 3rd.` For a third tone before a 1st, 2nd or 4th it adds `Before another tone, the 3rd stays low.`
 - **Pitch check:** the pitch of every clip the game uses is checked before release, and a clip that fails is left out.
 
+#### Pairs
+- **Words:** the cards of the learner's level and below, one for each written word and pinyin. **Which ones:** first those the learner has started and not got right in this game in the last 3 days (missed last time, then never shown here, then longest ago); then those the game has not shown, the learner's level first; then the rest, longest ago first. A word started through a later sense (过去, 站) counts as started.
+- **A round** is 10 words on two boards of 5. A board begins with the word that is next in that order and takes the others as the step lets them stand together. Words on the left, meanings on the right (the card's short gloss, in full), and one meaning more than there are words, of the same part of speech as one of them. Tap a tile on either side, then one on the other. Tapping a chosen tile drops it; tapping another of the same column moves the choice. No dragging.
+- **Right:** both tiles turn green with `✓` and stay where they are, the word sounds, and it shows small on its meaning. Tapping a joined tile plays it again. **Wrong:** both turn red with `✕` and `Not a pair` until the next tap. A second wrong join of the same word shows its pair, without `✓`; it counts in the header. The header counts words joined, of 10.
+- Pinyin is under the words at HSK 1 and 2, and at HSK 3 only once a word is joined.
+- With the board done the meaning left over fades; `Next five` after the first board, `Next` after the others.
+- **A missed word** is the Chinese word of a wrong join. After the two boards they come back on one board (five at most: every missed word can, as the ten of a round never clash), made up to three with words already joined, with one meaning more. It adds nothing to the count, the steps or what is kept.
+- **Never together** in a round, over both boards, nor with a board's extra meaning: words of one group of `words/synonyms.json`, words that share a meaning (the Word quiz's test), or a word inside another (学 and 学习). So never two written alike, and never two of one gloss.
+- **Steps**, for each level, up and down as for sentences: (1) no two words share a character or look alike; (2) one couple does; (3) as many words look alike as there are. The words that are alike are looked for among the next 40 of the order only, so that no word is passed over round after round; with none there, the board does without. **Look alike:** as many characters of which one differs (电话, 电脑), or two single characters listed in `characters/groups.json`.
+- **The end line:** `Next round: closer words` after a step up, `easier words` after a step down, else `new words`, or `words from a while back` when the game has shown every word.
+- Without sound the game plays the same (`Audio unavailable offline`, or `Audio unavailable` where a clip fails with a connection).
+- **Screen reader:** two groups, "Words" and "Meanings", of toggle buttons; a joined one stays in reach (`aria-disabled`); "joined", "Not a pair" and the count are announced. With reduced motion nothing shakes or settles.
+
 #### What is kept
-A number from 0 to 6 for each of the six pairs of tones: a miss adds 1 to its pair (in two syllables, for the syllable that was wrong), and after a round a pair with no miss drops by 1. A pair counts from 2. Also the step, and which items were seen, when, and whether missed. **Kept on the device only** (IndexedDB, per user): it does not follow the learner to another device, and Safari may clear it after seven days without use if the app is not on the Home Screen.
+A number from 0 to 6 for each of the six pairs of tones: a miss adds 1 to its pair (in two syllables, for the syllable that was wrong), and after a round a pair with no miss drops by 1. A pair counts from 2. Also the step, and which items were seen, when, and whether missed. For Pairs, the step and the good rounds in a row of each level, and for each word shown when it was last and whether its first answer was wrong. **Kept on the device only** (IndexedDB, per user): it does not follow the learner to another device, and Safari may clear it after seven days without use if the app is not on the Home Screen.
 
 ---
 

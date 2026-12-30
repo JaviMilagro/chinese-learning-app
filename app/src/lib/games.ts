@@ -15,6 +15,18 @@ export type History = Readonly<Record<string, Seen>>;
 
 export const ROUND = 10;
 
+// The items by rank, the lowest first, equals in any order.
+function ordered<T>(
+  items: readonly T[],
+  rank: (item: T) => readonly [number, number, number],
+  random: () => number,
+): T[] {
+  return shuffled(items, random).sort((a, b) => {
+    const [x, y] = [rank(a), rank(b)];
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+  });
+}
+
 // First what has not been seen, then what was missed, then what was seen
 // longest ago; among equals the learner's own level first, and among those not
 // seen the ones whose word is started or due.
@@ -40,11 +52,98 @@ export function chooseRound<T extends { id: string; level: number }>(
     const own = item.level === level ? 0 : 1;
     return [tier, own, seen ? seen.at : started(item) ? 0 : 1] as const;
   };
-  const ordered = shuffled(pool, random).sort((a, b) => {
-    const [x, y] = [rank(a), rank(b)];
-    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
-  });
-  return shuffled(ordered.slice(0, size), random);
+  return shuffled(ordered(pool, rank, random).slice(0, size), random);
+}
+
+// The words the games play at a level: the cards of it and below, one for each
+// written word and pinyin, the first introduced level's.
+export function gameWords<
+  T extends { word: string; pinyin: string; level: number },
+>(cards: readonly T[], level: number): T[] {
+  const once = new Map<string, T>();
+  for (const card of [...cards].sort((a, b) => a.level - b.level)) {
+    const key = `${card.word}|${card.pinyin}`;
+    if (card.level <= level && !once.has(key)) once.set(key, card);
+  }
+  return [...once.values()];
+}
+
+// How long a word got right is left alone, though it is due or started.
+const RIGHT_FOR = 3 * 24 * 60 * 60 * 1000;
+
+// The words of Bubbles and Pairs, the first to be played first: those due or
+// studied and not got right in the game these last days (missed last time, then
+// never shown, then longest ago); then those the game has not shown, the
+// learner's level first; then the rest, longest ago first.
+export function rankWords<T extends { id: string; level: number }>(
+  words: readonly T[],
+  {
+    level,
+    history,
+    started,
+    now = Date.now(),
+    random = Math.random,
+  }: {
+    level: number;
+    history: History;
+    // The ids of the words that are started.
+    started: ReadonlySet<string>;
+    now?: number;
+    random?: () => number;
+  },
+): T[] {
+  const rank = (word: T) => {
+    const seen = history[word.id];
+    const right = seen && !seen.missed && now - seen.at < RIGHT_FOR;
+    if (started.has(word.id) && !right)
+      return [0, seen?.missed ? 0 : 1, seen?.at ?? 0] as const;
+    if (!seen) return [1, word.level === level ? 0 : 1, 0] as const;
+    return [2, 0, seen.at] as const;
+  };
+  return ordered(words, rank, random);
+}
+
+// The parts of speech of a card.
+export const parts = (card: { pos: string }) => card.pos.split(" / ");
+
+const singular = (word: string) =>
+  word
+    .replace(/ies$/, "y")
+    .replace(/(ch|sh|ss|x)es$/, "$1")
+    .replace(/([^s])s$/, "$1");
+
+// What a card can be answered with: its gloss and each of its meanings, split
+// at commas and semicolons, without what is in brackets, "to", "a" or "the",
+// and singular and plural alike. Two cards that share one mean the same (the
+// Word quiz and Pairs).
+export const senses = (card: { gloss: string; meanings: readonly string[] }) =>
+  [card.gloss, ...card.meanings]
+    .join(";")
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, " ")
+    .split(/[;,]/)
+    .map((sense) =>
+      (sense.match(/[a-z0-9']+/g) ?? [])
+        .filter((word) => !["to", "a", "an", "the"].includes(word))
+        .map(singular)
+        .join(" "),
+    )
+    .filter(Boolean);
+
+// The line a round of Bubbles or Pairs ends with: what the next one brings.
+export function roundLine(
+  before: number,
+  after: number,
+  // What a step up makes closer.
+  closer: "sounds" | "words",
+  // Whether a word the game has not shown is left.
+  unseen: boolean,
+): string {
+  if (after > before) return `Next round: closer ${closer}`;
+  if (after < before) return "Next round: easier words";
+  return unseen
+    ? "Next round: new words"
+    : "Next round: words from a while back";
 }
 
 // The item at `turn`, counted from 0: the round's own, then those missed, once
@@ -110,8 +209,7 @@ const BAD = 4;
 // How many good rounds in a row move a step up.
 const IN_A_ROW = 2;
 
-// Up after two good rounds in a row, down after one bad one. A level starts at
-// its lowest step.
+// A level starts at its lowest step.
 export function nextSentenceStep(
   level: number,
   state: SentenceState | undefined,
@@ -120,15 +218,24 @@ export function nextSentenceStep(
 ): SentenceState {
   const [low, high] = SENTENCE_STEPS[level] ?? [1, 1];
   const step = sentenceStep(level, state?.step);
+  return nextStep([low, high], { step, good: state?.good ?? 0 }, right, total);
+}
+
+// Up after two good rounds in a row, down after one bad one, between the lowest
+// and the highest step.
+export function nextStep(
+  [low, high]: readonly [number, number],
+  { step, good }: SentenceState,
+  right: number,
+  total: number,
+): SentenceState {
   if (right * 10 <= total * BAD)
     return { step: Math.max(low, step - 1), good: 0 };
   if (right * 10 < total * GOOD) return { step, good: 0 };
-  const good = (state?.good ?? 0) + 1;
-  return good >= IN_A_ROW && step < high
+  return good + 1 >= IN_A_ROW && step < high
     ? { step: step + 1, good: 0 }
-    : { step, good };
+    : { step, good: good + 1 };
 }
-
 const PAIRS = [
   [1, 2],
   [1, 3],
@@ -168,12 +275,15 @@ export function pairTones(pairs: Pairs): number[] {
 }
 
 // The keys of the words that are started: among those not seen, a game takes
-// theirs first. A word that is due has been started.
+// theirs first. A word that is due has been started. One started through a later
+// sense (`过去|guòqù@3`) is the same word to a game.
 export const startedKeys = (
   items: readonly { itemKey: string; startedAt: string | null }[],
 ): ReadonlySet<string> =>
   new Set(
-    items.filter((item) => item.startedAt !== null).map((item) => item.itemKey),
+    items
+      .filter((item) => item.startedAt !== null)
+      .flatMap(({ itemKey }) => [itemKey, itemKey.replace(/@\d+$/, "")]),
   );
 
 // One game's part of what the device keeps for all of them: read, and changed
