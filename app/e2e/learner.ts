@@ -15,7 +15,11 @@ const SESSION = JSON.stringify({
 });
 
 // Signs the context in as `name`, at HSK 2.
-export async function signedIn(context: BrowserContext, name = "Ana") {
+export async function signedIn(
+  context: BrowserContext,
+  name = "Ana",
+  level = 2,
+) {
   await context.addInitScript((session) => {
     localStorage.setItem("chinese-learning-app.auth", session);
   }, SESSION);
@@ -26,7 +30,7 @@ export async function signedIn(context: BrowserContext, name = "Ana") {
             {
               user_id: USER,
               display_name: name,
-              hsk_level: 2,
+              hsk_level: level,
               highest_unlocked_level: 3,
               onboarded: true,
             },
@@ -35,6 +39,10 @@ export async function signedIn(context: BrowserContext, name = "Ana") {
     }),
   );
 }
+
+// After `signedIn`: the same learner at HSK 3.
+export const atLevel3 = (context: BrowserContext) =>
+  signedIn(context, "Ana", 3);
 
 // The mock the device holds, as text.
 export const keptMock = (page: Page) =>

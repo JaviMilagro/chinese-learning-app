@@ -37,7 +37,10 @@ p.asked {
 }
 
 .answer {
-  min-height: 136px;
+  /* The room of the longest arrangement of its tiles, set by useRoom. */
+  --room: 0px;
+
+  min-height: max(136px, var(--room));
   padding: 14px;
   border: 1.5px dashed var(--accent-line);
   border-radius: var(--radius-card);

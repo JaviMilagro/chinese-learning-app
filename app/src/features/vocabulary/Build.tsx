@@ -38,6 +38,7 @@ import styles from "./build.module.css";
 import { GameShell, RoundHeader } from "./GameShell";
 import shared from "./games.module.css";
 import { RoundDone } from "./RoundDone";
+import { useRoom } from "./useRoom";
 import { useRound, useRounds } from "./useRound";
 
 const TITLE = "Build the sentence";
@@ -206,6 +207,9 @@ function Item({
   const root = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const check = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const pool = useRef<HTMLDivElement>(null);
+  useRoom(box, pool);
   // The tile on the move, where it was, and where the focus goes after it.
   const moving = useRef<{ tile: number; from: DOMRect; then: Next }>(undefined);
   const placed = slots.filter((slot) => slot !== null);
@@ -289,6 +293,7 @@ function Item({
       ) : (
         <>
           <div
+            ref={box}
             role="group"
             aria-label="Your sentence"
             className={styles.answer}
@@ -317,7 +322,12 @@ function Item({
               ),
             )}
           </div>
-          <div role="group" aria-label="Words" className={styles.words}>
+          <div
+            ref={pool}
+            role="group"
+            aria-label="Words"
+            className={styles.words}
+          >
             {offered.map((index) =>
               placed.includes(index) ? (
                 // The tile's place keeps its size and shows nothing.
