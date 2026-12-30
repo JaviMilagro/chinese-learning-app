@@ -160,7 +160,7 @@
 160 让 = Who:老师 Does:让我们 When:明天 Goes:早点儿来 % pivot | 2013 | 0213
 161 位 = Who:这位 Is:是 What:我们的新老师 % shi-links
 162 希望 = Who:我 Does:希望 When:明年 Goes:能去中国 Does:学习 % go-then-do | 10234 | 12034 | 02134 | 20134
-163 起来 = How:快 Does:起来 // When:八点 Can:要 Does:上课了 % how-before@Do it, time-before@Why | 23401 | +01324
+163 起来 = How:快 Does:起来 // When:八点 Can:要 Does:上课了 % how-before@Do it, time-before@Why | 23401
 164 进 = Who:老师 Goes:进 To:教室了 % direction-after
 165 间 drop: only two parts
 166 懂 = What:你说的话 Who:我 Does:听懂了 % result-after | 120

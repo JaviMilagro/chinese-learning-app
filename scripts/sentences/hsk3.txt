@@ -24,7 +24,7 @@
 024 不但 = Who:小李 Can:不但会 Does:唱歌 // Link:而且 What:跳舞 Also:也 Does:跳得 How:很好 % want-first@First, link-and@Also | 01234657
 025 平时 = Who:我 When:平时 Does:七点起床 // When:周末 Does:起得 How:晚一点儿 % big-before-small@Usually, de-degree@Weekends | 102345
 026 咱们 = What:时间 Is:不早了 // Who:咱们 Goes:走 End:吧 % le-end@Why, ba-end@So
-027 不久 = Who:我们 Goes:来中国 Long:不久 // Still:还 Not:不太 Does:习惯 What:这里的生活 % how-long@Why, not-before@So | 1203456 | ~3456012 | no 这里的生活: after 我们 it reads as our life here
+027 不久 = Who:我们 Goes:来中国 Long:不久 // Still:还 Not:不太 Does:习惯 What:这里的生活 % how-long@Why, not-before@So | 1203456 | ~3456012 | no 这里的生活: after 我们 it reads as our life here | ~0126345
 028 刻 = When:现在 Is:是 What:八点一刻 // Who:我们 Can:快 Is:迟到了 % shi-links@Time, le-end@So | ~345012
 029 半天 = Who:我 Does:找了 Long:半天 // Also:也 Not:没找到 What:那本书 % how-long@First, not-before@Still | 120345 | 501234
 030 前天 = Who:我 When:前天 Link:就 Does:做完 What:作业了 % jiu-soon
@@ -165,7 +165,7 @@
 164 瘦 = Who:他 When:最近 Is:瘦了 Much:很多 // Is:是不是 Does:生病了 % le-after-verb@What, a-not-a@Question | 102345 | ~450123
 165 中间 = Where:照片上 // Who:站在中间的那个人 Is:是 What:我爸爸 % place-first@Where, shi-links@Who
 166 斤 = What:苹果 Much:多少钱 What:一斤 % question-in-place
-167 听说 = Does:听说 // Who:小张 When:下个月 Can:要 Goes:去上海 Does:工作了 % say-first@I heard, go-then-do@What | 021345 | +013245
+167 听说 = Does:听说 // Who:小张 When:下个月 Can:要 Goes:去上海 Does:工作了 % say-first@I heard, go-then-do@What | 021345
 168 出发 = Who:我们 When:明天 When:早上六点 Does:出发 // Not:别 Does:迟到 % big-before-small@Plan, bie-before@Warning | 120345 | 102345 | ~450123
 169 不行 = When:上课的时候 // Does:玩手机 How:可 Is:不行 % when-time@When, quality@What
 170 头发 = Whose:姐姐的 What:头发 Is:又长 Is:又漂亮 % both-and
@@ -195,7 +195,7 @@
 194 兴趣 = Whose:小红的 What:兴趣 Is:是 Does:听音乐 Does:和看电影 % shi-links
 195 碗 = When:吃完饭以后 // Who:我 Does:来洗碗 % time-before@When, who-does-what@Who
 196 感冒 = Does:天冷了 // How:多 Does:穿件衣服 Not:别 Does:感冒了 % le-end@Why, duo-before@So | +12340
-197 牙 = Who:我 Is:牙疼 // When:明天 Can:要 Goes:去看 Who:医生 % reason-first@Why, go-then-do@So | +234501 | +013245
+197 牙 = Who:我 Is:牙疼 // When:明天 Can:要 Goes:去看 Who:医生 % reason-first@Why, go-then-do@So | +234501 | ~013245
 198 公园 = When:周末 Who:我们一家人 Goes:去公园 Does:玩 End:吧 % go-then-do | 10234
 199 合适 = What:这件衣服 Who:你 Does:穿 How:很合适 % topic-first
 200 相机 = When:我去旅游的时候 // How:总是 Does:带着 What:相机 % when-time@When, zhe-state@What
@@ -263,7 +263,7 @@
 261 脏 = Whose:你的 What:衣服 Is:脏了 // How:快 Does:换 Much:一件 End:吧 % le-end@Why, ba-end@So | +3456012
 262 楼梯 = What:电梯 Is:坏了 // Who:我们 Can:只能 Does:走楼梯 Goes:上去 % le-end@Why, direction-after@So | +234501
 263 起飞 = Whose:我们的 What:飞机 When:晚上八点 Does:起飞 % time-before
-264 出院 = Who:医生 Does:说 // Who:爷爷 When:下个星期 Link:就 Can:能 Does:出院了 % say-first@Who says, jiu-soon@What | 0132456 | +0124536
+264 出院 = Who:医生 Does:说 // Who:爷爷 When:下个星期 Link:就 Can:能 Does:出院了 % say-first@Who says, jiu-soon@What | 0132456
 265 有名 = Whose:这家饭馆的 What:饺子 How:很 Is:有名 % quality
 266 裙子 = Who:你 Does:穿 What:这条裙子 Is:真好看 % who-does-what
 267 羽毛球 = Who:我和姐姐 When:每个星期 Also:都 Does:打 Often:两次 What:羽毛球 % times-after | 102345
@@ -278,7 +278,7 @@
 276 方便面 = When:太忙的时候 // Who:我 Link:就 Does:吃 Much:一碗 What:方便面 % when-time@When, jiu-soon@What | 102345
 277 洗衣机 = Whose:我们家的 What:洗衣机 Is:坏了 // What:衣服 Can:只能 How:用手 Does:洗 % le-end@Why, how-before@So | 0124563 | +3456012
 278 矿泉水 = Who:我 Goes:去商店 Does:买 Much:两瓶 What:矿泉水 % go-then-do
-279 搬家 = Who:我们 When:下个月 Can:要 Does:搬家了 // What:新家 Where:离学校 Is:很近 % time-before@Plan, away-from@Where | 1023456 | ~4560123 | +0213456
+279 搬家 = Who:我们 When:下个月 Can:要 Does:搬家了 // What:新家 Where:离学校 Is:很近 % time-before@Plan, away-from@Where | 1023456 | ~4560123
 280 照相 = Where:这里 Is:真漂亮 // Who:我们 Where:在这儿 Does:照相 End:吧 % quality@Why, ba-end@So | +234501
 281 动物园 = When:星期天 Who:爸爸妈妈 Does:带我 Goes:去了 To:动物园 % time-before | 10234
 282 渴 = Who:我 Is:渴了 // Can:能 Does:给我 What:一杯水 End:吗 % le-end@Why, ma-end@So | +234501
@@ -313,7 +313,7 @@
 311 来自 = Who:我的同学 Does:来自 Where:不同的国家 % who-does-what
 312 讲 = Who:王老师 Ba:把这个问题 Also:又 Does:讲了 Often:一遍 % ba-thing | 02134
 313 句 = What:这句话 Is:是 What:什么意思 % question-in-place
-314 检查 = When:考试的时候 // When:写完以后 Can:要 Also:再 Does:检查 Often:一遍 % when-time@When, time-before@What | +021345
+314 检查 = When:考试的时候 // When:写完以后 Can:要 Also:再 Does:检查 Often:一遍 % when-time@When, time-before@What | ~021345
 315 相信 = Who:我 Does:相信 // Who:你 When:这次 How:一定 Can:能 Does:考好 % say-first@I believe, want-first@What | 0132456 | 3012456
 316 容易 = When:这次考试 Than:比上次 Is:容易 Much:多了 % bi-compare
 317 简单 = What:这个问题 Is:很简单 // Not:不用 Does:担心 % quality@Why, not-before@So
