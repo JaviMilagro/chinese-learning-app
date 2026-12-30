@@ -116,7 +116,7 @@ export function blocksOf(sentence: Sentence, order: readonly number[]) {
   const clauses = clausesOf(tiles);
   const turns = tiles.filter((t, i) => t.clause !== tiles[i - 1]?.clause);
   if (turns.length > clauses.length)
-    return [{ clause: tiles[0]?.clause ?? 0, label: null, tiles }];
+    return [{ clause: (tiles[0] as Tile).clause, label: null, tiles }];
   return clauses.map((clause) => ({
     clause,
     label: sentence.clauses[clause]?.label ?? null,
@@ -169,7 +169,8 @@ export function mostRows(
     });
     worst[set] = most;
   }
-  return worst.at(-1)?.[0] ?? 1;
+  const [rows] = worst.at(-1) as (typeof worst)[number];
+  return rows;
 }
 
 // The line under a right answer: the recorded order where the learner's is
