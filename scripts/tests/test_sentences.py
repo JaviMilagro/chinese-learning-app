@@ -629,3 +629,78 @@ def test_the_shipped_file_is_its_build(level: int) -> None:
     assert errors == []
     assert (S.OUT / f"hsk{level}.json").read_text(encoding="utf-8") == text
     assert {e["id"] for e in json.loads(text)} <= set(S.released())
+
+
+@pytest.mark.parametrize(
+    "amount",
+    [
+        "一把伞",
+        "一门课",
+        "一号线",
+        "两场雨",
+        "三趟车",
+        "几瓶水",
+        "十多个",
+        "一百多名",
+        "很多书",
+        "许多人",
+        "太多糖",
+        "不少钱",
+    ],
+)
+def test_every_kind_of_amount_is_one(amount: str) -> None:
+    assert S.AMOUNT.search(amount)
+
+
+@pytest.mark.parametrize("words", ["一样", "一起", "一直", "这些书", "那本书"])
+def test_what_only_looks_like_an_amount_is_none(words: str) -> None:
+    assert not S.AMOUNT.search(words)
+
+
+def parsed(tmp_path: Path, line: str, text: str, pinyin: str) -> tuple[list[S.Cut], list[str]]:
+    word = line.split()[1]
+    content, out = folders(tmp_path, line + "\n", [card(word, "", text[len(word) :], pinyin)])
+    return S.parse(1, content, out)
+
+
+@pytest.mark.parametrize(
+    ("line", "text", "pinyin", "said"),
+    [
+        ("001 我 = Who:我 Link:喝牛奶 What:茶 % x", "我喝牛奶茶", "Wǒ hē niúnǎi chá", "no linking"),
+        ("001 我 = Who:我 When:出门 Does:喝茶 % x", "我出门喝茶", "Wǒ chūmén hē chá", "no time"),
+    ],
+)
+def test_a_label_that_cannot_be_true_is_refused(
+    tmp_path: Path, line: str, text: str, pinyin: str, said: str
+) -> None:
+    assert said in parsed(tmp_path, line, text, pinyin)[1][0]
+
+
+@pytest.mark.parametrize(
+    ("line", "text", "pinyin"),
+    [
+        ("001 想 = Does:想换个 What:新的 Who:我 % x", "想换个新的我", "xiǎng huàn ge xīn de wǒ"),
+        ("001 看到 = Does:看到 Who:他 Does:玩 % x", "看到他玩", "kàndào tā wán"),
+        ("001 我 = Who:我 Does:找 What:和他 % x", "我找和他", "wǒ zhǎo hé tā"),
+    ],
+)
+def test_a_part_that_would_change_the_meaning_stays_behind(
+    tmp_path: Path, line: str, text: str, pinyin: str
+) -> None:
+    [cut], errors = parsed(tmp_path, line, text, pinyin)
+    assert errors == []
+    assert S.topics(cut, cut.orders) == []
+
+
+def test_a_review_adds_a_right_order_and_a_spoken_one(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, CUT.rstrip() + " | +102 | ~021\n")
+    read(out)
+    entry = built(content, out)
+    assert entry["orders"] == [[0, 1, 2], [1, 0, 2]]
+    assert [0, 2, 1] in entry["spoken"]
+
+
+def test_a_spoken_order_that_starts_with_an_amount_is_refused(tmp_path: Path) -> None:
+    line = "001 我 = Who:我 Does:喝 What:两杯茶 % who-does-what | ~201"
+    [cut], _ = parsed(tmp_path, line, "我喝两杯茶", "Wǒ hē liǎng bēi chá")
+    assert S.amount_in_front(cut, cut.orders, cut.heard) == "an amount in front: 两杯茶 我 喝"

@@ -12,6 +12,7 @@ from sentences_read.py) both accept. `spoken` are made from those by one shape o
 thing the action is done to, put in front as the topic; the writer marks where that is odd, with
 the reason. Every other order is wrong. Nothing is written for a sentence the reader has not been
 asked about: a new sentence without an id yet waits, left out, and any other is an error.
+An order a review settled is written whatever the reader said of it.
 hsk<N>.new.txt holds the sentences written for the game, under numbers of their own.
 released.json keeps the word and text of every id ever written, so that no id changes its sentence.
 """
@@ -38,10 +39,11 @@ ROLES = {
     "Can": "Want/can", "What": "What", "To": "Where to", "Long": "How long",
     "Often": "How often", "Much": "How much", "Link": "Link", "Still": "Still",
     "Also": "Also", "Ba": "把 + thing", "Bei": "被 + who", "Than": "Than", "End": "Ending",
-    "Call": "Call", "For": "To whom", "Whose": "Whose", "Which": "Which",
+    "Call": "Call", "For": "To whom", "Aim": "What for", "About": "To what",
+    "Whose": "Whose", "Which": "Which",
 }  # fmt: skip
 MAX_ORDERS = 6
-# a level starts at this step (spec §2.3), so what is easier is never played there
+# a level starts at this step (docs/vocabulary.md §5.7), so what is easier is never played there
 FIRST_PLAYED = {1: 1, 2: 2, 3: 3}
 VERBS = {"Does", "Goes", "Happens", "Is"}
 # a question word is no topic, and 有 and 是 do nothing to what follows them
@@ -49,9 +51,28 @@ ASKING = ("什么", "谁", "哪", "几", "多少")
 NO_ACTION = ("有", "是")
 OPENERS = {"Link", "Call"}  # these stay in front of a topic
 BOUND = {"Whose", "Which", "How much"}  # what follows one of these cannot leave it
+# the measure words of the syllabus (data/hsk/2025/grammar.json) and the common ones it leaves out
+MEASURES = (
+    "公斤|屋子|桌子|部分|本|个|家|口|块|件|只|元|杯|日|号|岁|点|分|年|天|条|位|间|名|包|次|把|双|张|种|层|封|页|辆|节|所|班|段|头|"
+    "句|斤|角|毛|刻|米|碗|盘|回|遍|声|打|袋|棵|台|幅|脸|手|盒|场|顿|趟|册|朵|届|颗|匹|行|架|群|支|根|批|束|副|集|周|眼|串|滴|枝|"
+    "扇|卷|番|若|重|截|缕|码|枚|摊|丸|则|幢|宗|通|人|门|堂|瓶|罐|壶|桶|箱|车|盆|勺|片|株|丛|套|对|份|项|类|首|篇|部|面|艘|列|任|"
+    "期|户|道|顶|床|盏|些|下"
+)
 # a number with its measure word, or another amount, inside a tile
 AMOUNT = re.compile(
-    "很多|许多|[一二两三四五六七八九十百千万几半][个件本只块口杯张条辆位名瓶双些点斤碗封次]"
+    f"(?:很|太|好|许|那么|这么)多|不少|[〇零一二两三四五六七八九十百千万几半][多来]?(?:{MEASURES})"
+)
+# a verb that ends in a measure word (换个, 喝点): what follows it is counted by it
+COUNTING = re.compile("(?:个|点|点儿|些|件|条|张|本|杯|碗|瓶|双|只|次)$")
+# what a Link tile may be: linking words and nothing else, or a frame round its own words
+LINKING = re.compile(
+    "(?:因为|所以|虽然|但是|可是|不过|只是|如果|要是|的话|只要|只有|才能|不但|而且|然后|还是|或者|一边|看来|直到|比如|当然|其实|好像|越来越|"
+    "但|或|和|又|就要|就|才|要|也|都|还|再|先|越)+|(?:除了|比如|像).+|在.+中"
+)
+# what a When tile must hold one of
+TIME = re.compile(
+    "天|年|月|日|点|时|早|晚|午|周|星期|学期|现在|最近|刚才|过去|从小|以前|以后|后来|前|后$|候|夏|冬|春|秋|季|节|假|分钟|次|马上|"
+    "先|完|课|放学|下班|会儿"
 )
 
 
@@ -82,6 +103,8 @@ class Cut(NamedTuple):
     kept_back: dict[int, str]  # tiles that would be odd in front, and why
     rules: list[tuple[str, str | None]]  # (ruleId, label) of each clause
     source: Source
+    settled: tuple[tuple[int, ...], ...] = ()  # right orders a review settled, after the reader
+    heard: tuple[tuple[int, ...], ...] = ()  # spoken orders a review listed
 
 
 def hanzi_of(text: str) -> str:
@@ -260,6 +283,11 @@ def _cut(source: Source, number: int, match: re.Match[str], names: set[str]) -> 
         raise ValueError("three tiles at least, and no two with the same text")
     pinyin = split_pinyin(source, parts, names)
     tiles = [Tile(*t) for t in zip(parts, pinyin, roles, clause_of, strict=True)]
+    for tile in tiles:
+        if tile.role == "Link" and not LINKING.fullmatch(tile.hanzi):
+            raise ValueError(f"{tile.hanzi} is no linking word: give it its own role")
+        if tile.role == "When" and not TIME.search(tile.hanzi):
+            raise ValueError(f"{tile.hanzi} is no time")
     rules = []
     for field in match[4].split(", "):
         rule, _, label = field.strip().partition("@")
@@ -268,6 +296,7 @@ def _cut(source: Source, number: int, match: re.Match[str], names: set[str]) -> 
         raise ValueError("one why-line per clause, two clauses at most")
     orders = [tuple(range(len(parts)))]
     kept_back: dict[int, str] = {}
+    added: dict[str, list[tuple[int, ...]]] = {"+": [], "~": []}
     for extra in match[5].split(" | ")[1:]:
         if extra.startswith("no "):
             part, _, why = extra[3:].partition(": ")
@@ -279,13 +308,16 @@ def _cut(source: Source, number: int, match: re.Match[str], names: set[str]) -> 
                 raise ValueError(f"{extra}: no part that could go in front, or no reason")
             kept_back[parts.index(part)] = why.strip()
             continue
-        order = tuple(int(c) for c in extra)
-        if sorted(order) != list(range(len(parts))) or order in orders:
+        mark = extra[0] if extra[0] in added else ""
+        order = tuple(int(c) for c in extra[len(mark) :])
+        listed = [*orders, *added["+"], *added["~"]]
+        if sorted(order) != list(range(len(parts))) or order in listed:
             raise ValueError(f"{extra} is not another order of the tiles")
-        orders.append(order)
-    if len(orders) > MAX_ORDERS:
+        (added[mark] if mark else orders).append(order)
+    if len(orders) + len(added["+"]) > MAX_ORDERS:
         raise ValueError(f"more than {MAX_ORDERS} right orders: cut it again")
-    return Cut(number, source.key, tiles, orders, kept_back, rules, source)
+    settled, heard = tuple(added["+"]), tuple(added["~"])
+    return Cut(number, source.key, tiles, orders, kept_back, rules, source, settled, heard)
 
 
 def candidates(tiles: Sequence[Tile], text: str) -> list[tuple[tuple[int, ...], str | None]]:
@@ -314,8 +346,15 @@ def refusal(
     head = tiles[block[-1]]
     if not verbs:
         return "its clause has no verb"
+    if tiles[block[0]].hanzi.startswith(("和", "跟", "或")):
+        return "it hangs on the words before it"
     if any(tiles[j].role == "How much" or AMOUNT.search(tiles[j].hanzi) for j in block):
         return "a number of them stays with its verb"
+    before = [j for j in verbs if j < block[0]]
+    if before and COUNTING.search(tiles[before[-1]].hanzi):
+        return "the measure word of its verb counts it"
+    if head.role == "Who" and any(j > block[-1] for j in verbs):
+        return "it does what follows"
     if "？" in text and any(word in tiles[j].hanzi for j in block for word in ASKING):
         return "it asks the question"
     if head.role == "Where":
@@ -355,6 +394,11 @@ def not_here(cut: Cut, order: tuple[int, ...], block: tuple[int, ...]) -> str | 
     first = next(i for i in said_in if cut.tiles[i].role not in OPENERS)
     if cut.tiles[first].role in ("Where", "Where to"):
         return "a place is the topic there already: one topic only"
+    behind = said_in[next(n for n, i in enumerate(said_in) if cut.tiles[i].role in VERBS) :]
+    if cut.tiles[block[-1]].role == "Who" and any(
+        cut.tiles[i].role == "Who" and i not in block for i in behind
+    ):
+        return "who stands behind the verb there would be left alone"
     if cut.tiles[block[-1]].role == "Where":
         verb = next(n for n, i in enumerate(said_in) if cut.tiles[i].role in VERBS)
         if said_in.index(block[-1]) > verb:
@@ -427,7 +471,29 @@ def split(cut: Cut, read: dict[str, Any]) -> tuple[list[tuple[int, ...]], list[t
     said_by = verdicts(read)
     orders = [cut.orders[0]]
     orders += [o for o in cut.orders[1:] if said_by.get(said(cut, o)) == "neutral"]
-    return orders, topics(cut, orders)
+    orders += cut.settled
+    spoken = {*topics(cut, orders), *cut.heard} - set(orders)
+    return orders, sorted(spoken, key=lambda o: said(cut, o))
+
+
+def amount_in_front(
+    cut: Cut, orders: Sequence[tuple[int, ...]], spoken: Sequence[tuple[int, ...]]
+) -> str | None:
+    """A spoken order that starts a clause with an amount no right order starts it with."""
+
+    def heads(order: tuple[int, ...]) -> set[int]:
+        first: dict[int, int] = {}
+        for i in order:
+            if cut.tiles[i].role not in OPENERS:
+                first.setdefault(cut.tiles[i].clause, i)
+        return set(first.values())
+
+    usual = {i for o in orders for i in heads(o)}
+    for order in spoken:
+        for i in heads(order) - usual:
+            if cut.tiles[i].role == "How much" or AMOUNT.search(cut.tiles[i].hanzi):
+                return f"an amount in front: {said(cut, order)}"
+    return None
 
 
 def differences(cut: Cut, read: dict[str, Any]) -> tuple[list[str], list[str]]:
@@ -443,6 +509,8 @@ def differences(cut: Cut, read: dict[str, Any]) -> tuple[list[str], list[str]]:
 def entry(level: int, cut: Cut, read: dict[str, Any]) -> dict[str, Any]:
     chars = len(cut.source.hanzi)
     orders, spoken = split(cut, read)
+    if why := amount_in_front(cut, orders, spoken):
+        raise ValueError(why)
     return {
         "id": f"hsk{level}-s-{cut.number:03}",
         "level": level,
