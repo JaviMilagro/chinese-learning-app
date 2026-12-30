@@ -28,6 +28,18 @@ the reader (it asks only about what changed), then the build.
 - `released.json` keeps the word and the text of every id that was written: no id may change its
   sentence, so a changed example takes a new number.
 
+## New sentences
+
+`hsk<N>.new.txt` holds the sentences written for the game, one a line:
+
+```
+1001 | 我和妈妈下午去超市买水果。 | wǒ hé māma xiàwǔ qù chāoshì mǎi shuǐguǒ | In the afternoon …
+```
+
+Each is cut in `hsk<N>.txt` as `1001 +1001 = …`. The number is written, not counted, so it starts at
+1001 and no line above it can change it. They have no word card and no recording. The build refuses
+one that is anywhere in the app's content already.
+
 ## Right orders
 
 `orders` in the content are the neutral written sentences a teacher would offer: listed here and
@@ -53,3 +65,10 @@ time, and a spoken order that starts with an amount.
 
 Where a spoken order is odd in its sentence, the cut says so with `| no <part>: <reason>`. Every
 other order is wrong.
+
+## Recordings
+
+A sentence cut from a card has the card's recording. One written for the game is recorded to
+`assets/audio/games/<id>.mp4`, with `"<id>": "<the sentence>"` in `assets/audio/games/manifest.json`;
+the build then sets `audio`, and refuses a line that is not the sentence. The script that records
+them is a change of its own.

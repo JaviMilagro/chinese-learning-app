@@ -24,7 +24,7 @@
 024 不但 = Who:小李 Can:不但会 Does:唱歌 // Link:而且 What:跳舞 Also:也 Does:跳得 How:很好 % want-first@First, link-and@Also | 01234657
 025 平时 = Who:我 When:平时 Does:七点起床 // When:周末 Does:起得 How:晚一点儿 % big-before-small@Usually, de-degree@Weekends | 102345
 026 咱们 = What:时间 Is:不早了 // Who:咱们 Goes:走 End:吧 % le-end@Why, ba-end@So
-027 不久 = Who:我们 Goes:来中国 Long:不久 // Still:还 Not:不太 Does:习惯 What:这里的生活 % how-long@Why, not-before@So | 1203456 | ~3456012 | no 这里的生活: after 我们 it reads as our life here
+027 不久 = Who:我们 Goes:来中国 Long:不久 // Still:还 Not:不太 Does:习惯 What:这里的生活 % how-long@Why, not-before@So | 1203456 | ~3456012 | no 这里的生活: after 我们 it reads as our life here | ~0126345
 028 刻 = When:现在 Is:是 What:八点一刻 // Who:我们 Can:快 Is:迟到了 % shi-links@Time, le-end@So | ~345012
 029 半天 = Who:我 Does:找了 Long:半天 // Also:也 Not:没找到 What:那本书 % how-long@First, not-before@Still | 120345 | 501234
 030 前天 = Who:我 When:前天 Link:就 Does:做完 What:作业了 % jiu-soon
@@ -104,8 +104,8 @@
 104 换 = What:这件衣服 Is:太小了 // Who:我 Can:想 Does:换 What:一件大的 % quality@Why, want-first@So | +234501
 105 常 = When:周末 Who:我 Often:常 With:和朋友 How:一起 Goes:去爬山 % with-before | 102345
 106 难 = When:第一次学开车的时候 // Who:我 Does:觉得 How:特别 Is:难 % when-time@When, who-does-what@Feeling | 10234
-107 办 = Who:我 When:明天 Can:要 Goes:去银行 Does:办 What:点儿事 % go-then-do | 102345
-108 开心 = Does:看到 Who:孩子们 Does:玩得 How:这么开心 // Who:妈妈 Also:也 Does:笑了 % de-degree@Why, also-before@So | 4012356
+107 办 = Who:我 When:明天 Can:要 Goes:去银行 Does:办 What:点儿事 % go-then-do | 102345 | +021345
+108 开心 = Does:看到 Who:孩子们 Does:玩得 How:这么开心 // Who:妈妈 Also:也 Does:笑了 % de-degree@Why, also-before@So | 4012356 | ~4560123
 109 西 = Where:从这儿 How:一直 Goes:向西走 // Link:就 Can:能 Does:看到 What:银行 % from-to@Do this, jiu-soon@Then | no 银行: 才能看到 needs what is seen after it
 110 干 = Who:你 When:周末 How:一般 Where:在家 Does:干什么 % question-in-place
 111 辆 = Who:我爸爸 When:上个月 Does:买了 Much:一辆 What:新车 % time-before | 10234
@@ -138,7 +138,7 @@
 137 一边 = Who:我们 Link:一边 Does:喝茶 How:一边聊天 % two-at-once
 138 马上 = Who:你 Does:等 Long:一下 // Who:我 How:马上就 Goes:到 % how-long@Wait, jiu-soon@Why | 013245 | 345012
 139 节目 = What:这个电视节目 Is:很有意思 // Who:我 When:每个星期 Also:都 Does:看 % quality@Why, also-before@So | 013245 | ~234501
-140 年轻 = When:我爸爸年轻的时候 How:很 Does:喜欢 What:踢足球 % when-time
+140 年轻 = When:我爸爸年轻的时候 How:很 Does:喜欢 Does:踢足球 % when-time | ~3012
 141 同意 = Who:妈妈 Not:不同意 Who:我一个人 Goes:去旅游 % pivot
 142 纸 = Can:请 Does:给我 What:一张纸 // Who:我 Can:想 Does:写个 What:电话号码 % qing-first@Request, want-first@Why | 3456012
 143 试 = What:这件衣服 Is:很好看 // Who:你 Can:可以 Does:试一下 % quality@Praise, want-first@So | +23401
@@ -195,7 +195,7 @@
 194 兴趣 = Whose:小红的 What:兴趣 Is:是 Does:听音乐 Does:和看电影 % shi-links
 195 碗 = When:吃完饭以后 // Who:我 Does:来洗碗 % time-before@When, who-does-what@Who
 196 感冒 = Does:天冷了 // How:多 Does:穿件衣服 Not:别 Does:感冒了 % le-end@Why, duo-before@So | +12340
-197 牙 = Who:我 Is:牙疼 // When:明天 Can:要 Goes:去看 Who:医生 % reason-first@Why, go-then-do@So | +234501
+197 牙 = Who:我 Is:牙疼 // When:明天 Can:要 Goes:去看 Who:医生 % reason-first@Why, go-then-do@So | +234501 | ~013245
 198 公园 = When:周末 Who:我们一家人 Goes:去公园 Does:玩 End:吧 % go-then-do | 10234
 199 合适 = What:这件衣服 Who:你 Does:穿 How:很合适 % topic-first
 200 相机 = When:我去旅游的时候 // How:总是 Does:带着 What:相机 % when-time@When, zhe-state@What
@@ -274,7 +274,7 @@
 272 箱子 = What:这个箱子 Is:太大了 // Who:你 Can:能 Does:帮我拿 Long:一下 End:吗 % too-much@Why, ma-end@So | +2345601
 273 上衣 = What:这件上衣 Is:有点儿大 // Does:有 What:小一点儿的 End:吗 % quality@Why, ma-end@Question | ~23401
 274 难看 = Whose:这双鞋的 What:颜色 Is:太难看了 // Who:我 Not:不想 Does:买 % too-much@Why, not-before@So | +345012
-275 护照 = Does:出国 Not:别 Does:忘了 What:带护照 % bie-before
+275 护照 = Does:出国 Not:别 Does:忘了 Does:带护照 % bie-before
 276 方便面 = When:太忙的时候 // Who:我 Link:就 Does:吃 Much:一碗 What:方便面 % when-time@When, jiu-soon@What | 102345
 277 洗衣机 = Whose:我们家的 What:洗衣机 Is:坏了 // What:衣服 Can:只能 How:用手 Does:洗 % le-end@Why, how-before@So | 0124563 | +3456012
 278 矿泉水 = Who:我 Goes:去商店 Does:买 Much:两瓶 What:矿泉水 % go-then-do
@@ -287,7 +287,7 @@
 285 盘子 = Ba:把水果 Does:放在 Where:这个盘子里 End:吧 % ba-thing
 286 晚点 = Link:因为 Happens:下大雨 // Whose:我们的 What:火车 Does:晚点了 % reason-first@Why, le-end@So | 23014 | +23401
 287 难听 = What:这个声音 Is:太难听了 // How:快 Does:关了 End:吧 % too-much@Why, ba-end@So | +23401
-288 牙刷 = When:出门旅游的时候 // Not:别 Does:忘了 What:带牙刷 % when-time@When, bie-before@What | 1203 | no 带牙刷: what is not to be forgotten follows 忘了
+288 牙刷 = When:出门旅游的时候 // Not:别 Does:忘了 Does:带牙刷 % when-time@When, bie-before@What | 1203
 289 一块儿 = Who:我们 How:一块儿 Goes:去 Does:吃午饭 End:吧 % go-then-do
 290 冰激凌 = Who:孩子们 Also:都 How:很 Does:喜欢吃 What:冰激凌 % also-before
 291 勺子 = What:这个勺子 Is:太大了 // For:给孩子 Does:换 What:个小的 End:吧 % too-much@Why, for-before@So | 342501 | 013425 | no 个小的: a measure word cannot open the clause | ~234501
@@ -301,10 +301,10 @@
 299 为了 = Aim:为了学好汉语 // Who:他 Does:每天听 What:中文歌 % frame-first@What for, time-before@What | 1023
 300 提高 = When:这个学期 Whose:他的 What:成绩 Does:提高了 Much:很多 % le-after-verb | 12034
 301 有关 = What:这本书 What:和中国的历史 Is:有关 % for-before
-302 参加 = When:下个月 Who:我 Can:要 Does:参加 What:学校的汉语比赛 % want-first | 10234
+302 参加 = When:下个月 Who:我 Can:要 Does:参加 What:学校的汉语比赛 % want-first | 10234 | +12034
 303 得到 = When:这次 Who:我 Does:得到了 What:很多人的帮助 % le-after-verb | 1023
 304 选择 = Who:你 Can:可以 Does:选择 What:自己喜欢的颜色 % want-first
-305 根据 = How:根据学校的要求 // When:上课 Can:不能 Does:用手机 % frame-first@By, not-before@Rule
+305 根据 = How:根据学校的要求 // When:上课 Can:不能 Does:用手机 % frame-first@By, not-before@Rule | +0213
 306 受 = Who:王老师 How:很 Does:受 What:学生欢迎 % who-does-what
 307 完成 = Who:我 Still:已经 Does:完成 What:今天的作业了 % le-end
 308 方法 = What:这个学习方法 How:很 Is:有用 % quality
@@ -313,7 +313,7 @@
 311 来自 = Who:我的同学 Does:来自 Where:不同的国家 % who-does-what
 312 讲 = Who:王老师 Ba:把这个问题 Also:又 Does:讲了 Often:一遍 % ba-thing | 02134
 313 句 = What:这句话 Is:是 What:什么意思 % question-in-place
-314 检查 = When:考试的时候 // When:写完以后 Can:要 Also:再 Does:检查 Often:一遍 % when-time@When, time-before@What
+314 检查 = When:考试的时候 // When:写完以后 Can:要 Also:再 Does:检查 Often:一遍 % when-time@When, time-before@What | ~021345
 315 相信 = Who:我 Does:相信 // Who:你 When:这次 How:一定 Can:能 Does:考好 % say-first@I believe, want-first@What | 0132456 | 3012456
 316 容易 = When:这次考试 Than:比上次 Is:容易 Much:多了 % bi-compare
 317 简单 = What:这个问题 Is:很简单 // Not:不用 Does:担心 % quality@Why, not-before@So
@@ -364,7 +364,7 @@
 362 班级 = Which:这个班级的 Who:学生 Also:都 Is:很努力 % owner-first
 363 句子 = What:这个句子 Is:太长了 // Who:我 Does:看不懂 % too-much@Why, result-after@So
 364 课本 = When:明天上课 Can:要用 What:新课本 // Who:你 Does:买了 End:吗 % time-before@What, ma-end@Question | ~345012
-365 铅笔 = Who:我 Does:忘了 What:带铅笔 // Can:能 Does:借你的 What:用一下 End:吗 % le-after-verb@Why, ma-end@So | 1203456 | no 带铅笔: what was forgotten follows 忘了 | ~3456012
+365 铅笔 = Who:我 Does:忘了 Does:带铅笔 // Can:能 Does:借你的 What:用一下 End:吗 % le-after-verb@Why, ma-end@So | 1203456 | ~3456012
 366 年级 = Who:我妹妹 When:今年 Does:上 What:小学三年级 % time-before
 367 课文 = Who:老师 Does:让我们 Ba:把课文 Does:读 Often:三遍 % pivot
 368 词典 = Who:我 Where:在书店 Does:买了 What:一本新词典 % place-before
@@ -480,7 +480,7 @@
 478 文化 = Who:我 About:对中国文化 How:很 Is:感兴趣 % for-before
 479 历史 = Who:他 Is:是 Whose:我们学校的 What:历史老师 % shi-links
 480 关于 = Who:我 Can:想 Does:借 Much:一本 What:关于中国历史的书 % want-first
-481 音乐 = Who:我 Does:喜欢 When:在睡觉以前 What:听一会儿音乐 % time-before | 2013 | 0213 | no 听一会儿音乐: 喜欢 is left with only the time
+481 音乐 = Who:我 Does:喜欢 When:在睡觉以前 Does:听一会儿音乐 % time-before | 2013 | 0213
 482 故事 = Who:我 When:小时候 How:最 Does:喜欢听 Who:爷爷 Does:讲故事 % time-before | 102345
 483 结婚 = Who:我姐姐 When:明年五月 Can:要 Does:结婚了 % want-first
 484 表演 = Where:晚会上 // Who:她 For:给大家 Does:表演了 What:一个节目 % place-first@Where, for-before@What | 10234

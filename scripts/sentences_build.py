@@ -11,6 +11,7 @@ from sentences_read.py) both accept. `spoken` are made from those by one shape o
 thing the action is done to, put in front as the topic; the writer marks where that is odd, with
 the reason. Every other order is wrong. Nothing is written for a sentence the reader has not been
 asked about. An order a review settled is written whatever the reader said of it.
+hsk<N>.new.txt holds the sentences written for the game, under numbers of their own.
 released.json keeps the word and text of every id ever written, so that no id changes its sentence.
 """
 
@@ -24,11 +25,14 @@ from typing import Any, NamedTuple
 import vocab_check as V
 from console import utf8_output
 from content_check import PLAYED, read, step_for
+from items_check import GAP
+from paper_check import _filled as filled
 
 ROOT = Path(__file__).resolve().parent.parent
 CUTS = ROOT / "scripts" / "sentences"
 CONTENT = ROOT / "data" / "content"
 OUT = CONTENT / "games" / "sentences"
+ASSETS = ROOT / "assets"
 
 ROLES = {
     "Who": "Who", "When": "When", "Where": "Where", "With": "With whom", "How": "How",
@@ -76,7 +80,7 @@ TIME = re.compile(
 class Source(NamedTuple):
     """A sentence there is to cut."""
 
-    key: str  # the card's word, or the quiz item's id behind @
+    key: str  # the card's word, the quiz item's id behind @, or a new sentence's number behind +
     hanzi: str  # without punctuation
     text: str  # as written
     pinyin: str
@@ -108,8 +112,67 @@ def hanzi_of(text: str) -> str:
     return "".join(V.HAN.findall(text))
 
 
-def sources(level: int, content: Path = CONTENT) -> dict[str, Source]:
-    """The recorded examples of the level's word cards, then its order_words quiz items."""
+NEW_FROM = 1001  # numbers below are the places of the recorded examples and quiz items
+
+
+def texts(value: Any) -> Iterable[str]:
+    """Every string of a content file."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict | list):
+        for item in value.values() if isinstance(value, dict) else value:
+            yield from texts(item)
+
+
+def in_app(content: Path) -> str:
+    """The hanzi of everything the app says, the games apart. What is stored in parts is joined
+    first: a card's example, a character card's sentence, an order_words answer, a gapped item."""
+    found = []
+    for path in content.rglob("*.json"):
+        if "games" in path.relative_to(content).parts:
+            continue
+        doc = read(path)
+        found += list(texts(doc))
+        if path.parent.name == "words":
+            found += [c["example"]["before"] + c["word"] + c["example"]["after"]
+                      for c in doc if "example" in c]  # fmt: skip
+        if path.parent.name == "characters":
+            found += [c["recall"]["before"] + c["char"] + c["recall"]["after"]
+                      for c in doc if "recall" in c]  # fmt: skip
+        if not isinstance(doc, dict):
+            continue
+        stimuli = {x["stimulusId"]: x for x in doc.get("stimuli", [])}
+        for item in doc.get("items", []):
+            answer, prompt = item.get("answer") or {}, item.get("prompt") or {}
+            found.append("".join(answer.get("correctOrder") or []))
+            if GAP in str(prompt.get("hanzi")):
+                found.append(filled(item, stimuli.get(item.get("stimulusId")) or {}))
+    return " ".join(hanzi_of(t) for t in found)
+
+
+def new_sources(level: int, content: Path, cuts: Path) -> dict[str, Source]:
+    """The sentences written for the game. None may be in the app already."""
+    path = cuts / f"hsk{level}.new.txt"
+    if not path.is_file():
+        return {}
+    held = in_app(content)
+    found: dict[str, Source] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        number, text, pinyin, english = (part.strip() for part in line.split("|"))
+        key = f"+{number}"
+        if int(number) < NEW_FROM or key in found:
+            raise ValueError(f"{path.name}: {number} is below {NEW_FROM} or comes twice")
+        if hanzi_of(text) in held:
+            raise ValueError(f"{path.name}: {text} is in the app already")
+        found[key] = Source(key, hanzi_of(text), text, pinyin, english, None, None)
+    return found
+
+
+def sources(level: int, content: Path = CONTENT, cuts: Path = CUTS) -> dict[str, Source]:
+    """The recorded examples of the level's word cards, its order_words quiz items, then the new
+    sentences."""
     found: dict[str, Source] = {}
     cards = read(content / "words" / f"hsk{level}.json")
     for card in cards:
@@ -135,7 +198,7 @@ def sources(level: int, content: Path = CONTENT) -> dict[str, Source]:
                 f"@{item['itemId']}", hanzi_of(text), text, " ".join(by_text[t] for t in order),
                 item["prompt"]["english"], None, None,
             )  # fmt: skip
-    return found
+    return found | new_sources(level, content, cuts)
 
 
 def proper_names(content: Path = CONTENT) -> set[str]:
@@ -180,7 +243,7 @@ LINE = re.compile(r"^(\d{3,}) (\S+) = (.+?) % ([^|]+?)((?: \| [^|]+)*)$")
 
 def parse(level: int, content: Path = CONTENT, cuts: Path = CUTS) -> tuple[list[Cut], list[str]]:
     """The cut file of a level: its sentences (dropped ones left out) and what is wrong with it."""
-    known, names = sources(level, content), proper_names(content)
+    known, names = sources(level, content, cuts), proper_names(content)
     found: list[Cut] = []
     errors: list[str] = []
     seen: set[str] = set()
@@ -197,6 +260,9 @@ def parse(level: int, content: Path = CONTENT, cuts: Path = CUTS) -> tuple[list[
             errors.append(f"{where}: cannot read the line")
             continue
         number, key = int((dropped or match)[1]), (dropped or match)[2]  # type: ignore[index]
+        if key.startswith("+") and key != f"+{number}":
+            errors.append(f"{where}: {number} {key}: a new sentence keeps its own number")
+            continue
         if number in numbers or key in seen or key not in known:
             errors.append(f"{where}: {number} {key}: repeated, or no such sentence")
             continue
@@ -409,6 +475,17 @@ def unasked(cut: Cut, read: dict[str, Any]) -> list[str]:
     return sorted((orders | set(variants(cut, orders))) - set(said_by))
 
 
+def recording(ident: str, hanzi: str, assets: Path) -> str | None:
+    """The recording made for a sentence the cards have none of: its line is in the manifest."""
+    path = assets / "audio" / "games" / "manifest.json"
+    line = read(path).get(ident) if path.is_file() else None
+    if line is None:
+        return None
+    if hanzi_of(line) != hanzi:
+        raise ValueError(f"{ident} is recorded saying {line}")
+    return f"games/{ident}.mp4"
+
+
 def split(cut: Cut, read: dict[str, Any]) -> tuple[list[tuple[int, ...]], list[tuple[int, ...]]]:
     """The two lists that are written. The sentence as written is right without being asked."""
     said_by = verdicts(read)
@@ -449,13 +526,14 @@ def differences(cut: Cut, read: dict[str, Any]) -> tuple[list[str], list[str]]:
     return sorted(theirs), sorted(mine)
 
 
-def entry(level: int, cut: Cut, read: dict[str, Any]) -> dict[str, Any]:
+def entry(level: int, cut: Cut, read: dict[str, Any], assets: Path = ASSETS) -> dict[str, Any]:
     chars = len(cut.source.hanzi)
     orders, spoken = split(cut, read)
     if why := amount_in_front(cut, orders, spoken):
         raise ValueError(why)
+    ident = f"hsk{level}-s-{cut.number:03}"
     return {
-        "id": f"hsk{level}-s-{cut.number:03}",
+        "id": ident,
         "level": level,
         "step": step_for(chars, len(cut.tiles), len(cut.rules)),
         "wordId": cut.source.word_id,
@@ -464,7 +542,7 @@ def entry(level: int, cut: Cut, read: dict[str, Any]) -> dict[str, Any]:
         "orders": [list(o) for o in orders],
         "spoken": [list(o) for o in spoken],
         "clauses": [{"label": label, "ruleId": rule} for rule, label in cut.rules],
-        "audio": cut.source.audio,
+        "audio": cut.source.audio or recording(ident, cut.source.hanzi, assets),
     }
 
 
@@ -489,16 +567,25 @@ def stands_for(cut: Cut) -> str:
     return f"{cut.key} {cut.source.hanzi}"
 
 
+def same(released: str, what: str) -> bool:
+    """A sentence written for the game is its text, whatever number it is given."""
+    if released.startswith("+") and what.startswith("+"):
+        return released.split()[1] == what.split()[1]
+    return released == what
+
+
 def moved(ids: dict[str, str], new: str, what: str) -> str | None:
     """Why the id `new` may not stand for `what`."""
     if ids.get(new, what) != what:
         return f"{new} was released for {ids[new]}"
     level = new.split("-")[0]
-    other = [i for i, w in ids.items() if w == what and i != new and i.startswith(f"{level}-")]
+    other = [i for i, w in ids.items() if i != new and i.startswith(f"{level}-") and same(w, what)]
     return f"released as {other[0]}" if other else None
 
 
-def build(level: int, content: Path = CONTENT, cuts: Path = CUTS) -> tuple[str, list[str]]:
+def build(
+    level: int, content: Path = CONTENT, cuts: Path = CUTS, assets: Path = ASSETS
+) -> tuple[str, list[str]]:
     """The file of a level as text, and why it cannot be written."""
     found, errors = parse(level, content, cuts)
     reader, ids = reader_of(level, cuts), released(cuts)
@@ -511,7 +598,7 @@ def build(level: int, content: Path = CONTENT, cuts: Path = CUTS) -> tuple[str, 
             errors.append(f"{cut.key}: the second reader has not been asked (sentences_read.py)")
             continue
         try:
-            made = entry(level, cut, answers)
+            made = entry(level, cut, answers, assets)
         except ValueError as why:
             errors.append(f"{cut.key}: {why}")
             continue
@@ -542,8 +629,12 @@ def to_cut(level: int, content: Path = CONTENT, cuts: Path = CUTS) -> list[str]:
     path = cuts / f"hsk{level}.txt"
     lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
     done = {line.split()[1] for line in lines if line[:1].isdigit()}
-    found = enumerate(sources(level, content).values(), 1)
-    return [f"{n:03} {s.key} = {s.text} | {s.english}" for n, s in found if s.key not in done]
+    out = []
+    for place, s in enumerate(sources(level, content, cuts).values(), 1):
+        number = int(s.key[1:]) if s.key.startswith("+") else place
+        if s.key not in done:
+            out.append(f"{number:03} {s.key} = {s.text} | {s.english}")
+    return out
 
 
 def main(args: list[str]) -> int:

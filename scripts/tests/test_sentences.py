@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 
+import content_check as C
 import sentences_build as S
 import sentences_read as R
 
@@ -329,13 +330,52 @@ def test_the_variants_command_prints_where_the_two_differ(
     assert ("about 喝" in printed) == bool(said)
 
 
+NEW = "1001 | 我喝水。 | wǒ hē shuǐ | I drink water.\n"
+NEW_CUT = "1001 +1001 = Who:我 Does:喝 What:水 % who-does-what\n"
+
+
+def test_a_new_sentence_is_cut_under_its_own_number(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n")
+    (out / "hsk1.new.txt").write_text("# a comment\n\n" + NEW, encoding="utf-8")
+    assert S.to_cut(1, content, out) == ["1001 +1001 = 我喝水。 | I drink water."]
+    (out / "hsk1.txt").write_text("001 喝 drop: x\n" + NEW_CUT, encoding="utf-8")
+    [cut], errors = S.parse(1, content, out)
+    assert errors == []
+    entry = S.entry(1, cut, {"listed": {}, "judged": {}})
+    assert (entry["id"], entry["wordId"], entry["audio"]) == ("hsk1-s-1001", None, None)
+
+
+@pytest.mark.parametrize(
+    ("new", "said"),
+    [
+        (NEW.replace("1001", "999"), "below 1001"),
+        (NEW + NEW, "comes twice"),
+        (NEW.replace("水", "茶"), "in the app already"),
+    ],
+    ids=["number", "twice", "already-there"],
+)
+def test_a_new_sentence_that_may_not_be_added_is_refused(
+    tmp_path: Path, new: str, said: str
+) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n")
+    (out / "hsk1.new.txt").write_text(new, encoding="utf-8")
+    with pytest.raises(ValueError, match=said):
+        S.sources(1, content, out)
+
+
+def test_a_new_sentence_keeps_its_number_in_the_cut(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n" + NEW_CUT.replace("1001 +", "1002 +"))
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    assert any("its own number" in e for e in S.parse(1, content, out)[1])
+
+
 def test_two_cards_of_one_word_are_two_sentences(tmp_path: Path) -> None:
     cards = [
         card("长", "很", "。", "hěn cháng", ident="长|cháng"),
         card("长", "不", "。", "bù zhǎng", ident="长|zhǎng"),
     ]
-    content, _ = folders(tmp_path, "", cards)
-    assert list(S.sources(1, content)) == ["长", "长|zhǎng"]
+    content, out = folders(tmp_path, "", cards)
+    assert list(S.sources(1, content, out)) == ["长", "长|zhǎng"]
 
 
 @pytest.mark.parametrize(
@@ -682,3 +722,104 @@ def test_an_order_a_review_made_right_is_not_also_spoken(tmp_path: Path) -> None
     entry = built(content, out)
     assert [2, 0, 1] in entry["orders"]
     assert [2, 0, 1] not in entry["spoken"]
+
+
+ITEM = {
+    "itemId": "q1", "type": "read_gap_choice", "stimulusId": None,
+    "prompt": {"hanzi": "我____水。"},
+    "options": [{"key": "A", "word": "喝"}],
+    "answer": {"correctKey": "A", "targetChar": None, "correctOrder": None},
+}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("path", "doc"),
+    [
+        ("characters/hsk2.json", [{"char": "喝", "recall": {"before": "我", "after": "水。"}}]),
+        ("quiz/hsk2.json", {"items": [ITEM]}),
+        (
+            "quiz/hsk2.json",
+            {"items": [{"type": "order_words", "answer": {"correctOrder": ["我", "喝", "水"]}}]},
+        ),
+        (
+            "exams/hsk2.json",
+            {
+                "items": [
+                    ITEM
+                    | {"prompt": {"hanzi": "____"}, "options": [{"key": "A", "word": "我喝水"}]}
+                ]
+            },
+        ),
+    ],
+)
+def test_what_the_app_stores_in_parts_is_no_new_sentence(
+    tmp_path: Path, path: str, doc: Any
+) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n")
+    (content / path).parent.mkdir(parents=True, exist_ok=True)
+    (content / path).write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    with pytest.raises(ValueError, match="in the app already"):
+        S.new_sources(1, content, out)
+
+
+def test_the_games_own_files_do_not_count_as_said_already(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n")
+    (content / "games").mkdir()
+    (content / "games" / "made.json").write_text('["我喝水。"]', encoding="utf-8")
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    assert list(S.new_sources(1, content, out)) == ["+1001"]
+
+
+@pytest.mark.parametrize(
+    ("released", "said"),
+    [
+        ({"hsk1-s-1001": "+1001 我喝水"}, "released as hsk1-s-1001"),
+        ({"hsk1-s-1001": "+1001 我喝水", "hsk1-s-2001": "+2001 我喝水"}, "released as hsk1-s-1001"),
+    ],
+)
+def test_a_new_sentence_keeps_its_number(released: dict[str, str], said: str) -> None:
+    assert S.moved(released, "hsk1-s-2001", "+2001 我喝水") == said
+
+
+@pytest.mark.parametrize(
+    ("line", "said"),
+    [("我喝水。", "games/hsk1-s-1001.mp4"), (None, None)],
+)
+def test_a_recorded_new_sentence_gets_its_audio(
+    tmp_path: Path, line: str | None, said: str | None
+) -> None:
+    path = tmp_path / "audio" / "games" / "manifest.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"hsk1-s-1001": line} if line else {}), encoding="utf-8")
+    assert S.recording("hsk1-s-1001", "我喝水", tmp_path) == said
+
+
+def test_a_recording_of_another_sentence_is_refused(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n" + NEW_CUT)
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    path = tmp_path / "audio" / "games" / "manifest.json"
+    path.parent.mkdir(parents=True)
+    path.write_text('{"hsk1-s-1001": "我喝茶。"}', encoding="utf-8")
+    [cut], _ = S.parse(1, content, out)
+    with pytest.raises(ValueError, match="is recorded saying"):
+        S.entry(1, cut, {"listed": {}, "judged": {}}, tmp_path)
+
+
+def test_a_recorded_sentence_passes_the_content_check(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n" + NEW_CUT)
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    audio = tmp_path / "assets" / "audio" / "games"
+    audio.mkdir(parents=True)
+    (audio / "manifest.json").write_text('{"hsk1-s-1001": "我喝水。"}', encoding="utf-8")
+    (audio / "hsk1-s-1001.mp4").write_bytes(b"clip")
+    [cut], _ = S.parse(1, content, out)
+    entry = S.entry(1, cut, {"listed": {}, "judged": {}}, tmp_path / "assets")
+    shipped = tmp_path / "shipped" / "games" / "sentences"
+    shipped.mkdir(parents=True)
+    rules = S.CONTENT / "games" / "sentences" / "rules.json"
+    (shipped / "rules.json").write_bytes(rules.read_bytes())
+    (shipped / "hsk1.json").write_text(json.dumps([entry], ensure_ascii=False), encoding="utf-8")
+    counts = {"games/sentences/rules.json": len(C.read(rules)), "games/sentences/hsk1.json": 1}
+    checked = C.check(tmp_path / "shipped", tmp_path / "assets", expected=counts)
+    assert (entry["audio"], checked.errors) == ("games/hsk1-s-1001.mp4", [])
