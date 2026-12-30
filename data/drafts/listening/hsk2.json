@@ -1365,8 +1365,8 @@
     ],
     "grammarIds": [
       "G1-015",
+      "G1-026",
       "G2-004",
-      "G2-019",
       "G2-043"
     ],
     "titleEn": "What exercise today?",
@@ -1528,9 +1528,9 @@
         ],
         "evidenceQuotePy": "Wǒmen zài jiā lǐ tiàowǔ ba",
         "grammarIds": [
-          "G2-019"
+          "G1-026"
         ],
-        "grammarSummary": "就可以了 (jiù kěyǐ le)",
+        "grammarSummary": "我们在家里跳舞吧 (wǒmen zài jiā lǐ tiàowǔ ba)",
         "explanation": "She suggests dancing at home and offers to show him."
       }
     ]
@@ -2912,7 +2912,7 @@
     "grammarIds": [
       "G1-015",
       "G1-020",
-      "G2-019",
+      "G1-067",
       "G2-029"
     ],
     "titleEn": "Buying trousers",
@@ -3080,9 +3080,9 @@
         ],
         "evidenceQuotePy": "Liǎngbǎi kuài",
         "grammarIds": [
-          "G2-019"
+          "G1-067"
         ],
-        "grammarSummary": "就可以了 (jiù kěyǐ le)",
+        "grammarSummary": "两百块 (liǎngbǎi kuài)",
         "explanation": "He buys one pair for two hundred yuan."
       }
     ]
@@ -5779,8 +5779,7 @@
     "grammarIds": [
       "G2-024",
       "G2-035",
-      "G2-066",
-      "G2-067"
+      "G2-066"
     ],
     "titleEn": "Something I ordered",
     "titleZh": "我在网上买的东西",
@@ -5889,9 +5888,9 @@
         ],
         "evidenceQuotePy": "Zhè shì wǒ yào sònggěi érzi de",
         "grammarIds": [
-          "G2-067"
+          "G2-035"
         ],
-        "grammarSummary": "送给 + noun (sònggěi noun)",
+        "grammarSummary": "送给儿子的 (sònggěi érzi de)",
         "explanation": "It is for her son."
       },
       {
@@ -8491,8 +8490,8 @@
     ],
     "grammarIds": [
       "G1-021",
-      "G2-035",
-      "G2-036"
+      "G2-036",
+      "G2-047"
     ],
     "titleEn": "About dinner",
     "titleZh": "晚饭的事情",
@@ -8566,7 +8565,7 @@
         ],
         "evidenceQuotePy": "Gēn wǒ yìqǐ gōngzuò de Xiǎo Zhāng shēngbìng le",
         "grammarIds": [
-          "G2-035"
+          "G2-047"
         ],
         "grammarSummary": "跟 + A + 一起工作的 (gēn A yìqǐ gōngzuò de)",
         "explanation": "Xiao Zhang is ill, so the woman does her work too."
@@ -8672,7 +8671,7 @@
         "id": 2,
         "speaker": "A",
         "zh": "十二点到一点半，大家都可以休息。",
-        "pinyin": "Shí'èr diǎn dào yì diǎn bàn, dàjiā dōu kěyǐ xiūxi.",
+        "pinyin": "Shí'èr diǎn dào yī diǎn bàn, dàjiā dōu kěyǐ xiūxi.",
         "english": "From twelve to half past one everyone can take a break."
       },
       {
@@ -8740,7 +8739,7 @@
           0,
           15
         ],
-        "evidenceQuotePy": "Shí'èr diǎn dào yì diǎn bàn, dàjiā dōu kěyǐ xiūxi",
+        "evidenceQuotePy": "Shí'èr diǎn dào yī diǎn bàn, dàjiā dōu kěyǐ xiūxi",
         "grammarIds": [
           "G1-016"
         ],
@@ -8992,11 +8991,11 @@
     "grammarIds": [
       "G1-021",
       "G2-019",
-      "G2-035"
+      "G2-047"
     ],
-    "titleEn": "The first day of work",
-    "titleZh": "上班第一天",
-    "titlePinyin": "shàngbān dì yī tiān",
+    "titleEn": "First day at a new company",
+    "titleZh": "第一次去新公司",
+    "titlePinyin": "dì yī cì qù xīn gōngsī",
     "speakerSummary": "A man",
     "lines": [
       {
@@ -9136,7 +9135,7 @@
         ],
         "evidenceQuotePy": "shì jiāo wǒ gōngzuò de lǎoshī",
         "grammarIds": [
-          "G2-035"
+          "G2-047"
         ],
         "grammarSummary": "教 + A + 工作的 (jiāo A gōngzuò de)",
         "explanation": "She turned out to be the one teaching him the job."
@@ -9152,6 +9151,7 @@
       "Workplace: Work basics"
     ],
     "grammarIds": [
+      "G1-020",
       "G2-029",
       "G2-037"
     ],
@@ -9304,7 +9304,7 @@
         ],
         "evidenceQuotePy": "Wǒ méi shì",
         "grammarIds": [
-          "G2-029"
+          "G1-020"
         ],
         "grammarSummary": "我没事 (wǒ méi shì)",
         "explanation": "He says he has nothing on."
@@ -9312,7 +9312,7 @@
     ]
   },
   {
-    "id": "hsk2-visitor-for-mr-wang",
+    "id": "hsk2-company-dinner-call",
     "level": 2,
     "type": "dialogue",
     "examPart": "L3",
@@ -9320,163 +9320,177 @@
       "Workplace: Work basics"
     ],
     "grammarIds": [
-      "G2-003",
-      "G2-029",
-      "G2-048"
+      "G1-004",
+      "G1-070",
+      "G2-011"
     ],
-    "titleEn": "A visitor at the company",
-    "titleZh": "有人来公司",
-    "titlePinyin": "yǒu rén lái gōngsī",
+    "titleEn": "Booking for the company",
+    "titleZh": "公司的晚饭",
+    "titlePinyin": "gōngsī de wǎnfàn",
     "speakerSummary": "A woman and a man",
     "lines": [
       {
         "id": 1,
-        "speaker": "B",
-        "zh": "您好，我找王先生。我跟他说好了三点在这儿见。",
-        "pinyin": "Nín hǎo, wǒ zhǎo Wáng xiānsheng. Wǒ gēn tā shuōhǎo le sān diǎn zài zhèr jiàn.",
-        "english": "Hello, I'm looking for Mr Wang. We agreed to meet at three."
+        "speaker": "A",
+        "zh": "您好，这里是新新饭馆。",
+        "pinyin": "Nín hǎo, zhèlǐ shì Xīnxīn Fànguǎn.",
+        "english": "Hello, Xinxin Restaurant."
       },
       {
         "id": 2,
-        "speaker": "A",
-        "zh": "不好意思，他现在还在外边，路上车太多了。",
-        "pinyin": "Bù hǎoyìsi, tā xiànzài hái zài wàibian, lùshang chē tài duō le.",
-        "english": "I'm sorry, he's still out. The traffic is very heavy."
+        "speaker": "B",
+        "zh": "您好，这个星期五晚上，我们公司的人想去你们那儿吃饭。",
+        "pinyin": "Nín hǎo, zhège xīngqīwǔ wǎnshang, wǒmen gōngsī de rén xiǎng qù nǐmen nàr chīfàn.",
+        "english": "Hello. On Friday evening the people at our company would like to eat at your place."
       },
       {
         "id": 3,
-        "speaker": "B",
-        "zh": "那我要等多长时间？",
-        "pinyin": "Nà wǒ yào děng duō cháng shíjiān?",
-        "english": "How long will I have to wait, then?"
+        "speaker": "A",
+        "zh": "好的，几位？",
+        "pinyin": "Hǎo de, jǐ wèi?",
+        "english": "Certainly. How many of you?"
       },
       {
         "id": 4,
-        "speaker": "A",
-        "zh": "可能半个小时。您请坐，喝点儿茶吧。",
-        "pinyin": "Kěnéng bàn ge xiǎoshí. Nín qǐng zuò, hē diǎnr chá ba.",
-        "english": "Maybe half an hour. Do sit down and have some tea."
+        "speaker": "B",
+        "zh": "十二位。有没有大一点儿的房间？",
+        "pinyin": "Shí'èr wèi. Yǒu méiyǒu dà yìdiǎnr de fángjiān?",
+        "english": "Twelve. Do you have a fairly large room?"
       },
       {
         "id": 5,
-        "speaker": "B",
-        "zh": "好的，谢谢您。这本书是给他的，我在这儿等他。",
-        "pinyin": "Hǎo de, xièxie nín. Zhè běn shū shì gěi tā de, wǒ zài zhèr děng tā.",
-        "english": "All right, thank you. This book is for him; I will wait for him here."
+        "speaker": "A",
+        "zh": "有一个房间，可以坐十五位。你们几点到？",
+        "pinyin": "Yǒu yí ge fángjiān, kěyǐ zuò shíwǔ wèi. Nǐmen jǐ diǎn dào?",
+        "english": "We have a room that seats fifteen. What time will you get here?"
       },
       {
         "id": 6,
+        "speaker": "B",
+        "zh": "我们六点半下班，七点到。",
+        "pinyin": "Wǒmen liù diǎn bàn xiàbān, qī diǎn dào.",
+        "english": "We finish work at half past six and will be there at seven."
+      },
+      {
+        "id": 7,
         "speaker": "A",
-        "zh": "您看，王先生的车到门口了，真快！",
-        "pinyin": "Nín kàn, Wáng xiānsheng de chē dào ménkǒu le, zhēn kuài!",
-        "english": "Look, Mr Wang's car is already at the door. That was quick!"
+        "zh": "好的。我们这儿的鱼很好吃，要不要给你们准备？",
+        "pinyin": "Hǎo de. Wǒmen zhèr de yú hěn hǎochī, yào bu yào gěi nǐmen zhǔnbèi?",
+        "english": "Fine. Our fish is very good. Shall we prepare some for you?"
+      },
+      {
+        "id": 8,
+        "speaker": "B",
+        "zh": "有一位先生不能吃鱼，请多准备点儿肉和菜吧。",
+        "pinyin": "Yǒu yí wèi xiānsheng bù néng chī yú, qǐng duō zhǔnbèi diǎnr ròu hé cài ba.",
+        "english": "One gentleman cannot eat fish, so please make more meat and vegetable dishes."
       }
     ],
     "questions": [
       {
-        "id": "hsk2-visitor-for-mr-wang/q1",
+        "id": "hsk2-company-dinner-call/q1",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：王先生为什么还没回来？",
-        "promptPinyin": "Wèn: Wáng xiānsheng wèi shénme hái méi huílái?",
+        "promptZh": "问：有多少人去吃饭？",
+        "promptPinyin": "Wèn: Yǒu duōshǎo rén qù chīfàn?",
         "options": [
           {
-            "text": "他忘了这件事",
-            "pinyin": "tā wàng le zhè jiàn shì"
+            "text": "十五个",
+            "pinyin": "shíwǔ gè"
           },
           {
-            "text": "他还在家里呢",
-            "pinyin": "tā hái zài jiā lǐ ne"
+            "text": "十个",
+            "pinyin": "shí gè"
           },
           {
-            "text": "路上车很多",
-            "pinyin": "lùshang chē hěn duō"
+            "text": "十二个",
+            "pinyin": "shí'èr gè"
           }
         ],
         "correct": 2,
         "evidenceLineIds": [
-          2
+          4
         ],
         "evidenceRange": [
           0,
-          19
+          3
         ],
-        "evidenceQuotePy": "Bù hǎoyìsi, tā xiànzài hái zài wàibian, lùshang chē tài duō le",
+        "evidenceQuotePy": "Shí'èr wèi",
         "grammarIds": [
-          "G2-029"
+          "G2-011"
         ],
-        "grammarSummary": "车太多了 (chē tài duō le)",
-        "explanation": "Mr Wang is held up by the traffic."
+        "grammarSummary": "十二位 (shí'èr wèi)",
+        "explanation": "There are twelve of them; fifteen is how many the room seats."
       },
       {
-        "id": "hsk2-visitor-for-mr-wang/q2",
+        "id": "hsk2-company-dinner-call/q2",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：男的跟王先生说好几点见？",
-        "promptPinyin": "Wèn: Nán de gēn Wáng xiānsheng shuōhǎo jǐ diǎn jiàn?",
+        "promptZh": "问：他们几点到饭馆？",
+        "promptPinyin": "Wèn: Tāmen jǐ diǎn dào fànguǎn?",
         "options": [
           {
-            "text": "两点",
-            "pinyin": "liǎng diǎn"
+            "text": "七点半",
+            "pinyin": "qī diǎn bàn"
           },
           {
-            "text": "三点",
-            "pinyin": "sān diǎn"
+            "text": "七点",
+            "pinyin": "qī diǎn"
           },
           {
-            "text": "三点半",
-            "pinyin": "sān diǎn bàn"
+            "text": "六点半",
+            "pinyin": "liù diǎn bàn"
           }
         ],
         "correct": 1,
         "evidenceLineIds": [
-          1
+          6
         ],
         "evidenceRange": [
-          9,
-          21
+          8,
+          11
         ],
-        "evidenceQuotePy": "Wǒ gēn tā shuōhǎo le sān diǎn zài zhèr jiàn",
+        "evidenceQuotePy": "qī diǎn dào",
         "grammarIds": [
-          "G2-048"
+          "G1-070"
         ],
-        "grammarSummary": "说好了 + time (shuōhǎo le)",
-        "explanation": "They agreed on three o'clock."
+        "grammarSummary": "七点到 (qī diǎn dào)",
+        "explanation": "Half past six is when they finish work."
       },
       {
-        "id": "hsk2-visitor-for-mr-wang/q3",
+        "id": "hsk2-company-dinner-call/q3",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：女的让男的做什么？",
-        "promptPinyin": "Wèn: Nǚ de ràng nán de zuò shénme?",
+        "promptZh": "问：男的为什么不要鱼？",
+        "promptPinyin": "Wèn: Nán de wèi shénme bú yào yú?",
         "options": [
           {
-            "text": "坐下喝茶",
-            "pinyin": "zuòxià hē chá"
+            "text": "有人不能吃鱼",
+            "pinyin": "yǒu rén bù néng chī yú"
           },
           {
-            "text": "明天再来",
-            "pinyin": "míngtiān zài lái"
+            "text": "鱼太贵了",
+            "pinyin": "yú tài guì le"
           },
           {
-            "text": "给王先生打电话",
-            "pinyin": "gěi Wáng xiānsheng dǎ diànhuà"
+            "text": "鱼卖完了",
+            "pinyin": "yú màiwán le"
           }
         ],
         "correct": 0,
         "evidenceLineIds": [
-          4
+          8
         ],
         "evidenceRange": [
-          7,
-          16
+          0,
+          9
         ],
-        "evidenceQuotePy": "Nín qǐng zuò, hē diǎnr chá ba",
+        "evidenceQuotePy": "Yǒu yí wèi xiānsheng bù néng chī yú",
         "grammarIds": [
-          "G2-003"
+          "G1-004"
         ],
-        "grammarSummary": "喝点儿茶 (hē diǎnr chá)",
-        "explanation": "She asks him to sit down and have tea."
+        "grammarSummary": "不能吃鱼 (bù néng chī yú)",
+        "explanation": "One of them cannot eat fish."
       }
     ]
   },
@@ -9623,8 +9637,8 @@
         "id": "hsk2-new-job-feeling/q3",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：开始的时候，男的觉得女的可能怎么样？",
-        "promptPinyin": "Wèn: Kāishǐ de shíhòu, nán de juéde nǚ de kěnéng zěnmeyàng?",
+        "promptZh": "问：听女的说很忙，男的觉得她可能怎么样？",
+        "promptPinyin": "Wèn: Tīng nǚ de shuō hěn máng, nán de juéde tā kěnéng zěnmeyàng?",
         "options": [
           {
             "text": "工作很少",
@@ -9736,10 +9750,10 @@
           2
         ],
         "evidenceRange": [
-          11,
+          3,
           25
         ],
-        "evidenceQuotePy": "gōngsī zǎoshang bā diǎn bàn shàngbān, bú shì jiǔ diǎn",
+        "evidenceQuotePy": "cóng xià ge xīngqī kāishǐ, gōngsī zǎoshang bā diǎn bàn shàngbān, bú shì jiǔ diǎn",
         "grammarIds": [
           "G2-021"
         ],
@@ -9751,7 +9765,7 @@
         "examPart": "L3",
         "format": "spoken_mcq",
         "promptZh": "问：下个星期什么时候下班？",
-        "promptPinyin": "Wèn: Xià ge xīngqī shénme shíhòu xiàbān?",
+        "promptPinyin": "Wèn: Xià ge xīngqī shénme shíhou xiàbān?",
         "options": [
           {
             "text": "还是现在的时间",
@@ -9828,7 +9842,8 @@
     ],
     "grammarIds": [
       "G1-005",
-      "G2-017"
+      "G2-017",
+      "G2-036"
     ],
     "titleEn": "Mother and son",
     "titleZh": "妈妈和儿子",
@@ -9873,9 +9888,9 @@
       {
         "id": 6,
         "speaker": "A",
-        "zh": "好吧，那你现在要多吃点儿，快点儿长大。",
-        "pinyin": "Hǎo ba, nà nǐ xiànzài yào duō chī diǎnr, kuài diǎnr zhǎngdà.",
-        "english": "All right. Then eat up now and grow up fast."
+        "zh": "好吧，那你去学开车吧。",
+        "pinyin": "Hǎo ba, nà nǐ qù xué kāichē ba.",
+        "english": "All right, go and learn to drive then."
       },
       {
         "id": 7,
@@ -9890,8 +9905,8 @@
         "id": "hsk2-bus-driver-son/q1",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：男孩儿的爸爸晚上在不在家？",
-        "promptPinyin": "Wèn: Nánháir de bàba wǎnshang zài bu zài jiā?",
+        "promptZh": "问：爸爸晚上在不在家？",
+        "promptPinyin": "Wèn: Bàba wǎnshang zài bu zài jiā?",
         "options": [
           {
             "text": "经常在家",
@@ -9925,8 +9940,8 @@
         "id": "hsk2-bus-driver-son/q2",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：男孩儿想做什么工作？",
-        "promptPinyin": "Wèn: Nánháir xiǎng zuò shénme gōngzuò?",
+        "promptZh": "问：男的想做什么工作？",
+        "promptPinyin": "Wèn: Nán de xiǎng zuò shénme gōngzuò?",
         "options": [
           {
             "text": "做医生",
@@ -9960,8 +9975,8 @@
         "id": "hsk2-bus-driver-son/q3",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：妈妈让儿子现在做什么？",
-        "promptPinyin": "Wèn: Māma ràng érzi xiànzài zuò shénme?",
+        "promptZh": "问：妈妈让儿子去做什么？",
+        "promptPinyin": "Wèn: Māma ràng érzi qù zuò shénme?",
         "options": [
           {
             "text": "早点儿睡觉",
@@ -9972,8 +9987,8 @@
             "pinyin": "qù kàn bàba"
           },
           {
-            "text": "多吃点儿",
-            "pinyin": "duō chī diǎnr"
+            "text": "学开车",
+            "pinyin": "xué kāichē"
           }
         ],
         "correct": 2,
@@ -9982,14 +9997,14 @@
         ],
         "evidenceRange": [
           3,
-          12
+          10
         ],
-        "evidenceQuotePy": "nà nǐ xiànzài yào duō chī diǎnr",
+        "evidenceQuotePy": "nà nǐ qù xué kāichē ba",
         "grammarIds": [
-          "G1-005"
+          "G2-036"
         ],
-        "grammarSummary": "要多吃点儿 (yào duō chī diǎnr)",
-        "explanation": "She tells him to eat more so as to grow."
+        "grammarSummary": "去学开车 (qù xué kāichē)",
+        "explanation": "She tells him to go and learn to drive."
       }
     ]
   },
@@ -10016,7 +10031,7 @@
         "speaker": "B",
         "zh": "大家好，我姓高，是你们的中文老师。",
         "pinyin": "Dàjiā hǎo, wǒ xìng Gāo, shì nǐmen de Zhōngwén lǎoshī.",
-        "english": "Hello everyone, my surname is Gao and I'm your Chinese teacher."
+        "english": "Hello everyone, my surname is Gao and I am your Chinese teacher."
       },
       {
         "id": 2,
@@ -10050,7 +10065,7 @@
         "id": 6,
         "speaker": "B",
         "zh": "现在我很高兴，因为每天都能跟学生在一起。",
-        "pinyin": "Xiànzài wǒ hěn gāoxìng, yīnwèi měi tiān dōu néng gēn xuésheng zài yìqǐ.",
+        "pinyin": "Xiànzài wǒ hěn gāoxìng, yīnwèi měi tiān dōu néng gēn xuéshēng zài yìqǐ.",
         "english": "Now I'm happy, because I'm with students every day."
       }
     ],
@@ -10142,7 +10157,7 @@
           },
           {
             "text": "每天能跟学生在一起",
-            "pinyin": "měi tiān néng gēn xuésheng zài yìqǐ"
+            "pinyin": "měi tiān néng gēn xuéshēng zài yìqǐ"
           }
         ],
         "correct": 2,
@@ -10153,7 +10168,7 @@
           0,
           19
         ],
-        "evidenceQuotePy": "Xiànzài wǒ hěn gāoxìng, yīnwèi měi tiān dōu néng gēn xuésheng zài yìqǐ",
+        "evidenceQuotePy": "Xiànzài wǒ hěn gāoxìng, yīnwèi měi tiān dōu néng gēn xuéshēng zài yìqǐ",
         "grammarIds": [
           "G2-070"
         ],
@@ -10172,7 +10187,7 @@
     ],
     "grammarIds": [
       "G1-021",
-      "G2-016",
+      "G1-040",
       "G2-037"
     ],
     "titleEn": "Two old classmates",
@@ -10296,9 +10311,9 @@
         ],
         "evidenceQuotePy": "Wǒ zuótiān wǎnshang shàngbān, jīntiān xiūxi",
         "grammarIds": [
-          "G2-016"
+          "G1-040"
         ],
-        "grammarSummary": "今天休息 (jīntiān xiūxi)",
+        "grammarSummary": "昨天晚上上班 (zuótiān wǎnshang shàngbān)",
         "explanation": "He worked last night, so he is off today."
       },
       {
@@ -10347,8 +10362,8 @@
       "Workplace: Occupations"
     ],
     "grammarIds": [
-      "G1-015",
       "G1-070",
+      "G2-014",
       "G2-066"
     ],
     "titleEn": "Selling breakfast",
@@ -10374,7 +10389,7 @@
         "id": 3,
         "speaker": "A",
         "zh": "七点到八点人最多，有很多上班的人和学生。",
-        "pinyin": "Qī diǎn dào bā diǎn rén zuì duō, yǒu hěn duō shàngbān de rén hé xuésheng.",
+        "pinyin": "Qī diǎn dào bā diǎn rén zuì duō, yǒu hěn duō shàngbān de rén hé xuéshēng.",
         "english": "From seven to eight is the busiest, with lots of workers and students."
       },
       {
@@ -10472,7 +10487,7 @@
         ],
         "evidenceQuotePy": "Qī diǎn dào bā diǎn rén zuì duō",
         "grammarIds": [
-          "G1-015"
+          "G2-014"
         ],
         "grammarSummary": "最多 (zuì duō)",
         "explanation": "Seven to eight is the busiest hour."
@@ -10564,7 +10579,7 @@
         "id": 5,
         "speaker": "A",
         "zh": "考试的时候，手机不能在桌子上，要在书包里。",
-        "pinyin": "Kǎoshì de shíhòu, shǒujī bù néng zài zhuōzi shang, yào zài shūbāo li.",
+        "pinyin": "Kǎoshì de shíhou, shǒujī bù néng zài zhuōzi shang, yào zài shūbāo li.",
         "english": "During the test your phone cannot be on the desk; it has to be in your bag."
       }
     ],
@@ -10609,7 +10624,7 @@
         "examPart": "L3",
         "format": "spoken_mcq",
         "promptZh": "问：老师让学生怎么做？",
-        "promptPinyin": "Wèn: Lǎoshī ràng xuésheng zěnme zuò?",
+        "promptPinyin": "Wèn: Lǎoshī ràng xuéshēng zěnme zuò?",
         "options": [
           {
             "text": "自己写一写汉字",
@@ -10644,7 +10659,7 @@
         "examPart": "L3",
         "format": "spoken_mcq",
         "promptZh": "问：考试的时候，手机可以在哪儿？",
-        "promptPinyin": "Wèn: Kǎoshì de shíhòu, shǒujī kěyǐ zài nǎr?",
+        "promptPinyin": "Wèn: Kǎoshì de shíhou, shǒujī kěyǐ zài nǎr?",
         "options": [
           {
             "text": "老师那儿",
@@ -10686,7 +10701,7 @@
     ],
     "grammarIds": [
       "G1-008",
-      "G1-030",
+      "G1-016",
       "G1-040"
     ],
     "titleEn": "How to learn Chinese",
@@ -10697,16 +10712,16 @@
       {
         "id": 1,
         "speaker": "B",
-        "zh": "你的汉语说得真好，你是怎么学的？",
-        "pinyin": "Nǐ de Hànyǔ shuō de zhēn hǎo, nǐ shì zěnme xué de?",
-        "english": "You speak Chinese really well. How did you learn it?"
+        "zh": "你在听什么呢？",
+        "pinyin": "Nǐ zài tīng shénme ne?",
+        "english": "What are you listening to?"
       },
       {
         "id": 2,
         "speaker": "A",
-        "zh": "我每天都听中文歌。",
-        "pinyin": "Wǒ měi tiān dōu tīng Zhōngwén gē.",
-        "english": "I listen to Chinese songs every day."
+        "zh": "中文歌。我每天都听。",
+        "pinyin": "Zhōngwén gē. Wǒ měi tiān dōu tīng.",
+        "english": "Chinese songs. I listen every day."
       },
       {
         "id": 3,
@@ -10771,13 +10786,13 @@
         ],
         "evidenceRange": [
           0,
-          8
+          9
         ],
-        "evidenceQuotePy": "Wǒ měi tiān dōu tīng Zhōngwén gē",
+        "evidenceQuotePy": "Zhōngwén gē. Wǒ měi tiān dōu tīng",
         "grammarIds": [
-          "G1-030"
+          "G1-016"
         ],
-        "grammarSummary": "听中文歌 (tīng Zhōngwén gē)",
+        "grammarSummary": "每天都听 (měi tiān dōu tīng)",
         "explanation": "She listens to Chinese songs every day."
       },
       {
@@ -10820,7 +10835,7 @@
         "examPart": "L3",
         "format": "spoken_mcq",
         "promptZh": "问：女的什么时候给男的写？",
-        "promptPinyin": "Wèn: Nǚ de shénme shíhòu gěi nán de xiě?",
+        "promptPinyin": "Wèn: Nǚ de shénme shíhou gěi nán de xiě?",
         "options": [
           {
             "text": "明天上午",
@@ -10861,13 +10876,13 @@
       "Education: Learning"
     ],
     "grammarIds": [
-      "G2-013",
-      "G2-019",
-      "G2-029"
+      "G1-018",
+      "G1-052",
+      "G2-013"
     ],
-    "titleEn": "A question the boy cannot do",
+    "titleEn": "A question he cannot do",
     "titleZh": "这个题我不会",
-    "titlePinyin": "zhège tí wǒ búhuì",
+    "titlePinyin": "zhège tí wǒ bú huì",
     "speakerSummary": "A woman and a man",
     "lines": [
       {
@@ -10925,8 +10940,8 @@
         "id": "hsk2-hard-question-sister/q1",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：开始的时候，男孩儿看了几次题？",
-        "promptPinyin": "Wèn: Kāishǐ de shíhou, nánháir kàn le jǐ cì tí?",
+        "promptZh": "问：开始的时候，男的看了几次题？",
+        "promptPinyin": "Wèn: Kāishǐ de shíhou, nán de kàn le jǐ cì tí?",
         "options": [
           {
             "text": "三次",
@@ -10972,8 +10987,8 @@
             "pinyin": "hái yǒu duōshǎo qián"
           },
           {
-            "text": "买了几个苹果",
-            "pinyin": "mǎi le jǐ ge píngguǒ"
+            "text": "要给多少钱",
+            "pinyin": "yào gěi duōshǎo qián"
           }
         ],
         "correct": 1,
@@ -10986,9 +11001,9 @@
         ],
         "evidenceQuotePy": "Zhège tí shì wèn hái yǒu jǐ kuài qián, bú shì huā le jǐ kuài qián",
         "grammarIds": [
-          "G2-029"
+          "G1-052"
         ],
-        "grammarSummary": "不是 (bú shì)",
+        "grammarSummary": "是问还有几块钱 (shì wèn hái yǒu jǐ kuài qián)",
         "explanation": "It asks how much money is left."
       },
       {
@@ -11021,7 +11036,7 @@
         ],
         "evidenceQuotePy": "Nǐ zài kàn yí cì, màn yìdiǎnr",
         "grammarIds": [
-          "G2-019"
+          "G1-018"
         ],
         "grammarSummary": "再 + verb (zài verb)",
         "explanation": "She has him read it again slowly."
@@ -11037,8 +11052,8 @@
       "Education: Learning"
     ],
     "grammarIds": [
+      "G1-047",
       "G1-063",
-      "G1-068",
       "G2-043"
     ],
     "titleEn": "What did the teacher say?",
@@ -11071,7 +11086,7 @@
         "id": 4,
         "speaker": "B",
         "zh": "你有时间的时候，给我打电话吧。",
-        "pinyin": "Nǐ yǒu shíjiān de shíhòu, gěi wǒ dǎ diànhuà ba.",
+        "pinyin": "Nǐ yǒu shíjiān de shíhou, gěi wǒ dǎ diànhuà ba.",
         "english": "Give me a ring when you have time."
       },
       {
@@ -11148,9 +11163,9 @@
         ],
         "evidenceQuotePy": "Lǎoshī gàosu dàjiā shénme shíhou kǎoshì le ma",
         "grammarIds": [
-          "G1-068"
+          "G1-047"
         ],
-        "grammarSummary": "什么时候考试 (shénme shíhou kǎoshì)",
+        "grammarSummary": "考试了吗 (kǎoshì le ma)",
         "explanation": "He asks whether the teacher has said when the test is."
       },
       {
@@ -11260,9 +11275,9 @@
       {
         "id": 8,
         "speaker": "B",
-        "zh": "没关系。走，今天晚上我请你和姐姐吃饭。",
-        "pinyin": "Méi guānxi. Zǒu, jīntiān wǎnshang wǒ qǐng nǐ hé jiějie chīfàn.",
-        "english": "Never mind. Come on, I will take you and your sister out to eat tonight."
+        "zh": "没关系。今天晚上我请你和姐姐吃饭。",
+        "pinyin": "Méi guānxi. Jīntiān wǎnshang wǒ qǐng nǐ hé jiějie chīfàn.",
+        "english": "Never mind. I will take you and your sister out to eat tonight."
       }
     ],
     "questions": [
@@ -11344,16 +11359,16 @@
         "promptPinyin": "Wèn: Nán de jīntiān wǎnshang yào zuò shénme?",
         "options": [
           {
-            "text": "请女儿们吃饭",
-            "pinyin": "qǐng nǚ’érmen chīfàn"
+            "text": "请她们吃饭",
+            "pinyin": "qǐng tāmen chīfàn"
           },
           {
-            "text": "帮女儿们学汉字",
-            "pinyin": "bāng nǚ’érmen xué Hànzì"
+            "text": "帮她们学汉字",
+            "pinyin": "bāng tāmen xué Hànzì"
           },
           {
-            "text": "跟女儿们看电影",
-            "pinyin": "gēn nǚ’érmen kàn diànyǐng"
+            "text": "跟她们看电影",
+            "pinyin": "gēn tāmen kàn diànyǐng"
           }
         ],
         "correct": 0,
@@ -11361,10 +11376,10 @@
           8
         ],
         "evidenceRange": [
-          6,
-          18
+          4,
+          16
         ],
-        "evidenceQuotePy": "jīntiān wǎnshang wǒ qǐng nǐ hé jiějie chīfàn",
+        "evidenceQuotePy": "Jīntiān wǎnshang wǒ qǐng nǐ hé jiějie chīfàn",
         "grammarIds": [
           "G2-037"
         ],
@@ -11437,15 +11452,15 @@
         "options": [
           {
             "text": "听字",
-            "pinyin": "“tīng” zì"
+            "pinyin": "tīng zì"
           },
           {
             "text": "进字",
-            "pinyin": "“jìn” zì"
+            "pinyin": "jìn zì"
           },
           {
             "text": "问字",
-            "pinyin": "“wèn” zì"
+            "pinyin": "wèn zì"
           }
         ],
         "correct": 2,
@@ -11545,7 +11560,7 @@
     ],
     "grammarIds": [
       "G1-040",
-      "G1-058",
+      "G2-026",
       "G2-036"
     ],
     "titleEn": "Going out tomorrow",
@@ -11584,9 +11599,9 @@
       {
         "id": 5,
         "speaker": "A",
-        "zh": "不要让爸爸妈妈给你们做午饭，那儿有饭馆。",
-        "pinyin": "Búyào ràng bàba māma gěi nǐmen zuò wǔfàn, nàr yǒu fànguǎn.",
-        "english": "Do not have your parents make you lunch: there is a restaurant there."
+        "zh": "到了那儿，别自己走，要跟老师在一起。",
+        "pinyin": "Dào le nàr, bié zìjǐ zǒu, yào gēn lǎoshī zài yìqǐ.",
+        "english": "When we get there, do not walk off on your own: stay with the teacher."
       },
       {
         "id": 6,
@@ -11678,20 +11693,20 @@
         "id": "hsk2-school-trip-tomorrow/q3",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：明天他们在哪儿吃午饭？",
-        "promptPinyin": "Wèn: Míngtiān tāmen zài nǎr chī wǔfàn?",
+        "promptZh": "问：到了那儿，学生要怎么做？",
+        "promptPinyin": "Wèn: Dào le nàr, xuéshēng yào zěnme zuò?",
         "options": [
           {
-            "text": "公交车上",
-            "pinyin": "gōngjiāochē shang"
+            "text": "去找爸爸妈妈",
+            "pinyin": "qù zhǎo bàba māma"
           },
           {
-            "text": "学校里",
-            "pinyin": "xuéxiào li"
+            "text": "自己去玩儿",
+            "pinyin": "zìjǐ qù wánr"
           },
           {
-            "text": "饭馆里",
-            "pinyin": "fànguǎn li"
+            "text": "跟老师在一起",
+            "pinyin": "gēn lǎoshī zài yìqǐ"
           }
         ],
         "correct": 2,
@@ -11699,15 +11714,15 @@
           5
         ],
         "evidenceRange": [
-          0,
-          19
+          5,
+          17
         ],
-        "evidenceQuotePy": "Búyào ràng bàba māma gěi nǐmen zuò wǔfàn, nàr yǒu fànguǎn",
+        "evidenceQuotePy": "bié zìjǐ zǒu, yào gēn lǎoshī zài yìqǐ",
         "grammarIds": [
-          "G1-058"
+          "G2-026"
         ],
-        "grammarSummary": "那儿有饭馆 (nàr yǒu fànguǎn)",
-        "explanation": "There is a restaurant there."
+        "grammarSummary": "跟老师在一起 (gēn lǎoshī zài yìqǐ)",
+        "explanation": "They must stay with the teacher."
       }
     ]
   },
@@ -11722,7 +11737,7 @@
     "grammarIds": [
       "G1-015",
       "G2-037",
-      "G2-054"
+      "G2-053"
     ],
     "titleEn": "The first week at university",
     "titleZh": "上大学的第一个星期",
@@ -11747,7 +11762,7 @@
         "id": 3,
         "speaker": "B",
         "zh": "第二天，下课的时候同学叫我一起去打篮球。",
-        "pinyin": "Dì èr tiān, xiàkè de shíhòu tóngxué jiào wǒ yìqǐ qù dǎ lánqiú.",
+        "pinyin": "Dì èr tiān, xiàkè de shíhou tóngxué jiào wǒ yìqǐ qù dǎ lánqiú.",
         "english": "The next day, when class ended, some classmates asked me to play basketball."
       },
       {
@@ -11761,7 +11776,7 @@
         "id": 5,
         "speaker": "B",
         "zh": "现在妈妈给我打电话的时候，都说我太忙了，没时间跟她说话。",
-        "pinyin": "Xiànzài māma gěi wǒ dǎ diànhuà de shíhòu, dōu shuō wǒ tài máng le, méi shíjiān gēn tā shuōhuà.",
+        "pinyin": "Xiànzài māma gěi wǒ dǎ diànhuà de shíhou, dōu shuō wǒ tài máng le, méi shíjiān gēn tā shuōhuà.",
         "english": "Now when Mum rings, she says I am too busy and have no time to talk to her."
       }
     ],
@@ -11796,7 +11811,7 @@
         ],
         "evidenceQuotePy": "gěi māma dǎ le hěn cháng shíjiān de diànhuà",
         "grammarIds": [
-          "G2-054"
+          "G2-053"
         ],
         "grammarSummary": "打了很长时间的电话 (dǎ le hěn cháng shíjiān de diànhuà)",
         "explanation": "He was homesick and phoned his mother."
@@ -11829,7 +11844,7 @@
           4,
           19
         ],
-        "evidenceQuotePy": "xiàkè de shíhòu tóngxué jiào wǒ yìqǐ qù dǎ lánqiú",
+        "evidenceQuotePy": "xiàkè de shíhou tóngxué jiào wǒ yìqǐ qù dǎ lánqiú",
         "grammarIds": [
           "G2-037"
         ],
@@ -11882,8 +11897,8 @@
       "Education: Campus life"
     ],
     "grammarIds": [
-      "G1-021",
-      "G1-026",
+      "G1-007",
+      "G1-016",
       "G2-043"
     ],
     "titleEn": "Finding the classroom",
@@ -11972,9 +11987,9 @@
         ],
         "evidenceQuotePy": "Wǒ shàng Zhōngwén kè",
         "grammarIds": [
-          "G1-026"
+          "G1-007"
         ],
-        "grammarSummary": "我上中文课 (wǒ shàng Zhōngwén kè)",
+        "grammarSummary": "上中文课 (shàng Zhōngwén kè)",
         "explanation": "She says she has Chinese class."
       },
       {
@@ -12007,9 +12022,9 @@
         ],
         "evidenceQuotePy": "Zhōngwén kè dōu zài pángbiān nàge lóu",
         "grammarIds": [
-          "G1-021"
+          "G1-016"
         ],
-        "grammarSummary": "在旁边那个楼 (zài pángbiān nàge lóu)",
+        "grammarSummary": "都在旁边那个楼 (dōu zài pángbiān nàge lóu)",
         "explanation": "Chinese classes are next door."
       },
       {
@@ -12123,7 +12138,7 @@
         "examPart": "L3",
         "format": "spoken_mcq",
         "promptZh": "问：二班的学生怎么样？",
-        "promptPinyin": "Wèn: Èr bān de xuésheng zěnmeyàng?",
+        "promptPinyin": "Wèn: Èr bān de xuéshēng zěnmeyàng?",
         "options": [
           {
             "text": "跑得很快",
@@ -12235,8 +12250,8 @@
     ],
     "grammarIds": [
       "G1-070",
-      "G2-022",
-      "G2-043"
+      "G2-044",
+      "G2-049"
     ],
     "titleEn": "Looking for someone at the airport",
     "titleZh": "机场找人",
@@ -12248,7 +12263,7 @@
         "speaker": "A",
         "zh": "王先生，您好！",
         "pinyin": "Wáng xiānsheng, nín hǎo!",
-        "english": "Mr Wang, your attention please!"
+        "english": "Mr Wang, hello!"
       },
       {
         "id": 2,
@@ -12303,7 +12318,7 @@
         ],
         "evidenceQuotePy": "Qǐng nín kuài dào bā hào mén lái",
         "grammarIds": [
-          "G2-022"
+          "G2-049"
         ],
         "grammarSummary": "到 + place + 来 (dào place lái)",
         "explanation": "He is called to gate eight."
@@ -12338,9 +12353,9 @@
         ],
         "evidenceQuotePy": "Dàjiā dōu zài fēijī shang le",
         "grammarIds": [
-          "G2-043"
+          "G2-044"
         ],
-        "grammarSummary": "在飞机上了 (zài fēijī shang le)",
+        "grammarSummary": "都在飞机上了 (dōu zài fēijī shang le)",
         "explanation": "The others are all on the plane already."
       },
       {
@@ -12389,7 +12404,7 @@
       "Daily Life: Transport and travel"
     ],
     "grammarIds": [
-      "G1-021",
+      "G1-011",
       "G2-019",
       "G2-048"
     ],
@@ -12479,9 +12494,9 @@
         ],
         "evidenceQuotePy": "Zài liù lóu, liù líng bā",
         "grammarIds": [
-          "G1-021"
+          "G1-011"
         ],
-        "grammarSummary": "在 + place (zài place)",
+        "grammarSummary": "六零八 (liù líng bā)",
         "explanation": "His room is 608."
       },
       {
@@ -12566,7 +12581,7 @@
     ],
     "grammarIds": [
       "G1-015",
-      "G2-065"
+      "G2-026"
     ],
     "titleEn": "The first time on a plane",
     "titleZh": "第一次坐飞机",
@@ -12584,7 +12599,7 @@
         "id": 2,
         "speaker": "A",
         "zh": "上飞机的时候，我有点儿不舒服。",
-        "pinyin": "Shàng fēijī de shíhòu, wǒ yǒudiǎnr bù shūfu.",
+        "pinyin": "Shàng fēijī de shíhou, wǒ yǒudiǎnr bù shūfu.",
         "english": "When we got on board I felt a bit unwell."
       },
       {
@@ -12640,9 +12655,9 @@
         ],
         "evidenceQuotePy": "shì gēn bàba māma qù wàiguó lǚyóu",
         "grammarIds": [
-          "G2-065"
+          "G2-026"
         ],
-        "grammarSummary": "是跟 + A + verb (shì gēn A verb)",
+        "grammarSummary": "跟爸爸妈妈去 (gēn bàba māma qù)",
         "explanation": "She went with her parents."
       },
       {
@@ -12673,7 +12688,7 @@
           0,
           14
         ],
-        "evidenceQuotePy": "Shàng fēijī de shíhòu, wǒ yǒudiǎnr bù shūfu",
+        "evidenceQuotePy": "Shàng fēijī de shíhou, wǒ yǒudiǎnr bù shūfu",
         "grammarIds": [
           "G1-015"
         ],
@@ -12982,9 +12997,9 @@
         ],
         "evidenceRange": [
           0,
-          10
+          19
         ],
-        "evidenceQuotePy": "Lùshang xiàyǔ, chē kāi de hěn màn",
+        "evidenceQuotePy": "Lùshang xiàyǔ, chē kāi de hěn màn, suǒyǐ wǎn le liǎng ge xiǎoshí",
         "grammarIds": [
           "G2-070"
         ],
@@ -13074,7 +13089,7 @@
     "grammarIds": [
       "G1-026",
       "G1-040",
-      "G1-052"
+      "G1-067"
     ],
     "titleEn": "Buying tickets",
     "titleZh": "买门票",
@@ -13092,14 +13107,14 @@
         "id": 2,
         "speaker": "B",
         "zh": "一个人五十块，学生二十五块。",
-        "pinyin": "Yí gè rén wǔshí kuài, xuésheng èrshíwǔ kuài.",
+        "pinyin": "Yí gè rén wǔshí kuài, xuéshēng èrshíwǔ kuài.",
         "english": "Fifty yuan each, twenty-five for students."
       },
       {
         "id": 3,
         "speaker": "A",
         "zh": "我是学生，我弟弟今年五岁。",
-        "pinyin": "Wǒ shì xuésheng, wǒ dìdi jīnnián wǔ suì.",
+        "pinyin": "Wǒ shì xuéshēng, wǒ dìdi jīnnián wǔ suì.",
         "english": "I'm a student, and my brother is five."
       },
       {
@@ -13160,9 +13175,9 @@
           7,
           13
         ],
-        "evidenceQuotePy": "xuésheng èrshíwǔ kuài",
+        "evidenceQuotePy": "xuéshēng èrshíwǔ kuài",
         "grammarIds": [
-          "G1-052"
+          "G1-067"
         ],
         "grammarSummary": "number + 块 (number kuài)",
         "explanation": "She pays for one student ticket only."
@@ -13248,9 +13263,8 @@
       "Basic Info: Environment"
     ],
     "grammarIds": [
-      "G1-019",
       "G1-040",
-      "G2-057"
+      "G2-036"
     ],
     "titleEn": "A phone message from Mum",
     "titleZh": "妈妈的电话",
@@ -13317,9 +13331,9 @@
         ],
         "evidenceQuotePy": "shàngwǔ yǒu dà xuě",
         "grammarIds": [
-          "G1-019"
+          "G1-040"
         ],
-        "grammarSummary": "天气很冷 (tiānqì hěn lěng)",
+        "grammarSummary": "上午有大雪 (shàngwǔ yǒu dà xuě)",
         "explanation": "Snow is coming."
       },
       {
@@ -13361,36 +13375,36 @@
         "id": "hsk2-snow-message/q3",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：妈妈为什么不让儿子开车？",
-        "promptPinyin": "Wèn: Māma wèi shénme bú ràng érzi kāi chē?",
+        "promptZh": "问：妈妈让儿子怎么去上班？",
+        "promptPinyin": "Wèn: Māma ràng érzi zěnme qù shàngbān?",
         "options": [
           {
-            "text": "路上不好走",
-            "pinyin": "lùshang bù hǎo zǒu"
+            "text": "坐地铁",
+            "pinyin": "zuò dìtiě"
           },
           {
-            "text": "他的车坏了",
-            "pinyin": "tā de chē huài le"
+            "text": "坐出租车",
+            "pinyin": "zuò chūzūchē"
           },
           {
-            "text": "他太累了",
-            "pinyin": "tā tài lèi le"
+            "text": "坐公交车",
+            "pinyin": "zuò gōngjiāochē"
           }
         ],
         "correct": 0,
         "evidenceLineIds": [
-          3
+          4
         ],
         "evidenceRange": [
-          5,
-          10
+          0,
+          7
         ],
-        "evidenceQuotePy": "lùshang bù hǎo zǒu",
+        "evidenceQuotePy": "Zuò dìtiě qù shàngbān ba",
         "grammarIds": [
-          "G2-057"
+          "G2-036"
         ],
-        "grammarSummary": "别开车了 (bié kāi chē le)",
-        "explanation": "The snow will make the roads bad."
+        "grammarSummary": "坐地铁去上班 (zuò dìtiě qù shàngbān)",
+        "explanation": "She tells him to take the metro."
       }
     ]
   },
@@ -13404,7 +13418,7 @@
     ],
     "grammarIds": [
       "G1-005",
-      "G1-052",
+      "G1-019",
       "G2-048"
     ],
     "titleEn": "This morning",
@@ -13415,9 +13429,9 @@
       {
         "id": 1,
         "speaker": "B",
-        "zh": "妈妈，快看，外面下雪了！",
-        "pinyin": "Māma, kuài kàn, wàimiàn xiàxuě le!",
-        "english": "Mum, look, it's snowing outside!"
+        "zh": "快看，外面下雪了！",
+        "pinyin": "Kuài kàn, wàimiàn xiàxuě le!",
+        "english": "Look, it is snowing outside!"
       },
       {
         "id": 2,
@@ -13467,8 +13481,8 @@
         "id": "hsk2-play-in-the-snow/q1",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：男孩儿想做什么？",
-        "promptPinyin": "Wèn: Nánháir xiǎng zuò shénme?",
+        "promptZh": "问：男的想做什么？",
+        "promptPinyin": "Wèn: Nán de xiǎng zuò shénme?",
         "options": [
           {
             "text": "看电视",
@@ -13502,8 +13516,8 @@
         "id": "hsk2-play-in-the-snow/q2",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：男孩儿做完什么再出去？",
-        "promptPinyin": "Wèn: Nánháir zuòwán shénme zài chūqù?",
+        "promptZh": "问：男的做完什么再出去？",
+        "promptPinyin": "Wèn: Nán de zuòwán shénme zài chūqù?",
         "options": [
           {
             "text": "吃午饭",
@@ -13538,8 +13552,8 @@
         "id": "hsk2-play-in-the-snow/q3",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：妈妈说下午外面怎么样？",
-        "promptPinyin": "Wèn: Māma shuō xiàwǔ wàimiàn zěnmeyàng?",
+        "promptZh": "问：女的说下午外面怎么样？",
+        "promptPinyin": "Wèn: Nǚ de shuō xiàwǔ wàimiàn zěnmeyàng?",
         "options": [
           {
             "text": "下大雨",
@@ -13564,9 +13578,9 @@
         ],
         "evidenceQuotePy": "Xiàwǔ wàimiàn hái yǒu xuě ne",
         "grammarIds": [
-          "G1-052"
+          "G1-019"
         ],
-        "grammarSummary": "外面还有雪呢 (wàimiàn hái yǒu xuě ne)",
+        "grammarSummary": "还有雪呢 (hái yǒu xuě ne)",
         "explanation": "The snow will still be there."
       }
     ]
@@ -13694,7 +13708,7 @@
         "examPart": "L3",
         "format": "spoken_mcq",
         "promptZh": "问：开始的时候，女的为什么不想出去？",
-        "promptPinyin": "Wèn: Kāishǐ de shíhòu, nǚ de wèi shénme bù xiǎng chūqù?",
+        "promptPinyin": "Wèn: Kāishǐ de shíhou, nǚ de wèi shénme bù xiǎng chūqù?",
         "options": [
           {
             "text": "天气太热",
@@ -13736,7 +13750,7 @@
     ],
     "grammarIds": [
       "G1-015",
-      "G2-029",
+      "G1-034",
       "G2-071"
     ],
     "titleEn": "That Sunday",
@@ -13812,9 +13826,9 @@
         ],
         "evidenceQuotePy": "shǒujī shang shuō xiàwǔ yǒu dà yǔ",
         "grammarIds": [
-          "G2-029"
+          "G1-034"
         ],
-        "grammarSummary": "所以 (suǒyǐ)",
+        "grammarSummary": "手机上说 (shǒujī shang shuō)",
         "explanation": "He believed the phone."
       },
       {
@@ -13898,9 +13912,9 @@
       "Basic Info: Environment"
     ],
     "grammarIds": [
+      "G1-018",
       "G1-038",
-      "G2-017",
-      "G2-019"
+      "G2-017"
     ],
     "titleEn": "Is it cold over there?",
     "titleZh": "那边冷不冷",
@@ -13946,7 +13960,7 @@
         "id": 6,
         "speaker": "B",
         "zh": "那我再拿两件冷的时候穿的衣服吧。",
-        "pinyin": "Nà wǒ zài ná liǎng jiàn lěng de shíhòu chuān de yīfu ba.",
+        "pinyin": "Nà wǒ zài ná liǎng jiàn lěng de shíhou chuān de yīfu ba.",
         "english": "Then I will take two things for cold weather as well."
       },
       {
@@ -14056,9 +14070,9 @@
           0,
           15
         ],
-        "evidenceQuotePy": "Nà wǒ zài ná liǎng jiàn lěng de shíhòu chuān de yīfu ba",
+        "evidenceQuotePy": "Nà wǒ zài ná liǎng jiàn lěng de shíhou chuān de yīfu ba",
         "grammarIds": [
-          "G2-019"
+          "G1-018"
         ],
         "grammarSummary": "再拿两件 (zài ná liǎng jiàn)",
         "explanation": "He packs more."
@@ -14194,20 +14208,20 @@
         "id": "hsk2-bus-early-snow/q3",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：晚上十点要去火车站，可以怎么去？",
-        "promptPinyin": "Wèn: Wǎnshang shí diǎn yào qù huǒchē zhàn, kěyǐ zěnme qù?",
+        "promptZh": "问：女的说去火车站的人可以坐什么？",
+        "promptPinyin": "Wèn: Nǚ de shuō qù huǒchē zhàn de rén kěyǐ zuò shénme?",
         "options": [
           {
-            "text": "坐地铁",
-            "pinyin": "zuò dìtiě"
+            "text": "地铁",
+            "pinyin": "dìtiě"
           },
           {
-            "text": "坐公交车",
-            "pinyin": "zuò gōngjiāochē"
+            "text": "公交车",
+            "pinyin": "gōngjiāochē"
           },
           {
-            "text": "自己开车",
-            "pinyin": "zìjǐ kāi chē"
+            "text": "出租车",
+            "pinyin": "chūzūchē"
           }
         ],
         "correct": 0,
@@ -14238,7 +14252,7 @@
     "grammarIds": [
       "G1-015",
       "G2-029",
-      "G2-037"
+      "G2-036"
     ],
     "titleEn": "How to get to the airport",
     "titleZh": "怎么去机场",
@@ -14248,9 +14262,9 @@
       {
         "id": 1,
         "speaker": "A",
-        "zh": "我去机场，坐公交车还是坐地铁？",
-        "pinyin": "Wǒ qù jīchǎng, zuò gōngjiāochē háishi zuò dìtiě?",
-        "english": "I am going to the airport. Should I take the bus or the metro?"
+        "zh": "我去机场，地铁和公交车，哪个好？",
+        "pinyin": "Wǒ qù jīchǎng, dìtiě hé gōngjiāochē, nǎge hǎo?",
+        "english": "I am going to the airport. Which is better, the metro or the bus?"
       },
       {
         "id": 2,
@@ -14347,7 +14361,7 @@
         ],
         "evidenceQuotePy": "Nà wǒ kāi chē sòng nǐ ba",
         "grammarIds": [
-          "G2-037"
+          "G2-036"
         ],
         "grammarSummary": "开车送 + A (kāi chē sòng A)",
         "explanation": "He offers to drive her."
@@ -14398,9 +14412,9 @@
       "Education: Campus life"
     ],
     "grammarIds": [
-      "G1-015",
       "G1-021",
-      "G2-015"
+      "G1-023",
+      "G2-014"
     ],
     "titleEn": "Friday singing",
     "titleZh": "星期五唱歌",
@@ -14502,7 +14516,7 @@
         ],
         "evidenceQuotePy": "wǒ hé liǎng ge tóngxué chàng wàiguó gē",
         "grammarIds": [
-          "G2-015"
+          "G1-023"
         ],
         "grammarSummary": "和 + A + 唱 (hé A chàng)",
         "explanation": "With two classmates."
@@ -14537,7 +14551,7 @@
         ],
         "evidenceQuotePy": "wǒ zuò zuì qiánmiàn",
         "grammarIds": [
-          "G1-015"
+          "G2-014"
         ],
         "grammarSummary": "最前面 (zuì qiánmiàn)",
         "explanation": "At the very front."
@@ -14565,9 +14579,9 @@
       {
         "id": 1,
         "speaker": "A",
-        "zh": "喂，小高，过年好！你现在在做什么呢？",
-        "pinyin": "Wèi, Xiǎo Gāo, guònián hǎo! Nǐ xiànzài zài zuò shénme ne?",
-        "english": "Hello, Xiao Gao, happy New Year! What are you doing?"
+        "zh": "喂，小王，过年好！你现在在做什么呢？",
+        "pinyin": "Wèi, Xiǎo Wáng, guònián hǎo! Nǐ xiànzài zài zuò shénme ne?",
+        "english": "Hello, Xiao Wang, happy New Year! What are you doing?"
       },
       {
         "id": 2,
@@ -14730,7 +14744,7 @@
     ],
     "grammarIds": [
       "G1-070",
-      "G2-035"
+      "G2-047"
     ],
     "titleEn": "When the supermarket opens",
     "titleZh": "超市什么时候开门",
@@ -14741,7 +14755,7 @@
         "id": 1,
         "speaker": "B",
         "zh": "大家好，快过年了，请大家听一下我们超市什么时候开门。",
-        "pinyin": "Dàjiā hǎo, kuài guònián le, qǐng dàjiā tīng yíxià wǒmen chāoshì shénme shíhòu kāimén.",
+        "pinyin": "Dàjiā hǎo, kuài guònián le, qǐng dàjiā tīng yíxià wǒmen chāoshì shénme shíhou kāimén.",
         "english": "Hello everyone. New Year is nearly here, so please listen to when our supermarket will be open."
       },
       {
@@ -14855,20 +14869,20 @@
         "id": "hsk2-shop-new-year-hours/q3",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：男的让要买鱼和肉的人怎么做？",
-        "promptPinyin": "Wèn: Nán de ràng yào mǎi yú hé ròu de rén zěnme zuò?",
+        "promptZh": "问：要买什么的朋友要早点儿来？",
+        "promptPinyin": "Wèn: Yào mǎi shénme de péngyou yào zǎo diǎnr lái?",
         "options": [
           {
-            "text": "打电话",
-            "pinyin": "dǎ diànhuà"
+            "text": "面包和牛奶",
+            "pinyin": "miànbāo hé niúnǎi"
           },
           {
-            "text": "第二天来",
-            "pinyin": "dì èr tiān lái"
+            "text": "水果和菜",
+            "pinyin": "shuǐguǒ hé cài"
           },
           {
-            "text": "早点儿来",
-            "pinyin": "zǎo diǎnr lái"
+            "text": "鱼和肉",
+            "pinyin": "yú hé ròu"
           }
         ],
         "correct": 2,
@@ -14876,15 +14890,15 @@
           3
         ],
         "evidenceRange": [
-          9,
-          14
+          0,
+          8
         ],
-        "evidenceQuotePy": "qǐng zǎo diǎnr lái",
+        "evidenceQuotePy": "Yào mǎi yú hé ròu de péngyou",
         "grammarIds": [
-          "G2-035"
+          "G2-047"
         ],
         "grammarSummary": "要买鱼和肉的朋友 (yào mǎi yú hé ròu de péngyou)",
-        "explanation": "Come early."
+        "explanation": "Those who want fish and meat should come early."
       }
     ]
   },
@@ -15073,7 +15087,7 @@
       "Culture & Traditions: Traditional festivals"
     ],
     "grammarIds": [
-      "G1-015",
+      "G2-014",
       "G2-019",
       "G2-035"
     ],
@@ -15198,7 +15212,7 @@
         ],
         "evidenceQuotePy": "Dànshì tā shuō tā zuì xǐhuan báisè",
         "grammarIds": [
-          "G1-015"
+          "G2-014"
         ],
         "grammarSummary": "最喜欢 (zuì xǐhuan)",
         "explanation": "White."
@@ -15250,8 +15264,8 @@
     ],
     "grammarIds": [
       "G2-024",
-      "G2-037",
-      "G2-052"
+      "G2-052",
+      "G2-056"
     ],
     "titleEn": "A drink in the evening",
     "titleZh": "晚上喝什么",
@@ -15363,7 +15377,7 @@
         "examPart": "L3",
         "format": "spoken_mcq",
         "promptZh": "问：开始的时候，女的问男的喝什么茶？",
-        "promptPinyin": "Wèn: Kāishǐ de shíhòu, nǚ de wèn nán de hē shénme chá?",
+        "promptPinyin": "Wèn: Kāishǐ de shíhou, nǚ de wèn nán de hē shénme chá?",
         "options": [
           {
             "text": "红茶还是绿茶",
@@ -15388,7 +15402,7 @@
         ],
         "evidenceQuotePy": "Nín hē hóngchá háishi lǜchá",
         "grammarIds": [
-          "G2-037"
+          "G2-056"
         ],
         "grammarSummary": "红茶还是绿茶 (hóngchá háishi lǜchá)",
         "explanation": "She asks which tea he wants."
@@ -15404,9 +15418,9 @@
       "Culture & Traditions: Culinary culture"
     ],
     "grammarIds": [
+      "G1-015",
       "G1-064",
-      "G2-003",
-      "G2-060"
+      "G2-003"
     ],
     "titleEn": "Learning to cook",
     "titleZh": "学做饭",
@@ -15530,9 +15544,9 @@
         ],
         "evidenceQuotePy": "Lǐmiàn de ròu hé cài tài duō le",
         "grammarIds": [
-          "G2-060"
+          "G1-015"
         ],
-        "grammarSummary": "开着 (kāizhe)",
+        "grammarSummary": "太多了 (tài duō le)",
         "explanation": "Too much filling."
       },
       {
@@ -15581,9 +15595,9 @@
       "Culture & Traditions: Surnames and titles"
     ],
     "grammarIds": [
-      "G1-021",
       "G1-038",
-      "G1-039"
+      "G2-011",
+      "G2-055"
     ],
     "titleEn": "Looking for Doctor Gao",
     "titleZh": "找高医生",
@@ -15685,7 +15699,7 @@
         ],
         "evidenceQuotePy": "Shì yí wèi nǚ yīshēng, gèzi hěn gāo",
         "grammarIds": [
-          "G1-039"
+          "G2-055"
         ],
         "grammarSummary": "个子很高 (gèzi hěn gāo)",
         "explanation": "A tall woman."
@@ -15720,9 +15734,9 @@
         ],
         "evidenceQuotePy": "Nà wèi nǚ yīshēng zài sān lóu",
         "grammarIds": [
-          "G1-021"
+          "G2-011"
         ],
-        "grammarSummary": "在三楼 (zài sān lóu)",
+        "grammarSummary": "那位女医生 (nà wèi nǚ yīshēng)",
         "explanation": "The third floor."
       }
     ]
@@ -15736,9 +15750,9 @@
       "Daily Life: Health"
     ],
     "grammarIds": [
-      "G1-064",
-      "G2-013",
-      "G2-019"
+      "G1-021",
+      "G1-040",
+      "G2-013"
     ],
     "titleEn": "Buying medicine for her husband",
     "titleZh": "给丈夫买药",
@@ -15755,9 +15769,9 @@
       {
         "id": 2,
         "speaker": "A",
-        "zh": "我丈夫病了，身体很热，头也很疼。",
-        "pinyin": "Wǒ zhàngfu bìng le, shēntǐ hěn rè, tóu yě hěn téng.",
-        "english": "My husband is ill. He is very hot and his head hurts badly."
+        "zh": "我丈夫病了，头很疼，不想吃东西。",
+        "pinyin": "Wǒ zhàngfu bìng le, tóu hěn téng, bù xiǎng chī dōngxi.",
+        "english": "My husband is ill. His head hurts and he does not want to eat."
       },
       {
         "id": 3,
@@ -15776,16 +15790,16 @@
       {
         "id": 5,
         "speaker": "B",
-        "zh": "这个药一天吃三次，一次两包。",
-        "pinyin": "Zhège yào yì tiān chī sān cì, yí cì liǎng bāo.",
-        "english": "Take this three times a day, two packets each time."
+        "zh": "这个药一天吃两次，一次一包。",
+        "pinyin": "Zhège yào yì tiān chī liǎng cì, yí cì yì bāo.",
+        "english": "Take this twice a day, one packet each time."
       },
       {
         "id": 6,
         "speaker": "B",
-        "zh": "明天头还很疼，就要去医院了。",
-        "pinyin": "Míngtiān tóu hái hěn téng, jiù yào qù yīyuàn le.",
-        "english": "If his head still hurts badly tomorrow, he will have to go to hospital."
+        "zh": "明天头还很疼，就去医院吧。",
+        "pinyin": "Míngtiān tóu hái hěn téng, jiù qù yīyuàn ba.",
+        "english": "If his head still hurts badly tomorrow, go to hospital."
       },
       {
         "id": 7,
@@ -15809,7 +15823,7 @@
           },
           {
             "text": "下雨的时候在外边跑步",
-            "pinyin": "xiàyǔ de shíhòu zài wàibian pǎobù"
+            "pinyin": "xiàyǔ de shíhou zài wàibian pǎobù"
           },
           {
             "text": "晚上没睡好",
@@ -15826,7 +15840,7 @@
         ],
         "evidenceQuotePy": "Tā zuótiān xiàyǔ de shíhou zài wàibian pǎobù",
         "grammarIds": [
-          "G1-064"
+          "G1-021"
         ],
         "grammarSummary": "在外边跑步 (zài wàibian pǎobù)",
         "explanation": "He ran in the rain."
@@ -15839,16 +15853,16 @@
         "promptPinyin": "Wèn: Zhège yào zěnme chī?",
         "options": [
           {
-            "text": "一天三次，一次两包",
-            "pinyin": "yì tiān sān cì, yí cì liǎng bāo"
-          },
-          {
-            "text": "一天两次，一次三包",
-            "pinyin": "yì tiān liǎng cì, yí cì sān bāo"
+            "text": "一天两次，一次一包",
+            "pinyin": "yì tiān liǎng cì, yí cì yì bāo"
           },
           {
             "text": "一天一次，一次两包",
             "pinyin": "yì tiān yí cì, yí cì liǎng bāo"
+          },
+          {
+            "text": "一天三次，一次两包",
+            "pinyin": "yì tiān sān cì, yí cì liǎng bāo"
           }
         ],
         "correct": 0,
@@ -15859,47 +15873,47 @@
           0,
           13
         ],
-        "evidenceQuotePy": "Zhège yào yì tiān chī sān cì, yí cì liǎng bāo",
+        "evidenceQuotePy": "Zhège yào yì tiān chī liǎng cì, yí cì yì bāo",
         "grammarIds": [
           "G2-013"
         ],
-        "grammarSummary": "一天吃三次 (yì tiān chī sān cì)",
-        "explanation": "Three times a day, two each."
+        "grammarSummary": "一天吃两次 (yì tiān chī liǎng cì)",
+        "explanation": "Twice a day, one packet each time."
       },
       {
         "id": "hsk2-medicine-for-husband/q3",
         "examPart": "L3",
         "format": "spoken_mcq",
-        "promptZh": "问：明天头还很疼，她丈夫要做什么？",
-        "promptPinyin": "Wèn: Míngtiān tóu hái hěn téng, tā zhàngfu yào zuò shénme?",
+        "promptZh": "问：她丈夫从什么时候开始头疼的？",
+        "promptPinyin": "Wèn: Tā zhàngfu cóng shénme shíhou kāishǐ tóuténg de?",
         "options": [
           {
-            "text": "去医院",
-            "pinyin": "qù yīyuàn"
+            "text": "昨天晚上",
+            "pinyin": "zuótiān wǎnshang"
           },
           {
-            "text": "在家睡觉",
-            "pinyin": "zài jiā shuìjiào"
+            "text": "上个星期",
+            "pinyin": "shàng ge xīngqī"
           },
           {
-            "text": "再吃药",
-            "pinyin": "zài chī yào"
+            "text": "今天早上",
+            "pinyin": "jīntiān zǎoshang"
           }
         ],
         "correct": 0,
         "evidenceLineIds": [
-          6
+          4
         ],
         "evidenceRange": [
           0,
-          13
+          7
         ],
-        "evidenceQuotePy": "Míngtiān tóu hái hěn téng, jiù yào qù yīyuàn le",
+        "evidenceQuotePy": "Zuótiān wǎnshang kāishǐ de",
         "grammarIds": [
-          "G2-019"
+          "G1-040"
         ],
-        "grammarSummary": "就要去医院了 (jiù yào qù yīyuàn le)",
-        "explanation": "If the fever stays."
+        "grammarSummary": "昨天晚上开始的 (zuótiān wǎnshang kāishǐ de)",
+        "explanation": "It started last night."
       }
     ]
   },
@@ -15912,9 +15926,8 @@
       "Daily Life: Shopping"
     ],
     "grammarIds": [
-      "G1-038",
-      "G1-052",
-      "G1-058"
+      "G1-012",
+      "G1-038"
     ],
     "titleEn": "A new bookshop opens",
     "titleZh": "新书店开门了",
@@ -15998,7 +16011,7 @@
           "G1-038"
         ],
         "grammarSummary": "一楼卖本子 (yī lóu mài běnzi)",
-        "explanation": "Ground floor."
+        "explanation": "First floor."
       },
       {
         "id": "hsk2-bookshop-opening/q2",
@@ -16030,9 +16043,9 @@
         ],
         "evidenceQuotePy": "Sān lóu mài kāfēi",
         "grammarIds": [
-          "G1-052"
+          "G1-038"
         ],
-        "grammarSummary": "三楼卖咖啡 (sān lóu mài kāfēi)",
+        "grammarSummary": "卖咖啡 (mài kāfēi)",
         "explanation": "Coffee."
       },
       {
@@ -16065,9 +16078,9 @@
         ],
         "evidenceQuotePy": "Jīntiān mǎi liǎng běn shū, sòng yí ge běnzi",
         "grammarIds": [
-          "G1-058"
+          "G1-012"
         ],
-        "grammarSummary": "送一个本子 (sòng yí ge běnzi)",
+        "grammarSummary": "两本书 (liǎng běn shū)",
         "explanation": "Buy two books."
       }
     ]
@@ -16283,9 +16296,9 @@
       {
         "id": 3,
         "speaker": "A",
-        "zh": "还有一件事，我的手表不在我这儿，可能在你家。",
-        "pinyin": "Hái yǒu yí jiàn shì, wǒ de shǒubiǎo bú zài wǒ zhèr, kěnéng zài nǐ jiā.",
-        "english": "One more thing: I do not have my watch, and it may be at your place."
+        "zh": "还有一件事，我忘了拿我的手表，可能在你家。",
+        "pinyin": "Hái yǒu yí jiàn shì, wǒ wàng le ná wǒ de shǒubiǎo, kěnéng zài nǐ jiā.",
+        "english": "One more thing: I forgot to take my watch, and it may be at your place."
       },
       {
         "id": 4,
@@ -16298,7 +16311,7 @@
         "id": 5,
         "speaker": "A",
         "zh": "请你帮我看看，下星期一上课的时候拿给我吧。",
-        "pinyin": "Qǐng nǐ bāng wǒ kànkan, xià xīngqīyī shàngkè de shíhòu ná gěi wǒ ba.",
+        "pinyin": "Qǐng nǐ bāng wǒ kànkan, xià xīngqīyī shàngkè de shíhou ná gěi wǒ ba.",
         "english": "Please have a look for me and bring it to me in class on Monday."
       }
     ],
@@ -16401,7 +16414,7 @@
           7,
           20
         ],
-        "evidenceQuotePy": "xià xīngqīyī shàngkè de shíhòu ná gěi wǒ ba",
+        "evidenceQuotePy": "xià xīngqīyī shàngkè de shíhou ná gěi wǒ ba",
         "grammarIds": [
           "G1-040"
         ],
