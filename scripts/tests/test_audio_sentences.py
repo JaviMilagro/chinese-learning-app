@@ -257,6 +257,24 @@ def test_a_second_run_stops_at_once(repo: R.Paths, held: str) -> None:
 
 
 @pytest.mark.usefixtures("unchecked")
+def test_a_run_that_may_spend_nothing_needs_no_key(
+    repo: R.Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    keys: list[str] = []
+
+    def studio(key: str) -> Studio:
+        keys.append(key)
+        return Studio()
+
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    monkeypatch.setattr(R, "Studio", studio)
+    monkeypatch.setattr("content_check.ROOT", repo.root)
+    assert run(repo, Studio(), ids=TWO) == 0  # the takes are bought
+    assert N.main([str(repo.root / "takes"), "--limit", "0", *TWO]) == 0
+    assert keys == [""]
+
+
+@pytest.mark.usefixtures("unchecked")
 def test_a_run_without_a_key_stops(repo: R.Paths, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
     monkeypatch.setattr(C, "ROOT", repo.root)
