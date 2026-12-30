@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { GAMES } from "./papers";
 
 interface Sentence {
+  id: string;
   english: string;
   tiles: { hanzi: string; pinyin: string }[];
   orders: number[][];
@@ -32,13 +33,27 @@ export const tapTile = (page: Page, group: string, hanzi: string) =>
     .getByRole("button", { name: hanzi, exact: true })
     .click();
 
+// Where the words to tap begin, once the fonts on their way have arrived: a
+// part of the Chinese one may come after the sentence, and changes the room.
+export const wordsTop = (page: Page) =>
+  page
+    .getByRole("group", { name: "Words" })
+    .evaluate(async (words: HTMLElement) => {
+      await document.fonts.ready;
+      return words.offsetTop;
+    });
+
 // Places every tile, in the recorded order or backwards, and asks for it to be
 // checked.
 export async function answer(page: Page, right = true) {
   const sentence = await askedSentence(page);
   const [main = []] = sentence.orders;
-  for (const i of right ? main : [...main].reverse())
+  // The words stay where they are, however long the answer grows.
+  const before = await wordsTop(page);
+  for (const i of right ? main : [...main].reverse()) {
     await tapTile(page, "Words", sentence.tiles[i]?.hanzi ?? "");
+    expect(await wordsTop(page)).toBe(before);
+  }
   await page.getByRole("button", { name: "Check" }).click();
   return sentence;
 }

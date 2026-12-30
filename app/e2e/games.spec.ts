@@ -1,9 +1,15 @@
 // The Vocabulary games in a real browser (docs/vocabulary.md 5.7).
 
 import { expect, test } from "@playwright/test";
-import { answer, askedSentence, buildRound, tapTile } from "./buildGame";
+import {
+  answer,
+  askedSentence,
+  buildRound,
+  tapTile,
+  wordsTop,
+} from "./buildGame";
 import { fits } from "./fits";
-import { signedIn } from "./learner";
+import { atLevel3, signedIn } from "./learner";
 import {
   askedWord,
   heard,
@@ -107,6 +113,48 @@ for (const width of [390, 320])
     await expect(page.getByRole("listitem")).toHaveCount(10);
     await fits(page);
   });
+
+// The made-up sentence with long tiles: three rows at 390 px, four at 320 px.
+const LONG = "hsk3-s-004";
+
+test("the words stay where they are under a long sentence, and after the phone is turned", async ({
+  context,
+  page,
+}) => {
+  await atLevel3(context);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/vocabulary/games/sentences");
+  let sentence = await askedSentence(page);
+  while (sentence.id !== LONG) {
+    await answer(page);
+    await page.getByRole("button", { name: "Next" }).click();
+    sentence = await askedSentence(page);
+  }
+  const place = async (tiles: typeof sentence.tiles) => {
+    const top = await wordsTop(page);
+    for (const tile of tiles) {
+      await tapTile(page, "Words", tile.hanzi);
+      expect(await wordsTop(page)).toBe(top);
+    }
+  };
+  await place(sentence.tiles);
+  for (const tile of [...sentence.tiles].reverse())
+    await tapTile(page, "Your sentence", tile.hanzi);
+  // Narrower, in the middle of the question: the box takes its new room.
+  const height = () =>
+    page
+      .getByRole("group", { name: "Your sentence" })
+      .evaluate(async (box: HTMLElement) => {
+        await document.fonts.ready;
+        return box.offsetHeight;
+      });
+  const before = await height();
+  await page.setViewportSize({ width: 320, height: 844 });
+  // A whole row more, not a pixel of rounding.
+  await expect.poll(height).toBeGreaterThan(before + 20);
+  await place(sentence.tiles);
+  await fits(page);
+});
 
 test("a right order is heard without a tap of its own", async ({ page }) => {
   await page.goto("/vocabulary/games/sentences");
