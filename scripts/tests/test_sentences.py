@@ -218,7 +218,11 @@ def test_a_sentence_below_the_first_step_of_its_level_is_not_written_or_asked(
     text, errors = S.build(level)
     assert (json.loads(text), bool(errors)) == ([], asked)
     prompts: list[str] = []
-    monkeypatch.setattr(R, "ask", lambda p, m: prompts.append(p) or {})
+    def ask(prompt: str, model: str) -> dict[str, Any]:
+        prompts.append(prompt)
+        return {}
+
+    monkeypatch.setattr(R, "ask", ask)
     R.listing(level, "m")
     assert bool(prompts) == asked
 
