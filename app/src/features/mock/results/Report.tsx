@@ -21,6 +21,7 @@ import { ScreenHeader } from "../../../ui/ScreenHeader";
 import { SectionBackground } from "../../../ui/SectionBackground";
 import { MOCK_NAMES } from "../paper";
 import { TimeUp } from "../TimeUp";
+import { tapCounts } from "../../../lib/once";
 import type { Marking } from "./marking";
 import { partName } from "./partNames";
 import styles from "./report.module.css";
@@ -267,7 +268,7 @@ export function Report({
                     <Button
                       variant="secondary"
                       onClick={(clicks) => {
-                        if (clicks >= 2) return;
+                        if (!tapCounts(clicks)) return;
                         // The button goes while the marking runs.
                         line.current?.focus();
                         onRetry();
@@ -287,7 +288,7 @@ export function Report({
             <Button
               variant="secondary"
               onClick={(clicks) => {
-                if (clicks < 2) onWriting();
+                if (tapCounts(clicks)) onWriting();
               }}
             >
               Writing feedback
@@ -297,7 +298,7 @@ export function Report({
             <Button
               variant="secondary"
               onClick={(clicks) => {
-                if (clicks < 2) onReview();
+                if (tapCounts(clicks)) onReview();
               }}
             >
               Items missed · {found.missed.length}
@@ -308,7 +309,7 @@ export function Report({
       <Dock>
         <Button
           onClick={(clicks) => {
-            if (clicks < 2) onDone();
+            if (tapCounts(clicks)) onDone();
           }}
         >
           Done

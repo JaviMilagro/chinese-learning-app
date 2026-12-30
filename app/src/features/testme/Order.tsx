@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { TestItem } from "../../lib/content-types";
 import { answerTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
+import { tapCounts } from "../../lib/once";
 import { isRight, type Answer } from "./quizRound";
 import styles from "./quiz.module.css";
 
@@ -42,6 +43,7 @@ export function Order({
   // A tile that is placed, taken back or cleared goes from under the focus, so
   // the focus is sent on: to a word's place, or else to the sentence.
   const next = useRef<number | "sentence">(undefined);
+  const touched = useRef(false);
   useEffect(() => {
     const to = next.current;
     next.current = undefined;
@@ -50,6 +52,7 @@ export function Order({
       pool.current?.querySelectorAll("button")[to]?.focus();
   }, [placed]);
   const move = (tiles: readonly number[], to: number | "sentence") => {
+    touched.current = true;
     next.current = to;
     onPlace(tiles);
   };
@@ -95,7 +98,8 @@ export function Order({
               className={styles.tile}
               aria-label={`Remove ${tile.hanzi}`}
               onClick={(event) => {
-                if (event.detail < 2)
+                // The next tile slides under the finger: another button.
+                if (tapCounts(event.detail))
                   move(
                     placed.filter((other) => other !== i),
                     i,
@@ -129,7 +133,16 @@ export function Order({
                 className={styles.tile}
                 aria-disabled={placed.includes(i)}
                 onClick={(event) => {
-                  if (!placed.includes(i) && event.detail < 2) place(i);
+                  if (
+                    !placed.includes(i) &&
+                    // While the question is untouched, a double tap on "Next"
+                    // may have landed here. After that, tiles may be tapped
+                    // quickly.
+                    (touched.current
+                      ? event.detail < 2
+                      : tapCounts(event.detail))
+                  )
+                    place(i);
                 }}
               >
                 <Word tile={tile} pinyin={pinyin} />

@@ -12,6 +12,7 @@ import { Loading } from "../../../ui/Loading";
 import { ScreenHeader } from "../../../ui/ScreenHeader";
 import { SectionBackground } from "../../../ui/SectionBackground";
 import { useLeave } from "../../../ui/useLeave";
+import { tapCounts } from "../../../lib/once";
 
 type Content = (result: TestResult) => ReactNode;
 
@@ -43,7 +44,7 @@ function Found({
       <Dock>
         <Button
           onClick={(clicks) => {
-            if (clicks < 2) leave();
+            if (tapCounts(clicks)) leave();
           }}
         >
           Done

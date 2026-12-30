@@ -22,6 +22,7 @@ import {
 } from "./reviewRound";
 import styles from "./today.module.css";
 import { useNow } from "../../ui/useNow";
+import { tapCounts } from "../../lib/once";
 
 function ReviewCard({
   items,
@@ -55,7 +56,7 @@ function ReviewCard({
       {waiting.length > 0 && (
         <Button
           onClick={(clicks) => {
-            if (clicks < 2) void navigate("/vocabulary/review");
+            if (tapCounts(clicks)) void navigate("/vocabulary/review");
           }}
         >
           Start review
@@ -93,7 +94,7 @@ export function Today({
   const { done, words } = dailyWords(cards, level, items, now);
   const { total, mastered, learning } = progress(cards, items);
   const first = !items.some((item) => item.startedAt !== null);
-  const games = listedGames();
+  const games = listedGames(level);
   const quiz = Math.min(ROUND, metWords(cards, level, items).length);
   const queue = reviewWords(items, level, cards, now);
   const waiting = queue.length > 0;
@@ -138,7 +139,7 @@ export function Today({
                 variant={waiting ? "tinted" : "primary"}
                 onClick={(clicks) => {
                   // A second click would open the session twice.
-                  if (clicks < 2) void navigate("/vocabulary/learn");
+                  if (tapCounts(clicks)) void navigate("/vocabulary/learn");
                 }}
               >
                 <Led label={learnLabel(done, first, words.length)} />

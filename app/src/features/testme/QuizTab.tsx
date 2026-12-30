@@ -17,6 +17,7 @@ import { CardLink } from "../../ui/CardLink";
 import { Disclosure } from "../../ui/Disclosure";
 import { Replay } from "../../ui/Replay";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
+import { tapCounts } from "../../lib/once";
 import { Target } from "./icons";
 import styles from "./hub.module.css";
 import { quizAddress, resultsAddress, retestAddress } from "./addresses";
@@ -117,7 +118,7 @@ function Setup({
       <Button
         onClick={(clicks) => {
           // A second click would open the quiz twice.
-          if (clicks > 1) return;
+          if (!tapCounts(clicks)) return;
           // As picked by now, though the screen may not show it yet.
           const picked = new URLSearchParams(window.location.search);
           const questions = chooseQuestions(

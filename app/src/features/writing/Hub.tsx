@@ -15,6 +15,7 @@ import { Replay } from "../../ui/Replay";
 import { SectionBackground } from "../../ui/SectionBackground";
 import tag from "../../ui/Tag.module.css";
 import { useNow } from "../../ui/useNow";
+import { tapCounts } from "../../lib/once";
 import choose from "./choose.module.css";
 import { cardsOf } from "./cards";
 import styles from "./hub.module.css";
@@ -73,7 +74,7 @@ function Cards({ level }: { level: number }) {
         <Button
           onClick={(clicks) => {
             // A second click would open the session twice.
-            if (clicks < 2)
+            if (tapCounts(clicks))
               void navigate(
                 practiseAddress(pickSession(level, size, items, new Date())),
               );

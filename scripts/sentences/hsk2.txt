@@ -13,7 +13,7 @@
 013 那么 = Where:外面 Not:没有 How:那么 Is:冷 % not-before
 014 这么 = Who:你 How:怎么 Does:来得 When:这么早 % de-degree
 015 虽然 = Link:虽然 Is:很累 // Link:但是 Who:我 Is:很高兴 % although@Although, but-second@But | 30124 | 03124
-016 周 = What:这件事 Who:我们 Does:下周再说吧 % topic-first | 102
+016 周 drop: a doubt stays about putting 我们 first
 017 每 = Who:我 When:每个星期天 Does:都去看 What:奶奶 % time-before | 1023
 018 那样 = Who:你 Not:别 How:那样说 // Who:他 Can:会 Is:不高兴的 % bie-before@Don't, or-statement@Or else | 345012
 019 一会儿 = Who:你 Does:等 Long:一会儿 // Who:他 How:很快就 Does:回来 % how-long@Wait, jiu-soon@Why | 345012
@@ -125,7 +125,7 @@
 125 地铁 = Who:我 When:每天 How:坐地铁 Does:上班 % way-first | 1023
 126 进去 = What:门 Is:开着 // Who:你 Goes:进去 End:吧 % zhe-state@Why, ba-end@So | 23401
 127 上去 = What:我的房间 Is:在三楼 // Who:我们 Goes:走上去 End:吧 % is-at@Where, ba-end@So | 23401
-128 阴 = When:今天 Is:天很阴 // Can:可能要 Does:下雨 % quality@Now, want-first@So
+128 阴 = When:今天 Is:天很阴 // Can:可能要 Does:下雨 % quality@Now, want-first@So | 1023
 129 机场 = Who:我 Does:送你 Goes:去机场 End:吧 % ba-end
 130 帮忙 = Call:谢谢你 // When:今天 Goes:来 Does:帮忙 % call-first@Thanks, go-then-do@What for
 131 进来 = Where:外边 Is:很冷 // How:快 Goes:进来 End:吧 % quality@Why, ba-end@So | 23401
@@ -157,9 +157,9 @@
 157 门口 = Who:我 Where:在学校门口 Does:等你 % place-before
 158 网上 = When:现在 Who:很多人 Where:在网上 Does:买东西 % place-before | 1023
 159 时 = When:上课时 Not:不要 Does:说话 % time-before
-160 让 = Who:老师 Does:让我们 When:明天 Goes:早点儿来 % pivot | 2013
+160 让 = Who:老师 Does:让我们 When:明天 Goes:早点儿来 % pivot | 2013 | 0213
 161 位 = What:这位 Is:是 What:我们的新老师 % shi-links
-162 希望 = Who:我 Does:希望 When:明年 Goes:能去中国 What:学习 % go-then-do
+162 希望 = Who:我 Does:希望 When:明年 Goes:能去中国 What:学习 % go-then-do | 10234 | 12034 | 02134 | 20134 | no 学习: 学习 is why one goes, not a thing to put first
 163 起来 = How:快 Does:起来 // When:八点 Can:要 What:上课了 % how-before@Do it, time-before@Why | 23401
 164 进 = Who:老师 Goes:进 To:教室了 % direction-after
 165 间 drop: only two parts

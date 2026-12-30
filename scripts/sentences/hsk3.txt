@@ -298,7 +298,7 @@
 296 检票 = When:马上就 Can:要 Does:检票了 // Who:我们 How:快 Goes:走 End:吧 % le-end@Why, ba-end@So | 3456012
 297 面前 = Who:小王 Where:站在大家面前 // Much:有点儿 Is:不好意思 % place-after@Where, quality@Feeling | 1023
 298 要求 = Who:老师 Does:要求我们 When:九点以前 Goes:到 To:教室 % pivot
-299 为了 = For:为了学好汉语 // Who:他 Does:每天听 What:中文歌 % frame-first@What for, time-before@What
+299 为了 = For:为了学好汉语 // Who:他 Does:每天听 What:中文歌 % frame-first@What for, time-before@What | 1023
 300 提高 = When:这个学期 Whose:他的 What:成绩 Does:提高了 Much:很多 % le-after-verb
 301 有关 = What:这本书 Link:和中国的历史 Is:有关 % for-before
 302 参加 = When:下个月 Who:我 Can:要 Does:参加 What:学校的汉语比赛 % want-first | 10234
@@ -317,7 +317,7 @@
 315 相信 = Who:我 Does:相信 // Who:你 When:这次 How:一定 Can:能 Does:考好 % say-first@I believe, want-first@What | 0132456 | 3012456
 316 容易 = When:这次考试 Than:比上次 Is:容易 Much:多了 % bi-compare
 317 简单 = What:这个问题 Is:很简单 // Not:不用 Does:担心 % quality@Why, not-before@So
-318 最好 = Does:明天考试 // Who:你 When:今天晚上 Can:最好 How:早点儿 Does:睡 % reason-first@Why, how-before@So | 021345
+318 最好 = Does:明天考试 // Who:你 When:今天晚上 Can:最好 How:早点儿 Does:睡 % reason-first@Why, how-before@So | 021345 | 102345 | 103245 | 013245
 319 差 = Whose:我的 What:数学成绩 How:一直 Is:很差 % quality
 320 成绩 = Whose:他这个学期的 What:成绩 Than:比以前 Is:好 Much:多了 % bi-compare
 321 节 = Who:我 When:今天上午 Does:有 What:四节课 % time-before
@@ -331,7 +331,7 @@
 329 遍 = What:这个电影 Is:太好看了 // Who:我 Does:看了 Often:三遍 % too-much@Why, times-after@So
 330 借 = Who:我 Goes:去图书馆 Does:借了 What:两本书 % go-then-do
 331 女生 = Who:我们班 Does:有 Who:二十个女生 // Who:十五个男生 % you-has@Girls, or-statement@Boys | 0132
-332 练 = For:为了这次比赛 // Who:他 Does:每天练 Long:三个小时 % frame-first@What for, how-long@What
+332 练 = For:为了这次比赛 // Who:他 Does:每天练 Long:三个小时 % frame-first@What for, how-long@What | 1023
 333 懂得 = Who:这个孩子 How:很 Does:懂得 What:关心别人 % who-does-what
 334 作业 = Whose:今天的 What:作业 Is:有点儿多 // Who:我 Can:得 Does:写到 When:很晚 % quality@Why, want-first@So | 3012456
 335 页 = Can:请 Who:大家 Ba:把书 Does:打开 // Does:看 What:第二十五页 % ba-thing@First, first-then@Then | 102345 | no 第二十五页: the page follows 看 in a classroom instruction
