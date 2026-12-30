@@ -229,7 +229,7 @@
 1024 +1024 = Who:他 Does:唱歌 Does:唱得很好听 // Does:画画儿 How:画得 Also:也 Is:不错 % de-degree@First, also-before@Also | ~1023456 | +0123546 | +1203456 | +1203546
 1025 +1025 = Who:我 Can:想 When:在生日那天 Does:请朋友们 Goes:来我家 Does:吃饭 % pivot | 201345 | +021345 | ~013245
 1026 +1026 = Who:我们学校的学生 Much:有很多 Is:是 Where:从外国 Does:来的 % shi-de
-1028 +1028 = Who:妈妈 Does:说 What:外面很冷 // Does:让我们 Does:多穿 What:一件衣服 % say-first@What, pivot@So | +120345
+1028 +1028 = Who:妈妈 Does:说 What:外面很冷 // Does:让我们 Does:多穿 What:一件衣服 % say-first@What, pivot@So
 1029 +1029 = What:这个题 Who:我 Does:想了 Long:很长时间 Not:也没有 Goes:想出来 % topic-first | +102345 | ~203145 | ~120345
 1030 +1030 = When:下午下课了 Who:我们 How:一起去 Does:喝杯奶茶 End:怎么样 % time-before | 10234
 1031 +1031 = Who:她 How:正在 For:给她在外国的好朋友 Does:打电话 End:呢 % for-before | ~01324
@@ -241,7 +241,7 @@
 1037 +1037 = Which:这件白色的 What:衣服 Than:比那件黑色的 Is:贵 Much:两百块钱 % bi-compare
 1038 +1038 = Who:我们 When:昨天 Where:在那家饭店 Does:吃的 What:鱼和肉 Also:都 Is:很不错 % also-before | +1023456 | no 鱼和肉: it is what the clause before describes | +1203456
 1039 +1039 = Who:弟弟 Still:已经 Does:学了 Long:一年 Does:游泳 // Link:但是 Also:还 Not:不太会 % how-long@First, but-second@But | ~40123567 | +12345067 | ~04123567 | ~41235067
-1040 +1040 = Link:因为 When:昨天晚上 How:睡得太晚 // Link:所以 When:今天早上 Who:我 Does:起床晚了 % reason-first@Why, le-end@So | 0123546 | +0512346 | +5012346 | ~0152346 | +5102346 | ~1052346 | ~1023456 | ~1023546 | ~1502346 | ~4501236 | +5401236
+1040 +1040 = Link:因为 When:昨天晚上 How:睡得太晚 // Link:所以 When:今天早上 Who:我 Does:起床晚了 % reason-first@Why, le-end@So | 0123546 | +0512346 | +5012346 | +0152346 | +5102346 | ~1052346 | ~1023456 | ~1023546 | ~1502346 | ~4501236 | ~5401236
 1041 +1041 = Link:虽然 What:我们家 Is:离学校很远 // Link:但是 Who:我 When:每天 How:走路 Goes:去上学 % although@Although, but-second@But | 10234567 | +01235467 | +10235467
 1042 +1042 = Who:哥哥 Than:比我 Is:大两岁 // Link:但是 Who:我 What:个子 Than:比他 Is:高一点儿 % bi-compare@First, bi-compare@But | ~01234657
 1043 +1043 = Link:因为 When:晚上 Happens:可能下雨 // Link:所以 Who:我们 When:今天 Not:不去 Does:踢足球了 % reason-first@Why, not-before@So | 01235467 | +40123567 | +05123467 | ~40512367 | +54012367 | ~50123467 | +45012367
@@ -269,8 +269,8 @@
 1065 +1065 = Link:因为 What:这家饭店的菜 Is:很好吃 // Link:所以 When:每天 Also:都 Does:有很多人 % reason-first@Why, also-before@So
 1066 +1066 = Link:虽然 Where:外面 Is:很冷 // Link:但是 Who:孩子们 Still:还是 Can:想 Goes:出去玩儿雪 % although@Although, want-first@But | +10234567 | +40123567
 1067 +1067 = Who:我姐姐 When:每天早上 Which:起床做的 What:第一件事 Is:就是 Does:看手机 % shi-links | +102345
-1068 +1068 = Who:医生 Does:让我 When:每天 When:吃完晚饭 Does:吃一次药 // Also:还 Does:叫我 Does:多休息 % pivot@What to do, also-before@Also | ~06751234 | ~06234517 | ~01756234 | +12340567
-1069 +1069 = Who:我 Can:喜欢 Does:一个人旅游 // Link:因为 Can:想去哪儿 Link:就 Goes:去哪儿 % who-does-what@First, reason-after@Why | +3456012 | +0345612 | +3045612 | +1230456
+1068 +1068 = Who:医生 Does:让我 When:每天 When:吃完晚饭 Does:吃一次药 // Also:还 Does:叫我 Does:多休息 % pivot@What to do, also-before@Also | ~06751234 | ~06234517 | ~01756234
+1069 +1069 = Who:我 Can:喜欢 Does:一个人旅游 // Link:因为 Can:想去哪儿 Link:就 Goes:去哪儿 % who-does-what@First, reason-after@Why | +3456012 | +0345612 | +3045612 | ~1230456
 1071 +1071 = Link:虽然 Who:他 What:汉语 Does:说得不太好 // Link:但是 Can:很喜欢 With:跟中国人 Does:说话 % although@Although, with-before@But | 10234567 | +02341567 | +12034567 | +20341567 | ~20134567
 1072 +1072 = Who:爸爸 When:昨天 When:下班回家的时候 For:给我 Does:买了 What:一个新书包 % for-before | 102345 | +120345 | ~120453 | ~102453 | ~012453
 1073 +1073 = Who:妹妹 Does:觉得 Does:学跳舞 Is:很有意思 // When:每个星期 Goes:去 Often:两次 % say-first@First, times-after@So | +1234056 | +1230456
