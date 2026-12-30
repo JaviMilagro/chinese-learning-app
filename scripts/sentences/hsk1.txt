@@ -321,7 +321,7 @@
 1015 +1015 = Whose:那个商店的 What:衣服 Is:太贵了 // Who:我们 Not:不买 % too-much@First, not-before@Then | +34012
 1016 +1016 = Who:爸爸 When:早上七点 How:开车 Goes:去公司 Does:上班 % way-first | 10234
 1017 +1017 = Who:我妹妹 When:今年 Also:也 Can:想 Goes:去中国 Does:学汉语 % go-then-do | 102345 | 023145
-1018 +1018 = Who:我们 When:下午三点 Where:在电影院外边 Does:见 End:吧 % place-before | 10234 | ~12034
+1018 +1018 = Who:我们 When:下午三点 Where:在电影院外边 Does:见 End:吧 % place-before | 10234 | ~12034 | ~20134
 1019 +1019 = Whose:哥哥的 What:新手机 Is:是 Who:他女朋友 Does:买的 % shi-de
 1021 +1021 = Who:我 When:今天下课后 Can:想 Goes:去书店 Does:买 What:两本书 % go-then-do | 102345 | 021345
 1022 +1022 = Who:那只小猫 Does:很喜欢 Where:在我的椅子上 Does:睡觉 % place-before
@@ -336,7 +336,7 @@
 1031 +1031 = Who:你 When:晚上 When:睡觉前 Does:喝 What:一杯牛奶 End:吧 % time-before | 102345 | 120345
 1032 +1032 = Who:我们家的人 Also:都 Does:很喜欢 Does:吃 What:鸡蛋 % also-before
 1033 +1033 = Who:你们 How:坐火车 Goes:去那儿 Can:要 Long:几个小时 % way-first | +02134
-1034 +1034 = When:明年九月 Who:我儿子 Can:要 Does:上小学 End:了 % le-end | 10234 | +12034
+1034 +1034 = When:明年九月 Who:我儿子 Can:要 Does:上小学 End:了 % le-end | 10234
 1035 +1035 = Who:我 When:昨天晚上 Does:看了 Long:两个小时的 What:书 % how-long | 10234 | no 书: cut off from the 的 before it
 1036 +1036 = Who:弟弟 Where:在中国的大学 Does:学了 Long:两年 What:汉语 % place-before
 1037 +1037 = Call:喂 Call:请问 Who:你妈妈 When:现在 Where:在家 End:吗 % ma-end | 013245

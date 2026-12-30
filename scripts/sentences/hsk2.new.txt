@@ -73,5 +73,5 @@
 1076 | 因为我早上没吃饭，所以现在什么都想吃。 | yīnwèi wǒ zǎoshang méi chī fàn suǒyǐ xiànzài shénme dōu xiǎng chī | I didn't eat this morning, so now I want to eat anything at all.
 1077 | 姐姐打电话说她下个星期要来看我们。 | jiějie dǎ diànhuà shuō tā xià gè xīngqī yào lái kàn wǒmen | My older sister phoned to say that she is coming to see us next week.
 1078 | 雨下得很大，我们还是等一会儿再走吧。 | yǔ xià de hěn dà wǒmen háishi děng yíhuìr zài zǒu ba | It is raining hard, so let's wait a while before we go.
-1079 | 你到了北京以后别忘了给爸爸妈妈打个电话。 | nǐ dào le Běijīng yǐhòu bié wàng le gěi bàba māma dǎ gè diànhuà | After you get to Beijing, don't forget to give Mom and Dad a call.
+1079 | 你到家的时候别忘了给爸爸妈妈打个电话。 | nǐ dào jiā de shíhou bié wàng le gěi bàba māma dǎ gè diànhuà | When you get home, don't forget to give Mom and Dad a call.
 1080 | 妹妹走得很慢，我们到学校的时候已经上课了。 | mèimei zǒu de hěn màn wǒmen dào xuéxiào de shíhou yǐjīng shàng kè le | My little sister walked slowly, and class had already started when we got to school.

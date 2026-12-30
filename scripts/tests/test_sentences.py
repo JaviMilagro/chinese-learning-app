@@ -818,7 +818,7 @@ def test_a_new_sentence_keeps_its_number(released: dict[str, str], said: str) ->
 
 @pytest.mark.parametrize(
     ("line", "said"),
-    [("我喝水。", "games/hsk1-s-1001.mp3"), (None, None)],
+    [("我喝水。", "games/hsk1-s-1001.mp4"), (None, None)],
 )
 def test_a_recorded_new_sentence_gets_its_audio(
     tmp_path: Path, line: str | None, said: str | None
@@ -838,3 +838,73 @@ def test_a_recording_of_another_sentence_is_refused(tmp_path: Path) -> None:
     [cut], _ = S.parse(1, content, out)
     with pytest.raises(ValueError, match="is recorded saying"):
         S.entry(1, cut, {"listed": {}, "judged": {}}, tmp_path)
+
+
+def test_a_recorded_sentence_passes_the_content_check(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, "001 喝 drop: x\n" + NEW_CUT)
+    (out / "hsk1.new.txt").write_text(NEW, encoding="utf-8")
+    audio = tmp_path / "assets" / "audio" / "games"
+    audio.mkdir(parents=True)
+    (audio / "manifest.json").write_text('{"hsk1-s-1001": "我喝水。"}', encoding="utf-8")
+    (audio / "hsk1-s-1001.mp4").write_bytes(b"clip")
+    [cut], _ = S.parse(1, content, out)
+    entry = S.entry(1, cut, {"listed": {}, "judged": {}}, tmp_path / "assets")
+    shipped = tmp_path / "shipped" / "games" / "sentences"
+    shipped.mkdir(parents=True)
+    rules = S.CONTENT / "games" / "sentences" / "rules.json"
+    (shipped / "rules.json").write_bytes(rules.read_bytes())
+    (shipped / "hsk1.json").write_text(json.dumps([entry], ensure_ascii=False), encoding="utf-8")
+    counts = {"games/sentences/rules.json": len(C.read(rules)), "games/sentences/hsk1.json": 1}
+    checked = C.check(tmp_path / "shipped", tmp_path / "assets", expected=counts)
+    assert (entry["audio"], checked.errors) == ("games/hsk1-s-1001.mp4", [])
+
+
+@pytest.mark.parametrize(
+    ("hanzi", "role"),
+    [("睡觉的时候", "When"), ("下课以后", "When"), ("比他", "Than"), ("正在", "How"),
+     ("比赛", None), ("比较远", None), ("正在门口", None)],
+)  # fmt: skip
+def test_a_label_the_words_say_is_known(hanzi: str, role: str | None) -> None:
+    assert S.label_of(hanzi) == role
+
+
+def test_a_label_the_words_deny_is_refused(tmp_path: Path) -> None:
+    line = "001 我 = Who:我 How:下课以后 Goes:回家 % x"
+    errors = parsed(tmp_path, line, "我下课以后回家", "Wǒ xià kè yǐhòu huí jiā")[1]
+    assert any("下课以后 is When, not How" in e for e in errors)
+
+
+def moves(tmp_path: Path, line: str, text: str, pinyin: str) -> set[str]:
+    [cut], errors = parsed(tmp_path, f"001 {text[0]} = {line}", text, pinyin)
+    assert errors == []
+    return {"".join(cut.tiles[i].hanzi for i in o) for o in S.label_moves(cut, cut.orders)}
+
+
+def test_the_time_is_moved_round_the_person_and_the_wish(tmp_path: Path) -> None:
+    line = "Who:我 When:明天 Can:想 Goes:回家 % x"
+    found = moves(tmp_path, line, "我明天想回家", "wǒ míngtiān xiǎng huí jiā")
+    assert {"明天我想回家", "我想明天回家"} <= found
+
+
+@pytest.mark.parametrize(
+    ("line", "text", "pinyin", "never"),
+    [
+        ("Who:我 When:明天 Link:就 Can:能 Goes:回家 % x", "我明天就能回家",
+         "wǒ míngtiān jiù néng huí jiā", "我就能明天回家"),
+        ("Who:我 When:明天 Can:要 Goes:回家 End:了 % x", "我明天要回家了",
+         "wǒ míngtiān yào huí jiā le", "我要明天回家了"),
+    ],
+    ids=["after-jiu", "about-to"],
+)  # fmt: skip
+def test_a_time_is_not_moved_where_it_cannot_stand(
+    tmp_path: Path, line: str, text: str, pinyin: str, never: str
+) -> None:
+    assert never not in moves(tmp_path, line, text, pinyin)
+
+
+def test_the_person_of_one_clause_is_tried_in_the_other(tmp_path: Path) -> None:
+    line = "Link:因为 Is:太累了 // Link:所以 Who:我 Does:睡觉了 % a@Why, b@So"
+    found = moves(
+        tmp_path, line, "因为太累了所以我睡觉了", "yīnwèi tài lèi le suǒyǐ wǒ shuìjiào le"
+    )
+    assert "因为我太累了所以睡觉了" in found

@@ -308,9 +308,8 @@ def _cut(source: Source, number: int, match: re.Match[str], names: set[str]) -> 
             raise ValueError(f"{tile.hanzi} is no linking word: give it its own role")
         if tile.role == "When" and not TIME.search(tile.hanzi):
             raise ValueError(f"{tile.hanzi} is no time")
-        if role := label_of(tile.hanzi):
-            if tile.role != role:
-                raise ValueError(f"{tile.hanzi} is {role}, not {tile.role}")
+        if (role := label_of(tile.hanzi)) and tile.role != role:
+            raise ValueError(f"{tile.hanzi} is {role}, not {tile.role}")
     rules = []
     for field in match[4].split(", "):
         rule, _, label = field.strip().partition("@")
@@ -493,6 +492,16 @@ def unasked(cut: Cut, read: dict[str, Any]) -> list[str]:
 SUBJECT_LINKS = ("因为", "虽然", "如果", "要是")
 
 
+def held(tiles: Sequence[Tile], ahead: Sequence[int], clause: int) -> bool:
+    """Whether a time cannot follow these tiles of its clause: 就 among them, or the 要 of a
+    要 ... 了 that says something is about to happen."""
+    ends = [t for t in tiles if t.clause == clause][-1].hanzi.endswith("了")
+    words = [tiles[i] for i in ahead if tiles[i].clause == clause and tiles[i].role != "When"]
+    return any(
+        ("就" in t.hanzi and t.hanzi != "就是") or (ends and t.hanzi.endswith("要")) for t in words
+    )
+
+
 def label_moves(cut: Cut, orders: Iterable[tuple[int, ...]]) -> set[tuple[int, ...]]:
     """The moves reviews keep finding, made by the labels: the person before or after the time,
     the place or a 因为, 虽然 or 如果; the time before or after the place; either before or after
@@ -536,6 +545,8 @@ def label_moves(cut: Cut, orders: Iterable[tuple[int, ...]]) -> set[tuple[int, .
                 while at < len(rest) and tiles[rest[at]].role in ("Link", "When"):
                     at += 1
                     places.append(at)
+            if t.role == "When":
+                places = [n for n in places if not held(tiles, rest[:n], t.clause)]
             out |= {(*rest[:n], i, *rest[n:]) for n in places}
     return out
 
@@ -556,7 +567,7 @@ def recording(ident: str, hanzi: str, assets: Path) -> str | None:
         return None
     if hanzi_of(line) != hanzi:
         raise ValueError(f"{ident} is recorded saying {line}")
-    return f"games/{ident}.mp3"
+    return f"games/{ident}.mp4"
 
 
 def split(cut: Cut, read: dict[str, Any]) -> tuple[list[tuple[int, ...]], list[tuple[int, ...]]]:

@@ -160,7 +160,7 @@
 160 让 = Who:老师 Does:让我们 When:明天 Goes:早点儿来 % pivot | 2013 | 0213
 161 位 = Who:这位 Is:是 What:我们的新老师 % shi-links
 162 希望 = Who:我 Does:希望 When:明年 Goes:能去中国 Does:学习 % go-then-do | 10234 | 12034 | 02134 | 20134
-163 起来 = How:快 Does:起来 // When:八点 Can:要 Does:上课了 % how-before@Do it, time-before@Why | 23401 | +01324
+163 起来 = How:快 Does:起来 // When:八点 Can:要 Does:上课了 % how-before@Do it, time-before@Why | 23401
 164 进 = Who:老师 Goes:进 To:教室了 % direction-after
 165 间 drop: only two parts
 166 懂 = What:你说的话 Who:我 Does:听懂了 % result-after | 120
@@ -258,7 +258,7 @@
 1054 +1054 = Who:我 Does:觉得 Where:从我们学校 How:坐地铁 Goes:去机场 Than:比打车 Is:快多了 % say-first | +0124356 | +0132456
 1055 +1055 = Who:他 When:从小就 Can:很喜欢 Does:画画儿 // Link:所以 When:现在 How:画得非常好看 % jiu-soon@Why, de-degree@So
 1056 +1056 = When:这个星期 Who:我 Is:太累了 // When:星期天 Can:想 Where:在家 Does:多睡一会儿 % too-much@Why, want-first@So | 1023456 | ~3456012 | +0124356 | ~0123546 | ~0213456 | ~0214356 | ~0231456 | ~1023546 | ~1024356
-1057 +1057 = Who:爷爷 Link:虽然 Is:快八十岁了 // Link:但是 What:身体 Still:还是 Is:很不错 % although@Although, but-second@But | 1023456 | ~1230456
+1057 +1057 = Who:爷爷 Link:虽然 Is:快八十岁了 // Link:但是 What:身体 Still:还是 Is:很不错 % although@Although, but-second@But | 1023456 | +1230456
 1058 +1058 = Who:我 When:昨天晚上 For:给你 Does:打了 What:两次电话 // Who:你 Not:都没听见 End:吗 % for-before@First, ma-end@Question | 10234567
 1059 +1059 = Who:老师 Does:让我们 Goes:回去看看书 // How:好好儿 Does:准备 What:明天的考试 % pivot@What they do, how-before@What for
 1060 +1060 = Where:我们学校 Does:有 Who:一位从中国来的老师 // Who:我们 Also:都 Does:很喜欢她 % place-has@First, also-before@Also
@@ -267,7 +267,7 @@
 1063 +1063 = Who:他 Where:在外面 When:等出租车的时候 Does:看见了 Who:他的小学同学 % when-time | no 在外面: 在外面 belongs with the waiting | +12034 | ~02134 | ~20134 | ~21034
 1064 +1064 = Who:我们 When:明天早上七点 Where:在火车站门口 Does:等你 // Not:别 Does:来晚了 % place-before@Plan, bie-before@So | 102345 | +451023 | +120345 | ~451203
 1065 +1065 = Link:因为 What:这家饭店的菜 Is:很好吃 // Link:所以 When:每天 Also:都 Does:有很多人 % reason-first@Why, also-before@So
-1066 +1066 = Link:虽然 Where:外面 Is:很冷 // Link:但是 Who:孩子们 Still:还是 Can:想 Goes:出去 Does:玩儿雪 % although@Although, want-first@But
+1066 +1066 = Link:虽然 Where:外面 Is:很冷 // Link:但是 Who:孩子们 Still:还是 Can:想 Goes:出去玩儿雪 % although@Although, want-first@But
 1067 +1067 = Who:我姐姐 When:每天早上 Which:起床做的 What:第一件事 Is:就是 Does:看手机 % shi-links | +102345
 1068 +1068 = Who:医生 Does:让我 When:每天 When:吃完饭 Does:吃一次药 // Also:还 Does:叫我 Does:多休息 % pivot@What to do, also-before@Also
 1069 +1069 = Who:我 Can:喜欢 Does:一个人旅游 // Link:因为 Can:想去哪儿 Link:就 Goes:去哪儿 % who-does-what@First, reason-after@Why
@@ -278,6 +278,6 @@
 1075 +1075 = Who:他 How:笑着 Does:告诉我们 // Who:他的小女儿 Still:已经 Can:会 Does:走路了 % zhe-state@First, le-end@News
 1076 +1076 = Link:因为 Who:我 When:早上 Not:没吃饭 // Link:所以 When:现在 What:什么 Can:都想吃 % reason-first@Why, also-before@So | 02134567 | ~02341567 | +10234567 | ~02345167 | ~12034567 | ~21034567
 1077 +1077 = Who:姐姐 Does:打电话说 // Who:她 When:下个星期 Can:要 Goes:来看 Who:我们 % say-first@Call, time-before@Plan | 0132456 | ~0124356
-1078 +1078 = What:雨 Does:下得 How:很大 // Who:我们 Still:还是 Does:等一会儿 Link:再 Goes:走 End:吧 % de-degree@Why, first-then@Plan
-1079 +1079 = Who:你 When:到了北京以后 Not:别忘了 For:给爸爸妈妈 Does:打个电话 % bie-before | 10234
+1078 +1078 = What:雨 Does:下得 How:很大 // Who:我们 Still:还是 Does:等一会儿 Link:再 Goes:走吧 % de-degree@Why, first-then@Plan
+1079 +1079 = Who:你 When:到家的时候 Not:别忘了 For:给爸爸妈妈 Does:打个电话 % bie-before | 10234
 1080 +1080 = Who:妹妹 Does:走得 How:很慢 // When:我们到学校的时候 Still:已经 Happens:上课了 % de-degree@First, when-time@Result

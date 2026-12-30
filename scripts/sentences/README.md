@@ -71,9 +71,20 @@ time, and a spoken order that starts with an amount.
 Where a spoken order is odd in its sentence, the cut says so with `| no <part>: <reason>`. Every
 other order is wrong.
 
+## Moves reviews keep finding
+
+`python scripts/sentences_build.py --moves N` prints, by the labels, every order that is in neither
+list and that moves the person before or after the time, the place or 因为, 虽然, 如果; the time
+before or after the place; either before or after 想 and the like; or the person of one clause into
+the other, which has none. A time is not moved behind 就, nor behind the 要 of 要 … 了. Decide each
+order of a new batch: a right one (`| +…`), a spoken one (`| ~…`), or not Chinese (leave it).
+
+The build refuses a tile ending 的时候 or 以后 that is not `When`, a 比 … tile that is not `Than`,
+and a 正在 tile that is not `How`.
+
 ## Recordings
 
 A sentence cut from a card has the card's recording. One written for the game is recorded to
-`assets/audio/games/<id>.mp3`, with `"<id>": "<the sentence>"` in `assets/audio/games/manifest.json`;
+`assets/audio/games/<id>.mp4`, with `"<id>": "<the sentence>"` in `assets/audio/games/manifest.json`;
 the build then sets `audio`, and refuses a line that is not the sentence. The script that records
 them is a change of its own.
