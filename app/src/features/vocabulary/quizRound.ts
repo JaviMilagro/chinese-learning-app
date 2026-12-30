@@ -3,7 +3,7 @@
 // 9.11, docs/srs.md, Vocabulary Word quiz).
 
 import type { ReviewItem, ReviewUpdate } from "../../data/functions";
-import { senses } from "../../lib/games";
+import { parts, senses } from "../../lib/games";
 import { shuffled } from "../../lib/shuffle";
 import { pullForward } from "../../lib/srs";
 import type { Card } from "../../lib/words";
@@ -33,7 +33,6 @@ export function metWords(
   return cards.filter((card) => card.level <= level && met.has(card.id));
 }
 
-const parts = (card: Card) => card.pos.split(" / ");
 const gloss = (card: Card) => card.gloss.trim().toLowerCase();
 
 // Three wrong options: of the word's level and part of speech, then of its

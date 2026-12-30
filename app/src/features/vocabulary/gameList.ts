@@ -4,6 +4,9 @@
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { sentenceList, toneList } from "../../lib/gameFiles";
 
+// Whether there are word cards to make a game from.
+export const cardsThere = (level: number) => level <= CONTENT_MAX_LEVEL;
+
 const ALL = [
   {
     id: "sentences",
@@ -28,7 +31,7 @@ const ALL = [
     name: "Pairs",
     title: "Pairs",
     text: "Word and meaning",
-    there: (level: number) => level <= CONTENT_MAX_LEVEL,
+    there: cardsThere,
   },
 ] as const;
 

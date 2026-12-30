@@ -17,6 +17,8 @@ test.each([
   ["u and ü", word("路", "lù"), word("绿", "lǜ")],
   ["ü written u after q and x", word("去", "qù"), word("区", "qū")],
   ["one syllable of two", word("电视", "diànshì"), word("电脑", "diànnǎo")],
+  // An n before a vowel begins the next syllable.
+  ["ke neng, not ken eng", word("可能", "kěnéng"), word("可乐", "kělè")],
 ])("sound alike: %s", (_, a, b) => {
   expect(soundAlike(a, b)).toBe(true);
   expect(soundAlike(b, a)).toBe(true);
@@ -26,7 +28,7 @@ test.each([
   ["nothing near", word("书", "shū"), word("茶", "chá")],
   ["another number of syllables", word("书", "shū"), word("电视", "diànshì")],
   ["the same sound", word("他", "tā"), word("她", "tā")],
-  ["the same word", word("长", "cháng"), word("长", "zhǎng")],
+  ["the same word", word("好", "hǎo"), word("好", "hào")],
   ["both syllables", word("电视", "diànshì"), word("汽车", "qìchē")],
   // Two third tones are said as a second and a third.
   ["3 + 3 and 2 + 3", word("很好", "hěn hǎo"), word("痕好", "hén hǎo")],

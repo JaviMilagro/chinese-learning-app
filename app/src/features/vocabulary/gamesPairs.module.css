@@ -113,8 +113,10 @@
   align-self: center;
   margin: 0;
   padding: 6px 14px;
+  border: 1.5px solid var(--tone-border);
   border-radius: var(--radius-card);
-  background: var(--card);
+  background: var(--tone-background);
+  color: var(--tone-text);
   font-size: 13px;
   font-weight: 600;
 }
@@ -140,6 +142,26 @@
   .tile {
     min-height: 58px;
     padding-block: 6px;
+  }
+}
+
+/* Lower still, the way on stays in view over what is left of the page. */
+@media (max-height: 600px) {
+  .column {
+    gap: 5px;
+  }
+
+  .tile {
+    min-height: var(--tap);
+    padding-block: 3px;
+    line-height: 1.2;
+  }
+
+  .foot:has(button) {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    padding-bottom: 8px;
   }
 }
 
