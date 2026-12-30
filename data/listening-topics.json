@@ -1,0 +1,22 @@
+{
+  "Food": ["Dining", "Food & drink", "Culinary culture"],
+  "Travel": ["Transport and travel"],
+  "Shopping": ["Shopping", "Object info"],
+  "Health": ["Health"],
+  "People": [
+    "Personal info",
+    "Personal characteristics",
+    "Social interaction",
+    "Politeness",
+    "Family life"
+  ],
+  "Free time": [
+    "Leisure",
+    "Event info",
+    "Contemporary Society",
+    "Culture & Traditions"
+  ],
+  "School & work": ["Education", "Workplace"],
+  "Weather & nature": ["Environment", "Nature & Environment"],
+  "Home & errands": ["Everyday errands", "Housing and neighbourhood"]
+}

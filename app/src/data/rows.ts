@@ -288,6 +288,8 @@ export interface View {
   talkPinyin: string | null | undefined;
   // What the games remember (null: nothing yet). The same.
   games: object | null | undefined;
+  // When Listening's clips were finished here (null: none yet). The same.
+  heard: object | null | undefined;
   // Writes the server refused and the learner has not dismissed.
   refused: readonly Refused[];
 }
@@ -303,6 +305,7 @@ export const EMPTY_VIEW: View = {
   talkHelp: undefined,
   talkPinyin: undefined,
   games: undefined,
+  heard: undefined,
   refused: [],
 };
 
@@ -319,7 +322,10 @@ export function viewOf(
     submissions?: SubmissionRow[];
   },
   unsent: readonly Write[],
-): Omit<View, "refused" | "exam" | "talkHelp" | "talkPinyin" | "games"> {
+): Omit<
+  View,
+  "refused" | "exam" | "talkHelp" | "talkPinyin" | "games" | "heard"
+> {
   let profile = saved.profile === undefined ? saved.first : saved.profile;
   const rows = new Map(saved.rows.map((r) => [`${r.kind} ${r.item_key}`, r]));
 

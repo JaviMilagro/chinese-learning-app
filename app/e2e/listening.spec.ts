@@ -37,8 +37,10 @@ async function database(context: BrowserContext) {
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name });
+// The subway clip's row in its topic: it is not the shortest, so not the card's.
 const card = (page: Page) =>
   page.getByRole("link", { name: new RegExp(subway.titleEn) });
+const travel = (page: Page) => page.getByRole("link", { name: /^Travel/ });
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 const fits = async (page: Page) => {
   expect(
@@ -49,6 +51,22 @@ const fits = async (page: Page) => {
     ),
   ).toBe(true);
 };
+
+// Every link and button on the screen is 44 px each way or more.
+async function tappable(page: Page) {
+  const small = await page.locator("a[href], button").evaluateAll((all) =>
+    all
+      .map((element) => ({
+        box: element.getBoundingClientRect(),
+        text: element.outerHTML.slice(0, 80),
+      }))
+      .filter(
+        ({ box }) => box.width > 0 && (box.width < 43.5 || box.height < 43.5),
+      )
+      .map(({ text }) => text),
+  );
+  expect(small).toEqual([]);
+}
 
 // The clip is heard past its first second.
 async function plays(page: Page) {
@@ -77,9 +95,7 @@ async function answer(page: Page) {
   await button(page, "See results & transcript (2 / 3)").click();
   await expect(heading(page)).toHaveText("Good listening!");
   await expect(page.getByText("Skipped · Q2")).toBeVisible();
-  await expect(
-    page.getByText("Added to Clips to review · due tomorrow"),
-  ).toBeVisible();
+  await expect(page.getByText("Added to review · due tomorrow")).toBeVisible();
   await fits(page);
 }
 
@@ -152,15 +168,15 @@ async function docked(page: Page, ...names: (string | RegExp)[]) {
   ).toEqual([]);
 }
 
-// Tab and Shift+Tab through the screen: nothing comes to rest behind the
-// buttons under it.
-async function clear(page: Page, above: RegExp | string) {
+// Tab and Shift+Tab through the screen: nothing comes to rest behind what is
+// docked under it.
+async function clear(page: Page) {
   await page.evaluate(() => {
     scrollTo(0, 0);
     (document.activeElement as HTMLElement | null)?.blur();
   });
   // Found once: looking it up by its name after every key is slow on a long page.
-  const dock = await button(page, above).elementHandle();
+  const dock = await page.locator("[data-long]").elementHandle();
   const hidden: string[] = [];
   for (const key of ["Tab", "Shift+Tab"])
     for (let press = 0; press < 16; press++) {
@@ -190,7 +206,7 @@ for (const height of [640, 664])
     await page.goto(`/listening/clip?clip=${subway.id}`);
     await answer(page);
     await doubleText(page);
-    await clear(page, "All clips");
+    await clear(page);
   });
 
 // A clip of long lines, at the size of a phone and of one whose browser shows
@@ -206,7 +222,7 @@ for (const height of [844, 664])
     for (const layer of ["Show Hanzi", "Add Pinyin", "Add English"])
       await button(page, layer).click();
     await docked(page, /^Answer questions/);
-    await clear(page, /^Answer questions/);
+    await clear(page);
     // Behind the buttons already, and then reached.
     const reveal = button(page, "Hide transcript");
     await reveal.evaluate((element) => {
@@ -227,8 +243,8 @@ for (const height of [844, 664])
       .click();
     await button(page, /^See results/).click();
     await button(page, "English").click();
-    await docked(page, "All clips", "Listen again");
-    await clear(page, "All clips");
+    await docked(page, "Listen again", "Next clip");
+    await clear(page);
   });
 
 for (const width of [320, 390]) {
@@ -240,8 +256,15 @@ for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     await page.getByRole("link", { name: /Listening/ }).click();
-    await expect(card(page)).toContainText("Recommended");
+    await expect(page.getByRole("region", { name: "Next clip" })).toContainText(
+      "First clip",
+    );
     await fits(page);
+    await tappable(page);
+    await travel(page).click();
+    await expect(heading(page)).toHaveText("Travel");
+    await fits(page);
+    await tappable(page);
     await card(page).click();
     await expect(heading(page)).toHaveText(subway.titleEn);
     for (const layer of ["Show Hanzi", "Add Pinyin"])
@@ -253,10 +276,56 @@ for (const width of [320, 390]) {
       .poll(() => rows.get(`clip ${subway.id}`))
       .toMatchObject({ last_rating: "again" });
     await replay(page);
-    await button(page, "All clips").click();
-    await expect(card(page)).toContainText("Mistake");
+    await fits(page);
+    await tappable(page);
+    // The next of the topic, in this one's place.
+    await button(page, "Next clip").click();
+    await expect(heading(page)).not.toHaveText(subway.titleEn);
+    await button(page, "Back to Listening").click();
+    await expect(heading(page)).toHaveText("Travel");
+    await expect(card(page)).toContainText("Missed");
+    await button(page, "Back to Listening").click();
+    await page.getByRole("link", { name: "Hear again" }).click();
+    await expect(card(page)).toContainText("Today");
+    await fits(page);
+    await tappable(page);
   });
 }
+
+// Every screen of clips still fits with its text twice the size.
+test("the hub, a topic and Hear again fit large text at 320 px", async ({
+  page,
+  context,
+}) => {
+  const { rows } = await database(context);
+  rows.set(`clip ${subway.id}`, {
+    kind: "clip",
+    item_key: subway.id,
+    level: 2,
+    reps: 0,
+    interval_days: 1,
+    ease: 2.3,
+    lapses: 0,
+    started_at: "2026-01-01T10:00:00+00:00",
+    last_rating: "again",
+    last_reviewed_at: "2026-01-01T10:00:00+00:00",
+    due_at: "2026-01-02T00:00:00+00:00",
+    source: "level",
+    saved_at: null,
+    saved_at_level: null,
+    snapshot: null,
+  });
+  await page.setViewportSize({ width: 320, height: 844 });
+  for (const path of ["", "/topic?t=travel", "/heard"]) {
+    await page.goto(`/listening${path}`);
+    await expect(
+      page.getByText(subway.titleEn, { exact: false }).first(),
+    ).toBeVisible();
+    await doubleText(page);
+    await fits(page);
+    await tappable(page);
+  }
+});
 
 test.describe("with no connection", () => {
   // The production build: only it has the service worker that keeps the clips.
@@ -289,7 +358,7 @@ test.describe("with no connection", () => {
     // Opened again, so that the worker sees what the hub fetches ahead.
     await page.reload();
     await page.getByRole("link", { name: /Listening/ }).click();
-    await expect(card(page)).toBeVisible();
+    await expect(travel(page)).toBeVisible();
     await expect
       .poll(
         () =>
@@ -308,6 +377,7 @@ test.describe("with no connection", () => {
     state.offline = true;
     await context.setOffline(true);
     await page.reload();
+    await travel(page).click();
     await card(page).click();
     await plays(page);
     await answer(page);
@@ -315,8 +385,15 @@ test.describe("with no connection", () => {
     await replay(page);
     await expect(page.getByText(/could not play|unavailable/i)).toHaveCount(0);
     expect(state.rows.size).toBe(0);
-    await button(page, "All clips").click();
-    await expect(card(page)).toContainText("Mistake");
+    await button(page, "Back to Listening").click();
+    await expect(card(page)).toContainText("Missed");
+    // A level with nothing on the device.
+    await button(page, "Back to Listening").click();
+    await button(page, "HSK level: HSK 2").click();
+    await button(page, "HSK 3").click();
+    await expect(page.getByText("Connect to get clips")).toBeVisible();
+    await page.getByRole("link", { name: /^Food/ }).click();
+    await expect(page.getByText("Connect to get clips")).toBeVisible();
 
     // What was answered is sent once there is a connection again.
     state.offline = false;
