@@ -78,16 +78,18 @@ lists with `| ~…` a spoken order that the build does not make. Every other ord
 The rule of `docs/vocabulary.md` §5.7, for every level and every new batch:
 
 - **Right** (`| +…` where the reader does not have it): the time, or the time and then the place,
-  before the person; the person before or after 因为, 虽然, 如果 or 只要; the person named in only one
+  before the person; the person before or after 因为, 虽然, 如果 or 只要; the person and then the time
+  before 因为 or 虽然, where only one time stands there; the person named in only one
   of the two clauses, whichever, where both have the same person; the time before 想, 打算 or 都要.
 - **Spoken** (`| ~…`): place, then time, then person; the time after 想, 打算 or 都要; a time that
   asks, before the person; a suggestion, request or reason said second, where no linking word
-  forbids it (no other change of the two clauses counts); any part put in front for stress.
+  forbids it (no other change of the two clauses counts); two times stacked before 因为 or 虽然; any part put in front for stress.
 - **Neither**: a time taken away from its 就 or 才; a time behind 就, or inside 要 … 了; a clause
   whose missing person the reader would take for someone else; anything moved behind its verb.
 
 A sentence holds six right orders at most. Where the shapes give more, join tiles (the person with
-what is said of them, the day with the time, the place with what is done there).
+what is said of them, the day with the time, the place with what is done there). Where no join
+keeps them all, the less usual of two that are alike is listed as spoken.
 
 `python scripts/sentences_moves.py` prints, for the sentences waiting for the second reader, the
 orders in neither list that a few moves give; with ids (`hsk2-s-157`), for those sentences. It does
