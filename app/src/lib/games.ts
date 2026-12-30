@@ -96,12 +96,15 @@ export function rankWords<T extends { id: string; level: number }>(
     const seen = history[word.id];
     const right = seen && !seen.missed && now - seen.at < RIGHT_FOR;
     if (started.has(word.id) && !right)
-      return [0, seen?.missed ? 0 : seen ? 2 : 1, seen?.at ?? 0] as const;
+      return [0, seen?.missed ? 0 : 1, seen?.at ?? 0] as const;
     if (!seen) return [1, word.level === level ? 0 : 1, 0] as const;
     return [2, 0, seen.at] as const;
   };
   return ordered(words, rank, random);
 }
+
+// The parts of speech of a card.
+export const parts = (card: { pos: string }) => card.pos.split(" / ");
 
 const singular = (word: string) =>
   word
@@ -272,12 +275,15 @@ export function pairTones(pairs: Pairs): number[] {
 }
 
 // The keys of the words that are started: among those not seen, a game takes
-// theirs first. A word that is due has been started.
+// theirs first. A word that is due has been started. One started through a later
+// sense (`过去|guòqù@3`) is the same word to a game.
 export const startedKeys = (
   items: readonly { itemKey: string; startedAt: string | null }[],
 ): ReadonlySet<string> =>
   new Set(
-    items.filter((item) => item.startedAt !== null).map((item) => item.itemKey),
+    items
+      .filter((item) => item.startedAt !== null)
+      .flatMap(({ itemKey }) => [itemKey, itemKey.replace(/@\d+$/, "")]),
   );
 
 // One game's part of what the device keeps for all of them: read, and changed

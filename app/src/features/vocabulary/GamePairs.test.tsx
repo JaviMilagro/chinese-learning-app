@@ -5,14 +5,14 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { fakeMedia } from "../../lib/test-media";
 import { NEW_PAIRS, readPairs, withPairs } from "../../lib/gamesPairs";
 import { wordsOfLevel, type Card } from "../../lib/words";
+import { gameWords } from "../../lib/games";
 import { currentLearner, currentView } from "../../data/learner";
-import { click, heading, open } from "./testing";
-
-const chime = vi.hoisted(() => vi.fn());
-vi.mock("../../lib/chime", () => ({ chime }));
+import { blank, click, heading, open, shell } from "./testing";
 
 let media: ReturnType<typeof fakeMedia>;
 let cards: readonly Card[];
+const chime = vi.hoisted(() => vi.fn());
+vi.mock("../../lib/chime", () => ({ chime }));
 
 beforeEach(async () => {
   chime.mockClear();
@@ -191,17 +191,7 @@ test("a whole round: two boards, the missed again, and its end", async () => {
 });
 
 test("a second good round brings closer words", async () => {
-  await open(2);
-  await screen.findByRole("tablist");
-  await act(async () => {
-    const learner = await currentLearner();
-    await learner.changeGames(
-      withPairs(() => ({ ...NEW_PAIRS, levels: { 2: { step: 1, good: 1 } } })),
-    );
-  });
-  fireEvent.click(screen.getByRole("link", { name: /Games/ }));
-  fireEvent.click(await screen.findByRole("link", { name: /^Pairs/ }));
-  await screen.findByRole("group", { name: "Words" });
+  await startWith({ levels: { 2: { step: 1, good: 1 } } });
   joinAll();
   click("Next five");
   joinAll();
@@ -224,4 +214,174 @@ test("above the levels with words there is no game", async () => {
   await open(4, "/vocabulary/games/pairs");
   await screen.findByRole("tablist");
   expect(location.pathname).toBe("/vocabulary");
+});
+
+// Ten words that none of the others can stand in for: no shared characters.
+const TEN = "书 猫 车 水 门 手 钱 鱼 茶 狗".split(" ");
+// What the device keeps: every word of HSK 2 and under seen, the listed ones
+// longest ago and in that order, so that they are the round.
+const seenInOrder = (first: readonly string[]) => {
+  const pool = gameWords(cards, 2);
+  return Object.fromEntries(
+    pool.map((card) => {
+      const at = first.indexOf(card.word);
+      return [card.id, { at: at < 0 ? 1000 : at + 1, missed: false }];
+    }),
+  );
+};
+const idOf = (written: string) =>
+  gameWords(cards, 2).find((card) => card.word === written)?.id ?? "";
+async function startWith(
+  memory: Partial<ReturnType<typeof readPairs>>,
+  before?: () => void,
+) {
+  before?.();
+  await open(2);
+  await screen.findByRole("tablist");
+  await act(async () => {
+    const learner = await currentLearner();
+    await learner.changeGames(withPairs(() => ({ ...NEW_PAIRS, ...memory })));
+  });
+  fireEvent.click(screen.getByRole("link", { name: /Games/ }));
+  fireEvent.click(await screen.findByRole("link", { name: /^Pairs/ }));
+  await screen.findByRole("group", { name: "Words" });
+}
+const shown = () => tiles("Words").map(written).sort();
+const round = () => {
+  joinAll();
+  click("Next five");
+  joinAll();
+  click("Next");
+};
+
+test("the words kept longest ago are the round's", async () => {
+  await startWith({ seen: seenInOrder(TEN) });
+  const first = shown();
+  joinAll();
+  click("Next five");
+  expect([...first, ...shown()].sort()).toEqual([...TEN].sort());
+});
+
+test("a started word comes before those seen longer ago", async () => {
+  const seen = {
+    ...seenInOrder(TEN),
+    [idOf("爸爸")]: { at: 5000, missed: true },
+  };
+  await startWith({ seen }, () => {
+    shell.server.items(shell.me).set(`word ${idOf("爸爸")}`, {
+      ...blank(idOf("爸爸")),
+      started_at: "2026-01-01T00:00:00+00:00",
+      reps: 1,
+      interval_days: 1,
+      due_at: "2126-01-01T00:00:00+00:00",
+    });
+  });
+  expect(shown()).toContain("爸爸");
+});
+
+test("the step kept is the step played", async () => {
+  // At step 1 妈妈 cannot stand with 爸爸; at step 3 two alike do.
+  const couple = ["电话", "电脑"];
+  await startWith({
+    seen: seenInOrder([...couple, ...TEN]),
+    levels: { 2: { step: 3, good: 0 } },
+  });
+  const board = shown();
+  joinAll();
+  click("Next five");
+  const both = [...board, ...shown()];
+  expect(couple.filter((w) => both.includes(w))).toEqual(couple);
+  expect(couple.every((w) => board.includes(w))).toBe(
+    couple.some((w) => board.includes(w)),
+  );
+});
+
+test("the next round is made with the step just won", async () => {
+  // The second ten hold a couple, which step 2 puts together.
+  const couple = ["电话", "电脑"];
+  const later = "米饭 朋友 天气 学校 医院 工作 喜欢 苹果".split(" ");
+  await startWith({
+    seen: seenInOrder([...TEN, ...couple, ...later]),
+    levels: { 2: { step: 1, good: 1 } },
+  });
+  round();
+  click("Play again");
+  const boards = [shown()];
+  joinAll();
+  click("Next five");
+  boards.push(shown());
+  expect(boards.some((board) => couple.every((w) => board.includes(w)))).toBe(
+    true,
+  );
+});
+
+test.each([
+  ["all seen", () => seenInOrder(TEN)],
+  [
+    "all but the round's own",
+    () =>
+      Object.fromEntries(
+        gameWords(cards, 2)
+          .filter((card) => !TEN.includes(card.word))
+          .map((card) => [card.id, { at: 1000, missed: false }]),
+      ),
+  ],
+])("with %s, the end says words from a while back", async (_, seen) => {
+  await startWith({ seen: seen() });
+  round();
+  expect(
+    screen.getByText("Next round: words from a while back"),
+  ).toBeInTheDocument();
+});
+
+test("a word missed twice counts once", async () => {
+  await startWith({
+    seen: seenInOrder(TEN),
+    levels: { 2: { step: 1, good: 0 } },
+  });
+  const twice = () => {
+    const [word] = left() as [HTMLElement];
+    miss(word);
+    miss(word);
+  };
+  twice();
+  joinAll();
+  click("Next five");
+  twice();
+  joinAll();
+  click("Next");
+  joinAll();
+  click("Next");
+  // Eight of ten: a good round.
+  await vi.waitFor(() => {
+    expect(kept().levels[2]).toEqual({ step: 1, good: 1 });
+  });
+});
+
+test("a round's clips are asked for as it begins", async () => {
+  const asked: string[] = [];
+  const real = globalThis.fetch;
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
+    if (!url.startsWith("/audio/")) return real(url, init);
+    asked.push(url);
+    return Promise.resolve(new Response("clip"));
+  });
+  await startWith({ seen: seenInOrder(TEN) });
+  const clips = gameWords(cards, 2)
+    .filter((card) => TEN.includes(card.word))
+    .map((card) => `/audio/${card.audio.word ?? ""}`);
+  await vi.waitFor(() => {
+    expect(asked).toEqual(expect.arrayContaining(clips));
+  });
+});
+
+test("a clip that fails with a connection is said so", async () => {
+  await start();
+  media.play.mockImplementationOnce(() =>
+    Promise.reject(new DOMException("none", "NotSupportedError")),
+  );
+  join(tiles("Words")[0] as HTMLElement);
+  await vi.waitFor(() => {
+    expect(screen.getByRole("log")).toHaveTextContent("Audio unavailable");
+  });
 });

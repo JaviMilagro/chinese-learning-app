@@ -12,7 +12,6 @@ import {
 import groups from "../../../../data/content/characters/groups.json";
 import type { ReviewItem } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
-import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { toneList } from "../../lib/gameFiles";
 import { gameWords, roundLine, startedKeys } from "../../lib/games";
 import {
@@ -50,6 +49,7 @@ import {
   useHeardRound,
   type Prepared,
 } from "./gameParts";
+import { cardsThere } from "./gameList";
 import { GameShell, RoundHeader } from "./GameShell";
 import shared from "./games.module.css";
 import styles from "./gamesBubbles.module.css";
@@ -591,11 +591,10 @@ const loadBubbles = async (): Promise<Alikeness> => ({
   chars: lookalikeChars(groups.lookalikes),
   pitched: new Set((await toneList.load()).map((entry) => entry.wordId)),
 });
-const there = (level: number) => level <= CONTENT_MAX_LEVEL;
 
 export function Bubbles() {
   return (
-    <GameShell there={there} load={loadBubbles}>
+    <GameShell there={cardsThere} load={loadBubbles}>
       {({ level, cards, data, items, kept, onSave, onLeave }) => (
         <HeardRounds
           title="Bubbles"

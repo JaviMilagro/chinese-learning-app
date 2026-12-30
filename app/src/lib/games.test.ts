@@ -156,8 +156,10 @@ test("the words started", () => {
     startedKeys([
       { itemKey: "started", startedAt: "2026-12-01" },
       { itemKey: "saved", startedAt: null },
+      // A later sense is the same word.
+      { itemKey: "过去|guòqù@3", startedAt: "2026-12-01" },
     ]),
-  ).toEqual(new Set(["started"]));
+  ).toEqual(new Set(["started", "过去|guòqù@3", "过去|guòqù"]));
 });
 
 describe("the words of Bubbles and Pairs", () => {
@@ -224,6 +226,19 @@ describe("the words of Bubbles and Pairs", () => {
       "right-before",
       "right-lately",
     ]);
+  });
+
+  test("among those studied, the longest ago first", () => {
+    const words = [word("a"), word("b")];
+    const ranked = rankWords(words, {
+      level: 2,
+      // Both long enough ago to be asked again.
+      now: 1_000_000_000,
+      started: new Set(["a", "b"]),
+      history: { a: { at: 2, missed: false }, b: { at: 1, missed: false } },
+      random: () => 0.999,
+    });
+    expect(ranked.map((w) => w.id)).toEqual(["b", "a"]);
   });
 
   test("words that rank alike come in any order", () => {

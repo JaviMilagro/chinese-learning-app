@@ -2,7 +2,7 @@
 
 import { describe, expect, test } from "vitest";
 import groups from "../../../data/content/characters/groups.json";
-import { gameWords, senses } from "./games";
+import { gameWords, rankWords, senses } from "./games";
 import {
   NEW_PAIRS,
   pairAnswered,
@@ -76,6 +76,54 @@ test("at step 1 none shares a character or looks alike", () => {
   expect(ids(first)).toBe("电话 大 一 二 三");
 });
 
+test("at step 2 a shared character makes a couple too", () => {
+  // 学生 and 生日 differ in both places: not alike, but each has 生.
+  const pool = [
+    word("学生", "student"),
+    ...PLAIN.slice(0, 5),
+    word("生日", "birthday"),
+  ];
+  const [first] = pairBoards(pool, 2, alikes, inOrder);
+  expect(ids(first)).toBe("学生 生日 一 二 三");
+});
+
+test("every board begins with the next word, and looks no further than 40", () => {
+  const many = Array.from({ length: 45 }, (_, i) =>
+    word(String.fromCodePoint(0x5200 + i), `thing${String(i)}`),
+  );
+  const couple = [word("电话", "telephone"), word("电脑", "computer")];
+  for (const step of [2, 3]) {
+    const near = [...many.slice(0, 20), ...couple, ...many.slice(20)];
+    const [first] = pairBoards(near, step, alikes, inOrder);
+    expect(first?.words.slice(0, 3).map((w) => w.id)).toEqual([
+      many[0]?.id,
+      "电话",
+      "电脑",
+    ]);
+    const far = [...many, ...couple];
+    const [other] = pairBoards(far, step, alikes, inOrder);
+    expect(ids(other)).toBe(
+      many
+        .slice(0, 5)
+        .map((w) => w.id)
+        .join(" "),
+    );
+  }
+});
+
+test("the ten words of a round never clash, over both boards", () => {
+  const pool = [
+    word("学", "to study"),
+    ...PLAIN.slice(0, 4),
+    word("学习", "learning"),
+    ...PLAIN.slice(4),
+  ];
+  const boards = pairBoards(pool, 1, alikes, inOrder);
+  const all = boards.flatMap((board) => board.words.map((w) => w.id));
+  expect(all).toContain("学");
+  expect(all).not.toContain("学习");
+});
+
 test("at step 2 one couple does, and no other word", () => {
   const pool = [
     ...PLAIN.slice(0, 2),
@@ -86,7 +134,7 @@ test("at step 2 one couple does, and no other word", () => {
     ...PLAIN.slice(2),
   ];
   const [first] = pairBoards(pool, 2, alikes, inOrder);
-  expect(ids(first)).toBe("电话 电脑 一 二 汽车");
+  expect(ids(first)).toBe("一 电话 电脑 二 汽车");
 });
 
 test("at step 2 with no couple, five unlike words", () => {
@@ -113,7 +161,7 @@ test("a list too short makes what it can", () => {
 
 test("the spare is of a part of speech of the board", () => {
   const pool = [...PLAIN, word("跑", "run", "verb"), word("百", "hundred")];
-  const [first] = pairBoards(pool, 1, alikes, () => 0);
+  const [first] = pairBoards(pool, 1, alikes, inOrder);
   expect(first?.spare?.id).toBe("百");
 });
 
@@ -133,6 +181,27 @@ describe("the missed words again", () => {
     expect(board.words).not.toContain(board.spare);
   });
 
+  test("the spare is neither missed nor joined", () => {
+    // Joined and not needed to make up three.
+    const made = retryBoard(
+      PLAIN.slice(0, 1),
+      PLAIN.slice(1, 4),
+      [...PLAIN.slice(1, 4), word("百", "hundred")],
+      alikes,
+      inOrder,
+    );
+    expect(made.spare?.id).toBe("百");
+    // Missed and past the five.
+    const full = retryBoard(
+      PLAIN.slice(0, 7),
+      [],
+      [...PLAIN.slice(0, 7), word("百", "hundred")],
+      alikes,
+      inOrder,
+    );
+    expect(full.spare?.id).toBe("百");
+  });
+
   test("never two that could be taken for each other", () => {
     const missed = [word("甲", "shell"), word("乙", "second")];
     expect(ids(retryBoard(missed, [], [], alikes, inOrder))).toBe("甲");
@@ -150,14 +219,20 @@ test("the first answer to a word is kept, and the step per level", () => {
   expect(pairsStep(pairsDone(twice, 2, 4, 10), 2)).toBe(1);
 });
 
-test("over the real words, no board holds two that could be confused", async () => {
+// Every card, what tells them apart, and a seeded source of numbers.
+async function realWords(seed: number) {
   const cards = (await Promise.all([1, 2, 3].map(wordsOfLevel))).flat();
   const real: Alikes = {
     synonyms: await synonymGroups(),
     chars: lookalikeChars(groups.lookalikes),
   };
-  let seed = 11;
-  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  let at = seed;
+  const random = () => (at = (at * 48271) % 2147483647) / 2147483647;
+  return { cards, real, random };
+}
+
+test("over the real words, no board holds two that could be confused", async () => {
+  const { cards, real, random } = await realWords(11);
   const clashes = (a: Card, b: Card) =>
     a.word.includes(b.word) ||
     b.word.includes(a.word) ||
@@ -167,6 +242,8 @@ test("over the real words, no board holds two that could be confused", async () 
     Array.from(a.word).some((c) => b.word.includes(c)) ||
     lookAlike(a, b, real.chars);
   const pool = gameWords(cards, 3);
+  // A board of step 2 or 3 has none where no word near in the order is alike.
+  const found = [0, 0];
   for (let round = 0; round < 60; round++) {
     const step = (round % 3) + 1;
     const ranked = [...pool].sort(() => random() - 0.5);
@@ -182,8 +259,54 @@ test("over the real words, no board holds two that could be confused", async () 
         });
       });
       if (step === 1) expect(couples).toBe(0);
-      if (step === 2) expect(couples).toBe(1);
-      if (step === 3) expect(couples).toBeGreaterThan(0);
+      if (step === 2) expect(couples).toBeLessThan(2);
+      if (step > 1 && couples > 0) found[step - 2] = (found[step - 2] ?? 0) + 1;
     }
   }
+  // Most of the 40 boards of each step have.
+  for (const boards of found) expect(boards).toBeGreaterThan(20);
 });
+
+// The rule that two words of one gloss are never together is that of a shared
+// meaning: no pair of real words needs one of its own.
+test("over the real words, those with one gloss share a meaning", async () => {
+  const cards = (await Promise.all([1, 2, 3].map(wordsOfLevel))).flat();
+  const glosses = new Map<string, Card>();
+  for (const card of gameWords(cards, 3)) {
+    const other = glosses.get(card.gloss.toLowerCase());
+    if (other)
+      expect(
+        senses(card).some((sense) => senses(other).includes(sense)),
+        `${card.id} and ${other.id} need a rule of their own`,
+      ).toBe(true);
+    else glosses.set(card.gloss.toLowerCase(), card);
+  }
+});
+
+test.each([1, 3])(
+  "over many rounds of step 3 up to HSK %i, every word comes up in turn",
+  async (level) => {
+    const { cards, real, random } = await realWords(7);
+    const pool = gameWords(cards, level);
+    const last = new Map<string, number>();
+    let history = {};
+    const rounds = Math.ceil((pool.length / 10) * 1.6);
+    for (let round = 1; round <= rounds; round++) {
+      const ranked = rankWords(pool, {
+        level,
+        history,
+        started: new Set(),
+        random,
+      });
+      const boards = pairBoards(ranked, 3, real, random);
+      for (const { id } of boards.flatMap((board) => board.words)) {
+        const before = last.get(id);
+        if (before !== undefined) expect(round - before, id).toBeGreaterThan(3);
+        last.set(id, round);
+        history = { ...history, [id]: { at: round, missed: false } };
+      }
+    }
+    expect(pool.filter((card) => !last.has(card.id))).toEqual([]);
+  },
+  60_000,
+);

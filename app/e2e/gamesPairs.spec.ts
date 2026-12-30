@@ -124,3 +124,23 @@ test("Pairs is played without a connection, with no sound", async ({
   await expect(page.getByText("Audio unavailable offline")).toBeVisible();
   await expect(page.getByRole("button", { name: "Next five" })).toBeVisible();
 });
+
+test("on a low screen the way on is in view without a scroll", async ({
+  context,
+  page,
+}) => {
+  await atLevel3(context);
+  await page.setViewportSize({ width: 320, height: 568 });
+  // The longest meanings make the tallest boards.
+  for (let round = 0; round < 4; round++) {
+    await page.goto("/vocabulary/games/pairs");
+    await board(page);
+    await page.evaluate(() => {
+      scrollTo(0, 0);
+    });
+    await expect(
+      page.getByRole("button", { name: "Next five" }),
+    ).toBeInViewport({ ratio: 1 });
+    await fits(page);
+  }
+});

@@ -1,11 +1,10 @@
 // The Pairs game (docs/vocabulary.md 5.7): words on the left, meanings on the
 // right, joined by tapping one of each.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import groups from "../../../../data/content/characters/groups.json";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import { chime } from "../../lib/chime";
-import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { gameWords, rankWords, roundLine, startedKeys } from "../../lib/games";
 import {
   pairAnswered,
@@ -27,7 +26,10 @@ import { answerTone, toneVariables } from "../../lib/theme";
 import { synonymGroups, type Card } from "../../lib/words";
 import type { ReviewItem } from "../../data/functions";
 import { Button } from "../../ui/Button";
+import notice from "../../ui/AudioNotice.module.css";
 import { ProgressHeader } from "../../ui/ProgressHeader";
+import { useToast } from "../../ui/Toast";
+import { cardsThere } from "./gameList";
 import { GameShell, ItemLabel } from "./GameShell";
 import styles from "./gamesPairs.module.css";
 import { RoundDone } from "./RoundDone";
@@ -146,7 +148,12 @@ function Words({
   const [tried, setTried] = useState<ReadonlySet<string>>(new Set());
   const [said, setSaid] = useState("");
   const [touched, setTouched] = useState(false);
-  const { playAll } = useInTurn();
+  const { playAll, failed } = useInTurn();
+  const [toast, say] = useToast("log");
+  // With no connection the app's own notice says it (docs/vocabulary.md 9.5).
+  useEffect(() => {
+    if (failed.size > 0 && navigator.onLine) say("Audio unavailable");
+  }, [failed, say]);
   const over = joined.size === board.words.length;
 
   const hear = (card: Card) => {
@@ -227,13 +234,18 @@ function Words({
       <p role="status" className={styles.unseen}>
         {said}
       </p>
+      <div className={notice.notice}>{toast}</div>
       <div className={styles.board}>
         {column("word", "Words", left)}
         {column("meaning", "Meanings", right)}
       </div>
       <div className={styles.foot}>
         {wrong && (
-          <p className={styles.notPair} aria-hidden="true">
+          <p
+            className={styles.notPair}
+            style={toneVariables(answerTone.wrong)}
+            aria-hidden="true"
+          >
             Not a pair
           </p>
         )}
@@ -415,11 +427,9 @@ const loadPairs = async (): Promise<Alikes> => ({
   synonyms: await synonymGroups(),
   chars: lookalikeChars(groups.lookalikes),
 });
-const there = (level: number) => level <= CONTENT_MAX_LEVEL;
-
 export function Pairs() {
   return (
-    <GameShell there={there} load={loadPairs}>
+    <GameShell there={cardsThere} load={loadPairs}>
       {({ level, cards, data, items, kept, onSave, onLeave }) => (
         <Session
           level={level}
