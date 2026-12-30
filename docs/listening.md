@@ -149,14 +149,16 @@ Every clip is built for the learner's target **HSK 3.0 (2025 syllabus)** level a
 - Only proper place names (e.g. `上海`) or grammar-syllabus classifiers whose host noun is in levels `1..N` (e.g. `杯` `G1-013`, from `杯子` HSK 1) may appear outside the standalone word JSON, and must be documented explicitly.
 - Every script aligns with level `N`'s official 2025 Topics and naturally models level `N` grammar points cited by their `data/hsk/2025/grammar.json` IDs (e.g. `G3-087`, `G3-090`, `G3-061`, `G3-067`).
 
----
-
 ### 5.3 Answers that need understanding
-The options are printed, so they must not give the answer away. `scripts/content_check.py` holds each level to these, from 30 cases on:
+The options are printed, so they must not give the answer away. `scripts/content_check.py` holds HSK 1 to 3, each by itself, to these. A share is judged from 10 cases on, the places from 30 questions on.
 
-- Where exactly one option is heard word for word in the clip, it is the right one in 25 % to 53 % of the questions (HSK 1: to 63 %; the aim is half). Put what the clip says into wrong options that answer something else, or say the right answer in other words of the level.
+- Where exactly one option is heard word for word in the clip, it is the right one in 25 % to 53 % of the questions (HSK 1: to 69 %; the aim is half, and many HSK 1 clips give only one thing of the kind asked). Put what the clip says into wrong options that answer something else, or say the right answer in other words of the level.
 - The longest option, where one is longest, is right in no more than 45 %.
 - A, B and C are each right in 28 % to 39 %.
+
+**Known limit.** A right answer said in other words often shares characters with the clip, as in the real exam, so this is no fault by itself and has no limit. The option with the longest run of characters from the clip, where one is longest, is still right in 73 % of HSK 1 questions, 67 % of HSK 2 and 70 % of HSK 3.
+
+---
 
 ## 6. Clips (HSK 1–3 — 2025 Syllabus)
 

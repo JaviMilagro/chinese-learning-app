@@ -1213,40 +1213,73 @@ def test_a_spoken_order_is_of_the_tiles_and_in_one_list(
     assert any(error in e for e in run(tmp_path, docs))
 
 
-def guess_clips(heard_right: int, place: int | None = None, long: bool = False) -> list[Any]:
-    """60 HSK 1 questions, each with one option heard: the right one in `heard_right` of them."""
+def guess_clips(
+    level: int = 1,
+    heard: int = 40,
+    longest: int | None = None,
+    places: tuple[int, int, int] = (34, 33, 33),
+) -> list[Any]:
+    """Questions with one option heard each, as many as `places` sums to. The option heard is the
+    right one in `heard` of them; with `longest`, the right one is the longest in that many."""
     clips = []
-    for n in range(60):
-        right = n % 3 if place is None else place
-        said = right if n < heard_right else (right + 1) % 3
+    rights = [place for place, count in enumerate(places) for _ in range(count)]
+    for n, right in enumerate(rights):
         texts = ["米饭", "面包", "牛奶"]
-        if long:
-            texts[right] = "一个大" + texts[right]
-        options = [{"text": t} for t in texts]
-        question = {"format": "spoken_mcq", "options": options, "correct": right}
+        if longest is not None:
+            long = right if n < longest else (right + 1) % 3
+            texts[long] = "一个大" + texts[long]
+        said = right if n < heard else (right + 2) % 3
+        question = {
+            "id": f"q{n}",
+            "format": "spoken_mcq",
+            "options": [{"text": t} for t in texts],
+            "correct": right,
+        }
         lines = [{"zh": f"我要{texts[said]}。"}]
-        clips.append({"level": 1, "lines": lines, "questions": [question]})
+        clips.append({"level": level, "lines": lines, "questions": [question]})
     return clips
 
 
 @pytest.mark.parametrize(
-    ("clips", "messages"),
+    ("level", "least", "most"), [(1, 25, 69), (2, 25, 53), (3, 25, 53)], ids=["1", "2", "3"]
+)
+def test_how_often_the_only_option_heard_may_be_right(level: int, least: int, most: int) -> None:
+    """docs/listening.md §5.3: each level's limits, at the limit and just past it."""
+    for heard in (least, most):
+        assert C.guessable(guess_clips(level, heard)) == []
+    for heard in (least - 1, most + 1):
+        [message] = C.guessable(guess_clips(level, heard))
+        assert f"HSK {level}: the only option heard is right in {heard} of 100" in message
+
+
+def test_how_often_the_longest_option_may_be_right() -> None:
+    """docs/listening.md §5.3."""
+    assert C.guessable(guess_clips(longest=45)) == []
+    [message] = C.guessable(guess_clips(longest=46))
+    assert "the longest option is right in 46 of 100 questions, outside 0% to 45%" in message
+    assert message.endswith("e.g. q0, q1, q2, q3, q4")
+
+
+@pytest.mark.parametrize(
+    ("places", "message"),
     [
-        (guess_clips(30), []),
-        (guess_clips(58), ["the only option heard is right in 58 of 60"]),
-        (guess_clips(2), ["the only option heard is right in 2 of 60"]),
-        (guess_clips(30, long=True), ["the longest option is right in 60 of 60"]),
-        (guess_clips(30, place=0), ["option A", "option B", "option C"]),
-        (guess_clips(58)[:29], []),  # too few to judge
+        ((39, 33, 28), None),
+        ((40, 32, 28), "option A is right in 40%, outside 28% to 39%"),
+        ((39, 34, 27), "option C is right in 27%, outside 28% to 39%"),
     ],
 )
-def test_answers_that_need_no_understanding(clips: list[Any], messages: list[str]) -> None:
+def test_the_place_of_the_right_option(places: tuple[int, int, int], message: str | None) -> None:
     """docs/listening.md §5.3."""
-    found = C.guessable(clips)
-    assert len(found) == len(messages)
-    assert all(message in line for line, message in zip(found, messages, strict=True))
+    found = C.guessable(guess_clips(places=places))
+    assert found == ([f"HSK 1: {message}"] if message else [])
+
+
+def test_too_few_cases_are_not_judged() -> None:
+    assert C.guessable(guess_clips(heard=9, places=(9, 0, 0))) == []
+    assert len(C.guessable(guess_clips(heard=10, places=(10, 0, 0)))) == 1
+    assert len(C.guessable(guess_clips(heard=30, places=(30, 0, 0)))) == 4  # the places too
 
 
 def test_the_content_check_reports_them(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(C, "GUESS_CASES", 1)
+    monkeypatch.setattr(C, "PLACE_CASES", 1)
     assert any("HSK 1: option A" in e for e in run(tmp_path, GOOD))

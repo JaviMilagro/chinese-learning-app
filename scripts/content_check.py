@@ -120,9 +120,11 @@ ASKS = {"spoken_mcq": ("promptZh", "spoken"), "teaching_mcq": ("promptEn",)}
 # docs/listening.md §7.2: the most Chinese characters the lines of a clip may hold
 CLIP_CAPS = {1: 80, 2: 150, 3: 300}
 # docs/listening.md 5.3: what a learner gets who does not understand but takes the only option that
-# was heard, the longest one, or always the same place. Judged from this many cases on.
-GUESS_CASES = 30
-HEARD_RIGHT = {1: (0.25, 0.63), 2: (0.25, 0.53), 3: (0.25, 0.53)}
+# was heard, the longest one, or always the same place. A share is judged from GUESS_CASES cases on,
+# the places from PLACE_CASES questions on. HSK 1 to 3: no level above has these questions.
+GUESS_CASES = 10
+PLACE_CASES = 30
+HEARD_RIGHT = {1: (0.25, 0.69), 2: (0.25, 0.53), 3: (0.25, 0.53)}
 LONGEST_RIGHT = 0.45
 PLACE_SHARE = (0.28, 0.39)
 # what only a recording gives a clip: a draft has none of it
@@ -324,8 +326,9 @@ def guessable(clips: list[Any]) -> list[str]:
     """The levels whose questions can be answered without understanding (listening.md 5.3)."""
     found: list[str] = []
     for level, (least, most) in HEARD_RIGHT.items():
-        heard: list[bool] = []  # where one option alone was heard: was it the right one?
-        longest: list[bool] = []
+        # where one option alone was heard, or is longest: was it the right one?
+        heard: list[tuple[str, bool]] = []
+        longest: list[tuple[str, bool]] = []
         places: list[int] = []
         for clip in (c for c in clips if c["level"] == level):
             lines = ["".join(V.HAN.findall(n["zh"])) for n in clip["lines"]]
@@ -336,26 +339,33 @@ def guessable(clips: list[Any]) -> list[str]:
                 places.append(q["correct"])
                 said = [i for i, t in enumerate(texts) if any(t in line for line in lines)]
                 if len(said) == 1:
-                    heard.append(said[0] == q["correct"])
+                    heard.append((q["id"], said[0] == q["correct"]))
                 top = [i for i, t in enumerate(texts) if len(t) == max(map(len, texts))]
                 if len(top) == 1:
-                    longest.append(top[0] == q["correct"])
+                    longest.append((q["id"], top[0] == q["correct"]))
         where = f"HSK {level}"
-        if len(heard) >= GUESS_CASES and not least <= sum(heard) / len(heard) <= most:
-            found.append(
-                f"{where}: the only option heard is right in {sum(heard)} of {len(heard)} "
-                f"questions, outside {least:.0%} to {most:.0%}"
-            )
-        if len(longest) >= GUESS_CASES and sum(longest) / len(longest) > LONGEST_RIGHT:
-            found.append(
-                f"{where}: the longest option is right in {sum(longest)} of {len(longest)} "
-                f"questions, over {LONGEST_RIGHT:.0%}"
-            )
-        if len(places) >= GUESS_CASES:
+        for trick, cases, low, high in (
+            ("only option heard", heard, least, most),
+            ("longest option", longest, 0.0, LONGEST_RIGHT),
+        ):
+            right = [item for item, was_right in cases if was_right]
+            if len(cases) >= GUESS_CASES and not low <= len(right) / len(cases) <= high:
+                # the questions to mend: those it wins when it wins too often, else those it loses
+                often = len(right) / len(cases) > high
+                named = [item for item, was_right in cases if was_right == often]
+                found.append(
+                    f"{where}: the {trick} is right in {len(right)} of {len(cases)} questions, "
+                    f"outside {low:.0%} to {high:.0%}, e.g. {', '.join(named[:5])}"
+                )
+        if len(places) >= PLACE_CASES:
+            low, high = PLACE_SHARE
             for place in range(3):
                 share = places.count(place) / len(places)
-                if not PLACE_SHARE[0] <= share <= PLACE_SHARE[1]:
-                    found.append(f"{where}: option {'ABC'[place]} is right in {share:.0%}")
+                if not low <= share <= high:
+                    found.append(
+                        f"{where}: option {'ABC'[place]} is right in {share:.0%}, "
+                        f"outside {low:.0%} to {high:.0%}"
+                    )
     return found
 
 
