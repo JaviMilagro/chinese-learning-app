@@ -21,7 +21,7 @@
             "properties": {
               "hanzi": { "$ref": "defs.schema.json#/$defs/text" },
               "pinyin": { "$ref": "defs.schema.json#/$defs/text" },
-              "role": { "enum": ["Who", "When", "Where", "With whom", "How", "Does", "Goes", "Happens", "Is", "Not", "Want/can", "What", "Where to", "How long", "How often", "How much", "Link", "Still", "Also", "把 + thing", "被 + who", "Than", "Ending", "Call", "To whom", "Whose", "Which"] },
+              "role": { "enum": ["Who", "When", "Where", "With whom", "How", "Does", "Goes", "Happens", "Is", "Not", "Want/can", "What", "Where to", "How long", "How often", "How much", "Link", "Still", "Also", "把 + thing", "被 + who", "Than", "Ending", "Call", "To whom", "What for", "To what", "Whose", "Which"] },
               "clause": { "description": "Index into clauses", "type": "integer", "minimum": 0, "maximum": 1 }
             }
           }
