@@ -192,8 +192,11 @@ def moved_forward(order: list[int], usual: list[int], tiles: list[dict[str, Any]
 
 @pytest.mark.parametrize("level", S.levels())
 def test_a_shipped_spoken_order_only_takes_a_part_forward(level: int) -> None:
+    by_hand = {f"hsk{level}-s-{c.number:03}": c.heard for c in S.parse(level)[0]}
     for entry in json.loads((S.OUT / f"hsk{level}.json").read_text(encoding="utf-8")):
         for order in entry["spoken"]:
+            if tuple(order) in by_hand[entry["id"]]:
+                continue  # a review listed it in the cut
             assert any(moved_forward(order, usual, entry["tiles"]) for usual in entry["orders"]), (
                 entry["id"],
                 order,
@@ -630,3 +633,52 @@ def test_a_spoken_order_that_starts_with_an_amount_is_refused(tmp_path: Path) ->
     line = "001 我 = Who:我 Does:喝 What:两杯茶 % who-does-what | ~201"
     [cut], _ = parsed(tmp_path, line, "我喝两杯茶", "Wǒ hē liǎng bēi chá")
     assert S.amount_in_front(cut, cut.orders, cut.heard) == "an amount in front: 两杯茶 我 喝"
+
+
+def test_the_build_refuses_a_listed_spoken_order_with_an_amount_in_front(tmp_path: Path) -> None:
+    two = card("喝", "我", "两杯茶。", "Wǒ hē liǎng bēi chá.")
+    line = "001 喝 = Who:我 Does:喝 What:两杯茶 % who-does-what | ~201\n"
+    content, out = folders(tmp_path, line, [two])
+    doc = {"我 喝 两杯茶 | about 喝": {"model": "m", "listed": {}, "judged": {}}}
+    orders = [
+        "我 喝 两杯茶",
+        "我 两杯茶 喝",
+        "喝 我 两杯茶",
+        "喝 两杯茶 我",
+        "两杯茶 我 喝",
+        "两杯茶 喝 我",
+    ]
+    doc["我 喝 两杯茶 | about 喝"]["judged"] = dict.fromkeys(orders, "wrong")
+    (out / "hsk1.read.json").write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    _, errors = S.build(1, content, out)
+    assert errors == ["喝: an amount in front: 两杯茶 我 喝"]
+
+
+@pytest.mark.parametrize(
+    ("added", "said"),
+    [
+        (" | +012", "not another order"),
+        (" | +102 | ~102", "not another order"),
+        (" | 102 | ~102", "not another order"),
+    ],
+)
+def test_one_order_is_listed_once(tmp_path: Path, added: str, said: str) -> None:
+    content, out = folders(tmp_path, CUT.rstrip() + added + "\n")
+    assert said in S.parse(1, content, out)[1][0]
+
+
+def test_the_most_right_orders_counts_those_a_review_added(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content, out = folders(tmp_path, CUT.rstrip() + " | 021 | +102\n")
+    assert S.parse(1, content, out)[1] == []
+    monkeypatch.setattr(S, "MAX_ORDERS", 2)
+    assert "more than 2 right orders" in S.parse(1, content, out)[1][0]
+
+
+def test_an_order_a_review_made_right_is_not_also_spoken(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, CUT.rstrip() + " | +201\n")
+    read(out)
+    entry = built(content, out)
+    assert [2, 0, 1] in entry["orders"]
+    assert [2, 0, 1] not in entry["spoken"]
