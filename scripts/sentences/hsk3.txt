@@ -326,7 +326,7 @@
 324 体育 = Who:他 How:最 Does:喜欢看 What:体育新闻 % who-does-what
 325 回答 = What:这个问题 Is:太难了 // Not:没有 Who:人 Can:能 Does:回答 % too-much@Why, not-before@So | +234501
 326 记 = What:这么多汉字 Who:我 When:一天 Does:记不住 % topic-first
-327 查 = What:这个字 Who:我 Not:不认识 // Can:得 Does:查一下 What:词典 % topic-first@Why, want-first@So | 120345 | ~345012 | +021345 | ~201345
+327 查 = What:这个字 Who:我 Not:不认识 // Can:得 Does:查一下 What:词典 % topic-first@Why, want-first@So | 120345 | ~345012 | ~021345 | ~201345
 328 语言 = Does:学习 What:一门新的语言 Can:需要 What:很多时间 % topic-first
 329 遍 = What:这个电影 Is:太好看了 // Who:我 Does:看了 Often:三遍 % too-much@Why, times-after@So | +23401
 330 借 = Who:我 Goes:去图书馆 Does:借了 What:两本书 % go-then-do
@@ -520,7 +520,7 @@
 1011 +1011 = Call:请 Ba:把桌子上的书 Does:放到书包里 // Not:别忘了 Does:带铅笔 % ba-thing@Request, bie-before@Also
 1012 +1012 = Who:妈妈 Does:让我 When:吃完饭以后 Ba:把桌子上的盘子和碗 Also:都 How:洗干净 % pivot
 1013 +1013 = Link:如果 Who:你 Does:周末有时间 // Link:就 Goes:来我家 With:跟我们一起 Does:包饺子 End:吧 % if-then@If, jiu-soon@Then | +10234567 | +02134567
-1014 +1014 = Who:我 Happens:感冒了 // Link:所以 When:昨天 Not:没能 Does:去参加 What:公司的会议 % le-end@Why, not-before@So | +0312456 | +3012456 | +1203456 | +1230456
+1014 +1014 = Who:我 Happens:感冒了 // Link:所以 When:昨天 Not:没能 Does:去参加 What:公司的会议 % le-end@Why, not-before@So | +0312456 | +3012456 | +1203456 | +1230456 | no 公司的会议: after 我 and before 昨天, the meeting seems to catch the cold | ~6301245 | ~1260345 | ~1263045 | ~0126345
 1015 +1015 = When:这次考试 Who:我 Does:考得 Than:比上次 Is:好 // Who:爸爸妈妈 Is:很满意 % bi-compare@First, quality@So | 1023456 | +0132456 | +1032456
 1016 +1016 = Who:弟弟 Ba:把妈妈刚买的蛋糕 Does:吃了 Much:一半 // Who:妈妈 Is:很生气 % ba-thing@What, quality@So
 1017 +1017 = Who:我们 When:到了机场以后 Link:才 Does:发现 What:爸爸的护照 Happens:忘在家里了 % cai-late | +102345
@@ -538,7 +538,7 @@
 1029 +1029 = Who:我 When:今天下午 Ba:把昨天买的那件衬衫 Goes:拿到商场 Does:换了 What:一件大一点儿的 % ba-thing | 102345
 1030 +1030 = Who:老师 Does:说 Link:只要 Who:我们 When:每天 Does:练习 Long:半个小时 // When:考试的时候 Not:就不用 Is:太担心 % say-first@If, jiu-soon@Then | 0124356789 | +0132456789
 1031 +1031 = Who:我们楼上的新邻居 Link:不但 Is:很热情 // Link:而且 Often:经常 For:帮我 Does:照顾 Who:我家的小猫 % quality@First, link-and@Also | no 我家的小猫: reads as the cat doing the looking after
-1032 +1032 = Aim:为了身体健康 // Who:爸爸 When:现在每天下班以后 Not:都不开车 Does:骑自行车 Goes:回家 % frame-first@What for, go-then-do@What | 102345 | 021345 | +120345
+1032 +1032 = Aim:为了身体健康 // Who:爸爸 When:现在每天下班以后 Not:都不开车 Does:骑自行车 Goes:回家 % frame-first@What for, go-then-do@What | 102345 | 021345 | +120345 | +210345 | +201345
 1033 +1033 = When:每天早上 Where:在我们学校门口 Which:卖包子的 Who:那位阿姨 When:今天 How:怎么 Not:没来 End:呢 % owner-first | 01235467
 1034 +1034 = Who:我姐姐 When:上大学的时候 Often:每个周末都 Which:在学校附近的 Where:一家咖啡店 Does:工作 % place-before | 102345
 1035 +1035 = Link:虽然 What:这个房子 Where:离地铁站 Is:比较远 // Link:但是 Than:比我们现在住的 Is:便宜多了 % although@Although, bi-compare@But | 1023456
@@ -570,5 +570,5 @@
 1061 +1061 = Link:如果 Who:您 Does:觉得 What:这件大衣 Is:太长了 // Who:我们 Can:可以 For:帮您 How:换 What:一件短一点儿的 % if-then@If, for-before@Then | +1023456789
 1062 +1062 = Who:我爷爷奶奶 Does:结婚 Long:已经五十年了 // Also:还 How:像年轻人一样 Can:喜欢 Goes:一起出去玩儿 % le-end@First, also-before@Also | +0123546 | +1203456 | +1203546
 1063 +1063 = What:今天下午的工作会议 Does:开了 Long:三个多小时 Happens:才结束 // Who:大家 Also:都 Is:又累又饿 % how-long@First, also-before@Result
-1065 +1065 = When:这个周末 Link:如果 Not:你没有别的事情 // Link:就 With:跟我一起 Goes:去商场 Does:买几件新衣服 End:吧 % if-then@If, ba-end@Then | 10234567
+1065 +1065 = When:这个周末 Link:如果 Not:你没有别的事情 // Link:就 With:跟我一起 Goes:去商场 Does:买几件新衣服 End:吧 % if-then@If, ba-end@Then | 10234567 | +12034567
 1066 +1066 = Which:新来的 What:汉语老师 Is:又年轻又热情 // Link:所以 Who:同学们 Also:都 Can:喜欢 Does:问她 What:问题 % both-and@What, reason-first@So | no 问题: 问她问题 is said together
