@@ -146,6 +146,8 @@ def rounds(
     asked = {}
     items = []
     for cut in cuts:
+        if not S.played(level, cut):
+            continue
         question = wanted(cut, read.get(S.read_key(cut)))
         if question:
             items.append((cut, question[0]))

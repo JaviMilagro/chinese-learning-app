@@ -40,6 +40,8 @@ ROLES = {
     "Call": "Call", "For": "To whom", "Whose": "Whose", "Which": "Which",
 }  # fmt: skip
 MAX_ORDERS = 6
+# a level starts at this step (spec §2.3), so what is easier is never played there
+FIRST_PLAYED = {1: 1, 2: 2, 3: 3}
 VERBS = {"Does", "Goes", "Happens", "Is"}
 # a question word is no topic, and 有 and 是 do nothing to what follows them
 ASKING = ("什么", "谁", "哪", "几", "多少")
@@ -461,6 +463,15 @@ def released(cuts: Path = CUTS) -> dict[str, str]:
     return found
 
 
+def played(level: int, cut: Cut) -> bool:
+    """Whether the level plays the sentence: an easier one is not written, nor asked about."""
+    try:
+        step = step_for(len(cut.source.hanzi), len(cut.tiles), len(cut.rules))
+    except ValueError:
+        return True  # fits no step, which the build reports
+    return step >= FIRST_PLAYED[level]
+
+
 def stands_for(cut: Cut) -> str:
     """What an id is released for: a changed example needs a new id."""
     return f"{cut.key} {cut.source.hanzi}"
@@ -481,6 +492,8 @@ def build(level: int, content: Path = CONTENT, cuts: Path = CUTS) -> tuple[str, 
     reader, ids = reader_of(level, cuts), released(cuts)
     entries = []
     for cut in sorted(found, key=lambda c: c.number):
+        if not played(level, cut):
+            continue
         answers = reader.get(read_key(cut))
         if answers is None or unasked(cut, answers):
             errors.append(f"{cut.key}: the second reader has not been asked (sentences_read.py)")

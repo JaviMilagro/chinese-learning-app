@@ -124,6 +124,8 @@ def spoken_of(cut: str, orders: str = "", text: str = "？") -> list[str]:
         ("Who:我 When:今天 Does:买了 What:那些衣服", "今天 我 买了 那些衣服",
          ["那些衣服 今天 我 买了", "那些衣服 我 今天 买了"]),
         ("Who:我 Does:买了 What:两件衣服", "", []),
+        ("Who:我 Does:买了 What:很多衣服", "", []),
+        ("Who:我 Does:认识 Who:许多人", "", []),
         ("Call:喂 Who:你 Does:认识 Who:他", "", ["喂 他 你 认识"]),
         ("Who:我 Where:在家 Does:看书 End:呢", "", []),
         ("Where:在家 Who:我 Does:看 What:书", "", []),
@@ -137,7 +139,8 @@ def spoken_of(cut: str, orders: str = "", text: str = "？") -> list[str]:
         ("Who:我 Does:请在 Where:这里 What:名字", "", ["名字 我 请在 这里"]),
         ("Who:我 Is:很忙 // Who:你 Does:看 What:书", "", ["我 很忙 书 你 看"]),
     ],
-    ids=["place-and-object", "time-on-either-side", "number-in-the-object", "after-a-greeting",
+    ids=["place-and-object", "time-on-either-side", "number-in-the-object", "many-in-the-object",
+         "very-many-in-the-object", "after-a-greeting",
          "place-and-bare-verb",
          "one-topic", "with-its-owner", "counted", "question", "having", "going", "being",
          "no-object",
@@ -202,6 +205,22 @@ def test_nothing_is_written_before_the_reader_is_asked(tmp_path: Path) -> None:
     text, errors = S.build(1, content, out)
     assert json.loads(text) == []
     assert "has not been asked" in errors[0]
+
+
+@pytest.mark.parametrize(("level", "asked"), [(1, True), (2, False), (3, False)])
+def test_a_sentence_below_the_first_step_of_its_level_is_not_written_or_asked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, level: int, asked: bool
+) -> None:
+    content, out = folders(tmp_path, CUT)
+    wire(monkeypatch, content, out)
+    (content / "words" / f"hsk{level}.json").write_text(json.dumps([TEA]), encoding="utf-8")
+    (out / f"hsk{level}.txt").write_text(CUT, encoding="utf-8")
+    text, errors = S.build(level)
+    assert (json.loads(text), bool(errors)) == ([], asked)
+    prompts: list[str] = []
+    monkeypatch.setattr(R, "ask", lambda p, m: prompts.append(p) or {})
+    R.listing(level, "m")
+    assert bool(prompts) == asked
 
 
 def test_the_differences_name_both_sides(tmp_path: Path) -> None:
