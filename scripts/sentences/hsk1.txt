@@ -138,7 +138,7 @@
 137 女儿 = Who:他女儿 Is:是 What:大学生 % shi-links
 138 名字 = Whose:你的 What:名字 Is:真好听 % quality
 139 第 = When:今天 Is:是 What:我上班的第一天 % shi-links
-140 高兴 = Does:见到 Who:你 Is:很高兴 % feeling-either | 201 | no 你: whom one is glad to see cannot be parted from seeing them
+140 高兴 = Does:见到 Who:你 Is:很高兴 % feeling-either | 201
 141 爸爸 = Who:我爸爸 Can:会 Does:开车 % want-first
 142 姐姐 = Who:我 Does:有 Who:一个姐姐 Link:和 Who:一个弟弟 % you-has | 01432
 143 家人 = Who:我 With:和家人 Does:住在 Where:中国 % with-before
@@ -179,7 +179,7 @@
 178 听 = Who:你 Does:听 // Where:外边 Does:下雨了 % who-does-what@Listen, le-end@What is new
 179 回 = Who:我们 When:几点 Goes:回 To:学校 % question-in-place
 180 东西 = What:你的东西 Also:都 Is:在 Where:这里 End:吗 % ma-end
-181 正在 = Who:他们 When:正在 Does:上课 % zai-doing
+181 正在 = Who:他们 How:正在 Does:上课 % zai-doing
 182 件 drop: what was had or done, with its number, can be said first; the rule has no such order
 183 少 = When:今天 Where:商店里 Who:人 Is:很少 % quality | 1023
 184 电话 = Call:李老师 Who:您的 What:电话 % call-first

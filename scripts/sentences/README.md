@@ -19,8 +19,12 @@ the reader (it asks only about what changed), then the build.
 - `//` separates two clauses. After `%` comes one why-line of `rules.json` per clause, with
   `@label` when there are two.
 - Each `| 1023` is one more neutral order, as tile indexes from 0.
+- `| +23401` is a right order a review settled: it is written though the second reader did not call
+  it neutral. `| ~0132` is a spoken order a review listed, which the rule below does not make.
 - `| no 两个包子: <reason>` says that this part is odd in front as the topic (see below).
 - A sentence is dropped when it has fewer than three parts.
+- A level starts at a step of its own (HSK 2 at step 2, HSK 3 at step 3). A cut that is easier than
+  that is kept here, but it is not asked about and not written.
 - `released.json` keeps the word and the text of every id that was written: no id may change its
   sentence, so a changed example takes a new number.
 
@@ -40,5 +44,12 @@ The part is
 - the thing the action is done to, with the words saying whose or which, unless the verb is 有 or
   是 or a number or amount belongs to it.
 
-A question word that asks (the sentence ends in ？) never goes in front. A clause takes one topic. Where the result is odd
-in its sentence, the cut says so with `| no <part>: <reason>`. Every other order is wrong.
+A question word that asks (the sentence ends in ？) never goes in front. A clause takes one topic.
+Nor does a part that a measure word of its verb counts (换个 新的), one that goes on to do the next
+thing (看到 孩子们 玩), or one that would leave who does it alone behind the verb.
+
+The build also refuses a `Link` tile that is more than linking words, a `When` tile that names no
+time, and a spoken order that starts with an amount.
+
+Where a spoken order is odd in its sentence, the cut says so with `| no <part>: <reason>`. Every
+other order is wrong.

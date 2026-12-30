@@ -24,7 +24,7 @@ import sentences_build as S
 from console import utf8_output
 
 MODEL = "gemini-4-neon-high"
-LIMIT = 11_000  # characters of a batch's items: the command line holds 32 767
+LIMIT = 20_000  # characters of a batch's items: the command line holds 32 767
 
 NEUTRAL = """A NEUTRAL order is a written sentence with the neutral meaning, one a teacher would \
 offer as a model. Moving a time or a place word is the usual case. Everything else does not count: \
@@ -63,7 +63,7 @@ def ask(prompt: str, model: str) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as empty:
         run = subprocess.run(
             [agy, "-p", prompt, "--model", model, "--output-format", "json"],
-            cwd=empty, capture_output=True, encoding="utf-8", timeout=900, check=True,
+            cwd=empty, capture_output=True, encoding="utf-8", timeout=1800, check=True,
         )  # fmt: skip
     reply = json.loads(run.stdout)
     if reply["status"] != "SUCCESS":
@@ -146,6 +146,8 @@ def rounds(
     asked = {}
     items = []
     for cut in cuts:
+        if not S.played(level, cut):
+            continue
         question = wanted(cut, read.get(S.read_key(cut)))
         if question:
             items.append((cut, question[0]))

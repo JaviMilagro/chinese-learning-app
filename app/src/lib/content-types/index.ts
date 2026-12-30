@@ -536,6 +536,8 @@ export interface GameSentence {
       | "Ending"
       | "Call"
       | "To whom"
+      | "What for"
+      | "To what"
       | "Whose"
       | "Which";
     /**

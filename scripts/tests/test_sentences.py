@@ -124,6 +124,8 @@ def spoken_of(cut: str, orders: str = "", text: str = "？") -> list[str]:
         ("Who:我 When:今天 Does:买了 What:那些衣服", "今天 我 买了 那些衣服",
          ["那些衣服 今天 我 买了", "那些衣服 我 今天 买了"]),
         ("Who:我 Does:买了 What:两件衣服", "", []),
+        ("Who:我 Does:买了 What:很多衣服", "", []),
+        ("Who:我 Does:认识 Who:许多人", "", []),
         ("Call:喂 Who:你 Does:认识 Who:他", "", ["喂 他 你 认识"]),
         ("Who:我 Where:在家 Does:看书 End:呢", "", []),
         ("Where:在家 Who:我 Does:看 What:书", "", []),
@@ -137,7 +139,8 @@ def spoken_of(cut: str, orders: str = "", text: str = "？") -> list[str]:
         ("Who:我 Does:请在 Where:这里 What:名字", "", ["名字 我 请在 这里"]),
         ("Who:我 Is:很忙 // Who:你 Does:看 What:书", "", ["我 很忙 书 你 看"]),
     ],
-    ids=["place-and-object", "time-on-either-side", "number-in-the-object", "after-a-greeting",
+    ids=["place-and-object", "time-on-either-side", "number-in-the-object", "many-in-the-object",
+         "very-many-in-the-object", "after-a-greeting",
          "place-and-bare-verb",
          "one-topic", "with-its-owner", "counted", "question", "having", "going", "being",
          "no-object",
@@ -189,8 +192,11 @@ def moved_forward(order: list[int], usual: list[int], tiles: list[dict[str, Any]
 
 @pytest.mark.parametrize("level", S.levels())
 def test_a_shipped_spoken_order_only_takes_a_part_forward(level: int) -> None:
+    by_hand = {f"hsk{level}-s-{c.number:03}": c.heard for c in S.parse(level)[0]}
     for entry in json.loads((S.OUT / f"hsk{level}.json").read_text(encoding="utf-8")):
         for order in entry["spoken"]:
+            if tuple(order) in by_hand[entry["id"]]:
+                continue  # a review listed it in the cut
             assert any(moved_forward(order, usual, entry["tiles"]) for usual in entry["orders"]), (
                 entry["id"],
                 order,
@@ -202,6 +208,27 @@ def test_nothing_is_written_before_the_reader_is_asked(tmp_path: Path) -> None:
     text, errors = S.build(1, content, out)
     assert json.loads(text) == []
     assert "has not been asked" in errors[0]
+
+
+@pytest.mark.parametrize(("level", "asked"), [(1, True), (2, False), (3, False)])
+def test_a_sentence_below_the_first_step_of_its_level_is_not_written_or_asked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, level: int, asked: bool
+) -> None:
+    content, out = folders(tmp_path, CUT)
+    wire(monkeypatch, content, out)
+    (content / "words" / f"hsk{level}.json").write_text(json.dumps([TEA]), encoding="utf-8")
+    (out / f"hsk{level}.txt").write_text(CUT, encoding="utf-8")
+    text, errors = S.build(level)
+    assert (json.loads(text), bool(errors)) == ([], asked)
+    prompts: list[str] = []
+
+    def ask(prompt: str, model: str) -> dict[str, Any]:
+        prompts.append(prompt)
+        return {}
+
+    monkeypatch.setattr(R, "ask", ask)
+    R.listing(level, "m")
+    assert bool(prompts) == asked
 
 
 def test_the_differences_name_both_sides(tmp_path: Path) -> None:
@@ -531,3 +558,127 @@ def test_the_shipped_file_is_its_build(level: int) -> None:
     assert errors == []
     assert (S.OUT / f"hsk{level}.json").read_text(encoding="utf-8") == text
     assert {e["id"] for e in json.loads(text)} <= set(S.released())
+
+
+@pytest.mark.parametrize(
+    "amount",
+    [
+        "一把伞",
+        "一门课",
+        "一号线",
+        "两场雨",
+        "三趟车",
+        "几瓶水",
+        "十多个",
+        "一百多名",
+        "很多书",
+        "许多人",
+        "太多糖",
+        "不少钱",
+    ],
+)
+def test_every_kind_of_amount_is_one(amount: str) -> None:
+    assert S.AMOUNT.search(amount)
+
+
+@pytest.mark.parametrize("words", ["一样", "一起", "一直", "这些书", "那本书"])
+def test_what_only_looks_like_an_amount_is_none(words: str) -> None:
+    assert not S.AMOUNT.search(words)
+
+
+def parsed(tmp_path: Path, line: str, text: str, pinyin: str) -> tuple[list[S.Cut], list[str]]:
+    word = line.split()[1]
+    content, out = folders(tmp_path, line + "\n", [card(word, "", text[len(word) :], pinyin)])
+    return S.parse(1, content, out)
+
+
+@pytest.mark.parametrize(
+    ("line", "text", "pinyin", "said"),
+    [
+        ("001 我 = Who:我 Link:喝牛奶 What:茶 % x", "我喝牛奶茶", "Wǒ hē niúnǎi chá", "no linking"),
+        ("001 我 = Who:我 When:出门 Does:喝茶 % x", "我出门喝茶", "Wǒ chūmén hē chá", "no time"),
+    ],
+)
+def test_a_label_that_cannot_be_true_is_refused(
+    tmp_path: Path, line: str, text: str, pinyin: str, said: str
+) -> None:
+    assert said in parsed(tmp_path, line, text, pinyin)[1][0]
+
+
+@pytest.mark.parametrize(
+    ("line", "text", "pinyin"),
+    [
+        ("001 想 = Does:想换个 What:新的 Who:我 % x", "想换个新的我", "xiǎng huàn ge xīn de wǒ"),
+        ("001 看到 = Does:看到 Who:他 Does:玩 % x", "看到他玩", "kàndào tā wán"),
+        ("001 我 = Who:我 Does:找 What:和他 % x", "我找和他", "wǒ zhǎo hé tā"),
+    ],
+)
+def test_a_part_that_would_change_the_meaning_stays_behind(
+    tmp_path: Path, line: str, text: str, pinyin: str
+) -> None:
+    [cut], errors = parsed(tmp_path, line, text, pinyin)
+    assert errors == []
+    assert S.topics(cut, cut.orders) == []
+
+
+def test_a_review_adds_a_right_order_and_a_spoken_one(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, CUT.rstrip() + " | +102 | ~021\n")
+    read(out)
+    entry = built(content, out)
+    assert entry["orders"] == [[0, 1, 2], [1, 0, 2]]
+    assert [0, 2, 1] in entry["spoken"]
+
+
+def test_a_spoken_order_that_starts_with_an_amount_is_refused(tmp_path: Path) -> None:
+    line = "001 我 = Who:我 Does:喝 What:两杯茶 % who-does-what | ~201"
+    [cut], _ = parsed(tmp_path, line, "我喝两杯茶", "Wǒ hē liǎng bēi chá")
+    assert S.amount_in_front(cut, cut.orders, cut.heard) == "an amount in front: 两杯茶 我 喝"
+
+
+def test_the_build_refuses_a_listed_spoken_order_with_an_amount_in_front(tmp_path: Path) -> None:
+    two = card("喝", "我", "两杯茶。", "Wǒ hē liǎng bēi chá.")
+    line = "001 喝 = Who:我 Does:喝 What:两杯茶 % who-does-what | ~201\n"
+    content, out = folders(tmp_path, line, [two])
+    doc = {"我 喝 两杯茶 | about 喝": {"model": "m", "listed": {}, "judged": {}}}
+    orders = [
+        "我 喝 两杯茶",
+        "我 两杯茶 喝",
+        "喝 我 两杯茶",
+        "喝 两杯茶 我",
+        "两杯茶 我 喝",
+        "两杯茶 喝 我",
+    ]
+    doc["我 喝 两杯茶 | about 喝"]["judged"] = dict.fromkeys(orders, "wrong")
+    (out / "hsk1.read.json").write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    _, errors = S.build(1, content, out)
+    assert errors == ["喝: an amount in front: 两杯茶 我 喝"]
+
+
+@pytest.mark.parametrize(
+    ("added", "said"),
+    [
+        (" | +012", "not another order"),
+        (" | +102 | ~102", "not another order"),
+        (" | 102 | ~102", "not another order"),
+    ],
+)
+def test_one_order_is_listed_once(tmp_path: Path, added: str, said: str) -> None:
+    content, out = folders(tmp_path, CUT.rstrip() + added + "\n")
+    assert said in S.parse(1, content, out)[1][0]
+
+
+def test_the_most_right_orders_counts_those_a_review_added(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content, out = folders(tmp_path, CUT.rstrip() + " | 021 | +102\n")
+    assert S.parse(1, content, out)[1] == []
+    monkeypatch.setattr(S, "MAX_ORDERS", 2)
+    assert "more than 2 right orders" in S.parse(1, content, out)[1][0]
+
+
+def test_an_order_a_review_made_right_is_not_also_spoken(tmp_path: Path) -> None:
+    content, out = folders(tmp_path, CUT.rstrip() + " | +201\n")
+    read(out)
+    entry = built(content, out)
+    assert [2, 0, 1] in entry["orders"]
+    assert [2, 0, 1] not in entry["spoken"]
