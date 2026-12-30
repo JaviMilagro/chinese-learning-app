@@ -68,6 +68,32 @@ async function tappable(page: Page) {
   expect(small).toEqual([]);
 }
 
+// The subway clip as missed long ago.
+const due = () => ({
+  kind: "clip",
+  item_key: subway.id,
+  level: 2,
+  reps: 0,
+  interval_days: 1,
+  ease: 2.3,
+  lapses: 0,
+  started_at: "2026-01-01T10:00:00+00:00",
+  last_rating: "again",
+  last_reviewed_at: "2026-01-01T10:00:00+00:00",
+  due_at: "2026-01-02T00:00:00+00:00",
+  source: "level",
+  saved_at: null,
+  saved_at_level: null,
+  snapshot: null,
+});
+
+// A topic shows its first rows only, and a clip heard goes to its end.
+async function reveal(page: Page) {
+  const more = button(page, "Show more");
+  await expect(card(page).or(more).first()).toBeVisible();
+  while (!(await card(page).isVisible())) await more.click();
+}
+
 // The clip is heard past its first second.
 async function plays(page: Page) {
   await button(page, "Play clip").click();
@@ -283,6 +309,7 @@ for (const width of [320, 390]) {
     await expect(heading(page)).not.toHaveText(subway.titleEn);
     await button(page, "Back to Listening").click();
     await expect(heading(page)).toHaveText("Travel");
+    await reveal(page);
     await expect(card(page)).toContainText("Missed");
     await button(page, "Back to Listening").click();
     await page.getByRole("link", { name: "Hear again" }).click();
@@ -320,26 +347,11 @@ test("the hub, a topic and Hear again fit large text at 320 px", async ({
   context,
 }) => {
   const { rows } = await database(context);
-  rows.set(`clip ${subway.id}`, {
-    kind: "clip",
-    item_key: subway.id,
-    level: 2,
-    reps: 0,
-    interval_days: 1,
-    ease: 2.3,
-    lapses: 0,
-    started_at: "2026-01-01T10:00:00+00:00",
-    last_rating: "again",
-    last_reviewed_at: "2026-01-01T10:00:00+00:00",
-    due_at: "2026-01-02T00:00:00+00:00",
-    source: "level",
-    saved_at: null,
-    saved_at_level: null,
-    snapshot: null,
-  });
+  rows.set(`clip ${subway.id}`, due());
   await page.setViewportSize({ width: 320, height: 844 });
   for (const path of ["", "/topic?t=travel", "/heard"]) {
     await page.goto(`/listening${path}`);
+    if (path.startsWith("/topic")) await reveal(page);
     await expect(
       page.getByText(subway.titleEn, { exact: false }).first(),
     ).toBeVisible();
@@ -373,6 +385,8 @@ test.describe("with no connection", () => {
   }) => {
     test.setTimeout(90_000);
     const state = await database(context);
+    // Due for review, which the hub fetches ahead whatever else the level holds.
+    state.rows.set(`clip ${subway.id}`, due());
     await page.goto(address);
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
@@ -400,14 +414,16 @@ test.describe("with no connection", () => {
     await context.setOffline(true);
     await page.reload();
     await travel(page).click();
+    await reveal(page);
     await card(page).click();
     await plays(page);
     await answer(page);
     await marked(page);
     await replay(page);
     await expect(page.getByText(/could not play|unavailable/i)).toHaveCount(0);
-    expect(state.rows.size).toBe(0);
+    expect(state.rows.get(`clip ${subway.id}`)).toEqual(due());
     await button(page, "Back to Listening").click();
+    await reveal(page);
     await expect(card(page)).toContainText("Missed");
     // A level with nothing on the device.
     await button(page, "Back to Listening").click();

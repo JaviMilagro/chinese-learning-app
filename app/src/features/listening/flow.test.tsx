@@ -7,6 +7,15 @@ import { button, fakeMedia, tap } from "../../lib/test-media";
 import { clipById } from "./clips";
 import { completed, open } from "./testing";
 
+// The clips of the first release: these tests count on what a level and a topic of them hold, and a
+// later batch adds to both.
+vi.mock("../../../../data/content/listening/clips.json", async (original) => {
+  const first =
+    /^hsk(1-(rest|weather|fruit)|2-(subway|way|trip)|3-(dialogue-(cafe|office)|monologue-train))$/;
+  const { default: all } = await original<{ default: { id: string }[] }>();
+  return { default: all.filter((clip) => first.test(clip.id)) };
+});
+
 let media: ReturnType<typeof fakeMedia>;
 beforeEach(() => {
   media = fakeMedia();
