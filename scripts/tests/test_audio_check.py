@@ -204,6 +204,10 @@ def test_a_joined_clip_is_stale_when_a_line_changes(change: str, tmp_path: Path)
         ("在二层二班。", ["在2层2班"] * 2, True),
         ("有两层两班。", ["有2层2班"] * 2, True),
         ("在第两层。", ["在第2层"] * 2, False),
+        # seven digits are a phone number, said one by one
+        ("打八七六五四三二吧。", ["打8765432吧"] * 2, True),
+        # only a text that opens with 问 has its first character read alone
+        ("银行在哪儿呢？", ["银航在哪儿呢"] * 2, True),
         ("他上二年级。", ["他上2年級"] * 2, True),
         ("周二下午见。", ["周2下午见"] * 2, True),
         ("周两下午见。", ["周2下午见"] * 2, False),
@@ -264,6 +268,11 @@ def test_the_particle_is_where_the_pinyin_says(
     text: str, pinyin: str, heard: str, ok: bool
 ) -> None:
     assert A.is_ok("listening/x.mp4", [text], [heard, heard], READING, pinyin) is ok
+
+
+@pytest.mark.parametrize("sign", list("-‐‑‒–—―−~/+"))
+def test_a_sign_before_a_digit_is_not_left_out(sign: str) -> None:
+    assert A.numbers(f"{sign}5度") == ["负五度"]
 
 
 @pytest.mark.parametrize("own", [True, False])

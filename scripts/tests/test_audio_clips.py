@@ -42,6 +42,7 @@ class Studio:
         self.slowed: list[float] = []
         self.refuse: set[str] = set()  # recordings that no model hears as written
         self.silent: set[str] = set()  # texts whose first take has no sound
+        self.de = False  # the models write 的 for every 得
 
     def speak(self, voice: str, text: str) -> bytes:
         if self.fail_at == len(self.said):
@@ -56,6 +57,7 @@ class Studio:
             text = "号" if text in self.wrong and n == "1" else text
         else:  # a recording, for audio_check.py
             text = heard.split(b"|", 1)[1].decode()
+        text = text.replace("得", "的") if self.de else text
         return [text, text]
 
     def samples(self, path: Path) -> bytes:  # a recording, for audio_check.py
@@ -247,6 +249,56 @@ def test_a_line_not_heard_keeps_its_clip_a_draft(repo: R.Paths, capsys: Any) -> 
     assert run(repo, studio, "--limit", "0", "--retake") == 1 and len(studio.said) == said
     assert run(repo, studio, "--limit", "100", "--retake") == 0
     assert studio.said[said:] == [tagged(wrong)]
+
+
+def with_line(paths: R.Paths, zh: str, pinyin: str) -> dict[str, Any]:
+    """The first line of the second draft, made to say this."""
+    path = paths.drafts / "listening" / "one.json"
+    clips = R.read(path)
+    clips[1]["lines"][0] |= {"zh": zh, "pinyin": pinyin}
+    R.write(path, R.one_per_line(clips))
+    line: dict[str, Any] = clips[1]["lines"][0]
+    return line
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_the_lines_pinyin_reaches_every_check(repo: R.Paths, capsys: Any) -> None:
+    """A particle 得 heard as 的 passes in the take, both recordings, the slot and the record."""
+    line = with_line(repo, "他说得很好。", "Tā shuō de hěn hǎo.")
+    other = R.read(DRAFTS)[1]["lines"][1]["zh"]
+    studio = Studio()
+    studio.de, studio.wrong = True, {other}  # the other line keeps the clip a draft
+    assert run(repo, studio) == 1
+    said = len(studio.said)
+    assert run(repo, studio, "--limit", "100", "--retake") == 0, capsys.readouterr().out
+    assert studio.said[said:] == [tagged(other)]  # the line with 得 is not bought again
+
+    clip = {c["id"]: c for c in R.read(repo.released)}[SECOND]
+    record = R.read(repo.record)
+    assert record[clip["audio"]["full"]]["ok"]
+    assert record[clip["audio"]["lines"][str(line["id"])]]["ok"]
+    errors = A.problems(repo.assets / "audio", record, A.pinyin_reading(), repo.released)
+    assert not [e for e in errors if SECOND in e]
+
+
+@pytest.mark.usefixtures("unchecked")
+def test_a_de_that_is_no_particle_is_not_heard_as_one(repo: R.Paths, capsys: Any) -> None:
+    with_line(repo, "我们得走了。", "Wǒmen děi zǒu le.")
+    studio = Studio()
+    studio.de = True
+    assert run(repo, studio) == 1
+    assert "not heard as written" in capsys.readouterr().out
+    assert SECOND not in W.lines(repo.ids)
+
+
+@pytest.mark.parametrize(("pinyin", "best"), [("Tā shuō de hěn hǎo.", 1), ("", 2)])
+def test_the_take_is_chosen_by_the_lines_pinyin(tmp_path: Path, pinyin: str, best: int) -> None:
+    takes = R.Takes(tmp_path, A.pinyin_reading())
+    line = R.said("zen", "他说得很好。", 1, pinyin)
+    for heard in ("他说的很好", "他说得很好"):
+        takes.save(line.key, heard.encode())
+        takes.hear(takes.of(line.key)[max(takes.of(line.key))], [heard, heard])
+    assert takes.chosen(line) == takes.of(line.key)[best]
 
 
 @pytest.mark.usefixtures("unchecked")
