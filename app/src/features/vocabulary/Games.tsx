@@ -2,6 +2,7 @@
 
 import { Link, Navigate } from "react-router";
 import { useProfile } from "../../data/functions";
+import { answerTone, toneVariables } from "../../lib/theme";
 import { TONES } from "../../lib/tones";
 import { Loading } from "../../ui/Loading";
 import { ScreenHeader } from "../../ui/ScreenHeader";
@@ -21,6 +22,17 @@ const SAMPLES = {
   tones: TONES.map(({ tone }) => (
     <span key={tone}>
       <ToneShape tone={tone} />
+    </span>
+  )),
+  // A word and its meaning, joined.
+  pairs: ["茶", "tea"].map((text) => (
+    <span
+      key={text}
+      lang={text === "tea" ? undefined : "zh-CN"}
+      className={styles.samplePair}
+      style={toneVariables(answerTone.correct)}
+    >
+      {text}
     </span>
   )),
 };

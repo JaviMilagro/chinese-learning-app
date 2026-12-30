@@ -49,6 +49,34 @@ h1.unseen {
   font-size: 18px;
 }
 
+/* Two tiles already joined. */
+.samples > .samplePair {
+  width: auto;
+  min-width: 52px;
+  padding: 6px 14px;
+  border-color: var(--tone-border);
+  background: var(--tone-background);
+  color: var(--tone-text);
+  font-family: var(--font-chinese);
+  font-size: 16px;
+  text-align: center;
+}
+
+/* The line that joins them. */
+.samples > .samplePair + .samplePair {
+  position: relative;
+  margin-left: 16px;
+}
+
+.samples > .samplePair + .samplePair::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 24px;
+  border-top: 2px solid var(--tone-border);
+}
+
 /* A tone's picture. */
 .shape {
   display: block;
