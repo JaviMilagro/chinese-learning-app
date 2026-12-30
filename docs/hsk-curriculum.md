@@ -484,7 +484,7 @@ All requirements below adhere to `docs/fix-round-1.md` (2025 syllabus default, l
   - **HSK 5**: Semi-formal dialogues, interviews, radio/news items, popular-science explanations, workplace discussions.
   - **HSK 6**: Extended interviews, feature news reports, lectures, cultural/historical narratives, opinion debates.
   - **HSK 7–9**: Academic lectures, formal business negotiations, policy/media commentary, literary/film dialogue clips, legal/medical consultations.
-- [ ] **L2 — ElevenLabs speech-rate & length calibration**: Configure TTS pacing and script word-count caps to track GF0025-2021 benchmarks:
+- [ ] **L2 — ElevenLabs speech-rate & length calibration**: Configure TTS pacing and script word-count caps to track GF0025-2021 benchmarks. At HSK 1 to 3 the paces in use are those of `listening.md` §7.2, which replaces the ones below for these levels:
   - **HSK 1**: ~100–120 chars/min, ≤80 chars; **HSK 2**: ~140 chars/min, ≤150 chars; **HSK 3**: ~170–180 chars/min, ≤300 chars; **HSK 4**: 180–200 chars/min, ≤400 chars; **HSK 5**: 200–220 chars/min, ≤500 chars; **HSK 6**: 220–240 chars/min, ≤600 chars; **HSK 7–9**: 240+ chars/min (natural/fast), 600–800 chars.
 - [ ] **L3 — Progressive acoustic realism**: Use clear, studio-clean standard Mandarin voices at HSK 1–3; introduce natural conversational hesitations/pauses at HSK 4; add varied voice profiles, mild regional cadence, and realistic delivery (self-corrections, implied stance) at HSK 5–9.
 - [ ] **L4 — Strict vocabulary & grammar gating**: Every generated script for HSK `N` must use words exclusively from `data/hsk/2025/` levels `1..N` (with at least one target word from level `N`), align with level `N`'s 2025 Topics, and naturally model level `N`'s target grammar structures.
