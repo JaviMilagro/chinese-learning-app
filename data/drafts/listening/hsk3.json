@@ -3111,8 +3111,8 @@
   {
    "id": 1,
    "speaker": "B",
-   "zh": "你明天让我去机场接你弟弟，可是我没见过他啊。",
-   "pinyin": "Nǐ míngtiān ràng wǒ qù jīchǎng jiē nǐ dìdi, kěshì wǒ méi jiàn guo tā a.",
+   "zh": "你明天让我去机场接你弟弟，可是我没见过他。",
+   "pinyin": "Nǐ míngtiān ràng wǒ qù jīchǎng jiē nǐ dìdi, kěshì wǒ méi jiàn guo tā.",
    "english": "You want me to meet your brother at the airport tomorrow, but I've never seen him."
   },
   {
@@ -11412,9 +11412,9 @@
   {
    "id": 4,
    "speaker": "B",
-   "zh": "一定用得上。我想让他在网上卖，现在只有附近的人买。",
-   "pinyin": "Yídìng yòng de shàng. Wǒ xiǎng ràng tā zài wǎngshang mài, xiànzài zhǐyǒu fùjìn de rén mǎi.",
-   "english": "Then it'll come in useful. I want him to sell online. At the moment only people nearby buy from him."
+   "zh": "一定用得上。我想让他在网上开个店，现在只有附近的人买。",
+   "pinyin": "Yídìng yòng de shàng. Wǒ xiǎng ràng tā zài wǎngshang kāi gè diàn, xiànzài zhǐyǒu fùjìn de rén mǎi.",
+   "english": "It'll definitely come in useful. I want him to open a shop online. At the moment only people nearby buy from him."
   },
   {
    "id": 5,
@@ -11480,10 +11480,10 @@
      "text": "多种几种水果"
     },
     {
-     "text": "在城市里开一家店"
+     "text": "在城市里开店"
     },
     {
-     "text": "在网上卖东西"
+     "text": "在网上开店"
     }
    ],
    "correct": 2,
@@ -11492,14 +11492,14 @@
    ],
    "evidenceRange": [
     6,
-    14
+    16
    ],
-   "evidenceQuotePy": "Wǒ xiǎng ràng tā zài wǎngshang mài",
+   "evidenceQuotePy": "Wǒ xiǎng ràng tā zài wǎngshang kāi gè diàn",
    "grammarIds": [
     "G2-066"
    ],
    "grammarSummary": "让 + 他 + verb (ràng tā verb)",
-   "explanation": "He wants to take sales online."
+   "explanation": "He wants his father to open a shop online."
   },
   {
    "id": "hsk3-after-university/q3",
