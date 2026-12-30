@@ -1,13 +1,7 @@
 // The game Build the sentence (docs/vocabulary.md 5.7): the learner puts the
 // tiles of a sentence in order, and is shown its pattern.
 
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { ReviewItem } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
@@ -215,7 +209,7 @@ function Item({
   const check = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const pool = useRef<HTMLDivElement>(null);
-  const room = useRoom(box, pool);
+  useRoom(box, pool);
   // The tile on the move, where it was, and where the focus goes after it.
   const moving = useRef<{ tile: number; from: DOMRect; then: Next }>(undefined);
   const placed = slots.filter((slot) => slot !== null);
@@ -303,7 +297,6 @@ function Item({
             role="group"
             aria-label="Your sentence"
             className={styles.answer}
-            style={{ "--room": `${String(room)}px` } as CSSProperties}
           >
             {slots.map((index, i) =>
               index === null ? (

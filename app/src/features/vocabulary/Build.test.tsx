@@ -376,6 +376,40 @@ test("the box for the sentence keeps room for its longest arrangement", async ()
   );
 });
 
+test("the room is measured again when a word changes size", async () => {
+  const watched: Element[] = [];
+  let changed: () => void = () => undefined;
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(measure: () => void) {
+        changed = measure;
+        watched.length = 0;
+      }
+      observe(element: Element) {
+        watched.push(element);
+      }
+      disconnect = () => undefined;
+    },
+  );
+  let height = 40;
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100);
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+    () => ({ width: 60, height, left: 0, top: 0 }) as DOMRect,
+  );
+  await start();
+  // The words as they stand now: a placed one has left another element.
+  const all = () => [group("Words"), ...group("Words").children];
+  expect(watched).toEqual(all());
+  tap(hanzi(asked(), 0));
+  expect(watched).toEqual(all());
+  height = 50;
+  act(changed);
+  expect(group("Your sentence").style.getPropertyValue("--room")).toBe(
+    `${String(asked().tiles.length * 50)}px`,
+  );
+});
+
 test("a finger's double tap takes back one tile, and the next tap counts", async () => {
   await start();
   const sentence = asked();

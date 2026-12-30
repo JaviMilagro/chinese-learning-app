@@ -1,14 +1,14 @@
-import { useLayoutEffect, useState, type RefObject } from "react";
+import { useLayoutEffect, type RefObject } from "react";
 import { mostRows } from "../../lib/sentences";
 
-// The height the box for the answer needs for the longest arrangement of the
+// Gives the box for the answer the height of the longest arrangement of the
 // tiles, measured on the words still offered, whose places keep their size. So
-// the box never grows, and the words under it never move under a finger.
+// the box never grows, and the words under it never move under a finger. It is
+// written on the box itself: as state, set after every render, it could loop.
 export function useRoom(
   box: RefObject<HTMLElement | null>,
   words: RefObject<HTMLElement | null>,
 ) {
-  const [room, setRoom] = useState(0);
   useLayoutEffect(() => {
     const answer = box.current;
     const pool = words.current;
@@ -33,24 +33,20 @@ export function useRoom(
         style.borderTopWidth,
         style.borderBottomWidth,
       ].reduce((sum, value) => sum + px(value), 0);
-      setRoom(
-        Math.ceil(rows * height + (rows - 1) * px(style.rowGap) + around),
-      );
+      const room = rows * height + (rows - 1) * px(style.rowGap) + around;
+      // A hundredth off, so that a sum of fractions does not add a pixel.
+      answer.style.setProperty("--room", `${String(Math.ceil(room - 0.01))}px`);
     };
     measure();
-    // A turned phone, larger text, or a part of the Chinese font that arrives.
-    const sizes =
-      typeof ResizeObserver === "undefined"
-        ? undefined
-        : new ResizeObserver(measure);
-    sizes?.observe(answer);
-    sizes?.observe(pool);
-    const fonts = "fonts" in document ? document.fonts : undefined;
-    fonts?.addEventListener("loadingdone", measure);
+    // A turned phone changes the words' width; a part of the Chinese font that
+    // arrives, or text that grows, a word. A placed word leaves another element
+    // behind, so they are watched anew after each render. Not the box, whose
+    // height is what is written here.
+    if (typeof ResizeObserver === "undefined") return;
+    const sizes = new ResizeObserver(measure);
+    for (const element of [pool, ...pool.children]) sizes.observe(element);
     return () => {
-      sizes?.disconnect();
-      fonts?.removeEventListener("loadingdone", measure);
+      sizes.disconnect();
     };
-  }, [box, words]);
-  return room;
+  });
 }
