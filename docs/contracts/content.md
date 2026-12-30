@@ -97,7 +97,7 @@ The files of `talk/` are reviewed by hand, converted once from the prototypes. I
 
 ## Games
 
-`docs/vocabulary.md` §5.7 says how they are played and how the orders are checked.
+`docs/vocabulary.md` §5.7 says how they are played and how the orders are checked. Pairs has no file of its own: it reads the word cards, `words/synonyms.json` and the `lookalikes` of `characters/groups.json`.
 
 - `games/tones.json` is a list of `{ wordId, tones, note }`. `tones` is the spoken tone of each syllable, one or two numbers from 1 to 4. `note` is `null`, `"bu"`, `"yi"` or `"low3"`. The partner offered after a miss is worked out by the app.
 - `games/sentences/rules.json` is a list of `{ id, line }`: reviewed English lines that say why, such as `{ "id": "when-where-first", "line": "When and where go before the action." }`.

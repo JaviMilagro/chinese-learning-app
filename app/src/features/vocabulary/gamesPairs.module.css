@@ -1,0 +1,175 @@
+/* The game Pairs (docs/vocabulary.md 5.7). */
+
+.unseen {
+  composes: unseen from "../../ui/shared.module.css";
+  margin: 0;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 66px;
+  padding: 10px 14px;
+  width: 100%;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-medium);
+  background: var(--card);
+  box-shadow: var(--shadow-control);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tile[data-state="chosen"] {
+  border-color: var(--action);
+  border-width: 2px;
+  background: var(--accent-wash);
+}
+
+.tile[data-state="right"] {
+  border-color: var(--tone-border);
+  background: var(--tone-background);
+  color: var(--tone-text);
+  box-shadow: none;
+  animation: settle 320ms ease-out;
+}
+
+.tile[data-state="wrong"] {
+  border-color: var(--tone-border);
+  background: var(--tone-background);
+  box-shadow: none;
+  animation: shake 380ms ease-in-out;
+}
+
+/* Joined for the learner, with no tick. */
+.tile[data-state="shown"] {
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+
+.tile[data-state="spare"] {
+  box-shadow: none;
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mark {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  color: var(--tone-text);
+  font-size: 13px;
+}
+
+.word {
+  font-family: var(--font-chinese);
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.of {
+  font-family: var(--font-chinese);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.pinyin {
+  color: var(--accent-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tile[data-state="right"] .pinyin {
+  color: var(--tone-text);
+}
+
+.foot {
+  composes: foot from "../../ui/Dock.module.css";
+  align-items: stretch;
+}
+
+.notPair {
+  align-self: center;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 350px) {
+  .board,
+  .column {
+    gap: 8px;
+  }
+
+  .tile {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}
+
+/* Six tiles and the way on, on a low screen. */
+@media (max-height: 700px) {
+  .column {
+    gap: 7px;
+  }
+
+  .tile {
+    min-height: 58px;
+    padding-block: 6px;
+  }
+}
+
+@keyframes settle {
+  from {
+    scale: 1.03;
+  }
+}
+
+@keyframes shake {
+  20% {
+    translate: -5px 0;
+  }
+
+  45% {
+    translate: 5px 0;
+  }
+
+  70% {
+    translate: -3px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    animation: none;
+  }
+
+  .tile[data-state="right"],
+  .tile[data-state="wrong"] {
+    animation: none;
+  }
+}

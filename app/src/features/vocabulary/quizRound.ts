@@ -3,6 +3,7 @@
 // 9.11, docs/srs.md, Vocabulary Word quiz).
 
 import type { ReviewItem, ReviewUpdate } from "../../data/functions";
+import { senses } from "../../lib/games";
 import { shuffled } from "../../lib/shuffle";
 import { pullForward } from "../../lib/srs";
 import type { Card } from "../../lib/words";
@@ -34,29 +35,6 @@ export function metWords(
 
 const parts = (card: Card) => card.pos.split(" / ");
 const gloss = (card: Card) => card.gloss.trim().toLowerCase();
-
-const singular = (word: string) =>
-  word
-    .replace(/ies$/, "y")
-    .replace(/(ch|sh|ss|x)es$/, "$1")
-    .replace(/([^s])s$/, "$1");
-
-// What a card can be answered with: its gloss and each of its meanings, split
-// at commas and semicolons, without what is in brackets, "to", "a" or "the",
-// and singular and plural alike.
-const senses = (card: Card) =>
-  [card.gloss, ...card.meanings]
-    .join(";")
-    .toLowerCase()
-    .replace(/\([^)]*\)/g, " ")
-    .split(/[;,]/)
-    .map((sense) =>
-      (sense.match(/[a-z0-9']+/g) ?? [])
-        .filter((word) => !["to", "a", "an", "the"].includes(word))
-        .map(singular)
-        .join(" "),
-    )
-    .filter(Boolean);
 
 // Three wrong options: of the word's level and part of speech, then of its
 // level, then of the levels under it, nearest first. Never a synonym from any

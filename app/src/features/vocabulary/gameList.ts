@@ -1,6 +1,7 @@
 // The games that have something to play (docs/vocabulary.md 5.7): one whose
 // file is not there is not listed.
 
+import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { sentenceList, toneList } from "../../lib/gameFiles";
 
 const ALL = [
@@ -19,6 +20,15 @@ const ALL = [
     title: "Tones",
     text: "Hear it, pick the tone",
     there: () => toneList.there,
+  },
+  // Made from the word cards alone.
+  {
+    id: "pairs",
+    path: "/vocabulary/games/pairs",
+    name: "Pairs",
+    title: "Pairs",
+    text: "Word and meaning",
+    there: (level: number) => level <= CONTENT_MAX_LEVEL,
   },
 ] as const;
 
