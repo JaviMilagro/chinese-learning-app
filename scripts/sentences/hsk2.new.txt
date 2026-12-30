@@ -47,7 +47,7 @@
 1049 | 这次考试的题比上次的多很多，很多人都没做完。 | zhè cì kǎoshì de tí bǐ shàng cì de duō hěn duō hěn duō rén dōu méi zuò wán | The questions in this exam were far more than last time, and many people didn't finish.
 1050 | 因为弟弟昨天玩儿手机玩儿得太晚，所以现在还没起床。 | yīnwèi dìdi zuótiān wánr shǒujī wánr de tài wǎn suǒyǐ xiànzài hái méi qǐchuáng | My younger brother played on his phone too late yesterday, so he still isn't up.
 1051 | 昨天我们到电影院的时候电影已经开始十分钟了。 | zuótiān wǒmen dào diànyǐngyuàn de shíhou diànyǐng yǐjīng kāishǐ shí fēnzhōng le | When we got to the cinema yesterday, the film had already been on for ten minutes.
-1052 | 虽然工作很忙，但是妈妈每天都给我们做好吃的饭。 | suīrán gōngzuò hěn máng dànshì māma měi tiān dōu gěi wǒmen zuò hǎochī de fàn | Although work is busy, Mom cooks us something good every day.
+1052 | 虽然工作很忙，但是妈妈每天都给我们做好吃的饭。 | suīrán gōngzuò hěn máng dànshì māma měi tiān dōu gěi wǒmen zuò hǎochī de fàn | Although Mom is busy at work, she cooks us something good every day.
 1053 | 请你告诉他，我们明天下午三点在学校门口见。 | qǐng nǐ gàosu tā wǒmen míngtiān xiàwǔ sān diǎn zài xuéxiào ménkǒu jiàn | Please tell him that we will meet at the school gate at three tomorrow afternoon.
 1054 | 我觉得从我们学校坐地铁去机场比打车快多了。 | wǒ juéde cóng wǒmen xuéxiào zuò dìtiě qù jīchǎng bǐ dǎchē kuài duō le | I think going from our school to the airport by underground is much quicker than by taxi.
 1055 | 他从小就很喜欢画画儿，所以现在画得非常好看。 | tā cóngxiǎo jiù hěn xǐhuan huà huàr suǒyǐ xiànzài huà de fēicháng hǎokàn | He has loved drawing since he was little, so now he draws beautifully.
