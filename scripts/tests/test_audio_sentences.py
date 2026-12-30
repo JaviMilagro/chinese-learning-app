@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from test_audio_clips import Studio, link
+from test_audio_clips import Studio, first_release
 
 import audio_check as A
 import audio_clips as R
@@ -33,15 +33,17 @@ def locks(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPa
 def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> R.Paths:
     """The repository as it was before any sentence of the game was recorded."""
     paths = R.Paths(tmp_path / "repo")
-    shutil.copytree(C.ROOT / "data" / "content", paths.content)
-    shutil.copytree(C.ROOT / "data" / "drafts", paths.drafts)
-    shutil.copytree(C.ROOT / "assets", paths.assets, copy_function=link)
+    first_release(paths, monkeypatch)
+    paths.drafts.mkdir()  # the repository's holds nothing when every clip is released
     shutil.copytree(C.ROOT / "scripts" / "sentences", paths.root / "scripts" / "sentences")
     shutil.rmtree(N.folder(paths), ignore_errors=True)
     rebuild(paths)
     paths.record.parent.mkdir(parents=True)
     kept = R.read(C.ROOT / "scripts" / "audio" / "checked.json")
-    R.write(paths.record, A.render({n: e for n, e in kept.items() if not n.startswith("games/")}))
+    R.write(
+        paths.record,
+        A.render({n: e for n, e in kept.items() if not n.startswith(("games/", "listening/"))}),
+    )
     monkeypatch.setattr(A, "RECORD", paths.record)
     return paths
 
