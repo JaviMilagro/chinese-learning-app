@@ -2,23 +2,24 @@
 
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { UPDATE_MESSAGE } from "./config";
-import { CHECK_EVERY_MS, TAKE_OVER_WITHIN_MS } from "./update";
+import {
+  GIVE_UP_MESSAGE,
+  STARTED_MESSAGE,
+  TAKE_OVER_WITHIN_MS,
+  UPDATE_MESSAGE,
+} from "./config";
+import { CHECK_EVERY_MS } from "./update";
 
-const reload = vi.fn();
 let seen: DocumentVisibilityState;
 
 beforeEach(() => {
   vi.resetModules();
   vi.useFakeTimers();
-  reload.mockReset();
   seen = "visible";
-  vi.stubGlobal("location", { reload });
   vi.spyOn(document, "visibilityState", "get").mockImplementation(() => seen);
 });
 afterEach(() => {
   vi.useRealTimers();
-  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -33,14 +34,15 @@ async function start({
   waiting = null as Worker | null,
   installing = null as Worker | null,
 } = {}) {
+  const running = newWorker();
   const registration = Object.assign(new EventTarget(), {
-    active: active ? {} : null,
+    active: active ? running : null,
     waiting,
     installing,
     update: vi.fn(() => Promise.resolve()),
   });
   const container = Object.assign(new EventTarget(), {
-    controller: controller ? {} : null,
+    controller: controller ? running : null,
   });
   const app = await import("./update");
   app.watchForUpdate(
@@ -53,7 +55,7 @@ async function start({
       target.dispatchEvent(new Event(type));
     });
   };
-  return { app, registration, container, state, fire };
+  return { app, registration, container, running, state, fire };
 }
 
 test("a version already waiting is ready", async () => {
@@ -99,38 +101,63 @@ test("the first worker of all is no new version", async () => {
   expect(state.result.current).toBe("ready");
 });
 
-test("nothing is asked of the waiting worker before the tap", async () => {
-  const waiting = newWorker();
-  await start({ waiting });
-  await vi.advanceTimersByTimeAsync(10 * 3_600_000);
-  expect(waiting.postMessage).not.toHaveBeenCalled();
-  expect(reload).not.toHaveBeenCalled();
+// The two numbers of the contract.
+test("8 seconds for the take over, and a look at most once an hour", () => {
+  expect([TAKE_OVER_WITHIN_MS, CHECK_EVERY_MS]).toEqual([8_000, 3_600_000]);
 });
 
-test("the tap asks once, and loads when the new one takes over", async () => {
+test("the worker in charge is told that a page has started", async () => {
+  const { running } = await start();
+  expect(running.postMessage).toHaveBeenCalledExactlyOnceWith(STARTED_MESSAGE);
+});
+
+test("nothing is asked of a worker before the tap", async () => {
   const waiting = newWorker();
-  const { app, container, state, fire } = await start({ waiting });
+  const { running } = await start({ waiting });
+  await vi.advanceTimersByTimeAsync(10 * CHECK_EVERY_MS);
+  expect(waiting.postMessage).not.toHaveBeenCalled();
+  expect(running.postMessage).not.toHaveBeenCalledWith(GIVE_UP_MESSAGE);
+});
+
+test("the tap asks once, and it is taken when the new one has taken over", async () => {
+  const waiting = newWorker();
+  const { app, container, running, state, fire } = await start({ waiting });
   act(() => {
     app.takeUpdate();
     app.takeUpdate();
   });
   expect(state.result.current).toBe("loading");
+  expect(running.postMessage).toHaveBeenLastCalledWith(GIVE_UP_MESSAGE);
+  expect(running.postMessage).toHaveBeenCalledTimes(2);
   expect(waiting.postMessage).toHaveBeenCalledExactlyOnceWith(UPDATE_MESSAGE);
-  expect(reload).not.toHaveBeenCalled();
   fire(container, "controllerchange");
-  expect(reload).toHaveBeenCalledOnce();
+  expect(state.result.current).toBe("taken");
+  // The time running out changes nothing then.
+  await act(() => vi.advanceTimersByTimeAsync(TAKE_OVER_WITHIN_MS));
+  expect(state.result.current).toBe("taken");
 });
 
-test("a new version that does not take over is given up for a reload", async () => {
-  const { app } = await start({ waiting: newWorker() });
-  act(() => {
-    app.takeUpdate();
-  });
-  await vi.advanceTimersByTimeAsync(TAKE_OVER_WITHIN_MS - 1);
-  expect(reload).not.toHaveBeenCalled();
-  await vi.advanceTimersByTimeAsync(1);
-  expect(reload).toHaveBeenCalledOnce();
-});
+test.each([false, true])(
+  "a take over that has not come is said to be slow, and counts when it does (put away: %s)",
+  async (away) => {
+    const { app, container, state, fire } = await start({
+      waiting: newWorker(),
+    });
+    act(() => {
+      app.takeUpdate();
+    });
+    await act(() => vi.advanceTimersByTimeAsync(TAKE_OVER_WITHIN_MS - 1));
+    expect(state.result.current).toBe("loading");
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(state.result.current).toBe("slow");
+    if (away)
+      act(() => {
+        app.putUpdateAway();
+      });
+    fire(container, "controllerchange");
+    expect(state.result.current).toBe("taken");
+  },
+);
 
 test("another tab's tap leaves this one running until it is asked", async () => {
   const { app, registration, container, state, fire } = await start({
@@ -139,11 +166,10 @@ test("another tab's tap leaves this one running until it is asked", async () => 
   registration.waiting = null;
   fire(container, "controllerchange");
   expect(state.result.current).toBe("ready");
-  expect(reload).not.toHaveBeenCalled();
   act(() => {
     app.takeUpdate();
   });
-  expect(reload).toHaveBeenCalledOnce();
+  expect(state.result.current).toBe("taken");
 });
 
 test("put away, it stays away while the app runs", async () => {
@@ -179,9 +205,15 @@ test("a new version is looked for at the start and on coming back, at most hourl
   await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS - 1);
   back("visible");
   expect(registration.update).toHaveBeenCalledTimes(2);
-  // A look that fails, as with no connection, breaks nothing.
-  registration.update.mockRejectedValueOnce(new TypeError("offline"));
+  // A look that fails, as with no connection, breaks nothing. A plain function:
+  // a mock would handle the rejection itself.
+  let failed = 0;
+  registration.update = (() => {
+    failed += 1;
+    return Promise.reject(new TypeError("offline"));
+  }) as typeof registration.update;
   await vi.advanceTimersByTimeAsync(1);
   back("visible");
-  expect(registration.update).toHaveBeenCalledTimes(3);
+  expect(failed).toBe(1);
+  await vi.advanceTimersByTimeAsync(1);
 });

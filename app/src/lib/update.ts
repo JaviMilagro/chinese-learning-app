@@ -3,16 +3,23 @@
 // without that tap.
 
 import { useSyncExternalStore } from "react";
-import { UPDATE_MESSAGE } from "./config";
+import {
+  GIVE_UP_MESSAGE,
+  STARTED_MESSAGE,
+  TAKE_OVER_WITHIN_MS,
+  UPDATE_MESSAGE,
+} from "./config";
 
 // How long after one look for a new version the app may look again.
 export const CHECK_EVERY_MS = 3_600_000;
-// How long the new version has to take over before the page is loaded anyway.
-export const TAKE_OVER_WITHIN_MS = 8_000;
 
-export type Update = "none" | "ready" | "loading" | "put-away";
+// "loading": tapped, and waiting for the new version to take over. "taken": it
+// has, and the page is to be loaded again. "slow": it has not come in time.
+export type Update =
+  "none" | "ready" | "loading" | "taken" | "slow" | "put-away";
 
 let update: Update = "none";
+let asked = false;
 let waitingFor: ServiceWorkerRegistration | undefined;
 const listeners = new Set<() => void>();
 
@@ -33,6 +40,8 @@ export function watchForUpdate(
   waitingFor = registration;
   // The very first worker takes a page that had none: that is no new version.
   let held = container.controller !== null;
+  // The worker may now delete what no open page needs.
+  container.controller?.postMessage(STARTED_MESSAGE);
   // Waiting behind a running one, so the whole of it is stored.
   const look = () => {
     if (registration.waiting && registration.active) ready();
@@ -44,8 +53,9 @@ export function watchForUpdate(
   follow();
   look();
   container.addEventListener("controllerchange", () => {
-    // The tap's own, or another tab's: this one goes on until asked.
-    if (update === "loading") location.reload();
+    // Asked for here, however late: the page is loaded again. Another tab's tap
+    // leaves this one running until it is asked.
+    if (asked) set("taken");
     else if (held) ready();
     held = true;
   });
@@ -65,16 +75,18 @@ export function watchForUpdate(
 
 export function takeUpdate() {
   if (update !== "ready") return;
-  set("loading");
+  asked = true;
   const waiting = waitingFor?.waiting;
   // Another tab's tap has put it in charge already.
   if (!waiting) {
-    location.reload();
+    set("taken");
     return;
   }
+  set("loading");
+  waitingFor?.active?.postMessage(GIVE_UP_MESSAGE);
   waiting.postMessage(UPDATE_MESSAGE);
   setTimeout(() => {
-    location.reload();
+    if (update === "loading") set("slow");
   }, TAKE_OVER_WITHIN_MS);
 }
 

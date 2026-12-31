@@ -1510,6 +1510,12 @@ test("another open tab goes on with its own files until it is asked", async () =
   await takeIt(other);
   await runs(other, "/assets/index-newer.js");
   expect(new URL(other.url()).pathname).toBe("/vocabulary");
+  // The old stores go when a page starts and is the only one.
+  expect(await appStores(other)).toHaveLength(2);
+  await tapped.close();
+  await examined.close();
+  await other.reload();
+  await expect.poll(() => appStores(other), SLOW).toHaveLength(1);
   await context.close();
 });
 
@@ -1597,5 +1603,122 @@ test("Update turns the switch-off worker on at once", async () => {
   const answer = await tab.reload();
   expect(answer?.fromServiceWorker()).toBe(false);
   await home(tab);
+  await context.close();
+});
+
+// A recording the server never answers is asked for, and left hanging. Only
+// one: the browser keeps few connections, and the new version needs the rest.
+// Gives when it was asked for, after which the worker waits 30 s for it.
+async function hangRecording(tab: Page) {
+  let since = 0;
+  instead = (request) => {
+    if (since || !request.url?.startsWith("/audio/")) return false;
+    since = Date.now();
+    return true;
+  };
+  await tab.goto("/vocabulary/learn");
+  await expect.poll(() => since, SLOW).toBeGreaterThan(0);
+  return since;
+}
+// As a link would, with no page load.
+const goWithin = (page: Page, path: string) =>
+  page.evaluate((to) => {
+    history.pushState({}, "", to);
+    dispatchEvent(new PopStateEvent("popstate"));
+  }, path);
+
+test("a download under way at the tap is given up, and nothing breaks", async () => {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await home(tab);
+  await stored(tab);
+  const since = await hangRecording(tab);
+  await tab.goto("/vocabulary");
+  await publishNewer(tab);
+  // Still under way: the worker gives it up of itself only after 30 s.
+  expect(Date.now() - since).toBeLessThan(20_000);
+  await takeIt(tab);
+  await expect(tab.locator("script[type=module]")).toHaveAttribute(
+    "src",
+    "/assets/index-newer.js",
+    { timeout: 7000 },
+  );
+  await expect.poll(() => appStores(tab), SLOW).toHaveLength(1);
+  await stop();
+  try {
+    await context.setOffline(true);
+    await tab.getByRole("button", { name: "Back to Home" }).click();
+    await tab.getByRole("link", { name: /Writing/ }).click();
+    await expect(
+      tab.getByRole("heading", { name: "Writing", exact: true }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
+    await start();
+  }
+});
+
+test("a learner who moves on after the tap is left alone until a safe screen", async () => {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await home(tab);
+  await stored(tab);
+  const old = await scriptOf(tab);
+  await hangRecording(tab);
+  await tab.goto("/");
+  await publishNewer(tab);
+  await mark(tab);
+  instead = undefined;
+  await expect(offer(tab)).toBeVisible();
+  // Into a mock at once, before the new version can have taken over.
+  await tab.evaluate(() => {
+    [...document.querySelectorAll("button")]
+      .find((button) => button.textContent === "Update")
+      ?.click();
+    history.pushState({}, "", "/test/mock/mini");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await tab.getByRole("button", { name: "Begin Listening" }).click(SLOW);
+  await expect(tab.getByText(/^第 \d+ \/ \d+ 题$/)).toBeVisible();
+  await expect
+    .poll(async () => (await workers(tab)).waiting, SLOW)
+    .toBeUndefined();
+  const choice = tab.locator("main button[aria-pressed]").first();
+  await choice.click();
+  await expect(choice).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => keptMock(tab)).toMatch(/"answers":\{"/);
+  await unreloaded(tab);
+  expect(await scriptOf(tab)).toBe(old);
+
+  await goWithin(tab, "/");
+  await runs(tab, "/assets/index-newer.js");
+  expect(await keptMock(tab)).toMatch(/"answers":\{"/);
+  await context.close();
+});
+
+test("a take over that cannot come yet is said, and empties no other tab's stores", async () => {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await home(tab);
+  await stored(tab);
+  const other = await context.newPage();
+  await other.goto("/");
+  await home(other);
+  const before = await appStores(tab);
+  // The switch-off worker waits while another tab is open.
+  root = OFF;
+  await update(tab);
+  await mark(tab);
+  await takeIt(tab);
+  await expect(
+    tab.getByText("Close the app and open it again to finish updating."),
+  ).toBeVisible(SLOW);
+  await unreloaded(tab);
+  expect(await appStores(other)).toEqual(before);
+  await tab.getByRole("button", { name: "Dismiss update notice" }).click();
+  await expect(tab.getByRole("heading", { level: 1 })).toBeFocused();
   await context.close();
 });

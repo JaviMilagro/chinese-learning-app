@@ -8,7 +8,10 @@ import { expect, test, vi } from "vitest";
 import {
   CLIP_LIMIT_MS,
   CLIP_TYPE,
+  GIVE_UP_MESSAGE,
   IMAGE_TYPE,
+  STARTED_MESSAGE,
+  TAKE_OVER_WITHIN_MS,
   UPDATE_MESSAGE,
 } from "../src/lib/config";
 
@@ -54,16 +57,33 @@ function worker(
      const CLIP_LIMIT_MS = ${String(CLIP_LIMIT_MS)};
      const CLIP_TYPE = ${String(CLIP_TYPE)};
      const IMAGE_TYPE = ${String(IMAGE_TYPE)};
-     const UPDATE_MESSAGE = ${JSON.stringify(UPDATE_MESSAGE)};\n${SOURCE}`,
+     const UPDATE_MESSAGE = ${JSON.stringify(UPDATE_MESSAGE)};
+     const GIVE_UP_MESSAGE = ${JSON.stringify(GIVE_UP_MESSAGE)};
+     const STARTED_MESSAGE = ${JSON.stringify(STARTED_MESSAGE)};
+     const TAKE_OVER_WITHIN_MS = ${String(TAKE_OVER_WITHIN_MS)};\n${SOURCE}`,
     {
       URL,
       Response,
       TransformStream,
       AbortSignal,
+      AbortController,
+      Date,
       crypto: { randomUUID: () => "new" },
-      fetch: (path: string, options?: { cache: string }) => {
+      fetch: (
+        path: string,
+        options?: { cache?: string; signal?: AbortSignal },
+      ) => {
         asked.push(`${path} ${options?.cache ?? ""}`);
-        return Promise.resolve(server(path));
+        // As a real one: given up, it fails.
+        const signal = options?.signal;
+        return new Promise((done, failed) => {
+          const stop = () => {
+            failed(new DOMException("", "AbortError"));
+          };
+          if (signal?.aborted) stop();
+          signal?.addEventListener("abort", stop);
+          Promise.resolve(server(path)).then(done, failed);
+        });
       },
       caches: {
         open,
@@ -540,17 +560,89 @@ test.each([
   expect(hurried).toHaveBeenCalledTimes(times);
 });
 
-// Another tab may be on the older version: its files and clips stay.
+// docs/contracts/app.md, A new version: a page of the older version may be open.
 test.each([
-  [1, ["clips-c1", "app-v1-b"]],
-  [2, ["app-v0-a", "clips-c0", "clips-c1", "app-v1-b"]],
-])("taking over with %s tabs open leaves %j", async (tabs, left) => {
+  [0, ["clips-c1", "app-v1-b"]],
+  [1, ["app-v0-a", "clips-c0", "clips-c1", "app-v1-b"]],
+])("taking over with %s pages open leaves %j", async (tabs, left) => {
   const names = ["app-v0-a", "clips-c0", "clips-c1", "app-v1-b"];
   const { send, stores, open } = worker({ names }, {}, { tabs });
   const mine = await open("app-v1-b");
   for (const file of FILES) await mine.put(file);
   await send("activate");
   expect([...stores.keys()]).toEqual(left);
+});
+
+test.each([
+  [1, ["clips-c1", "app-v1-b"]],
+  [2, ["app-v0-a", "clips-c0", "clips-c1", "app-v1-b"]],
+])(
+  "a page that has started with %s pages open leaves %j",
+  async (tabs, left) => {
+    const names = ["app-v0-a", "clips-c0", "clips-c1", "app-v1-b"];
+    const { send, stores, open } = worker({ names }, {}, { tabs });
+    const mine = await open("app-v1-b");
+    for (const file of FILES) await mine.put(file);
+    await send("message", { data: STARTED_MESSAGE });
+    expect([...stores.keys()]).toEqual(left);
+  },
+);
+
+// Or a browser that counts sleeping pages would keep every version.
+test("no more than one older version is kept", async () => {
+  const names = ["app-v0-a", "clips-b", "app-v0-b", "clips-c0", "app-v1-b"];
+  const { send, stores, open } = worker({ names }, {}, { tabs: 5 });
+  const mine = await open("app-v1-b");
+  for (const file of FILES) await mine.put(file);
+  await send("message", { data: STARTED_MESSAGE });
+  expect([...stores.keys()]).toEqual(["app-v0-b", "clips-c0", "app-v1-b"]);
+});
+
+// A download the server never answers, asked for as a clip or as a file the
+// build does not store.
+const silent = () => new Promise<Response>(() => undefined);
+const unanswered = (asked: string[] = []) =>
+  worker(
+    { server: silent as unknown as (path: string) => Response },
+    { asked },
+  );
+
+test.each([
+  ["a clip", `${ORIGIN}/audio/r11/a.mp4`],
+  ["a file not stored", `${ORIGIN}/assets/elevenLabsSdk-a.js`],
+])(
+  "%s under way is given up when a new version is asked for",
+  async (_, url) => {
+    const asked: string[] = [];
+    const { send, answer } = unanswered(asked);
+    const sent = send("fetch", { request: clip(url) });
+    const failed = expect(sent).rejects.toThrow();
+    const response = expect(answer()).rejects.toThrow();
+    // Not before it is under way.
+    await vi.waitFor(() => {
+      expect(asked).toHaveLength(1);
+    });
+    await send("message", { data: GIVE_UP_MESSAGE });
+    await Promise.all([failed, response]);
+  },
+);
+
+test("one asked for while the new version takes over is given up too", async () => {
+  const now = vi.spyOn(Date, "now").mockReturnValue(1000);
+  const { send } = unanswered();
+  await send("message", { data: GIVE_UP_MESSAGE });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`);
+  await expect(send("fetch", { request })).rejects.toThrow();
+  // Had it not taken over, downloads go on as ever.
+  now.mockReturnValue(1000 + TAKE_OVER_WITHIN_MS);
+  let settled = false;
+  void send("fetch", { request }).then(
+    () => (settled = true),
+    () => (settled = true),
+  );
+  await new Promise((done) => setTimeout(done, 10));
+  expect(settled).toBe(false);
+  now.mockRestore();
 });
 
 test("an older version's file is answered from its store", async () => {

@@ -1,7 +1,7 @@
 // The service worker: the app opens without a connection
 // (docs/contracts/app.md, Offline start). The build puts VERSION, CLIPS, IMAGES,
-// ENTRY, FILES, CLIP_LIMIT_MS, CLIP_TYPE, IMAGE_TYPE and UPDATE_MESSAGE above
-// this code (sw/build.ts). It never stores or answers anything
+// ENTRY, FILES, CLIP_LIMIT_MS, CLIP_TYPE, IMAGE_TYPE, the messages and
+// TAKE_OVER_WITHIN_MS above this code (sw/build.ts). It never stores or answers anything
 // of the learner's: only the build's own files.
 
 // Each install fills a store of its own, named after its version, so that one
@@ -93,7 +93,9 @@ async function install() {
   }
 }
 
-async function deleteOlder() {
+// Deletes the stores of older versions, all but the newest `spare` of each kind.
+/** @param {number} spare */
+async function deleteOlder(spare) {
   // Listed in the order they were made. Those after this version's full one
   // may be a newer version's, still being filled.
   const names = (await caches.keys()).filter((n) => n.startsWith("app-"));
@@ -103,25 +105,62 @@ async function deleteOlder() {
       const files = await (await caches.open(name)).keys();
       if (files.length === FILES.length) own = i;
     }
-  for (const name of names.slice(0, own)) await caches.delete(name);
   // Only the worker in charge fills a store of clips or pictures, so another of
   // either is an old one.
-  for (const name of await caches.keys())
-    if (/^(clips|images)-/.test(name) && !KEPT.some((k) => k.store === name))
+  const all = await caches.keys();
+  const older = [
+    names.slice(0, own),
+    ...KEPT.map(({ store }) =>
+      all.filter((name) => name.startsWith(kindOf(store)) && name !== store),
+    ),
+  ];
+  for (const kind of older)
+    for (const name of kind.slice(0, Math.max(0, kind.length - spare)))
       await caches.delete(name);
 }
 
+/** @param {string} store */
+const kindOf = (store) => store.slice(0, store.indexOf("-") + 1);
+
+// How many pages of the app are open, a page the worker does not hold among
+// them, as after a hard reload.
+const openPages = async () =>
+  (await sw.clients.matchAll({ type: "window", includeUncontrolled: true }))
+    .length;
+
 // Runs once no page uses the version before, or as soon as the learner asks for
-// this one (the message below). Another tab may then still be on an older
-// version: while more than one is open, every store stays.
+// this one (the message below). A page of an older version may then still be
+// open, so its stores stay. They go once a page starts and is the only one.
+// Never more than one older version is kept: a browser that counts pages it has
+// put to sleep would otherwise keep them all.
 async function activate() {
-  const open = await sw.clients.matchAll({
-    type: "window",
-    includeUncontrolled: true,
-  });
-  if (open.length < 2) await deleteOlder();
+  await deleteOlder((await openPages()) > 0 ? 1 : 0);
   // The page of the very first visit: its later files come from here too.
   await sw.clients.claim();
+}
+
+async function started() {
+  await deleteOlder((await openPages()) > 1 ? 1 : 0);
+}
+
+// What the worker is downloading for a page, each with how to give it up. The
+// browser does not let a new version take over while one is under way.
+/** @type {Set<AbortController>} */
+const waitedFor = new Set();
+// Until when a new one is given up as it starts: a new version is taking over.
+let givenUpUntil = 0;
+
+function givenUp() {
+  const stop = new AbortController();
+  waitedFor.add(stop);
+  if (Date.now() < givenUpUntil) stop.abort();
+  return stop;
+}
+
+function giveUp() {
+  givenUpUntil = Date.now() + TAKE_OVER_WITHIN_MS;
+  for (const stop of waitedFor) stop.abort();
+  waitedFor.clear();
 }
 
 // What this request is answered with from the store, or null to leave it alone.
@@ -165,7 +204,14 @@ async function answer(request, path) {
     });
     if (stored) return stored;
   }
-  return fetch(request);
+  // A visit is the browser's own, and is passed on as it came.
+  if (request.mode === "navigate") return fetch(request);
+  const stop = givenUp();
+  try {
+    return await fetch(request, { signal: stop.signal });
+  } finally {
+    waitedFor.delete(stop);
+  }
 }
 
 // Which folder's rule a request for a file falls under.
@@ -302,7 +348,7 @@ const fromStore = async (stored, range) =>
  * @param {string | null} range
  */
 async function fromOlder(rule, path, range) {
-  const kind = rule.store.slice(0, rule.store.indexOf("-") + 1);
+  const kind = kindOf(rule.store);
   for (const name of await caches.keys()) {
     if (name === rule.store || !name.startsWith(kind)) continue;
     const found = await caches.match(path, {
@@ -332,13 +378,18 @@ async function keep(event, rule) {
   if (!download) {
     // The page's own limit does not reach this fetch. Without one, a clip that
     // never answers keeps its connection, and says it is playing.
-    download = fetch(pathname, {
-      cache: "no-cache",
-      signal: AbortSignal.timeout(CLIP_LIMIT_MS),
+    const stop = givenUp();
+    AbortSignal.timeout(CLIP_LIMIT_MS).addEventListener("abort", () => {
+      stop.abort();
     });
+    download = fetch(pathname, { cache: "no-cache", signal: stop.signal });
     coming.set(pathname, download);
     // The worker stays until the file is kept, also if the player goes.
-    event.waitUntil(store(cache, pathname, rule, download));
+    event.waitUntil(
+      store(cache, pathname, rule, download).finally(() =>
+        waitedFor.delete(stop),
+      ),
+    );
   }
   let response;
   try {
@@ -367,10 +418,14 @@ sw.addEventListener("install", (event) => {
 sw.addEventListener("activate", (event) => {
   event.waitUntil(activate());
 });
-// Sent only by the learner's tap on Update (docs/contracts/app.md, A new
-// version): the one place that may hurry this version.
+// What a page says about a new version (docs/contracts/app.md, A new version).
+// Only the learner's tap on Update sends the first two: GIVE_UP_MESSAGE to the
+// running worker, UPDATE_MESSAGE to the waiting one, the one place that may hurry
+// it.
 sw.addEventListener("message", (event) => {
+  if (event.data === GIVE_UP_MESSAGE) giveUp();
   if (event.data === UPDATE_MESSAGE) event.waitUntil(sw.skipWaiting());
+  if (event.data === STARTED_MESSAGE) event.waitUntil(started());
 });
 sw.addEventListener("fetch", (event) => {
   const rule = keptBy(event.request);
