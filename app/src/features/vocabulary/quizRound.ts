@@ -3,12 +3,12 @@
 // 9.11, docs/srs.md, Vocabulary Word quiz).
 
 import type { ReviewItem, ReviewUpdate } from "../../data/functions";
-import { parts, senses } from "../../lib/games";
+import { parts, rankWords, senses } from "../../lib/games";
 import { shuffled } from "../../lib/shuffle";
-import { pullForward } from "../../lib/srs";
+import { answerMiss } from "../../lib/srs";
 import type { Card } from "../../lib/words";
 
-export const ROUND = 15;
+export const ROUND = 10;
 // Fewer met words than this and there is no quiz.
 export const FEWEST = 4;
 const WRONG = 3;
@@ -73,7 +73,8 @@ export function wrongOptions(
   return null;
 }
 
-// One round: up to 15 met words, mostly of the learner's level. A word without
+// One round: up to 10 met words, in the games' order (lib/games, rankWords),
+// mostly of the learner's level. A word without
 // three wrong options is skipped and another takes its place. `cards` are all
 // of HSK 1 to `level`.
 export function makeRound(
@@ -83,7 +84,12 @@ export function makeRound(
   groups: readonly (readonly string[])[],
   random: () => number = Math.random,
 ) {
-  const met = shuffled(metWords(cards, level, items), random);
+  const met = rankWords(metWords(cards, level, items), {
+    level,
+    history: {},
+    items,
+    random,
+  });
   const active = met.filter((card) => card.level === level);
   const lower = Array.from({ length: level - 1 }, (_, i) =>
     met.filter((card) => card.level === i + 1),
@@ -117,8 +123,9 @@ export function pulledForward(
   const ids = new Set(missed.map((card) => card.id));
   return items.flatMap((item) => {
     if (!ids.has(item.itemKey)) return [];
-    const next = pullForward(item, now);
-    if (next === item) return [];
+    // A miss, as the games have it: the right days go too.
+    const next = answerMiss(item, now);
+    if (!next) return [];
     return [
       { ...next, kind: "word", itemKey: item.itemKey, level: item.level },
     ];

@@ -1,9 +1,16 @@
 // The signed-in learner: their outbox, their saved rows and what a screen shows.
 
 import { deleteOutbox, openOutbox, type Write } from "./outbox";
+import { promote } from "../lib/srs";
 import { readAll, readSubmissions, sender } from "./remote";
 import type { ResultRow } from "./results";
-import { EMPTY_VIEW, viewOf, type ProfileRow, type View } from "./rows";
+import {
+  EMPTY_VIEW,
+  toUpdateRow,
+  viewOf,
+  type ProfileRow,
+  type View,
+} from "./rows";
 import { SESSION_KEY, storedUserId, tokenFor, type Client } from "./supabase";
 
 type Snapshot = Parameters<typeof viewOf>[0] & {
@@ -13,6 +20,7 @@ type Snapshot = Parameters<typeof viewOf>[0] & {
   talkPinyin?: string;
   games?: object;
   heard?: object;
+  words?: object;
 };
 
 let client: Client | null = null;
@@ -101,7 +109,7 @@ async function start(client: Client, id: string) {
   const reload = async () => {
     const { unsent, ...saved } = (await outbox.snapshot()) as Snapshot;
     const refused = await outbox.refused();
-    if (userId === id)
+    if (userId === id) {
       show({
         ...viewOf(saved, unsent),
         refused,
@@ -110,7 +118,29 @@ async function start(client: Client, id: string) {
         talkPinyin: saved.talkPinyin ?? null,
         games: saved.games ?? null,
         heard: saved.heard ?? null,
+        words: saved.words ?? null,
       });
+      master();
+    }
+  };
+  // docs/srs.md, Right days: a word with three of them and a short interval, as
+  // two devices can leave it, is mastered by the app that reads it. Each such
+  // state is tried once, so that a refusal is not sent for ever.
+  const tried = new Set<string>();
+  const master = () => {
+    if (!view.profile?.onboarded) return;
+    const now = new Date();
+    const updates = (view.items ?? []).flatMap((item) => {
+      if (item.kind !== "word") return [];
+      const next = promote(item, now);
+      const state = `${item.itemKey} ${String(item.lastReviewedAt)} ${String(item.rightDates)}`;
+      if (!next || tried.has(state)) return [];
+      tried.add(state);
+      const { kind, itemKey, level } = item;
+      return [toUpdateRow({ ...next, kind, itemKey, level })];
+    });
+    if (updates.length)
+      void add({ fn: "put_reviews", args: { p_items: updates } });
   };
   // After a write that is stored.
   const shown = () =>
@@ -195,6 +225,11 @@ async function start(client: Client, id: string) {
     },
     refresh,
     add,
+    // Shown before this resolves, so that the next answer is worked out from it.
+    async record(write: Write) {
+      await add(write);
+      await shown();
+    },
     // For the mock handed in, whose screen says it for itself where it fails.
     // Shown before this resolves, so that the next screen reads it.
     async addShown(write: Write) {
@@ -246,6 +281,10 @@ async function start(client: Client, id: string) {
     },
     async changeGames(change: (kept: unknown) => object) {
       await saving(outbox.changeOwn("games", change), "setting");
+      await shown();
+    },
+    async changeWords(change: (kept: unknown) => object) {
+      await saving(outbox.changeOwn("words", change), "setting");
       await shown();
     },
     async changeHeard(change: (kept: unknown) => object) {
