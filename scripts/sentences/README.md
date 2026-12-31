@@ -92,6 +92,18 @@ The rule of `docs/vocabulary.md` §5.7, for every level and every new batch:
 - **Spoken** (`| ~…`): place, then time, then person; the time after 想, 打算 or 都要; a time that
   asks, before the person; a suggestion, request or reason said second, where no linking word
   forbids it (no other change of the two clauses counts); two times stacked before 因为 or 虽然; any part put in front for stress.
+- **Right**, too: 给 and who, before the verb or behind what is handed over or sent (给我买了书,
+  买了书给我); two things said side by side, in either order, where the English gives none
+  (一边 … 一边 …, 多走路多休息, 大得多也安静得多); 已经 before or behind the place; a 比 part before
+  the first verb or before the 得 one (开车比妈妈开得快, 比妈妈开车开得快).
+- **Spoken**, too: 给 and who behind something done for them (做早饭给我们, 介绍 … 给你); the time
+  behind a verb of liking or not forgetting (喜欢, 别忘了), as behind 想; 都 behind 给 and who
+  (我给你都拿过来了).
+- **Neither**, too: a part moved to the very end as an afterthought (… 很方便现在); two clauses the
+  other way round where a linking word forbids it (如果 or 虽然 said second; 但是, 所以, 就 or 还是
+  said first).
+- A time does not cross 让 or 叫: before it, it is the time of the asking. Where one order of the
+  two is right (老师每天让我们读), a review lists it for that sentence alone.
 - **Neither**: a time taken away from its 就 or 才; a time behind 就, or inside 要 … 了; a clause
   whose missing person the reader would take for someone else; anything moved behind its verb.
 
