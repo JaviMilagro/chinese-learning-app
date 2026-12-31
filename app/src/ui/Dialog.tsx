@@ -17,6 +17,7 @@ import { swallowSecondClick, useSettled } from "./press";
 export function Dialog({
   labelledBy,
   look,
+  middle = false,
   dismissible = true,
   busy = false,
   onClose,
@@ -26,6 +27,8 @@ export function Dialog({
 }: {
   labelledBy: string;
   look: "sheet" | "card";
+  // In the middle of the screen, not at its foot.
+  middle?: boolean;
   // Whether a tap on the scrim closes it.
   dismissible?: boolean;
   // Nothing closes it while something runs.
@@ -96,7 +99,7 @@ export function Dialog({
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the tap on the scrim; Escape and the close button are the keyboard's way
     <dialog
       ref={dialog}
-      className={styles.scrim}
+      className={`${String(styles.scrim)} ${middle ? String(styles.middle) : ""}`}
       aria-modal="true"
       aria-labelledby={labelledBy}
       data-busy={busy || undefined}

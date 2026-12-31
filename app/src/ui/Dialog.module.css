@@ -23,6 +23,10 @@
   justify-content: flex-end;
 }
 
+.scrim.middle[open] {
+  justify-content: center;
+}
+
 .scrim::backdrop {
   background: transparent;
 }
@@ -93,6 +97,11 @@
   position: absolute;
 }
 
+/* A body with nothing yet to say keeps no room between the head and the foot. */
+.card > .body:has(> .working:empty:only-child) {
+  min-height: 0;
+}
+
 .sheet {
   width: 100%;
   max-width: 430px;
@@ -108,6 +117,10 @@
   margin-bottom: 16px;
   padding: 20px;
   border-radius: var(--radius-card);
+}
+
+.middle .card {
+  margin-bottom: 0;
 }
 
 .head {

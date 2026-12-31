@@ -35,6 +35,7 @@ import { writeServiceWorker } from "../sw/build";
 import { fits } from "./fits";
 import { scaleText } from "./text";
 import { builtApp } from "./built";
+import { settle } from "./settle";
 import { keptMock, signedIn } from "./learner";
 import { write } from "./pen";
 import { keepReviews } from "./reviews";
@@ -215,6 +216,18 @@ const home = (page: Page) => expect(page.getByText("nǐ hǎo")).toBeVisible();
 // Vocabulary with its words, which only its own files can show.
 const vocabulary = async (page: Page) => {
   await page.getByRole("tab", { name: "Browse" }).click();
+  await expect(page.getByText("497 words")).toBeVisible();
+};
+// As a link would, with no page load.
+const goWithin = (page: Page, path: string) =>
+  page.evaluate((to) => {
+    history.pushState({}, "", to);
+    dispatchEvent(new PopStateEvent("popstate"));
+  }, path);
+// Vocabulary's words under the dialog, which lets no tap through: the address
+// is changed as a link would.
+const vocabularyUnder = async (page: Page) => {
+  await goWithin(page, "/vocabulary?tab=browse");
   await expect(page.getByText("497 words")).toBeVisible();
 };
 const stored = (page: Page) =>
@@ -415,8 +428,7 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
   );
   expect(broken).toEqual([]);
   // The open tab can still open a section it had not yet asked for.
-  await tab.getByRole("link", { name: /Vocabulary/ }).click();
-  await vocabulary(tab);
+  await vocabularyUnder(tab);
   // Nor does a second tab, or a reload, jump ahead of the first.
   const second = await context.newPage();
   await second.goto("/");
@@ -1380,8 +1392,27 @@ test("Writing from start to end, with a connection and without one", async () =>
 // docs/contracts/app.md, A new version.
 
 const offer = (page: Page) => page.getByText("A new version is ready.");
-const takeIt = (page: Page) =>
-  page.getByRole("button", { name: "Update", exact: true }).click();
+// A press on an answer of the dialog, which takes none until it has been read.
+const press = async (page: Page, name: string) => {
+  await expect(offer(page)).toBeVisible(SLOW);
+  await settle(page);
+  await page.getByRole("button", { name, exact: true }).click();
+};
+const takeIt = (page: Page) => press(page, "Update");
+// Update and, in the same turn, another screen: before the new version can have
+// taken over. The dialog is over the whole page, so the address is changed as a
+// link would.
+const takeItAndGo = async (page: Page, path: string) => {
+  await expect(offer(page)).toBeVisible(SLOW);
+  await settle(page);
+  await page.evaluate((to) => {
+    [...document.querySelectorAll("button")]
+      .find((button) => button.textContent === "Update")
+      ?.click();
+    history.pushState({}, "", to);
+    dispatchEvent(new PopStateEvent("popstate"));
+  }, path);
+};
 const runs = (page: Page, script: string) =>
   expect(page.locator("script[type=module]")).toHaveAttribute(
     "src",
@@ -1499,8 +1530,7 @@ test("another open tab goes on with its own files until it is asked", async () =
 
   expect(await appStores(tapped)).toHaveLength(2);
   // The server has the old files no more: they come from the device.
-  await other.getByRole("link", { name: /Vocabulary/ }).click();
-  await vocabulary(other);
+  await vocabularyUnder(other);
   await unreloaded(other);
   await expect(offer(other)).toBeVisible();
   expect(await scriptOf(other)).toBe(old);
@@ -1563,9 +1593,9 @@ test("nothing is offered until the new version is all stored", async () => {
   await context.close();
 });
 
-test("a notice put away comes back at the next start", async () => {
+test("an offer put off with Later comes back at the next start", async () => {
   const { context, tab } = await withNewerWaiting();
-  await tab.getByRole("button", { name: "Dismiss update notice" }).click();
+  await press(tab, "Later");
   await expect(offer(tab)).toHaveCount(0);
   await tab.getByRole("link", { name: "Profile" }).click();
   await expect(tab.getByRole("link", { name: "Change level" })).toBeVisible();
@@ -1575,13 +1605,63 @@ test("a notice put away comes back at the next start", async () => {
   await context.close();
 });
 
-test("the offer covers nothing at 320 px, with text twice its size", async () => {
+// The dialog, and whether it is in the middle of the screen and all on it.
+const dialog = (page: Page) =>
+  page.getByRole("dialog", { name: "A new version is ready." });
+const placed = (page: Page) =>
+  dialog(page).evaluate((element) => {
+    const box = element.firstElementChild?.getBoundingClientRect();
+    if (!box) return [];
+    return [
+      box.left >= 0 && box.right <= innerWidth,
+      box.top >= 0 && box.bottom <= innerHeight,
+      Math.abs(box.top - (innerHeight - box.bottom)) <= 1,
+    ];
+  });
+
+test("the offer is in the middle, also at 320 px with text twice its size", async () => {
   const { context, tab } = await withNewerWaiting();
   await tab.setViewportSize({ width: 320, height: 640 });
-  await expect(offer(tab)).toBeVisible();
+  await expect(dialog(tab)).toBeVisible();
+  expect(await placed(tab)).toEqual([true, true, true]);
   await fits(tab);
   await scaleText(tab, 2);
+  expect(await placed(tab)).toEqual([true, true, true]);
   await fits(tab);
+  // Both answers are there to press.
+  for (const name of ["Later", "Update"])
+    await expect(tab.getByRole("button", { name })).toBeInViewport({
+      ratio: 1,
+    });
+  await context.close();
+});
+
+test("the offer waits for a sheet to close, holds the focus, and gives it back", async () => {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/profile");
+  await stored(tab);
+  const opener = tab.getByRole("button", { name: "Credits" });
+  await opener.press("Enter");
+  await publishNewer(tab);
+  await expect(dialog(tab)).toHaveCount(0);
+  await tab.keyboard.press("Escape");
+  const later = tab.getByRole("button", { name: "Later" });
+  await expect(later).toBeFocused();
+  // Nothing behind it is reached.
+  for (let i = 0; i < 5; i += 1) {
+    await tab.keyboard.press("Tab");
+    expect(
+      await tab.evaluate(
+        () =>
+          document.activeElement === document.body ||
+          Boolean(document.activeElement?.closest("dialog")),
+      ),
+    ).toBe(true);
+  }
+  await tab.keyboard.press("Escape");
+  await expect(dialog(tab)).toHaveCount(0);
+  await expect(opener).toBeFocused();
   await context.close();
 });
 
@@ -1623,12 +1703,6 @@ async function hangRecording(tab: Page) {
   await expect.poll(() => since, SLOW).toBeGreaterThan(0);
   return since;
 }
-// As a link would, with no page load.
-const goWithin = (page: Page, path: string) =>
-  page.evaluate((to) => {
-    history.pushState({}, "", to);
-    dispatchEvent(new PopStateEvent("popstate"));
-  }, path);
 
 test("a download under way at the tap is given up, and nothing breaks", async () => {
   const context = await open(profile());
@@ -1680,15 +1754,8 @@ test("a learner who moves on after the tap is left alone until a safe screen", a
   await goWithin(tab, "/test/mock/mini");
   await expect(tab.getByText(/^Ready\./)).toBeVisible(SLOW);
   await goWithin(tab, "/");
-  await expect(offer(tab)).toBeVisible();
   // Into a mock at once, before the new version can have taken over.
-  await tab.evaluate(() => {
-    [...document.querySelectorAll("button")]
-      .find((button) => button.textContent === "Update")
-      ?.click();
-    history.pushState({}, "", "/test/mock/mini");
-    dispatchEvent(new PopStateEvent("popstate"));
-  });
+  await takeItAndGo(tab, "/test/mock/mini");
   await tab.getByRole("button", { name: "Begin Listening" }).click(SLOW);
   await expect(tab.getByText(/^第 \d+ \/ \d+ 题$/)).toBeVisible();
   await expect
@@ -1728,14 +1795,7 @@ test("a screen that misses its file at the take over is loaded again", async () 
     },
     `/assets/${mocks ?? ""}`,
   );
-  await expect(offer(tab)).toBeVisible();
-  await tab.evaluate(() => {
-    [...document.querySelectorAll("button")]
-      .find((button) => button.textContent === "Update")
-      ?.click();
-    history.pushState({}, "", "/test/mock/mini");
-    dispatchEvent(new PopStateEvent("popstate"));
-  });
+  await takeItAndGo(tab, "/test/mock/mini");
   // Off the list of the notice, and loaded again all the same: at its address,
   // in the new version.
   await runs(tab, "/assets/index-newer.js");
@@ -1766,7 +1826,8 @@ test("a take over that cannot come yet is said, and empties no other tab's store
   ).toBeVisible(SLOW);
   await unreloaded(tab);
   expect(await appStores(other)).toEqual(before);
-  await tab.getByRole("button", { name: "Dismiss update notice" }).click();
+  await settle(tab);
+  await tab.getByRole("button", { name: "OK" }).click();
   await expect(tab.getByRole("heading", { level: 1 })).toBeFocused();
   await context.close();
 });
@@ -1791,7 +1852,6 @@ test("a version that only waited is not kept in place of the one a tab is on", a
   await takeIt(tab);
   await runs(tab, "/assets/index-newest.js");
   expect(await appStores(tab)).toHaveLength(2);
-  await other.getByRole("link", { name: /Vocabulary/ }).click();
-  await vocabulary(other);
+  await vocabularyUnder(other);
   await context.close();
 });
