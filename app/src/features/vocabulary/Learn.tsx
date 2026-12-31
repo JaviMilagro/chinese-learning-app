@@ -192,7 +192,7 @@ function Deck({
     <>
       {header}
       {/* A new card starts closed and silent. */}
-      <WordCard key={card.id} card={card} />
+      <WordCard key={card.id} card={card} item={item} />
       {toast}
       <Footer
         key={`footer ${card.id}`}

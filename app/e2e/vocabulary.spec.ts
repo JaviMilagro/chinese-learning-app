@@ -946,7 +946,7 @@ test("today: the word list is at the foot of a phone", async ({ page }) => {
   await signedIn(page, 1);
   await page.goto("/vocabulary");
   const list = page.locator("section", {
-    has: page.getByRole("heading", { name: "HSK 1 word list" }),
+    has: page.getByRole("heading", { name: "HSK 1 words" }),
   });
   expect(await toFoot(list)).toBeLessThan(40);
 });
@@ -1107,7 +1107,7 @@ for (const text of ["usual", "doubled"]) {
     await expect(again).toBeInViewport({ ratio: 1 });
     if (text === "doubled") await page.evaluate(doubleText);
     const listen = page.getByRole("listitem").getByRole("button");
-    const count = 12;
+    const count = 10;
     await expect(listen).toHaveCount(count);
     await page.getByRole("button", { name: "Back to Vocabulary" }).focus();
     const dockTop = () =>

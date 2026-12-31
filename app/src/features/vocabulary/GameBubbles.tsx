@@ -10,7 +10,7 @@ import {
   type CSSProperties,
 } from "react";
 import groups from "../../../../data/content/characters/groups.json";
-import type { ReviewItem } from "../../data/functions";
+import { answerWord, type ReviewItem } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import { toneList } from "../../lib/gameFiles";
 import { gameWords, roundLine } from "../../lib/games";
@@ -53,6 +53,7 @@ import { cardsThere } from "./gameList";
 import { GameShell, RoundHeader } from "./GameShell";
 import shared from "./games.module.css";
 import styles from "./gamesBubbles.module.css";
+import { RoundMarks } from "./RoundMarks";
 import { useInTurn } from "./useInTurn";
 
 // With less room than this to rise, as on a phone on its side, they rest.
@@ -167,7 +168,8 @@ function Item({
   again: boolean;
   still: boolean;
   onStill: (still: boolean) => void;
-  onAnswer: (missed: boolean) => void;
+  // What came of the word: a bubble that floated away is neither.
+  onAnswer: (outcome: "right" | "wrong" | "gone") => void;
   onNext: () => void;
 }) {
   const { playAll, refused, playing, heard, ended, failed } = useInTurn();
@@ -265,13 +267,13 @@ function Item({
     setOutcome(
       right ? { kind: "right", motion: flying } : { kind: "wrong", picked },
     );
-    onAnswer(!right);
+    onAnswer(right ? "right" : "wrong");
   };
   const floated = () => {
     if (answered.current) return;
     answered.current = true;
     setOutcome({ kind: "gone" });
-    onAnswer(true);
+    onAnswer("gone");
   };
 
   const said = !outcome
@@ -476,6 +478,8 @@ type Asked = Question<Card>;
 
 function Round({
   level,
+  cards,
+  items,
   words,
   targets,
   step,
@@ -486,6 +490,8 @@ function Round({
   onAgain,
 }: {
   level: number;
+  cards: readonly Card[];
+  items: readonly ReviewItem[];
   words: readonly Asked[];
   // Every word that can be asked, to tell whether there are new ones left.
   targets: readonly Card[];
@@ -502,6 +508,8 @@ function Round({
   const { item, again, turn, misses, end, skipped } = round;
   // The missed word comes back among the same, in another order.
   const [bubbles, setBubbles] = useState(item?.bubbles ?? []);
+  // Those whose wrong bubble was tapped at the first try.
+  const [wrong, setWrong] = useState<ReadonlySet<string>>(new Set());
 
   // With no word answered there is no score, and nothing changes. With one
   // passed over, the step stays.
@@ -533,6 +541,16 @@ function Round({
         end={end}
         onAgain={onAgain}
         onLeave={onLeave}
+        summary={(played) => (
+          <RoundMarks
+            game="bubbles"
+            level={level}
+            cards={cards}
+            items={items}
+            words={played}
+            missed={wrong}
+          />
+        )}
       />
     );
   if (!item) return null;
@@ -561,9 +579,19 @@ function Round({
         onStill={(still) => {
           onSave((from) => ({ ...from, still }));
         }}
-        onAnswer={(missed) => {
+        onAnswer={(outcome) => {
           round.heardAnswer();
           if (again) return;
+          if (outcome !== "gone") {
+            const right = outcome === "right";
+            // Stored as it is given; a failure is said by the app.
+            void answerWord(item.target, right, "bubbles").catch(
+              () => undefined,
+            );
+            if (!right) setWrong(new Set([...wrong, item.target.id]));
+          }
+          // The game's own memory keeps both as it did: each comes back.
+          const missed = outcome !== "right";
           const at = Date.now();
           onSave((from) => bubbleAnswered(from, item.target.id, missed, at));
           if (missed) round.miss({ item });
@@ -606,6 +634,8 @@ export function Bubbles() {
             <Round
               key={turns.n}
               level={level}
+              cards={cards}
+              items={items}
               words={words}
               targets={targets}
               step={step}

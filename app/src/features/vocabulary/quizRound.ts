@@ -1,11 +1,9 @@
-// The word quiz: which words it asks, what it offers beside the answer, and
-// what a missed word does to the schedule (docs/vocabulary.md 5.5 and 9.9 to
-// 9.11, docs/srs.md, Vocabulary Word quiz).
+// The word quiz: which words it asks and what it offers beside the answer
+// (docs/vocabulary.md 5.5 and 9.9 to 9.11).
 
-import type { ReviewItem, ReviewUpdate } from "../../data/functions";
+import type { ReviewItem } from "../../data/functions";
 import { parts, rankWords, senses } from "../../lib/games";
 import { shuffled } from "../../lib/shuffle";
-import { answerMiss } from "../../lib/srs";
 import type { Card } from "../../lib/words";
 
 export const ROUND = 10;
@@ -111,23 +109,4 @@ export function makeRound(
     else skipped.push(word);
   }
   return { questions: shuffled(questions, random), skipped };
-}
-
-// What a finished round stores: each missed word due now, unless it already is.
-// Its history stays as it was.
-export function pulledForward(
-  missed: readonly Card[],
-  items: readonly ReviewItem[],
-  now: Date,
-): ReviewUpdate[] {
-  const ids = new Set(missed.map((card) => card.id));
-  return items.flatMap((item) => {
-    if (!ids.has(item.itemKey)) return [];
-    // A miss, as the games have it: the right days go too.
-    const next = answerMiss(item, now);
-    if (!next) return [];
-    return [
-      { ...next, kind: "word", itemKey: item.itemKey, level: item.level },
-    ];
-  });
 }

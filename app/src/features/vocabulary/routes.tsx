@@ -4,6 +4,7 @@ import { Bubbles } from "./GameBubbles";
 import { Pairs } from "./GamePairs";
 import { Games } from "./Games";
 import { Hub } from "./Hub";
+import { Known } from "./Known";
 import { Learn } from "./Learn";
 import { Quiz } from "./Quiz";
 import { Review } from "./Review";
@@ -17,6 +18,7 @@ export const vocabularyRoutes: RouteObject[] = [
   { path: "/vocabulary/games/tones", element: <Tones /> },
   { path: "/vocabulary/games/bubbles", element: <Bubbles /> },
   { path: "/vocabulary/games/pairs", element: <Pairs /> },
+  { path: "/vocabulary/known", element: <Known /> },
   { path: "/vocabulary/learn", element: <Learn /> },
   { path: "/vocabulary/quiz", element: <Quiz /> },
   { path: "/vocabulary/review", element: <Review /> },

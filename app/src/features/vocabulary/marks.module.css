@@ -1,0 +1,112 @@
+/* The dots of a word's right days, and the tiles that carry them. */
+
+.dots {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.dots span {
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--mark, var(--accent));
+  border-radius: 50%;
+}
+
+.dots span[data-filled] {
+  background: var(--mark, var(--accent));
+}
+
+@media (forced-colors: active) {
+  .dots span {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+
+  .dots span[data-filled] {
+    background: CanvasText;
+  }
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+}
+
+.mark[data-missed] {
+  --mark: var(--tone-text);
+
+  color: var(--tone-text);
+}
+
+.unseen {
+  composes: unseen from "../../ui/shared.module.css";
+}
+
+/* Two to a row where each holds its word and its mark. */
+.words {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
+  align-self: stretch;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.words li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  min-height: var(--tap);
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+}
+
+.words li > span[lang] {
+  font-family: var(--font-chinese);
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.rule {
+  margin: 0;
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--secondary-text);
+}
+
+.days {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.days p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--secondary-text);
+}
+
+.days strong {
+  font-size: 13px;
+  color: var(--accent-text);
+}
+
+/* In Browse, where the word "Learning" would stand. */
+.pill {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: var(--radius-small);
+  background: var(--accent-soft);
+}

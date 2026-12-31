@@ -1,0 +1,110 @@
+.level {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 8px;
+  text-align: left;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.head h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.head span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 9px;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  background: var(--page);
+}
+
+/* On the page itself the track is white, or it would not show. */
+.level:not(:is(section *)) .bar {
+  background: var(--card);
+}
+
+.bar .mastered {
+  background: var(--tone-text);
+}
+
+.bar .learning {
+  background: var(--accent);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+  color: var(--secondary-text);
+}
+
+.legend li::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border: 1px solid var(--secondary-text);
+  border-radius: 50%;
+}
+
+.legend li.mastered::before {
+  border-color: var(--tone-text);
+  background: var(--tone-text);
+}
+
+.legend li.learning::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* The bar and the dots are all colour: told apart by the system's own. */
+@media (forced-colors: active) {
+  .bar {
+    border: 1px solid CanvasText;
+  }
+
+  .bar span,
+  .legend li::before {
+    forced-color-adjust: none;
+  }
+
+  .bar .mastered,
+  .legend li.mastered::before {
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+
+  .bar .learning,
+  .legend li.learning::before {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .legend li::before {
+    border-color: CanvasText;
+  }
+}

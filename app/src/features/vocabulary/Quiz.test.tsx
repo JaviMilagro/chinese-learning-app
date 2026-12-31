@@ -16,14 +16,13 @@ async function meet(count: number) {
       started_at: "2026-03-01T00:00:00+00:00",
       reps: 2,
       interval_days: 9,
+      last_reviewed_at: "2026-03-01T00:00:00+00:00",
       due_at: DUE,
     });
   return words;
 }
 
 const prompt = () => screen.getByRole("heading", { level: 1 }).textContent;
-// Time enough for a write to have been sent.
-const settled = () => new Promise((resolve) => setTimeout(resolve, 100));
 const posts = () => shell.server.calls.filter((c) => c.method === "POST");
 const stored = (word: Card) =>
   shell.server.items(shell.me).get(`word ${word.id}`);
@@ -48,7 +47,7 @@ function answer(words: readonly Card[], right: boolean) {
 test("the hub offers no quiz under four met words", async () => {
   await meet(3);
   await open(1);
-  await screen.findByText("3 / 300");
+  await screen.findByText("0 / 300 mastered");
   expect(screen.queryByRole("link", { name: /Word quiz/ })).toBeNull();
 });
 
@@ -59,7 +58,7 @@ test("an address with too few met words goes to the hub", async () => {
   expect(location.pathname).toBe("/vocabulary");
 });
 
-test("a clean round stores nothing and can be played again", async () => {
+test("a clean round stores a right day each and can be played again", async () => {
   const words = await meet(4);
   await open(1);
   fireEvent.click(
@@ -75,12 +74,25 @@ test("a clean round stores nothing and can be played again", async () => {
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
     "Clean sweep!",
   );
-  expect(
-    screen.getByText("Practice only — your review schedule stays the same."),
-  ).toBeInTheDocument();
+  expect(screen.queryByText("Missed words are due today.")).toBeNull();
   expect(screen.getByText("No missed words")).toBeInTheDocument();
-  await settled();
-  expect(posts()).toEqual([]);
+  expect(
+    screen.getByText("Right on 3 different days = mastered."),
+  ).toBeInTheDocument();
+  // The marks come as the answers are stored.
+  await vi.waitFor(() => {
+    expect(
+      within(screen.getByRole("list", { name: "Right answers" })).getAllByText(
+        "1 of 3 days right",
+      ),
+    ).toHaveLength(4);
+  });
+  await vi.waitFor(() => {
+    for (const word of words) expect(stored(word)?.right_dates).toHaveLength(1);
+  });
+  // A right day moves no review.
+  for (const word of words)
+    expect(stored(word)).toMatchObject({ due_at: DUE, interval_days: 9 });
   const again = screen.getByRole("button", { name: "Play again" });
   const done = screen.getByRole("button", { name: "Done" });
   // After a clean sweep, another round is the main thing to do.
@@ -95,31 +107,32 @@ test("a clean round stores nothing and can be played again", async () => {
   expect(screen.getByText("1 / 4")).toBeInTheDocument();
 });
 
-test("missed words are due once the round is finished, not before", async () => {
+test("a miss makes the word due as it is given", async () => {
   const words = await meet(5);
   await open(1);
   fireEvent.click(await screen.findByRole("link", { name: /Word quiz/ }));
   await screen.findByText("HSK 1 WORD QUIZ");
   const missed = answer(words, false);
   expect(screen.getByText("✗")).toBeInTheDocument();
+  await vi.waitFor(() => {
+    expect(stored(missed)?.due_at).not.toBe(DUE);
+  });
+  expect(stored(missed)).toMatchObject({ reps: 2, interval_days: 9 });
   click("Next");
   for (let i = 2; i <= 4; i++) {
     answer(words, true);
     click("Next");
   }
   answer(words, true);
-  await settled();
-  expect(posts()).toEqual([]);
   click("See results (4 / 5)");
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
     "Nice work!",
   );
   expect(screen.getByText("4 right · 1 missed")).toBeInTheDocument();
-  expect(screen.getByRole("listitem")).toHaveTextContent(missed.word);
-  await vi.waitFor(() => {
-    expect(stored(missed)?.due_at).not.toBe(DUE);
-  });
-  expect(stored(missed)).toMatchObject({ reps: 2, interval_days: 9 });
+  expect(screen.getByText("Missed words are due today.")).toBeInTheDocument();
+  const list = screen.getAllByRole("list")[0] as HTMLElement;
+  expect(list).toHaveTextContent(missed.word);
+  expect(list).toHaveTextContent("Missed, 0 of 3 days right");
   click("Review these");
   expect(await screen.findByText("HSK 1 REVIEW")).toBeInTheDocument();
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
@@ -178,9 +191,7 @@ test("the direction changes at the next question, and pinyin can hide", async ()
     answer(words, false);
     click(i < 5 ? "Next" : /See results/);
   }
-  expect(
-    screen.getByText("Practice only — missed words are due today."),
-  ).toBeInTheDocument();
+  expect(screen.getByText("Missed words are due today.")).toBeInTheDocument();
   click("Play again");
   expect(words.map((w) => w.gloss)).toContain(prompt());
 });
@@ -199,16 +210,19 @@ test.each([
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(title);
 });
 
-test("leaving in the middle of a round stores nothing", async () => {
+test("leaving in the middle of a round keeps what was answered", async () => {
   const words = await meet(5);
   await open(1);
   fireEvent.click(await screen.findByRole("link", { name: /Word quiz/ }));
   await screen.findByText("HSK 1 WORD QUIZ");
-  answer(words, false);
+  const missed = answer(words, false);
   click("Back to Vocabulary");
   await screen.findByRole("tablist");
-  await settled();
-  expect(posts()).toEqual([]);
+  await vi.waitFor(() => {
+    expect(stored(missed)?.missed_date).toBeTruthy();
+  });
+  // One answer, one write, however it is tapped.
+  expect(posts()).toHaveLength(1);
 });
 
 test("Done on the results goes back to the hub", async () => {

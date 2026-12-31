@@ -123,7 +123,7 @@ test("the goal shows what was done today", async () => {
   expect(
     screen.getByRole("button", { name: "Learn 4 new words" }),
   ).toBeInTheDocument();
-  expect(screen.getByText("1 / 300")).toBeInTheDocument();
+  expect(screen.getByText("0 / 300 mastered")).toBeInTheDocument();
   expect(screen.getByText("299 new")).toBeInTheDocument();
 });
 
@@ -211,7 +211,7 @@ test("the bar's shares are the words mastered and learning", async () => {
   ] as const)
     started(String(card?.id), new Date(), days);
   await open(1);
-  await screen.findByText("3 / 300");
+  await screen.findByText("1 / 300 mastered");
   const widths = [...document.querySelectorAll<HTMLElement>("[style*=width]")];
   expect(widths.map((bar) => parseFloat(bar.style.width))).toEqual([
     expect.closeTo(1 / 3),

@@ -58,7 +58,8 @@ async function board(page: Page, miss = false) {
 }
 
 const press = (page: Page, name: string) =>
-  page.getByRole("button", { name }).click();
+  // Exact: a meaning may hold the word, as "next to" holds "Next".
+  page.getByRole("button", { name, exact: true }).click();
 
 for (const width of [390, 320])
   test(`from Games to a whole round of Pairs, ${String(width)} wide`, async ({

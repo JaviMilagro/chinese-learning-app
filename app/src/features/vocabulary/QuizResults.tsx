@@ -10,25 +10,21 @@ import { EmptyState } from "../../ui/EmptyState";
 import { useScreenHeading } from "../../ui/focus";
 import { WordRow } from "../../ui/WordRow";
 import { WordList } from "./Done";
+import { MarkedWords, MarkOf, Rule, type Mark } from "./Marks";
 import styles from "./quiz.module.css";
-
-function note(missed: number, total: number) {
-  if (missed === 0)
-    return "Practice only — your review schedule stays the same.";
-  return missed === total
-    ? "Practice only — missed words are due today."
-    : "Practice only — correct words stay on schedule; missed words are due today.";
-}
 
 export function QuizResults({
   total,
   missed,
+  words,
   onAgain,
   onDone,
   onReview,
 }: {
   total: number;
   missed: readonly Card[];
+  // Every word of the round with its mark now.
+  words: readonly (Mark & { id: string; word: string })[];
   onAgain: () => void;
   onDone: () => void;
   onReview: () => void;
@@ -56,7 +52,7 @@ export function QuizResults({
             </p>
           </div>
         </div>
-        <p className={styles.srs}>{note(missed.length, total)}</p>
+        {!clean && <p className={styles.srs}>Missed words are due today.</p>}
       </section>
       {clean ? (
         <EmptyState title="No missed words">
@@ -73,13 +69,16 @@ export function QuizResults({
                   pinyin={card.pinyin}
                   meanings={[card.gloss]}
                   trailing={
-                    card.audio.word && (
-                      <AudioButton
-                        src={audioUrl(card.audio.word)}
-                        label={`${card.word} ${card.pinyin}`}
-                        small
-                      />
-                    )
+                    <>
+                      <MarkOf days={0} mastered={false} missed />
+                      {card.audio.word && (
+                        <AudioButton
+                          src={audioUrl(card.audio.word)}
+                          label={`${card.word} ${card.pinyin}`}
+                          small
+                        />
+                      )}
+                    </>
                   }
                 />
               </li>
@@ -87,7 +86,14 @@ export function QuizResults({
           </WordList>
         </>
       )}
-      <Dock>
+      <Rule />
+      {right > 0 && (
+        <MarkedWords
+          label="Right answers"
+          words={words.filter((word) => !word.missed)}
+        />
+      )}
+      <Dock long>
         {!clean && <Button onClick={once(onReview)}>Review these</Button>}
         <div className={styles.pair}>
           <Button

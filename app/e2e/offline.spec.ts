@@ -1242,7 +1242,7 @@ test("what overrides a shared card holds after every later stylesheet", async ()
   await page.goto("/writing");
   expect(await gaps("Quick handwriting")).toEqual(["14px"]);
   await page.goto("/vocabulary");
-  expect(await gaps("HSK 2 word list")).toEqual(["8px"]);
+  expect(await gaps("HSK 2 words")).toEqual(["8px"]);
   await page.goto("/vocabulary/learn");
   const known = page.getByRole("button", { name: /^Already know/ });
   for (let i = 0; i < 5; i++) await known.click();

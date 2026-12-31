@@ -182,6 +182,21 @@ test("a whole round: two boards, the missed again, and its end", async () => {
   click("Next");
   expect(heading()).toBe("Round done");
   expect(screen.getAllByRole("listitem")).toHaveLength(10);
+  // The missed word is new and stays so; the other nine have their first day.
+  // The answers are stored one after another.
+  await vi.waitFor(
+    () => {
+      expect(screen.getAllByText("1 of 3 days right")).toHaveLength(9);
+    },
+    { timeout: 10_000 },
+  );
+  expect(screen.getByText("Missed, 0 of 3 days right")).toBeInTheDocument();
+  await vi.waitFor(
+    () => {
+      expect(shell.server.items(shell.me).size).toBe(9);
+    },
+    { timeout: 10_000 },
+  );
   expect(screen.getByText("Next round: new words")).toBeInTheDocument();
   expect(chime).toHaveBeenCalledTimes(1);
   await vi.waitFor(() => {
@@ -191,6 +206,21 @@ test("a whole round: two boards, the missed again, and its end", async () => {
   click("Play again");
   expect(heading()).toBe("Pairs, HSK 2: board 1");
   expect(count()).toBe("0");
+});
+
+test("leaving half way through a round keeps what was answered", async () => {
+  await start();
+  const [word] = tiles("Words") as [HTMLElement];
+  join(word);
+  // Tapped again, it is heard, and counts once.
+  fireEvent.click(word);
+  click("Back to Games");
+  await vi.waitFor(() => {
+    expect(shell.server.items(shell.me).size).toBe(1);
+  });
+  expect(
+    [...shell.server.items(shell.me).values()][0]?.right_dates,
+  ).toHaveLength(1);
 });
 
 test("a second good round brings closer words", async () => {

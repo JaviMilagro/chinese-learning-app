@@ -78,23 +78,28 @@ export function useHeardRound<T, P, A extends object = object>(
 export type Prepared<P> = () => Promise<P>;
 
 // The end of a round: a word passed over has no stamp.
-export function HeardDone<P>({
+export function HeardDone<P, W extends { id: string; word: string }>({
   words,
   skipped,
   end,
   onAgain,
   onLeave,
+  summary,
 }: {
-  words: readonly { id: string; word: string }[];
+  words: readonly W[];
+  // What stands in place of the stamps, of the words not passed over.
+  summary?: (words: readonly W[]) => ReactNode;
   skipped: ReadonlySet<string>;
   end: RoundEnd<Prepared<P>>;
   onAgain: (next: Prepared<P>) => void;
   onLeave: () => void;
 }) {
   const { next } = end;
+  const played = words.filter((word) => !skipped.has(word.id));
   return (
     <RoundDone
-      stamps={words.filter((word) => !skipped.has(word.id))}
+      stamps={played}
+      summary={summary?.(played)}
       next={end.line}
       onAgain={
         next &&
