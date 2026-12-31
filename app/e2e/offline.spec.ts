@@ -1646,18 +1646,25 @@ test("the offer waits for a sheet to close, holds the focus, and gives it back",
   await publishNewer(tab);
   await expect(dialog(tab)).toHaveCount(0);
   await tab.keyboard.press("Escape");
+  const heading = dialog(tab).getByRole("heading");
+  await expect(heading).toBeFocused();
+  // Neither answer looks chosen; the keyboard's ring comes with the keyboard.
+  await expect(heading).toHaveCSS("outline-style", "none");
+  await tab.keyboard.press("Tab");
   const later = tab.getByRole("button", { name: "Later" });
   await expect(later).toBeFocused();
-  // Nothing behind it is reached.
+  await expect(later).not.toHaveCSS("outline-style", "none");
   for (let i = 0; i < 5; i += 1) {
     await tab.keyboard.press("Tab");
     expect(
-      await tab.evaluate(
-        () =>
-          document.activeElement === document.body ||
-          Boolean(document.activeElement?.closest("dialog")),
-      ),
-    ).toBe(true);
+      await tab.evaluate(() => {
+        const at = document.activeElement;
+        return at === document.body || at?.closest("dialog")
+          ? "in"
+          : at?.outerHTML.slice(0, 200);
+      }),
+      "tab " + i,
+    ).toBe("in");
   }
   await tab.keyboard.press("Escape");
   await expect(dialog(tab)).toHaveCount(0);

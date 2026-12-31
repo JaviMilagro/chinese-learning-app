@@ -108,11 +108,11 @@ test.each(["none", "put-away"])("says nothing while %s", async (update) => {
   expect(said()).not.toBeInTheDocument();
 });
 
-test("a dialog of two answers, the focus on the one that changes nothing", async () => {
+test("a dialog of two answers, the focus on its heading and on neither", async () => {
   await at("/");
   screen.getByRole("dialog", { name: "A new version is ready." });
   expect(buttons()).toEqual(["Later", "Update"]);
-  expect(button("Later")).toHaveFocus();
+  expect(screen.getByRole("heading")).toHaveFocus();
   await after(SETTLE_MS);
   fireEvent.click(button("Update"));
   expect(app.takeUpdate).toHaveBeenCalledOnce();
@@ -179,7 +179,7 @@ test.each([
       "Close the app and open it again to finish updating.",
     );
     expect(buttons()).toEqual(["OK"]);
-    expect(button("OK")).toHaveFocus();
+    expect(screen.getByRole("heading")).toHaveFocus();
     await after(SETTLE_MS);
     press();
     expect(app.putUpdateAway).toHaveBeenCalledOnce();

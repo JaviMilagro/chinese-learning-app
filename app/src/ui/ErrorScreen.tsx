@@ -3,6 +3,7 @@
 // only for a data router, so this is React's. It touches nothing on the device.
 
 import { Component, useEffect, type MouseEvent, type ReactNode } from "react";
+import { useNeverShown } from "../lib/update";
 import { Button } from "./Button";
 import { useScreenHeading } from "./focus";
 import styles from "./ErrorScreen.module.css";
@@ -12,6 +13,7 @@ import styles from "./ErrorScreen.module.css";
 // then draws the address, and a screen that throws again brings this one back.
 function Crashed({ onLeave }: { onLeave: () => void }) {
   const heading = useScreenHeading("Something went wrong");
+  useNeverShown();
   useEffect(() => {
     addEventListener("popstate", onLeave);
     return () => {

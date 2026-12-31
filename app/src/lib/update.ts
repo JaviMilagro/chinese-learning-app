@@ -2,7 +2,7 @@
 // learner asks (docs/contracts/app.md, A new version). Nothing here happens
 // without that tap.
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import {
   GIVE_UP_MESSAGE,
   STARTED_MESSAGE,
@@ -23,23 +23,44 @@ let asked = false;
 let waitingFor: ServiceWorkerRegistration | undefined;
 const listeners = new Set<() => void>();
 
-// Where the page was when a file of the app did not come, after the tap: as the
-// new version takes over, the browser can fail a request on its way to the old
-// worker. The screen that asked has nothing to lose, so it is loaded again once
-// the new one is in charge, also where the notice would not.
-let missedAt: string | undefined;
+// As the new version takes over, the browser can fail a request on its way to
+// the old worker, and the screen that asked never shows. It has nothing to lose,
+// so it is loaded again once the new one is in charge, also where the notice
+// would not. Only for a file missed after the tap and around the take over, and
+// only while what stands for that screen is up, at the same address.
+let missed: { at: number; address: string } | undefined;
+let takenAt: number | undefined;
+let neverShown = 0;
 const loadWhatWasMissed = () => {
-  if (update === "taken" && missedAt === location.pathname) location.reload();
+  if (!missed || takenAt === undefined || neverShown === 0) return;
+  if (Math.abs(takenAt - missed.at) > TAKE_OVER_WITHIN_MS) return;
+  if (missed.address === location.pathname) location.reload();
 };
 addEventListener("vite:preloadError", () => {
-  if (!asked) return;
-  missedAt = location.pathname;
-  loadWhatWasMissed();
+  if (asked) missed = { at: Date.now(), address: location.pathname };
 });
+
+// For what stands in place of a screen that could not be shown, and only that:
+// a screen already showing is never loaded again for a file it asks for.
+export function useNeverShown(never = true) {
+  useEffect(() => {
+    if (!never) return undefined;
+    neverShown += 1;
+    loadWhatWasMissed();
+    return () => {
+      neverShown -= 1;
+      // Left, the miss is forgotten: coming back is not the take over's doing.
+      if (missed?.address !== location.pathname) missed = undefined;
+    };
+  }, [never]);
+}
 
 function set(next: Update) {
   update = next;
-  loadWhatWasMissed();
+  if (next === "taken") {
+    takenAt = Date.now();
+    loadWhatWasMissed();
+  }
   for (const tell of listeners) tell();
 }
 

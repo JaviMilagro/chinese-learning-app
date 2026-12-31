@@ -89,7 +89,8 @@ function UpdateDialog() {
       busy={busy}
       onClose={putUpdateAway}
       head={
-        <h2 id={heading} className={styles.title}>
+        // The focus starts here, so that no answer looks chosen already.
+        <h2 id={heading} className={styles.title} tabIndex={-1} data-first>
           A new version is ready.
         </h2>
       }

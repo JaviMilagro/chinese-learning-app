@@ -123,6 +123,16 @@
   margin-bottom: 0;
 }
 
+/* Under a heading at the left, not in the middle. */
+.middle .working {
+  text-align: start;
+}
+
+/* Focused only so that it is read: it is no control. */
+.title[data-first]:focus {
+  outline: none;
+}
+
 .head {
   display: flex;
   align-items: center;
