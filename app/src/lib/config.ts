@@ -13,6 +13,11 @@ export const DAILY_WORDS = 5;
 // which the build tells (sw/build.ts), both keep to it.
 export const CLIP_LIMIT_MS = 30_000;
 
+// What the page tells a waiting service worker when the learner taps Update
+// (docs/contracts/app.md, A new version). The build tells the worker
+// (sw/build.ts).
+export const UPDATE_MESSAGE = "update";
+
 // What a server may call a recording or a picture. Anything else in its place,
 // such as the app's page, is not the file. The page and the service worker both
 // keep to it, as to CLIP_LIMIT_MS.

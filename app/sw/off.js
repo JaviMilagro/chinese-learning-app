@@ -13,6 +13,12 @@ async function remove() {
   await sw.registration.unregister();
 }
 
+// The app takes this worker for a new version and offers Update: the tap turns
+// it off at once. "update" is UPDATE_MESSAGE of src/lib/config.ts.
+sw.addEventListener("message", (event) => {
+  if (event.data === "update") event.waitUntil(sw.skipWaiting());
+});
+
 sw.addEventListener("activate", (event) => {
   event.waitUntil(remove());
 });

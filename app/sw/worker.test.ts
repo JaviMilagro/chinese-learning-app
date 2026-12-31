@@ -5,7 +5,12 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { expect, test, vi } from "vitest";
-import { CLIP_LIMIT_MS, CLIP_TYPE, IMAGE_TYPE } from "../src/lib/config";
+import {
+  CLIP_LIMIT_MS,
+  CLIP_TYPE,
+  IMAGE_TYPE,
+  UPDATE_MESSAGE,
+} from "../src/lib/config";
 
 const SOURCE = readFileSync(new URL("./worker.js", import.meta.url), "utf8");
 const ORIGIN = "https://app.test";
@@ -15,13 +20,18 @@ const PAGE = `<script type="module" src="${ENTRY}"></script>`;
 
 const served = (type: string, body = "", status = 200) =>
   new Response(body, { status, headers: { "content-type": type } });
-const good = (path: string) =>
-  path === "/" ? served("text/html", PAGE) : served("text/javascript");
+const good = (path: string) => {
+  // A request passed on as it is comes here too.
+  if (/^\/audio\//.test(path)) return served("audio/mp4", "0123");
+  return path === "/" ? served("text/html", PAGE) : served("text/javascript");
+};
 
 // The worker, with the stores named at the start and what the server says.
 function worker(
   { server = good, names = [] as string[], full = false, files = FILES } = {},
   { asked = [] as string[], matched = [] as unknown[] } = {},
+  // The pages that are open, and whether the worker was told to hurry.
+  { tabs = 0, hurried = vi.fn() } = {},
 ) {
   const stores = new Map(names.map((name) => [name, new Set<string>()]));
   const open = (name: string) => {
@@ -43,7 +53,8 @@ function worker(
      const FILES = ${JSON.stringify(files)};
      const CLIP_LIMIT_MS = ${String(CLIP_LIMIT_MS)};
      const CLIP_TYPE = ${String(CLIP_TYPE)};
-     const IMAGE_TYPE = ${String(IMAGE_TYPE)};\n${SOURCE}`,
+     const IMAGE_TYPE = ${String(IMAGE_TYPE)};
+     const UPDATE_MESSAGE = ${JSON.stringify(UPDATE_MESSAGE)};\n${SOURCE}`,
     {
       URL,
       Response,
@@ -68,7 +79,16 @@ function worker(
       },
       self: {
         location: { origin: ORIGIN },
-        clients: { claim: () => Promise.resolve() },
+        clients: {
+          claim: () => Promise.resolve(),
+          // A page the worker does not hold, as after a hard reload, is
+          // counted only when asked for.
+          matchAll: (of?: { includeUncontrolled: boolean }) =>
+            Promise.resolve(
+              Array.from({ length: of?.includeUncontrolled ? tabs : 0 }),
+            ),
+        },
+        skipWaiting: hurried,
         addEventListener: (type: string, listener: (e: object) => void) => {
           listeners[type] = listener;
         },
@@ -504,4 +524,70 @@ test("with no room to keep it, a clip is still given", async () => {
   const request = clip(`${ORIGIN}/audio/r11/a.mp4`);
   await send("fetch", { request });
   expect(await (await answer()).text()).toBe("0123456789");
+});
+
+// docs/contracts/app.md, A new version: only the learner's tap hurries it.
+test.each([
+  [UPDATE_MESSAGE, 1],
+  ["something else", 0],
+])("a message of %j hurries the worker %s times", async (data, times) => {
+  const hurried = vi.fn();
+  const { send } = worker({}, {}, { hurried });
+  await send("install");
+  await send("activate");
+  expect(hurried).not.toHaveBeenCalled();
+  await send("message", { data });
+  expect(hurried).toHaveBeenCalledTimes(times);
+});
+
+// Another tab may be on the older version: its files and clips stay.
+test.each([
+  [1, ["clips-c1", "app-v1-b"]],
+  [2, ["app-v0-a", "clips-c0", "clips-c1", "app-v1-b"]],
+])("taking over with %s tabs open leaves %j", async (tabs, left) => {
+  const names = ["app-v0-a", "clips-c0", "clips-c1", "app-v1-b"];
+  const { send, stores, open } = worker({ names }, {}, { tabs });
+  const mine = await open("app-v1-b");
+  for (const file of FILES) await mine.put(file);
+  await send("activate");
+  expect([...stores.keys()]).toEqual(left);
+});
+
+test("an older version's file is answered from its store", async () => {
+  const asked: string[] = [];
+  const { send, open } = worker({ names: ["app-v0-a", "app-v1-b"] }, { asked });
+  await (await open("app-v0-a")).put("/assets/routes-old.js");
+  const request = {
+    method: "GET",
+    mode: "cors",
+    url: `${ORIGIN}/assets/routes-old.js`,
+  };
+  expect(await send("fetch", { request })).toBe(true);
+  expect(asked).toEqual([]);
+});
+
+// The server has the newer version's recording, or none at all.
+test.each([
+  ["with no connection", () => Promise.reject(new TypeError("offline"))],
+  ["the server no longer has", () => Promise.resolve(good("/"))],
+])("an older version's clip %s is still given", async (_, server) => {
+  const path = "/audio/r11/a.mp4";
+  const { send, answer, open } = worker({
+    server: server as unknown as (path: string) => Response,
+    names: ["clips-c0"],
+  });
+  await (await open("clips-c0")).put(path);
+  await send("fetch", { request: clip(ORIGIN + path, "bytes=0-1") });
+  expect((await answer()).status).toBe(206);
+});
+
+test("a clip that was never stored still fails with no connection", async () => {
+  const { send } = worker({
+    server: () => {
+      throw new TypeError("offline");
+    },
+    names: ["clips-c0"],
+  });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`);
+  await expect(send("fetch", { request })).rejects.toThrow("offline");
 });

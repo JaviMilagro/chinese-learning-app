@@ -1,6 +1,7 @@
 // The service worker: the app opens without a connection
 // (docs/contracts/app.md, Offline start). The build puts VERSION, CLIPS, IMAGES,
-// ENTRY, FILES, CLIP_LIMIT_MS, CLIP_TYPE and IMAGE_TYPE above this code (sw/build.ts). It never stores or answers anything
+// ENTRY, FILES, CLIP_LIMIT_MS, CLIP_TYPE, IMAGE_TYPE and UPDATE_MESSAGE above
+// this code (sw/build.ts). It never stores or answers anything
 // of the learner's: only the build's own files.
 
 // Each install fills a store of its own, named after its version, so that one
@@ -92,9 +93,7 @@ async function install() {
   }
 }
 
-// Runs only once no page uses the version before: the browser keeps this one
-// waiting until then, since nothing here asks it to hurry.
-async function activate() {
+async function deleteOlder() {
   // Listed in the order they were made. Those after this version's full one
   // may be a newer version's, still being filled.
   const names = (await caches.keys()).filter((n) => n.startsWith("app-"));
@@ -110,6 +109,17 @@ async function activate() {
   for (const name of await caches.keys())
     if (/^(clips|images)-/.test(name) && !KEPT.some((k) => k.store === name))
       await caches.delete(name);
+}
+
+// Runs once no page uses the version before, or as soon as the learner asks for
+// this one (the message below). Another tab may then still be on an older
+// version: while more than one is open, every store stays.
+async function activate() {
+  const open = await sw.clients.matchAll({
+    type: "window",
+    includeUncontrolled: true,
+  });
+  if (open.length < 2) await deleteOlder();
   // The page of the very first visit: its later files come from here too.
   await sw.clients.claim();
 }
@@ -120,8 +130,12 @@ function storedPath(request) {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== sw.location.origin)
     return null;
+  // A tab left on an older version asks for files this one no longer has.
   if (request.mode !== "navigate")
-    return known.has(url.pathname) && !url.search ? url.pathname : null;
+    return !url.search &&
+      (known.has(url.pathname) || url.pathname.startsWith("/assets/"))
+      ? url.pathname
+      : null;
   // A sign-in link, or what a provider sends back, goes to the server as it is.
   if (url.pathname === "/sign-in" && url.search) return null;
   if (url.searchParams.has("code") || url.searchParams.has("error"))
@@ -138,9 +152,11 @@ function storedPath(request) {
  * @param {string} path
  */
 async function answer(request, path) {
-  // Any store of this version holds the same files.
+  // Any store of this version holds the same files. A file it does not have is
+  // an older version's, and has its content in its name.
+  const from = known.has(path) ? STORE : "app-";
   for (const name of await caches.keys()) {
-    if (!name.startsWith(STORE)) continue;
+    if (!name.startsWith(from)) continue;
     // Not caches.open, which would make a store deleted a moment ago again.
     // A module asks with an Origin header and the copy was asked without.
     const stored = await caches.match(path, {
@@ -267,6 +283,37 @@ async function store(cache, path, rule, download) {
   }
 }
 
+/**
+ * @param {Response} stored
+ * @param {string | null} range
+ */
+const fromStore = async (stored, range) =>
+  part(
+    await stored.arrayBuffer(),
+    stored.headers.get("content-type") ?? "",
+    range,
+  );
+
+// The answer from a store of clips or pictures that is left for a tab on an
+// older version (see activate), or undefined.
+/**
+ * @param {(typeof KEPT)[number]} rule
+ * @param {string} path
+ * @param {string | null} range
+ */
+async function fromOlder(rule, path, range) {
+  const kind = rule.store.slice(0, rule.store.indexOf("-") + 1);
+  for (const name of await caches.keys()) {
+    if (name === rule.store || !name.startsWith(kind)) continue;
+    const found = await caches.match(path, {
+      cacheName: name,
+      ignoreVary: true,
+    });
+    if (found) return fromStore(found, range);
+  }
+  return undefined;
+}
+
 // A clip or a picture is kept from its first use (docs/contracts/app.md,
 // Recorded audio and Offline start): the whole of it, whichever part was asked
 // for. One not yet kept is passed on as it arrives, so that a clip's first sound
@@ -280,12 +327,7 @@ async function keep(event, rule) {
   const range = event.request.headers.get("range");
   const cache = await caches.open(rule.store);
   const stored = await cache.match(pathname, { ignoreVary: true });
-  if (stored)
-    return part(
-      await stored.arrayBuffer(),
-      stored.headers.get("content-type") ?? "",
-      range,
-    );
+  if (stored) return fromStore(stored, range);
   let download = coming.get(pathname);
   if (!download) {
     // The page's own limit does not reach this fetch. Without one, a clip that
@@ -298,9 +340,17 @@ async function keep(event, rule) {
     // The worker stays until the file is kept, also if the player goes.
     event.waitUntil(store(cache, pathname, rule, download));
   }
-  const response = await download;
+  let response;
+  try {
+    response = await download;
+  } catch (error) {
+    const old = await fromOlder(rule, pathname, range);
+    if (old) return old;
+    throw error;
+  }
   const copy = response.clone();
-  if (!isFile(response, rule)) return copy;
+  if (!isFile(response, rule))
+    return (await fromOlder(rule, pathname, range)) ?? copy;
   const type = response.headers.get("content-type") ?? "";
   const size = Number(response.headers.get("content-length"));
   // A part cannot be told before the size is: the whole file then.
@@ -316,6 +366,11 @@ sw.addEventListener("install", (event) => {
 });
 sw.addEventListener("activate", (event) => {
   event.waitUntil(activate());
+});
+// Sent only by the learner's tap on Update (docs/contracts/app.md, A new
+// version): the one place that may hurry this version.
+sw.addEventListener("message", (event) => {
+  if (event.data === UPDATE_MESSAGE) event.waitUntil(sw.skipWaiting());
 });
 sw.addEventListener("fetch", (event) => {
   const rule = keptBy(event.request);
