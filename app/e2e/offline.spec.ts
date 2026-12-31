@@ -1654,6 +1654,7 @@ test("the offer waits for a sheet to close, holds the focus, and gives it back",
   const later = tab.getByRole("button", { name: "Later" });
   await expect(later).toBeFocused();
   await expect(later).not.toHaveCSS("outline-style", "none");
+  // Nothing behind it is reached.
   for (let i = 0; i < 5; i += 1) {
     await tab.keyboard.press("Tab");
     expect(
