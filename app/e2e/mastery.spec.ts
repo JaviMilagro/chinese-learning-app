@@ -157,7 +157,9 @@ test("dots and marks at 320 wide with doubled text", async ({
   expect(await row.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
   // The row is the first button; the second plays its clip.
   await row.getByRole("button").first().click();
-  await expect(page.getByText("2 of 3 days right")).toBeVisible();
+  await expect(
+    page.getByText("2 of 3 days right", { exact: true }),
+  ).toBeVisible();
   await fits(page);
 
   await page.goto("/vocabulary");
