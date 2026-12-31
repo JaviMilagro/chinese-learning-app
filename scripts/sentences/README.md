@@ -4,6 +4,11 @@
 `data/content/games/sentences/hsk<N>.json` by `scripts/sentences_build.py`. Change a cut, then run
 the reader (it asks only about what changed), then the build.
 
+The second reader is a model other than the writer: `python scripts/sentences_read.py LEVEL MODEL JOBS`
+asks a `claude-…` model through `claude -p` and any other through `agy`, in a new conversation that
+sees only the prompt. `read.json` keeps the model of each sentence. With no MODEL named, a sentence is
+judged by the model that listed it, and a new one is asked with the default.
+
 ## A line
 
 ```
@@ -21,6 +26,8 @@ the reader (it asks only about what changed), then the build.
 - Each `| 1023` is one more neutral order, as tile indexes from 0.
 - `| +23401` is a right order a review settled: it is written though the second reader did not call
   it neutral. `| ~0132` is a spoken order a review listed, which the rule below does not make.
+  `~` also marks a spoken order that the build does make but the test of the shipped orders does
+  not know: in `hsk2` 1161, `~1234056` has 篮球 in front of 我妹妹, who has moved into its clause.
 - `| no 两个包子: <reason>` says that this part is odd in front as the topic (see below).
 - A sentence is dropped when it has fewer than three parts.
 - A level starts at a step of its own (HSK 2 at step 2, HSK 3 at step 3). A cut that is easier than
@@ -37,7 +44,8 @@ the reader (it asks only about what changed), then the build.
 ```
 
 Each is cut in `hsk<N>.txt` as `1001 +1001 = …`. The number is written, not counted, so it starts at
-1001 and no line above it can change it. They have no word card and no recording. The build refuses
+1001 and no line above it can change it. They have no word card; their recordings are made by
+`audio_sentences.py` (below). The build refuses
 one that is anywhere in the app's content already.
 
 A new sentence that the second reader has not been asked about, and that was never written, waits:
