@@ -169,6 +169,8 @@ test("a review shows at once and is sent when the server is back", async () => {
         last_rating: "good",
         last_reviewed_at: state.lastReviewedAt,
         due_at: state.dueAt,
+        right_dates: [],
+        missed_date: null,
         based_on: null,
       },
     ],

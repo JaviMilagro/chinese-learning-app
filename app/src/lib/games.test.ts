@@ -15,11 +15,13 @@ import {
   pairTones,
   turnOf,
   type History,
+  type WordItem,
   gameWords,
   rankWords,
   roundLine,
   senses,
 } from "./games";
+import { NEW_STATE } from "./srs";
 
 const item = (id: string, level = 2) => ({ id, level });
 // Which items a round of `size` takes, whatever its order.
@@ -186,61 +188,105 @@ describe("the words of Bubbles and Pairs", () => {
     ]);
   });
 
-  test("studied and not got right lately, then new, then the longest ago", () => {
-    const DAY = 24 * 60 * 60 * 1000;
-    const now = 10 * DAY;
-    const words = [
-      "right-lately",
-      "right-before",
+  // docs/srs.md, Which words a round takes.
+  const now = new Date(2026, 2, 10, 12);
+  const row = (itemKey: string, more: Partial<WordItem> = {}): WordItem => ({
+    ...NEW_STATE,
+    startedAt: "2026-03-01T00:00:00Z",
+    itemKey,
+    ...more,
+  });
+  const dated = (...days: number[]) => ({
+    rightDates: days.map((day) => `2026-03-${String(day).padStart(2, "0")}`),
+  });
+  // In the order given, so that only the ranks can change it.
+  const order = (
+    ids: string[],
+    items: WordItem[],
+    history: History = {},
+    level = 2,
+  ) =>
+    rankWords(
+      ids.map((id) => word(id, id.endsWith("lower") ? 1 : 2)),
+      { level, items, history, now, random: () => 0.999 },
+    ).map((w) => w.id);
+
+  test("a word with two senses counts the row with more days", () => {
+    // "two" has two days under one sense and one under the other.
+    for (const [one, other] of [
+      ["two", "two@2"],
+      ["two@2", "two"],
+    ] as const) {
+      const items = [
+        row(one, dated(8, 9)),
+        row(other, dated(2)),
+        row("one-waiting", dated(3)),
+      ];
+      expect(order(["one-waiting", "two"], items)).toEqual([
+        "two",
+        "one-waiting",
+      ]);
+    }
+  });
+
+  test("days under way, then started, then new, then the rest", () => {
+    const ids = [
+      "mastered",
+      "today",
       "new-lower",
       "new-own",
-      "studied-new",
-      "right-long-ago",
+      "started",
       "missed",
-      "other-old",
-    ].map((id) => word(id, id === "new-lower" ? 1 : 2));
-    const ranked = rankWords(words, {
-      level: 2,
-      now,
-      // In the order given, so that only the ranks can change it.
-      random: () => 0.999,
-      started: new Set([
-        "right-lately",
-        "studied-new",
-        "right-long-ago",
-        "missed",
-      ]),
-      history: {
-        "right-lately": { at: now - DAY, missed: false },
-        "right-long-ago": { at: now - 4 * DAY, missed: false },
-        missed: { at: now - DAY, missed: true },
-        "right-before": { at: now - 5 * DAY, missed: false },
-        "other-old": { at: now - 6 * DAY, missed: true },
-      },
-    });
-    expect(ranked.map((w) => w.id)).toEqual([
+      "one-recent",
+      "one-waiting",
+      "two",
+    ];
+    const items = [
+      row("mastered", { intervalDays: 21 }),
+      row("today", dated(10)),
+      row("started"),
+      row("missed", { missedDate: "2026-03-09" }),
+      row("one-recent", dated(9)),
+      row("one-waiting", dated(3)),
+      row("two", dated(4, 9)),
+    ];
+    const history = {
+      today: { at: 2, missed: false },
+      mastered: { at: 1, missed: false },
+    };
+    expect(order(ids, items, history)).toEqual([
+      "two",
+      "one-waiting",
+      "one-recent",
       "missed",
-      "studied-new",
-      "right-long-ago",
+      "started",
       "new-own",
       "new-lower",
-      "other-old",
-      "right-before",
-      "right-lately",
+      "mastered",
+      "today",
     ]);
   });
 
-  test("among those studied, the longest ago first", () => {
-    const words = [word("a"), word("b")];
-    const ranked = rankWords(words, {
-      level: 2,
-      // Both long enough ago to be asked again.
-      now: 1_000_000_000,
-      started: new Set(["a", "b"]),
-      history: { a: { at: 2, missed: false }, b: { at: 1, missed: false } },
-      random: () => 0.999,
-    });
-    expect(ranked.map((w) => w.id)).toEqual(["b", "a"]);
+  test("a day before a miss does not count, nor does a shown new word", () => {
+    const items = [row("missed", { ...dated(5, 6), missedDate: "2026-03-08" })];
+    const history = { shown: { at: 1, missed: true } };
+    expect(order(["shown", "unseen", "missed"], items, history)).toEqual([
+      "missed",
+      "unseen",
+      "shown",
+    ]);
+  });
+
+  test("a word started or mastered through a later sense is that word", () => {
+    const items = [
+      row("known@3", { intervalDays: 30 }),
+      row("begun@2", { startedAt: "2026-03-01T00:00:00Z" }),
+    ];
+    expect(order(["known", "unseen", "begun"], items)).toEqual([
+      "begun",
+      "unseen",
+      "known",
+    ]);
   });
 
   test("words that rank alike come in any order", () => {
@@ -249,7 +295,7 @@ describe("the words of Bubbles and Pairs", () => {
       rankWords(words, {
         level: 2,
         history: {},
-        started: new Set(),
+        items: [],
         random: () => random,
       })[0]?.id;
     expect([first(0), first(0.999)]).toEqual(["b", "a"]);

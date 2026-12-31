@@ -7,7 +7,7 @@ export const SCREEN = 10;
 
 // One screen confirmed with its button and not stored yet, which Undo can still
 // take back.
-export interface KnownScreen {
+interface KnownScreen {
   level: number;
   // The words to be stored as known.
   known: readonly { id: string; rank: number }[];

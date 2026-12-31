@@ -12,6 +12,7 @@ import re
 import sys
 import tempfile
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -34,7 +35,42 @@ else:
     db = psycopg.connect(address, autocommit=True)
     db.execute("set role migrator")
 
-has_cron = migrate(db)
+# docs/srs.md, Right days: a learner's rows from before 0007, as the app of that time wrote them.
+EARLIER = "00000000-0000-0000-0000-0000000000e1"
+ROWS = "select to_jsonb(r) from review_items r where user_id=%s order by item_key"
+earlier: list[Any] = []
+before_0007: list[Any] = []
+
+
+def keep_earlier_rows(migration: str) -> None:
+    if not migration.startswith("0007"):
+        return
+    db.execute("insert into auth.users (id) values (%s)", (EARLIER,))
+    db.execute(
+        "insert into review_items (user_id,kind,item_key,level,started_at,reps,interval_days,last_rating,"
+        "last_reviewed_at,due_at) values (%s,'word','爱|ài',1,now(),2,30,'good',now(),now()),"
+        " (%s,'word','好|hǎo',1,now(),0,1,'again',now(),now())",
+        (EARLIER, EARLIER),
+    )
+    # The app of 0007 against the database before it: a dates-only write must not replace a review there.
+    with db.transaction():
+        db.execute("set local role authenticated")
+        claims = json.dumps({"role": "authenticated", "sub": EARLIER})
+        db.execute("select set_config('request.jwt.claims',%s,true)", (claims,))
+        db.execute("select set_config('request.jwt.claim.sub',%s,true)", (EARLIER,))
+        db.execute("insert into profiles(id,display_name) values (%s,'Early')", (EARLIER,))
+        db.execute("select complete_onboarding(1::smallint)")
+        review_in_2099 = dict(kind="word", level=1, reps=9, interval_days=99, ease=2.5, lapses=0, last_rating="easy",
+                     last_reviewed_at="2099-01-01T00:00Z", due_at="2099-02-01T00:00Z", right_dates=["2026-01-09"],
+                     missed_date=None)  # fmt: skip
+        only = review_in_2099 | dict(item_key="爱|ài", started_at="1970-01-01T00:00:00.000Z", days_only=True)
+        new = review_in_2099 | dict(item_key="新|xīn", started_at="2026-01-01T00:00Z")
+        stored = db.execute("select put_reviews(%s)", (json.dumps([only, new]),)).fetchone()
+        before_0007.append(stored[0] if stored else None)
+    earlier.extend(row[0] for row in db.execute(ROWS, (EARLIER,)).fetchall())
+
+
+has_cron = migrate(db, keep_earlier_rows)
 if url and not has_cron:
     sys.exit("the Supabase image must offer pg_cron")
 A, B = "00000000-0000-0000-0000-00000000000a", "00000000-0000-0000-0000-00000000000b"
@@ -306,6 +342,87 @@ check("a saved word's first answer", put(reviewed("存|cún", "2026-01-05T00:00Z
 put(reviewed("旧|jiù", "2026-01-05T00:00Z"))
 check("old app: a review", put(reviewed("旧|jiù", "2026-01-08T00:00Z", reps=2)), 1)
 check("old app: a new copy", put(reviewed("旧|jiù", "2026-03-01T00:00Z", started_at=LATER)), 0)
+
+
+# docs/srs.md, Right days (0007). The rows from before are as they were, with no dates.
+kept = [row[0] for row in db.execute(ROWS, (EARLIER,)).fetchall()]
+check("before 0007 a new write is stored and a dates-only one changes no row", before_0007, [1])
+check("rows from before 0007 are kept", kept, [row | {"right_dates": [], "missed_date": None} for row in earlier])
+db.execute("delete from auth.users where id=%s", (EARLIER,))
+
+# The merge, by the cases the app's view of unsent writes runs too.
+VECTORS = json.loads((Path(__file__).parents[2] / "shared/test-vectors/right-days.json").read_text(encoding="utf-8"))
+# A learner of their own for each send, so that every case starts with no row.
+merging = 0
+
+
+def merged(writes: list[dict[str, Any]]) -> Any:
+    global merging
+    merging += 1
+    uid = f"00000000-0000-0000-0001-{merging:012d}"
+    db.execute("insert into auth.users (id) values (%s)", (uid,))
+    u("insert into profiles(id,display_name) values (%s,'V')", (uid,), uid)
+    u("select complete_onboarding(3::smallint)", (), uid)
+    for write in writes:
+        sent = {"kind": "word", "item_key": "词|cí", "level": 1} | VECTORS["item"] | write
+        if sent.pop("olderApp", False):
+            del sent["right_dates"], sent["missed_date"]
+        put(sent, uid=uid)
+    row = db.execute("select to_jsonb(r) from review_items r where user_id=%s", (uid,)).fetchone()
+    db.execute("delete from auth.users where id=%s", (uid,))
+    return row and row[0]
+
+
+def instant(value: Any) -> Any:
+    return datetime.fromisoformat(value) if isinstance(value, str) and "T" in value else value
+
+
+for case in VECTORS["cases"]:
+    orders = [case["writes"], case["writes"][::-1]] if case["anyOrder"] else [case["writes"]]
+    for order, writes in zip(("", ", the other way round"), orders, strict=False):
+        row, want = merged(writes), case["expect"]
+        if want is not None:
+            row = row and {name: instant(row[name]) for name in want}
+            want = {name: instant(value) for name, value in want.items()}
+        check(case["name"] + order, row, want)
+
+# A date nobody is on yet is taken as tomorrow's, so a clock that runs ahead stores one day, not three.
+TOMORROW = one("select ((now() at time zone 'utc')::date + 1)::text")
+DATES = "select right_dates::text[], missed_date::text from review_items where item_key=%s"
+put(item("未|wèi", right_dates=["2099-01-01", "2099-01-02", "2099-01-03"], missed_date=None))
+check("three days ahead of the date are one", u(DATES, ("未|wèi",))[0], ([TOMORROW], None))
+put(item("未|wèi", right_dates=["2099-01-04"], missed_date=None))
+check("...and no more the next time", u(DATES, ("未|wèi",))[0], ([TOMORROW], None))
+# A miss dated far ahead blocks no more than today and tomorrow.
+put(item("误|wù", right_dates=["2026-01-01"], missed_date="2099-01-01"))
+check("a miss ahead of the date is tomorrow's", u(DATES, ("误|wù",))[0], ([], TOMORROW))
+put(item("限|xiàn", right_dates=["-infinity", "infinity", "2026-01-01"], missed_date="-infinity"))
+check("an endless date is no day", u(DATES, ("限|xiàn",))[0], (["2026-01-01"], None))
+denied(
+    "a date that is none",
+    "authenticated",
+    A,
+    "select put_reviews(%s)",
+    (json.dumps([item("限|xiàn", right_dates=["soon"])]),),
+    "invalid input syntax",
+)
+# An app from before says only that it rated Again: the miss is dated by the rating, in UTC.
+put(item("忘|wàng", right_dates=["2026-01-02", "2026-01-07"], missed_date=None))
+rated_again: dict[str, Any] = dict(reps=0, interval_days=1, last_rating="again", last_reviewed_at="2026-01-05T23:00Z")
+put(item("忘|wàng", **rated_again))
+check("old app: Again takes the days up to it", u(DATES, ("忘|wàng",))[0], (["2026-01-07"], "2026-01-05"))
+put(item("忘|wàng", **(rated_again | dict(last_rating="good", last_reviewed_at="2026-01-09T00:00Z"))))
+check("old app: any other rating takes none", u(DATES, ("忘|wàng",))[0], (["2026-01-07"], "2026-01-05"))
+# A learner reaches only their own dates.
+check("another learner's write", put(item("忘|wàng", right_dates=["2026-01-09"], days_only=True), uid=B), 0)
+check("...leaves them", u(DATES, ("忘|wàng",))[0], (["2026-01-07"], "2026-01-05"))
+denied(
+    "the merge is not the learner's to call",
+    "authenticated",
+    A,
+    "select merged_days('{}','{}',null)",
+    why="permission denied",
+)
 
 
 # docs/srs.md, How each section picks the rating, and docs/vocabulary.md §1: saved words and characters

@@ -137,7 +137,7 @@ test("step 2 takes a word that none is like only when there is no other", () => 
   const round = bubbleRound([BUY, ...plain, SELL], {
     level: 1,
     memory,
-    started: new Set(),
+    items: [],
     alikeness,
     random: inOrder,
   });

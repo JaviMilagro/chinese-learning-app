@@ -2,7 +2,7 @@
 
 import { expect, test } from "vitest";
 import type { ReviewItem } from "../../data/functions";
-import { NEW_STATE } from "../../lib/srs";
+import { localDate, NEW_STATE } from "../../lib/srs";
 import { synonymGroups, wordsOfLevel, type Card } from "../../lib/words";
 import {
   makeRound,
@@ -153,7 +153,7 @@ test("only met words are asked, mostly the learner's level", () => {
   const asked = questions.map((q) => q.word.level);
   expect(asked).toHaveLength(ROUND);
   expect([1, 2, 3].map((l) => asked.filter((a) => a === l).length)).toEqual([
-    2, 2, 11,
+    2, 2, 6,
   ]);
   expect(new Set(questions.map((q) => q.word.id)).size).toBe(ROUND);
   for (const { word, options } of questions) expect(options).toContain(word);
@@ -191,7 +191,7 @@ test("with nothing met at the level, the lower ones are taken in turn", () => {
   const { questions } = makeRound(cards, 3, items, groups, seeded(4));
   const asked = (level: number) =>
     questions.filter((q) => q.word.level === level).length;
-  expect([asked(1), asked(2)].sort((a, b) => a - b)).toEqual([7, 8]);
+  expect([asked(1), asked(2)].sort((a, b) => a - b)).toEqual([5, 5]);
 });
 
 // docs/vocabulary.md 5.5: a round draws from all the met words.
@@ -254,7 +254,7 @@ test("the nearest lower level comes first", () => {
   expect(picked?.map((c) => c.id).sort()).toEqual(["d", "e", "f"]);
 });
 
-// docs/srs.md, Word quiz: missed words are pulled forward.
+// docs/srs.md, Right days: a miss makes a word due now and takes its days.
 test("a missed word is due now, and its history stays", () => {
   const [late, due, unmet, right] = cards as [Card, Card, Card, Card];
   const now = new Date("2026-03-10T00:00:00Z");
@@ -272,7 +272,15 @@ test("a missed word is due now, and its history stays", () => {
       kind: "word",
       itemKey: late.id,
       dueAt: now.toISOString(),
+      rightDates: [],
+      missedDate: localDate(now),
       basedOn: reviewed.lastReviewedAt,
+    }),
+    // One already due keeps its date, and the miss is stored all the same.
+    expect.objectContaining({
+      itemKey: due.id,
+      dueAt: "2026-03-02T00:00:00+00:00",
+      missedDate: localDate(now),
     }),
   ]);
 });

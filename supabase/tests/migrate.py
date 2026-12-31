@@ -1,5 +1,6 @@
 """A throwaway Postgres with the migrations applied, for the tests here and in server/tests."""
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -21,11 +22,12 @@ def local_database(directory: str) -> tuple[Any, str]:
     return server, address
 
 
-def migrate(db: psycopg.Connection) -> bool:
-    """Applies the migrations in order. Returns whether the server has pg_cron. Without it, stand_in.sql's tables
-    take its place and no job ever runs."""
+def migrate(db: psycopg.Connection, before_each: Callable[[str], None] = lambda name: None) -> bool:
+    """Applies the migrations in order, calling before_each with a file's name before it. Returns whether the server
+    has pg_cron. Without it, stand_in.sql's tables take its place and no job ever runs."""
     has_cron = bool(db.execute("select 1 from pg_available_extensions where name='pg_cron'").fetchone())
     for migration in sorted((here.parent / "migrations").glob("*.sql")):
+        before_each(migration.name)
         sql = migration.read_text(encoding="utf-8")
         if not has_cron:
             sql = sql.replace("create extension if not exists pg_cron with schema pg_catalog;", "")
