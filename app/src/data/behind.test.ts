@@ -37,6 +37,11 @@ const scheduleOf = (row: Partial<UpdateRow>) =>
     at(row.started_at ?? ""),
   ]);
 
+// A row without its right days: they are answers, merged from every write
+// (docs/srs.md, Right days), and no state to be overwritten.
+const progressOf = (row: Partial<UpdateRow> = {}) =>
+  JSON.stringify({ ...row, right_dates: undefined, missed_date: undefined });
+
 // A learner, their devices, and every change their rows went through.
 async function learner(server: Server) {
   const me = `behind-${String(++users)}`;
@@ -73,7 +78,7 @@ async function learner(server: Server) {
       items.forEach((item, i) => {
         const was = before[i]?.last_reviewed_at;
         const changed =
-          JSON.stringify(before[i]) !== JSON.stringify(row(item.item_key));
+          progressOf(before[i]) !== progressOf(row(item.item_key));
         const basis = item.based_on
           ? computed.get(stateOf(item.item_key, item.based_on))
           : undefined;
@@ -197,12 +202,18 @@ test.each(["again", "good"] as const)(
     await day(3, 5);
     await a.review("爱|ài", second);
     await a.sync();
-    expect(row("爱|ài")).toEqual(kept);
+    // An Again is still a miss of that day, whatever became of its schedule
+    // (docs/srs.md, Right days).
+    const after = {
+      ...kept,
+      missed_date: second === "again" ? "2026-02-03" : null,
+    };
+    expect(row("爱|ài")).toEqual(after);
     // Nor from a screen that still holds the refused state, once it is known.
     await day(3, 10);
     await a.review("爱|ài", "hard", stale);
     await a.sync();
-    expect(row("爱|ài")).toEqual(kept);
+    expect(row("爱|ài")).toEqual(after);
     expect(overwrites).toEqual([]);
     // What the screen shows now is the server's, and rating it is stored.
     await day(4);

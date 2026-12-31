@@ -1107,6 +1107,7 @@ for (const text of ["usual", "doubled"]) {
     await expect(again).toBeInViewport({ ratio: 1 });
     if (text === "doubled") await page.evaluate(doubleText);
     const listen = page.getByRole("listitem").getByRole("button");
+    // A round is 10 questions (docs/srs.md), of the 12 words met.
     const count = 10;
     await expect(listen).toHaveCount(count);
     await page.getByRole("button", { name: "Back to Vocabulary" }).focus();

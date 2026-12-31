@@ -312,7 +312,7 @@ test.each([1, 3])(
       const ranked = rankWords(pool, {
         level,
         history,
-        started: new Set(),
+        items: [],
         random,
       });
       const boards = pairBoards(ranked, 3, real, random);

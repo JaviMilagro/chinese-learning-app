@@ -1,6 +1,13 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
   addToReview,
+  answerMiss,
+  answerRight,
+  localDate,
+  markKnown,
+  promote,
+  RIGHT_DAYS,
+  rightDays,
   formatDays,
   formatDue,
   isMastered,
@@ -293,5 +300,200 @@ describe("docs/vocabulary.md, Due-date wording", () => {
     const after = new Date(2026, 2, 30);
     expect(before.getTimezoneOffset()).not.toBe(after.getTimezoneOffset());
     expect(formatDue(after.toISOString(), before)).toBe("in 2 days");
+  });
+});
+
+// docs/srs.md, Right days. Noon of a day of March 2026, by the learner's clock.
+const noon = (day: number) => new Date(2026, 2, day, 12);
+const date = (day: number) => `2026-03-${String(day).padStart(2, "0")}`;
+const dayOf = (day: number) => new Date(2026, 2, day).toISOString();
+
+describe("right days", () => {
+  // A word not started, answered right in Pairs on these days.
+  const playedOn = (...days: number[]) =>
+    days.reduce<SrsState>(
+      (state, day) => answerRight(state, noon(day), "pairs") ?? state,
+      NEW_STATE,
+    );
+
+  test("three of them master a word", () => {
+    expect(RIGHT_DAYS).toBe(3);
+  });
+
+  test("the local date of an answer, to midnight", () => {
+    expect(localDate(new Date(2026, 2, 9, 23, 59, 59, 999))).toBe("2026-03-09");
+    expect(localDate(new Date(2026, 2, 10, 0, 0))).toBe("2026-03-10");
+  });
+
+  test("the first right day starts a word, due in 4 days and not rated", () => {
+    expect(answerRight(NEW_STATE, noon(1), "bubbles")).toEqual({
+      ...NEW_STATE,
+      startedAt: noon(1).toISOString(),
+      dueAt: dayOf(5),
+      rightDates: [date(1)],
+      missedDate: null,
+      basedOn: null,
+    });
+  });
+
+  test("a word gets one right day a day at most", () => {
+    const one = playedOn(1);
+    expect(answerRight(one, noon(1), "quiz")).toBeNull();
+  });
+
+  test("a further day before the first review keeps it 4 days away", () => {
+    expect(playedOn(1, 3)).toMatchObject({
+      rightDates: [date(1), date(3)],
+      dueAt: dayOf(7),
+      lastRating: null,
+      reps: 0,
+    });
+  });
+
+  test("Bubbles cannot give the third day, Pairs and the quiz can", () => {
+    const two = playedOn(1, 2);
+    expect(answerRight(two, noon(3), "bubbles")).toBeNull();
+    for (const game of ["pairs", "quiz"] as const) {
+      const third = answerRight(two, noon(3), game) as SrsState;
+      expect(third).toMatchObject({
+        rightDates: [date(1), date(2), date(3)],
+        intervalDays: 21,
+        reps: 1,
+        lastRating: "good",
+        lastReviewedAt: noon(3).toISOString(),
+        dueAt: dayOf(24),
+      });
+      expect(isMastered(third)).toBe(true);
+      // Good at the check gives a longer interval, not 2 days.
+      expect(schedule(third, "good", noon(24)).intervalDays).toBeGreaterThan(
+        21,
+      );
+      expect(answerRight(third, noon(4), "pairs")).toBeNull();
+    }
+  });
+
+  test("a rated word takes its day and keeps its schedule", () => {
+    const rated = schedule(NEW_STATE, "good", noon(1));
+    expect(answerRight(rated, noon(2), "bubbles")).toMatchObject({
+      rightDates: [date(2)],
+      dueAt: rated.dueAt,
+      daysOnly: true,
+    });
+  });
+
+  test("a word with a longer interval keeps it on the third day", () => {
+    const long = item({
+      reps: 4,
+      intervalDays: 40,
+      lastRating: "good",
+      lastReviewedAt: noon(1).toISOString(),
+      dueAt: dayOf(30),
+      rightDates: [date(2), date(3)],
+    });
+    expect(answerRight(long, noon(4), "quiz")).toMatchObject({
+      intervalDays: 40,
+      dueAt: dayOf(30),
+      daysOnly: true,
+    });
+  });
+
+  test("a miss takes the days, and that day gives none back", () => {
+    const missed = answerMiss(playedOn(1, 2), noon(3)) as SrsState;
+    expect(missed).toMatchObject({
+      rightDates: [],
+      missedDate: date(3),
+      dueAt: noon(3).toISOString(),
+    });
+    expect(answerRight(missed, noon(3), "pairs")).toBeNull();
+    // It waits in Review: a later right day does not put it off.
+    expect(answerRight(missed, noon(4), "pairs")).toMatchObject({
+      rightDates: [date(4)],
+      dueAt: missed.dueAt,
+      daysOnly: true,
+    });
+  });
+
+  test("a miss on a new word stores nothing", () => {
+    expect(answerMiss(NEW_STATE, noon(1))).toBeNull();
+  });
+
+  test("a mastered word missed is due today and stays mastered", () => {
+    const known = markKnown(NEW_STATE, 1, noon(1)) as SrsState;
+    const missed = answerMiss(known, noon(2)) as SrsState;
+    expect(isMastered(missed)).toBe(true);
+    expect(missed.dueAt).toBe(noon(2).toISOString());
+    // One already due keeps its date.
+    expect(answerMiss(missed, noon(3))?.dueAt).toBe(missed.dueAt);
+  });
+
+  test("rated Again in Review, a word loses its days", () => {
+    const again = schedule(playedOn(1, 2, 3), "again", noon(24));
+    expect(rightDays(again)).toEqual([]);
+    expect(again.missedDate).toBe(date(24));
+    expect(promote(again, noon(24))).toBeNull();
+  });
+
+  test("three days and a short interval, from two devices, is mastered", () => {
+    const merged = item({ rightDates: [date(1), date(2), date(3)] });
+    expect(promote(merged, noon(5))).toMatchObject({
+      intervalDays: 21,
+      reps: 1,
+      lastRating: "good",
+      dueAt: dayOf(26),
+    });
+    expect(promote(item({ rightDates: [date(1)] }), noon(5))).toBeNull();
+    expect(promote(NEW_STATE, noon(5))).toBeNull();
+    // Days up to a miss do not count towards it.
+    expect(promote({ ...merged, missedDate: date(1) }, noon(5))).toBeNull();
+  });
+
+  // A device cannot know the true date, so it takes no date it has passed.
+  test("a clock set back gives no second day", () => {
+    const one = playedOn(5);
+    expect(answerRight(one, noon(4), "pairs")).toBeNull();
+    const missed = answerMiss(one, noon(6)) as SrsState;
+    expect(answerRight(missed, noon(5), "pairs")).toBeNull();
+    // Nor does a miss by such a clock bring back an older date.
+    expect(answerMiss(missed, noon(2))?.missedDate).toBe(date(6));
+  });
+
+  test("a change of time zone: west gives no second day, east the next", () => {
+    // 06:00 UTC on 10 March is the 10th in Tokyo and still the 9th in Hawaii.
+    const morning = new Date("2026-03-09T21:00:00Z");
+    vi.stubEnv("TZ", "Asia/Tokyo");
+    const one = answerRight(NEW_STATE, morning, "pairs") as SrsState;
+    expect(one.rightDates).toEqual([date(10)]);
+    vi.stubEnv("TZ", "Pacific/Honolulu");
+    expect(answerRight(one, morning, "pairs")).toBeNull();
+    vi.stubEnv("TZ", "Pacific/Auckland");
+    expect(
+      answerRight(one, new Date("2026-03-10T12:00:00Z"), "pairs")?.rightDates,
+    ).toEqual([date(10), date(11)]);
+    vi.unstubAllEnvs();
+  });
+});
+
+describe("words I know", () => {
+  test("a word is mastered, due 21 to 60 days ahead by its place", () => {
+    expect(markKnown(NEW_STATE, 40, noon(1))).toMatchObject({
+      startedAt: noon(1).toISOString(),
+      intervalDays: 21,
+      reps: 1,
+      lastRating: "good",
+      dueAt: dayOf(22),
+    });
+    const perDay = new Map<number, number>();
+    for (let rank = 1; rank <= 100; rank++) {
+      const days = markKnown(NEW_STATE, rank, noon(1))?.intervalDays ?? 0;
+      perDay.set(days, (perDay.get(days) ?? 0) + 1);
+    }
+    expect([Math.min(...perDay.keys()), Math.max(...perDay.keys())]).toEqual([
+      21, 60,
+    ]);
+    expect(new Set(perDay.values())).toEqual(new Set([2, 3]));
+  });
+
+  test("a word already started keeps its schedule", () => {
+    expect(markKnown(item({}), 1, noon(1))).toBeNull();
   });
 });

@@ -8,6 +8,7 @@ import { locks } from "node:worker_threads";
 import { vi } from "vitest";
 import {
   isBehind,
+  mergedRow,
   type ProfileRow,
   type ReviewRow,
   type UpdateRow,
@@ -168,6 +169,8 @@ export function fakeSupabase() {
     last_rating: null,
     last_reviewed_at: null,
     due_at: null,
+    right_dates: [],
+    missed_date: null,
   };
   const failure = (code: string, message: string, status = 400) =>
     Response.json({ code, message }, { status });
@@ -202,26 +205,31 @@ export function fakeSupabase() {
     if (updates.some((u) => !u.started_at))
       return failure("23514", "violates check constraint");
     let stored = 0;
+    // docs/srs.md, Right days: a date nobody is on yet is taken as tomorrow's.
+    const latest = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    const capped = (date: string) => (date > latest ? latest : date);
     for (const update of updates) {
       const key = keyOf(update.kind, update.item_key);
       const old = rows.get(key);
       const now = new Date().toISOString();
       const last = update.last_reviewed_at;
-      const capped = last && last > now ? now : last;
-      if (old && isBehind({ ...update, last_reviewed_at: capped }, old))
-        continue;
-      const values = { ...update };
-      delete values.based_on;
-      rows.set(key, {
-        ...blank,
-        ...old,
-        ...values,
-        level: old?.level ?? update.level,
+      const sent = {
+        ...update,
+        last_reviewed_at: written(last && last > now ? now : last),
         started_at: written(update.started_at),
-        last_reviewed_at: written(capped),
         due_at: written(update.due_at),
-      });
-      stored++;
+        ...(update.right_dates && {
+          right_dates: update.right_dates.map(capped),
+        }),
+        ...(update.missed_date && { missed_date: capped(update.missed_date) }),
+      };
+      const taken = !sent.days_only && !(old && isBehind(sent, old));
+      const row = mergedRow(old, sent);
+      if (!row) continue;
+      delete row.based_on;
+      delete row.days_only;
+      rows.set(key, row);
+      if (taken) stored++;
     }
     return Response.json(stored);
   };

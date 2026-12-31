@@ -140,25 +140,36 @@ export interface ReviewRow extends UpdateRow {
   snapshot: object | null;
 }
 
+// A write that only adds dates. Its start is one no row has: a database without
+// 0007 does not know days_only, and so refuses the state it carries for any
+// word already started.
+const datesOnly = (row: UpdateRow): UpdateRow => ({
+  ...row,
+  days_only: true,
+  started_at: new Date(0).toISOString(),
+});
+
 // Timestamps pass through as they are: the server stores microseconds, and a
 // lastReviewedAt cut to milliseconds would make put_reviews skip the row.
-export const toUpdateRow = (item: ReviewUpdate): UpdateRow => ({
-  kind: item.kind,
-  item_key: item.itemKey,
-  level: item.level,
-  started_at: item.startedAt,
-  reps: item.reps,
-  interval_days: item.intervalDays,
-  ease: item.ease,
-  lapses: item.lapses,
-  last_rating: item.lastRating,
-  last_reviewed_at: item.lastReviewedAt,
-  due_at: item.dueAt,
-  right_dates: item.rightDates ?? [],
-  missed_date: item.missedDate ?? null,
-  ...(item.daysOnly && { days_only: true }),
-  ...(item.basedOn !== undefined && { based_on: item.basedOn }),
-});
+export const toUpdateRow = (item: ReviewUpdate): UpdateRow => {
+  const row: UpdateRow = {
+    kind: item.kind,
+    item_key: item.itemKey,
+    level: item.level,
+    started_at: item.startedAt,
+    reps: item.reps,
+    interval_days: item.intervalDays,
+    ease: item.ease,
+    lapses: item.lapses,
+    last_rating: item.lastRating,
+    last_reviewed_at: item.lastReviewedAt,
+    due_at: item.dueAt,
+    right_dates: item.rightDates ?? [],
+    missed_date: item.missedDate ?? null,
+    ...(item.basedOn !== undefined && { based_on: item.basedOn }),
+  };
+  return item.daysOnly ? datesOnly(row) : row;
+};
 
 export const toSaveRow = ({ itemKey, level, snapshot }: SaveItem) => ({
   item_key: itemKey,
@@ -208,6 +219,10 @@ export const PROFILE_COLUMNS = Object.keys({
   onboarded: 0,
 } satisfies Record<keyof ProfileRow, 0>).join(",");
 
+// Whether a row or a write brings a right day or a miss.
+const played = ({ right_dates, missed_date }: UpdateRow) =>
+  !!right_dates?.length || (missed_date ?? null) !== null;
+
 // put_reviews skips the schedule of a write made by a copy that was behind
 // (docs/srs.md, State per item; supabase/migrations/0007_right_days.sql).
 export function isBehind(update: UpdateRow, stored: UpdateRow): boolean {
@@ -220,11 +235,12 @@ export function isBehind(update: UpdateRow, stored: UpdateRow): boolean {
     if (Date.parse(own) !== Date.parse(started)) {
       // Two unreviewed starts are one word, and a rating outranks a start a
       // game made. Otherwise the first start wins.
-      const game =
-        !!stored.right_dates?.length || (stored.missed_date ?? null) !== null;
       const taken =
         !reviewed &&
-        (update.last_reviewed_at ? game : update.missed_date !== undefined);
+        (update.last_reviewed_at
+          ? played(stored)
+          : update.missed_date !== undefined &&
+            (played(stored) || played(update)));
       if (!taken) return true;
     }
   }
@@ -263,14 +279,16 @@ export function mergedRow(
     // The server keeps the level of an item it has.
     level: old?.level ?? update.level,
   };
-  // Two devices can start a word before either has heard of the other. Unrated,
-  // the two become one whichever arrives first.
+  // Two devices can start a word before either has heard of the other. Where
+  // either brings a day or a miss and neither has rated it, the two become one
+  // whichever arrives first.
   if (
     old?.started_at &&
     update.started_at &&
     !old.last_reviewed_at &&
     !update.last_reviewed_at &&
-    update.missed_date !== undefined
+    update.missed_date !== undefined &&
+    (played(old) || played(update))
   ) {
     const [first, last] = [old.due_at, update.due_at].sort(
       (a, b) => Date.parse(a ?? "") - Date.parse(b ?? ""),
@@ -333,7 +351,6 @@ export function withoutLost<W extends Write>(
 ): W | null {
   if (write.fn !== "put_reviews") return write;
   const items = write.args.p_items as UpdateRow[];
-  let changed = false;
   const kept = items.flatMap((item) => {
     const built =
       !item.days_only &&
@@ -341,13 +358,17 @@ export function withoutLost<W extends Write>(
         (time) => !!time && lost.has(stateOf(item, time)),
       );
     if (!built) return [item];
-    changed = true;
     if (item.last_reviewed_at) lost.add(stateOf(item, item.last_reviewed_at));
     return item.right_dates?.length || item.missed_date
-      ? [{ ...item, days_only: true }]
+      ? [datesOnly(item)]
       : [];
   });
-  if (!changed) return write;
+  // Nothing was built on a lost state: the write goes as it was.
+  if (
+    kept.length === items.length &&
+    kept.every((item, i) => item === items[i])
+  )
+    return write;
   return kept.length
     ? { ...write, args: { ...write.args, p_items: kept } }
     : null;

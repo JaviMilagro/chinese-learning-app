@@ -1,0 +1,460 @@
+{
+  "comment": "docs/srs.md, Right days. The merge of put_reviews (supabase/tests/schema_test.py) and of the app's view of unsent writes (app/src/data/rows.ts). Each case sends its writes, one by one, about one word that has no row; a write is `item` with its own fields over it, and an `olderApp` write has no right_dates or missed_date at all. With anyOrder, the writes reversed give the same.",
+  "item": {
+    "started_at": "2026-01-01T00:00:00Z",
+    "reps": 0,
+    "interval_days": 0,
+    "ease": 2.5,
+    "lapses": 0,
+    "last_rating": null,
+    "last_reviewed_at": null,
+    "due_at": "2026-01-05T00:00:00Z",
+    "right_dates": [],
+    "missed_date": null
+  },
+  "cases": [
+    {
+      "name": "two devices, a day each: both days, the earlier start, the later due date",
+      "anyOrder": true,
+      "writes": [
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-05T00:00:00Z",
+          "right_dates": [
+            "2026-01-01"
+          ]
+        },
+        {
+          "started_at": "2026-01-02T00:00:00Z",
+          "due_at": "2026-01-06T00:00:00Z",
+          "right_dates": [
+            "2026-01-02"
+          ]
+        }
+      ],
+      "expect": {
+        "right_dates": [
+          "2026-01-01",
+          "2026-01-02"
+        ],
+        "missed_date": null,
+        "started_at": "2026-01-01T00:00:00Z",
+        "due_at": "2026-01-06T00:00:00Z",
+        "reps": 0
+      }
+    },
+    {
+      "name": "the same day on both devices counts once",
+      "anyOrder": true,
+      "writes": [
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-05T00:00:00Z",
+          "right_dates": [
+            "2026-01-01"
+          ]
+        },
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-05T00:00:00Z",
+          "right_dates": [
+            "2026-01-01"
+          ]
+        }
+      ],
+      "expect": {
+        "right_dates": [
+          "2026-01-01"
+        ],
+        "missed_date": null,
+        "started_at": "2026-01-01T00:00:00Z",
+        "due_at": "2026-01-05T00:00:00Z"
+      }
+    },
+    {
+      "name": "of more than three days the newest three are kept",
+      "anyOrder": true,
+      "writes": [
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-05T00:00:00Z",
+          "right_dates": [
+            "2026-01-01",
+            "2026-01-02",
+            "2026-01-03"
+          ]
+        },
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-08T00:00:00Z",
+          "right_dates": [
+            "2026-01-04"
+          ]
+        }
+      ],
+      "expect": {
+        "right_dates": [
+          "2026-01-02",
+          "2026-01-03",
+          "2026-01-04"
+        ],
+        "missed_date": null
+      }
+    },
+    {
+      "name": "a miss wins over a right answer of the same day",
+      "anyOrder": true,
+      "writes": [
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-05T00:00:00Z",
+          "right_dates": [
+            "2026-01-01"
+          ]
+        },
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-01T00:00:00Z",
+          "right_dates": [],
+          "missed_date": "2026-01-01"
+        }
+      ],
+      "expect": {
+        "right_dates": [],
+        "missed_date": "2026-01-01",
+        "due_at": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "a miss takes the days up to it and none after",
+      "anyOrder": true,
+      "writes": [
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-07T00:00:00Z",
+          "right_dates": [
+            "2026-01-01",
+            "2026-01-03"
+          ]
+        },
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-02T00:00:00Z",
+          "right_dates": [],
+          "missed_date": "2026-01-02"
+        }
+      ],
+      "expect": {
+        "right_dates": [
+          "2026-01-03"
+        ],
+        "missed_date": "2026-01-02",
+        "due_at": "2026-01-02T00:00:00Z"
+      }
+    },
+    {
+      "name": "of two misses the later one counts",
+      "anyOrder": true,
+      "writes": [
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-02T00:00:00Z",
+          "right_dates": [
+            "2026-01-03"
+          ],
+          "missed_date": "2026-01-02"
+        },
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-04T00:00:00Z",
+          "right_dates": [
+            "2026-01-05"
+          ],
+          "missed_date": "2026-01-04"
+        }
+      ],
+      "expect": {
+        "right_dates": [
+          "2026-01-05"
+        ],
+        "missed_date": "2026-01-04"
+      }
+    },
+    {
+      "name": "a write sent twice changes nothing more",
+      "anyOrder": false,
+      "writes": [
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-06T00:00:00Z",
+          "right_dates": [
+            "2026-01-01",
+            "2026-01-02"
+          ]
+        },
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-06T00:00:00Z",
+          "right_dates": [
+            "2026-01-01",
+            "2026-01-02"
+          ]
+        }
+      ],
+      "expect": {
+        "right_dates": [
+          "2026-01-01",
+          "2026-01-02"
+        ],
+        "missed_date": null,
+        "started_at": "2026-01-01T00:00:00Z",
+        "due_at": "2026-01-06T00:00:00Z"
+      }
+    },
+    {
+      "name": "a rating outranks a start a game made, in either order",
+      "anyOrder": true,
+      "writes": [
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-05T00:00:00Z",
+          "right_dates": [
+            "2026-01-01"
+          ]
+        },
+        {
+          "started_at": "2026-01-02T00:00:00Z",
+          "right_dates": [],
+          "reps": 1,
+          "interval_days": 4,
+          "last_rating": "easy",
+          "last_reviewed_at": "2026-01-02T10:00:00Z",
+          "due_at": "2026-01-03T00:00:00Z"
+        }
+      ],
+      "expect": {
+        "right_dates": [
+          "2026-01-01"
+        ],
+        "missed_date": null,
+        "started_at": "2026-01-02T00:00:00Z",
+        "reps": 1,
+        "interval_days": 4,
+        "last_rating": "easy",
+        "due_at": "2026-01-03T00:00:00Z"
+      }
+    },
+    {
+      "name": "a copy that is behind adds its days and leaves the schedule",
+      "anyOrder": false,
+      "writes": [
+        {
+          "reps": 3,
+          "interval_days": 12,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-10T10:00:00Z",
+          "due_at": "2026-01-11T00:00:00Z"
+        },
+        {
+          "right_dates": [
+            "2026-01-11"
+          ],
+          "reps": 1,
+          "interval_days": 4,
+          "last_rating": "hard",
+          "last_reviewed_at": "2026-01-05T10:00:00Z",
+          "due_at": "2026-01-06T00:00:00Z"
+        }
+      ],
+      "expect": {
+        "right_dates": [
+          "2026-01-11"
+        ],
+        "missed_date": null,
+        "reps": 3,
+        "interval_days": 12,
+        "last_rating": "good",
+        "due_at": "2026-01-11T00:00:00Z"
+      }
+    },
+    {
+      "name": "a refused miss still takes the days",
+      "anyOrder": false,
+      "writes": [
+        {
+          "right_dates": [
+            "2026-01-01",
+            "2026-01-02"
+          ],
+          "reps": 3,
+          "interval_days": 12,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-10T10:00:00Z",
+          "due_at": "2026-01-11T00:00:00Z"
+        },
+        {
+          "missed_date": "2026-01-11",
+          "reps": 0,
+          "interval_days": 1,
+          "last_rating": "again",
+          "last_reviewed_at": "2026-01-05T10:00:00Z",
+          "due_at": "2026-01-06T00:00:00Z"
+        }
+      ],
+      "expect": {
+        "right_dates": [],
+        "missed_date": "2026-01-11",
+        "reps": 3,
+        "interval_days": 12
+      }
+    },
+    {
+      "name": "days only: the schedule of the row stays",
+      "anyOrder": false,
+      "writes": [
+        {
+          "reps": 3,
+          "interval_days": 12,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-10T10:00:00Z",
+          "due_at": "2026-01-11T00:00:00Z"
+        },
+        {
+          "days_only": true,
+          "right_dates": [
+            "2026-01-12"
+          ],
+          "reps": 9,
+          "interval_days": 90,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-12T10:00:00Z",
+          "due_at": "2026-01-13T00:00:00Z"
+        }
+      ],
+      "expect": {
+        "right_dates": [
+          "2026-01-12"
+        ],
+        "missed_date": null,
+        "reps": 3,
+        "interval_days": 12,
+        "due_at": "2026-01-11T00:00:00Z"
+      }
+    },
+    {
+      "name": "days only makes no row",
+      "anyOrder": false,
+      "writes": [
+        {
+          "days_only": true,
+          "right_dates": [
+            "2026-01-01"
+          ]
+        }
+      ],
+      "expect": null
+    },
+    {
+      "name": "an absent date keeps what is stored",
+      "anyOrder": false,
+      "writes": [
+        {
+          "started_at": "2026-01-01T00:00:00Z",
+          "due_at": "2026-01-05T00:00:00Z",
+          "right_dates": [
+            "2026-01-01"
+          ],
+          "missed_date": null
+        },
+        {
+          "olderApp": true,
+          "reps": 1,
+          "interval_days": 4,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-06T10:00:00Z",
+          "due_at": "2026-01-07T00:00:00Z"
+        }
+      ],
+      "expect": {
+        "right_dates": [
+          "2026-01-01"
+        ],
+        "missed_date": null,
+        "reps": 1,
+        "interval_days": 4
+      }
+    },
+    {
+      "name": "an empty list and a null keep what is stored",
+      "anyOrder": false,
+      "writes": [
+        {
+          "right_dates": [
+            "2026-01-03"
+          ],
+          "missed_date": "2026-01-02"
+        },
+        {
+          "right_dates": [],
+          "missed_date": null
+        }
+      ],
+      "expect": {
+        "right_dates": [
+          "2026-01-03"
+        ],
+        "missed_date": "2026-01-02"
+      }
+    },
+    {
+      "name": "a row without dates takes them",
+      "anyOrder": false,
+      "writes": [
+        {
+          "olderApp": true,
+          "reps": 1,
+          "interval_days": 4,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-01T10:00:00Z",
+          "due_at": "2026-01-02T00:00:00Z"
+        },
+        {
+          "days_only": true,
+          "right_dates": [
+            "2026-01-02"
+          ],
+          "reps": 1,
+          "interval_days": 4,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-01T10:00:00Z",
+          "due_at": "2026-01-02T00:00:00Z"
+        }
+      ],
+      "expect": {
+        "right_dates": [
+          "2026-01-02"
+        ],
+        "missed_date": null,
+        "reps": 1,
+        "interval_days": 4
+      }
+    },
+    {
+      "name": "with no day and no miss, an unrated row takes the later write as before",
+      "anyOrder": false,
+      "writes": [
+        {
+          "due_at": "2026-01-09T00:00:00Z"
+        },
+        {
+          "due_at": "2026-01-02T00:00:00Z"
+        }
+      ],
+      "expect": {
+        "right_dates": [],
+        "missed_date": null,
+        "due_at": "2026-01-02T00:00:00Z"
+      }
+    }
+  ]
+}
