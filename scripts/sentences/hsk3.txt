@@ -579,7 +579,7 @@
 1071 +1071 = Which:她唱歌的 What:声音 Is:好听得 Does:让大家 Also:都 Is:安静了 % de-degree
 1072 +1072 = Where:我们公司附近 Does:新开了 Which:一家很大的 What:超市 % place-first
 1074 +1074 = Link:除了星期天以外 What:这家书店 When:每天 Also:都 Does:开门 % frame-first | +02134 | ~10234
-1077 +1077 = Who:经理 Does:让我 When:明天早上九点 Goes:去机场 Does:接客人 % pivot
+1077 +1077 = Who:经理 Does:让我 When:明天早上九点 Goes:去机场 Does:接客人 % pivot | +20134
 1079 +1079 = Which:我昨天在图书馆借的 What:那本历史书 Is:很有意思 % quality
 1081 +1081 = Who:我女儿 When:从今年开始 When:每天 How:自己走路 Does:上学了 % time-before | +10234
 1083 +1083 = Which:地铁站里的 Who:人 Is:太多了 // Who:我们 Still:还是 Does:坐出租车 End:吧 % too-much@Why, ba-end@Plan | ~3456012

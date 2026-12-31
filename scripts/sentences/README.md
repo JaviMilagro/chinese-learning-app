@@ -44,7 +44,8 @@ judged by the model that listed it, and a new one is asked with the default.
 ```
 
 Each is cut in `hsk<N>.txt` as `1001 +1001 = …`. The number is written, not counted, so it starts at
-1001 and no line above it can change it. They have no word card and no recording. The build refuses
+1001 and no line above it can change it. They have no word card; their recordings are made by
+`audio_sentences.py` (below). The build refuses
 one that is anywhere in the app's content already.
 
 A new sentence that the second reader has not been asked about, and that was never written, waits:

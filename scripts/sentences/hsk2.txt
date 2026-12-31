@@ -313,7 +313,7 @@
 1127 +1127 = When:昨天晚上 Who:我们 Where:在电影院 Does:看了 Which:一个很有意思的 What:电影 % place-before | 102345 | +021345
 1128 +1128 = Who:她 When:每天下班回家前 Also:都要 Goes:去超市 Does:买 What:一点儿东西 % go-then-do | 102345
 1132 +1132 = Who:你 When:吃药的时候 Not:别 Does:喝茶 // Does:喝 What:一点儿热水 End:吧 % bie-before@First, ba-end@Also | 1023456 | +1230456
-1133 +1133 = Whose:我 Who:眼睛 Is:有点儿疼 // Can:想 When:早一点儿 Goes:回家 Does:休息 % quality@First, want-first@So | +1203456
+1133 +1133 = Whose:我 Who:眼睛 Is:有点儿疼 // Can:想 When:早一点儿 Goes:回家 Does:休息 % quality@First, want-first@So | ~1203456
 1136 +1136 = Which:公司里的 Who:人 Also:都 Does:知道 Who:他 Can:非常喜欢 Does:喝红茶 % also-before | ~4560123
 1137 +1137 = Who:我姐姐 When:每个星期六上午 Also:都 Where:在咖啡店里 Does:看书 % place-before | 10234
 1138 +1138 = Who:他 When:昨天晚上 Where:在朋友家 Does:喝了 What:很多红茶和咖啡 % place-before | 10234 | 12034
