@@ -29,22 +29,28 @@ const good = (path: string) => {
   return path === "/" ? served("text/html", PAGE) : served("text/javascript");
 };
 
+// A server may watch for the download being given up.
+const usual: (path: string, signal?: AbortSignal) => Response = good;
+
 // The worker, with the stores named at the start and what the server says.
 function worker(
-  { server = good, names = [] as string[], full = false, files = FILES } = {},
+  { server = usual, names = [] as string[], full = false, files = FILES } = {},
   { asked = [] as string[], matched = [] as unknown[] } = {},
-  // The pages that are open, and whether the worker was told to hurry.
-  { tabs = 0, hurried = vi.fn() } = {},
+  // The pages that are open, whether the worker was told to hurry, and the
+  // stores whose page says its version was in charge.
+  { tabs = 0, hurried = vi.fn(), ran = new Set<string>() } = {},
 ) {
   const stores = new Map(names.map((name) => [name, new Set<string>()]));
   const open = (name: string) => {
     const held = stores.get(name) ?? new Set<string>();
     stores.set(name, held);
     return Promise.resolve({
-      put: (path: string) =>
-        full
-          ? Promise.reject(new DOMException("", "QuotaExceededError"))
-          : Promise.resolve(void held.add(path)),
+      put: (path: string, response?: Response) => {
+        if (full)
+          return Promise.reject(new DOMException("", "QuotaExceededError"));
+        if (response?.headers.has("x-ran")) ran.add(name);
+        return Promise.resolve(void held.add(path));
+      },
       match: () => Promise.resolve(undefined),
       keys: () => Promise.resolve([...held]),
     });
@@ -64,6 +70,7 @@ function worker(
     {
       URL,
       Response,
+      Headers,
       TransformStream,
       AbortSignal,
       AbortController,
@@ -82,7 +89,7 @@ function worker(
           };
           if (signal?.aborted) stop();
           signal?.addEventListener("abort", stop);
-          Promise.resolve(server(path)).then(done, failed);
+          Promise.resolve(server(path, signal)).then(done, failed);
         });
       },
       caches: {
@@ -94,7 +101,9 @@ function worker(
           const held = options.cacheName
             ? stores.get(options.cacheName)?.has(path)
             : [...stores.values()].some((store) => store.has(path));
-          return Promise.resolve(held ? good(path) : undefined);
+          const found = held ? good(path) : undefined;
+          if (ran.has(options.cacheName ?? "")) found?.headers.set("x-ran", "");
+          return Promise.resolve(found);
         },
       },
       self: {
@@ -602,10 +611,7 @@ test("no more than one older version is kept", async () => {
 // build does not store.
 const silent = () => new Promise<Response>(() => undefined);
 const unanswered = (asked: string[] = []) =>
-  worker(
-    { server: silent as unknown as (path: string) => Response },
-    { asked },
-  );
+  worker({ server: silent as unknown as () => Response }, { asked });
 
 test.each([
   ["a clip", `${ORIGIN}/audio/r11/a.mp4`],
@@ -682,4 +688,67 @@ test("a clip that was never stored still fails with no connection", async () => 
   });
   const request = clip(`${ORIGIN}/audio/r11/a.mp4`);
   await expect(send("fetch", { request })).rejects.toThrow("offline");
+});
+
+// docs/contracts/app.md, A new version: the store kept is that of the version
+// pages were on, not of one that only waited after it.
+test.each([
+  [["app-v0-a"], ["app-v0-a", "app-v1-b"]],
+  [["app-v0-b"], ["app-v0-b", "app-v1-b"]],
+  [[], ["app-v0-b", "app-v1-b"]],
+])("with %j in charge before, taking over keeps %j", async (was, left) => {
+  const names = ["app-v0-a", "app-v0-b", "app-v1-b"];
+  const ran = new Set(was);
+  const { send, stores, open } = worker({ names }, {}, { tabs: 1, ran });
+  for (const name of names) await (await open(name)).put("/");
+  await send("activate");
+  expect([...stores.keys()]).toEqual(left);
+  // Its own is marked, for the one after it.
+  expect(ran.has("app-v1-b")).toBe(true);
+});
+
+test("a take over goes on where there is no room to mark the store", async () => {
+  const { send, stores, open } = worker({ names: ["app-v1-b"], full: true });
+  await open("app-v1-b");
+  stores.get("app-v1-b")?.add("/");
+  await send("activate");
+  expect([...stores.keys()]).toEqual(["app-v1-b"]);
+});
+
+test("a file not stored is given up while its body still arrives", async () => {
+  // The headers are here, and nothing after them.
+  const server = (_: string, signal?: AbortSignal) =>
+    new Response(
+      new ReadableStream({
+        start(body) {
+          signal?.addEventListener("abort", () => {
+            body.error(new DOMException("", "AbortError"));
+          });
+        },
+      }),
+    );
+  const { send, answer } = worker({ server });
+  const url = `${ORIGIN}/assets/elevenLabsSdk-a.js`;
+  await send("fetch", { request: clip(url) });
+  const read = expect((await answer()).text()).rejects.toThrow();
+  await send("message", { data: GIVE_UP_MESSAGE });
+  await read;
+});
+
+// docs/contracts/app.md, Recorded audio.
+test("a clip that never answers is given up at its limit", async () => {
+  const limit = new AbortController();
+  const timeout = vi
+    .spyOn(AbortSignal, "timeout")
+    .mockReturnValue(limit.signal);
+  const asked: string[] = [];
+  const { send } = unanswered(asked);
+  const sent = send("fetch", { request: clip(`${ORIGIN}/audio/r11/a.mp4`) });
+  const failed = expect(sent).rejects.toThrow();
+  await vi.waitFor(() => {
+    expect(asked).toHaveLength(1);
+  });
+  limit.abort();
+  await failed;
+  timeout.mockRestore();
 });

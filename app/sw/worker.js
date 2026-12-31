@@ -93,7 +93,28 @@ async function install() {
   }
 }
 
-// Deletes the stores of older versions, all but the newest `spare` of each kind.
+// The header the stored page of a version gets once that version is in charge,
+// so that its store can be told from one that only waited.
+const RAN = "x-ran";
+/** @param {string} name */
+const storedPage = (name) =>
+  caches.match(PAGE, { cacheName: name, ignoreVary: true });
+
+async function markRan() {
+  for (const name of await caches.keys()) {
+    if (!name.startsWith(STORE)) continue;
+    const page = await storedPage(name);
+    if (!page) continue;
+    const headers = new Headers(page.headers);
+    headers.set(RAN, "yes");
+    const marked = new Response(page.body, { headers });
+    // With no room left the store stays unmarked, and the take over goes on.
+    await (await caches.open(name)).put(PAGE, marked).catch(() => undefined);
+  }
+}
+
+// Deletes the stores of older versions, all but `spare` of each kind: the last
+// to go is the newest of a version that was in charge, whose pages may be open.
 /** @param {number} spare */
 async function deleteOlder(spare) {
   // Listed in the order they were made. Those after this version's full one
@@ -101,15 +122,20 @@ async function deleteOlder(spare) {
   const names = (await caches.keys()).filter((n) => n.startsWith("app-"));
   let own = 0;
   for (const [i, name] of names.entries())
-    if (name.startsWith(STORE)) {
-      const files = await (await caches.open(name)).keys();
-      if (files.length === FILES.length) own = i;
-    }
+    // Only a full store holds the page.
+    if (name.startsWith(STORE) && (await storedPage(name))) own = i;
+  /** @type {string[]} */
+  const waited = [];
+  /** @type {string[]} */
+  const ran = [];
+  for (const name of names.slice(0, own))
+    ((await storedPage(name))?.headers.has(RAN) ? ran : waited).push(name);
   // Only the worker in charge fills a store of clips or pictures, so another of
   // either is an old one.
   const all = await caches.keys();
   const older = [
-    names.slice(0, own),
+    // Those that only waited go first.
+    [...waited, ...ran],
     ...KEPT.map(({ store }) =>
       all.filter((name) => name.startsWith(kindOf(store)) && name !== store),
     ),
@@ -134,6 +160,7 @@ const openPages = async () =>
 // Never more than one older version is kept: a browser that counts pages it has
 // put to sleep would otherwise keep them all.
 async function activate() {
+  await markRan();
   await deleteOlder((await openPages()) > 0 ? 1 : 0);
   // The page of the very first visit: its later files come from here too.
   await sw.clients.claim();
@@ -207,10 +234,15 @@ async function answer(request, path) {
   // A visit is the browser's own, and is passed on as it came.
   if (request.mode === "navigate") return fetch(request);
   const stop = givenUp();
+  const done = () => waitedFor.delete(stop);
   try {
-    return await fetch(request, { signal: stop.signal });
-  } finally {
-    waitedFor.delete(stop);
+    const response = await fetch(request, { signal: stop.signal });
+    // Under way until the last of it is here, not only its headers.
+    void response.clone().arrayBuffer().then(done, done);
+    return response;
+  } catch (error) {
+    done();
+    throw error;
   }
 }
 

@@ -1396,8 +1396,11 @@ async function publishNewer(page: Page) {
     .poll(async () => (await workers(page)).waiting, SLOW)
     .toBe("installed");
 }
+// Names only: opening a store that is being deleted would make it again.
 const appStores = async (page: Page) =>
-  Object.keys(await stores(page)).filter((name) => name.startsWith("app-"));
+  (await page.evaluate(() => caches.keys())).filter((name) =>
+    name.startsWith("app-"),
+  );
 // Gone once the page is loaded again.
 const mark = (page: Page) =>
   page.evaluate(() => {
@@ -1599,7 +1602,7 @@ test("Update turns the switch-off worker on at once", async () => {
     SLOW,
   );
   await home(tab);
-  await expect.poll(() => stores(tab), SLOW).toEqual({});
+  await expect.poll(() => tab.evaluate(() => caches.keys()), SLOW).toEqual([]);
   const answer = await tab.reload();
   expect(answer?.fromServiceWorker()).toBe(false);
   await home(tab);
@@ -1720,5 +1723,30 @@ test("a take over that cannot come yet is said, and empties no other tab's store
   expect(await appStores(other)).toEqual(before);
   await tab.getByRole("button", { name: "Dismiss update notice" }).click();
   await expect(tab.getByRole("heading", { level: 1 })).toBeFocused();
+  await context.close();
+});
+
+test("a version that only waited is not kept in place of the one a tab is on", async () => {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await home(tab);
+  await stored(tab);
+  const other = await context.newPage();
+  await other.goto("/");
+  await home(other);
+  // Two releases before anyone taps.
+  await publishNewer(tab);
+  root = V3;
+  await update(tab);
+  await expect.poll(() => appStores(tab), SLOW).toHaveLength(3);
+  await expect
+    .poll(() => workers(tab), SLOW)
+    .toEqual({ installing: undefined, waiting: "installed" });
+  await takeIt(tab);
+  await runs(tab, "/assets/index-newest.js");
+  expect(await appStores(tab)).toHaveLength(2);
+  await other.getByRole("link", { name: /Vocabulary/ }).click();
+  await vocabulary(other);
   await context.close();
 });
