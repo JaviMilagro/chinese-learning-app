@@ -1,7 +1,14 @@
 // docs/contracts/app.md, A new version.
 
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  test,
+  vi,
+  type MockInstance,
+} from "vitest";
 import {
   GIVE_UP_MESSAGE,
   STARTED_MESSAGE,
@@ -11,16 +18,22 @@ import {
 import { CHECK_EVERY_MS } from "./update";
 
 let seen: DocumentVisibilityState;
+// Each test imports the module anew, and the one before must stop listening.
+let listening: MockInstance<typeof addEventListener>;
 
 beforeEach(() => {
   vi.resetModules();
   vi.useFakeTimers();
+  listening = vi.spyOn(globalThis, "addEventListener");
   seen = "visible";
   vi.spyOn(document, "visibilityState", "get").mockImplementation(() => seen);
 });
 afterEach(() => {
   vi.useRealTimers();
+  for (const [type, listener] of listening.mock.calls)
+    removeEventListener(type, listener);
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 const newWorker = () =>
@@ -216,4 +229,61 @@ test("a new version is looked for at the start and on coming back, at most hourl
   back("visible");
   expect(failed).toBe(1);
   await vi.advanceTimersByTimeAsync(1);
+});
+
+// The browser can fail a file asked for as the new version takes over.
+const miss = () => {
+  act(() => {
+    dispatchEvent(new Event("vite:preloadError"));
+  });
+};
+// jsdom cannot load a page: it says so on the console, through this.
+const loads = () => {
+  const reload = vi.fn();
+  vi.stubGlobal("location", { pathname: "/test/mock/mini", reload });
+  return reload;
+};
+
+test.each(["before", "after"])(
+  "a part missed %s the take over loads the page again once it has come",
+  async (when) => {
+    const reload = loads();
+    const { app, container, fire } = await start({ waiting: newWorker() });
+    act(() => {
+      app.takeUpdate();
+    });
+    if (when === "before") miss();
+    expect(reload).not.toHaveBeenCalled();
+    fire(container, "controllerchange");
+    if (when === "after") miss();
+    expect(reload).toHaveBeenCalledOnce();
+  },
+);
+
+test("a part missed with no tap loads nothing", async () => {
+  const reload = loads();
+  const { app, registration, container, fire } = await start({
+    waiting: newWorker(),
+  });
+  miss();
+  // Another tab's tap.
+  registration.waiting = null;
+  fire(container, "controllerchange");
+  miss();
+  act(() => {
+    app.takeUpdate();
+  });
+  expect(reload).not.toHaveBeenCalled();
+});
+
+test("a learner who has left what was missed is not loaded again for it", async () => {
+  const reload = loads();
+  const { app, container, fire } = await start({ waiting: newWorker() });
+  act(() => {
+    app.takeUpdate();
+  });
+  miss();
+  location.pathname = "/vocabulary/learn";
+  fire(container, "controllerchange");
+  expect(reload).not.toHaveBeenCalled();
 });

@@ -23,8 +23,23 @@ let asked = false;
 let waitingFor: ServiceWorkerRegistration | undefined;
 const listeners = new Set<() => void>();
 
+// Where the page was when a file of the app did not come, after the tap: as the
+// new version takes over, the browser can fail a request on its way to the old
+// worker. The screen that asked has nothing to lose, so it is loaded again once
+// the new one is in charge, also where the notice would not.
+let missedAt: string | undefined;
+const loadWhatWasMissed = () => {
+  if (update === "taken" && missedAt === location.pathname) location.reload();
+};
+addEventListener("vite:preloadError", () => {
+  if (!asked) return;
+  missedAt = location.pathname;
+  loadWhatWasMissed();
+});
+
 function set(next: Update) {
   update = next;
+  loadWhatWasMissed();
   for (const tell of listeners) tell();
 }
 
