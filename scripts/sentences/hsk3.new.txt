@@ -70,128 +70,63 @@
 1070 | 我们的自行车都被放在楼下的门口了。 | wǒmen de zìxíngchē dōu bèi fàng zài lóuxià de ménkǒu le | Our bicycles have all been put by the door downstairs.
 1071 | 她唱歌的声音好听得让大家都安静了。 | tā chànggē de shēngyīn hǎotīng de ràng dàjiā dōu ānjìng le | She sang so beautifully that everyone fell quiet.
 1072 | 我们公司附近新开了一家很大的超市。 | wǒmen gōngsī fùjìn xīn kāi le yì jiā hěn dà de chāoshì | A big new supermarket has opened near our company.
-1073 | 为了找到好工作，他每天都学习到很晚。 | wèile zhǎodào hǎo gōngzuò tā měi tiān dōu xuéxí dào hěn wǎn | He studies till late every day in order to find a good job.
 1074 | 除了星期天以外，这家书店每天都开门。 | chúle xīngqītiān yǐwài zhè jiā shūdiàn měi tiān dōu kāimén | Apart from Sundays, this bookshop is open every day.
-1075 | 请问，从这儿到火车站怎么走比较方便？ | qǐngwèn cóng zhèr dào huǒchēzhàn zěnme zǒu bǐjiào fāngbiàn | Excuse me, what is the easiest way from here to the railway station?
-1076 | 我先把行李放到宾馆，然后再去找你。 | wǒ xiān bǎ xíngli fàngdào bīnguǎn ránhòu zài qù zhǎo nǐ | I'll drop my luggage at the hotel first and then come to find you.
 1077 | 经理让我明天早上九点去机场接客人。 | jīnglǐ ràng wǒ míngtiān zǎoshang jiǔ diǎn qù jīchǎng jiē kèrén | The manager asked me to meet a guest at the airport at nine tomorrow morning.
-1078 | 这次假期我打算带爸爸妈妈去南方看看。 | zhè cì jiàqī wǒ dǎsuàn dài bàba māma qù nánfāng kànkan | This holiday I plan to take my parents to see the south.
 1079 | 我昨天在图书馆借的那本历史书很有意思。 | wǒ zuótiān zài túshūguǎn jiè de nà běn lìshǐ shū hěn yǒu yìsi | The history book I borrowed from the library yesterday is very interesting.
-1080 | 这个周末我们打算去南方的一个小城市看看。 | zhège zhōumò wǒmen dǎsuàn qù nánfāng de yí ge xiǎo chéngshì kànkan | This weekend we plan to go and visit a small city in the south.
 1081 | 我女儿从今年开始每天自己走路上学了。 | wǒ nǚ'ér cóng jīnnián kāishǐ měi tiān zìjǐ zǒulù shàngxué le | Since this year my daughter has been walking to school on her own every day.
-1082 | 如果你对这个工作感兴趣，可以给我发邮件。 | rúguǒ nǐ duì zhège gōngzuò gǎn xìngqù kěyǐ gěi wǒ fā yóujiàn | If you are interested in this job, you can send me an email.
 1083 | 地铁站里的人太多了，我们还是坐出租车吧。 | dìtiězhàn li de rén tài duō le wǒmen háishi zuò chūzūchē ba | The subway station is too crowded; let's take a taxi instead.
-1084 | 为了身体健康，经理决定每天走路去公司。 | wèile shēntǐ jiànkāng jīnglǐ juédìng měi tiān zǒulù qù gōngsī | For the sake of his health, the manager has decided to walk to the office every day.
-1085 | 会议结束以后，经理请大家去附近的饭店吃饭。 | huìyì jiéshù yǐhòu jīnglǐ qǐng dàjiā qù fùjìn de fàndiàn chīfàn | After the meeting ended, the manager treated everyone to a meal at a restaurant nearby.
-1086 | 你出发以前别忘了检查一下护照和机票。 | nǐ chūfā yǐqián bié wàng le jiǎnchá yíxià hùzhào hé jīpiào | Before you set off, don't forget to check your passport and plane ticket.
 1087 | 这次考试的成绩让爸爸妈妈感到很满意。 | zhè cì kǎoshì de chéngjì ràng bàba māma gǎndào hěn mǎnyì | Mom and Dad were very pleased with the results of this exam.
 1088 | 我们打算明年夏天结婚，欢迎你来参加。 | wǒmen dǎsuàn míngnián xiàtiān jiéhūn huānyíng nǐ lái cānjiā | We plan to get married next summer, and you are welcome to come.
 1089 | 她把房间里的旧东西都搬到楼下去了。 | tā bǎ fángjiān li de jiù dōngxi dōu bāndào lóuxià qù le | She moved all the old things from the room to downstairs.
-1090 | 老师发现他最近上课的时候常常睡觉。 | lǎoshī fāxiàn tā zuìjìn shàngkè de shíhou chángcháng shuìjiào | The teacher has noticed that he often sleeps in class lately.
 1091 | 请您在这儿写一下您的姓名和电话号码。 | qǐng nín zài zhèr xiě yíxià nín de xìngmíng hé diànhuà hàomǎ | Please write your name and phone number here.
 1092 | 这个旧空调的声音大得让人没办法睡觉。 | zhège jiù kōngtiáo de shēngyīn dà de ràng rén méi bànfǎ shuìjiào | This old air conditioner is so loud that nobody can sleep.
-1093 | 新闻说明天有大雨，你出门别忘了带伞。 | xīnwén shuō míngtiān yǒu dà yǔ nǐ chūmén bié wàng le dài sǎn | The news says there will be heavy rain tomorrow, so don't forget your umbrella when you go out.
 1094 | 我遇到不懂的词的时候总是马上查词典。 | wǒ yùdào bù dǒng de cí de shíhou zǒngshì mǎshàng chá cídiǎn | Whenever I come across a word I don't understand, I look it up in the dictionary at once.
 1095 | 请你把音乐声开小一点儿，孩子在睡觉。 | qǐng nǐ bǎ yīnyuè shēng kāi xiǎo yìdiǎnr háizi zài shuìjiào | Please turn the music down a little; the child is sleeping.
-1096 | 我的自行车坏了，所以今天得走路上班。 | wǒ de zìxíngchē huài le suǒyǐ jīntiān děi zǒulù shàngbān | My bicycle is broken, so I have to walk to work today.
 1097 | 学校要求学生上课的时候把手机关了。 | xuéxiào yāoqiú xuésheng shàngkè de shíhou bǎ shǒujī guān le | The school requires students to turn off their phones in class.
 1098 | 虽然这家宾馆不太大，但是房间又干净又安静。 | suīrán zhè jiā bīnguǎn bú tài dà dànshì fángjiān yòu gānjìng yòu ānjìng | Although this hotel is not very big, its rooms are clean and quiet.
-1099 | 如果明天天气不好，我们就下次再去爬山吧。 | rúguǒ míngtiān tiānqì bù hǎo wǒmen jiù xiàcì zài qù páshān ba | If the weather is bad tomorrow, let's go hill climbing another day.
-1100 | 只要你认真准备，这次考试就没有问题。 | zhǐyào nǐ rènzhēn zhǔnbèi zhè cì kǎoshì jiù méiyǒu wèntí | As long as you prepare carefully, this exam will be no problem.
 1101 | 我哥哥因为工作太忙，半年没回家看爸爸妈妈了。 | wǒ gēge yīnwèi gōngzuò tài máng bàn nián méi huí jiā kàn bàba māma le | My older brother has been so busy with work that he hasn't been home to see Mom and Dad for six months.
 1102 | 除了游泳以外，他对别的运动都不感兴趣。 | chúle yóuyǒng yǐwài tā duì bié de yùndòng dōu bù gǎn xìngqù | Apart from swimming, he is not interested in any sport.
-1103 | 服务员，我们的菜等了半个小时还没上来。 | fúwùyuán wǒmen de cài děng le bàn ge xiǎoshí hái méi shànglái | Excuse me, we have been waiting half an hour and our food still hasn't come.
-1104 | 她一边听着音乐，一边打扫自己的房间。 | tā yìbiān tīngzhe yīnyuè yìbiān dǎsǎo zìjǐ de fángjiān | She listens to music while she cleans her room.
 1105 | 我们刚走到公园门口，天就开始下大雨了。 | wǒmen gāng zǒudào gōngyuán ménkǒu tiān jiù kāishǐ xià dà yǔ le | We had just reached the park gate when it started pouring.
-1106 | 这件事你最好先跟爸爸妈妈讲一下再决定。 | zhè jiàn shì nǐ zuìhǎo xiān gēn bàba māma jiǎng yíxià zài juédìng | You had better tell Mom and Dad about this before you decide.
-1107 | 现在很多人喜欢在手机上看新闻，很少看报纸了。 | xiànzài hěn duō rén xǐhuan zài shǒujī shang kàn xīnwén hěn shǎo kàn bàozhǐ le | Many people now like reading the news on their phones and rarely read newspapers.
 1108 | 我把买来的水果洗干净以后放进了冰箱里。 | wǒ bǎ mǎilái de shuǐguǒ xǐ gānjìng yǐhòu fàngjìn le bīngxiāng li | I washed the fruit I had bought and put it in the fridge.
 1109 | 我们下了飞机以后，发现行李还没有到。 | wǒmen xià le fēijī yǐhòu fāxiàn xíngli hái méiyǒu dào | After we got off the plane, we found our luggage had not arrived.
 1110 | 我刚要出门，就接到了经理打来的电话。 | wǒ gāng yào chūmén jiù jiēdào le jīnglǐ dǎlái de diànhuà | I was just about to go out when the manager phoned me.
-1111 | 这个夏天比去年热多了，空调每天都开着。 | zhège xiàtiān bǐ qùnián rè duō le kōngtiáo měi tiān dōu kāizhe | This summer is much hotter than last year's, and the air conditioner is on every day.
 1112 | 虽然我们是第一次见面，但是聊得很开心。 | suīrán wǒmen shì dì yī cì jiànmiàn dànshì liáo de hěn kāixīn | Although it was the first time we met, we had a lovely chat.
 1113 | 房间里太热了，请你把空调打开一下好吗？ | fángjiān li tài rè le qǐng nǐ bǎ kōngtiáo dǎkāi yíxià hǎo ma | It's too hot in the room; could you turn on the air conditioner, please?
 1114 | 爷爷每天晚上都要看完新闻节目才去睡觉。 | yéye měi tiān wǎnshang dōu yào kànwán xīnwén jiémù cái qù shuìjiào | Every night Grandpa won't go to bed until he has watched the news.
 1115 | 为了让妈妈高兴，孩子们自己做了一个生日蛋糕。 | wèile ràng māma gāoxìng háizimen zìjǐ zuò le yí ge shēngrì dàngāo | To make Mom happy, the children made a birthday cake themselves.
 1116 | 他不但会说汉语，而且还会用汉语写故事。 | tā búdàn huì shuō Hànyǔ érqiě hái huì yòng Hànyǔ xiě gùshi | He can not only speak Chinese but also write stories in it.
-1117 | 这个问题看起来很简单，其实没那么容易。 | zhège wèntí kàn qǐlái hěn jiǎndān qíshí méi nàme róngyì | This question looks simple, but it is actually not that easy.
 1118 | 昨天我等了很长时间，他一直没有给我回电话。 | zuótiān wǒ děng le hěn cháng shíjiān tā yìzhí méiyǒu gěi wǒ huí diànhuà | Yesterday I waited a long time, but he never called me back.
-1119 | 她因为感冒发烧，今天请假没来上班。 | tā yīnwèi gǎnmào fāshāo jīntiān qǐngjià méi lái shàngbān | She has a cold and a fever, so she took today off.
-1120 | 如果你有什么问题，可以马上给我打电话。 | rúguǒ nǐ yǒu shénme wèntí kěyǐ mǎshàng gěi wǒ dǎ diànhuà | If you have any questions, you can phone me straight away.
 1121 | 我们公司的电梯每个星期都要检查一次。 | wǒmen gōngsī de diàntī měi ge xīngqī dōu yào jiǎnchá yí cì | The lift at our company has to be checked once a week.
-1122 | 请大家注意安全，过马路的时候别看手机。 | qǐng dàjiā zhùyì ānquán guò mǎlù de shíhou bié kàn shǒujī | Everyone please be careful: don't look at your phone while crossing the road.
-1123 | 昨天下班的时候雨下得很大，我只好坐出租车回家。 | zuótiān xiàbān de shíhou yǔ xià de hěn dà wǒ zhǐhǎo zuò chūzūchē huí jiā | It was pouring when I left work yesterday, so I had to take a taxi home.
 1124 | 我奶奶虽然七十多岁了，但是用手机用得很好。 | wǒ nǎinai suīrán qīshí duō suì le dànshì yòng shǒujī yòng de hěn hǎo | Although my grandma is over seventy, she is very good with her phone.
 1125 | 我把你要的词典放在经理办公室的桌子上了。 | wǒ bǎ nǐ yào de cídiǎn fàng zài jīnglǐ bàngōngshì de zhuōzi shang le | I put the dictionary you wanted on the desk in the manager's office.
-1126 | 他昨天晚上睡得太晚，所以今天上班迟到了半个小时。 | tā zuótiān wǎnshang shuì de tài wǎn suǒyǐ jīntiān shàngbān chídào le bàn ge xiǎoshí | He went to bed too late last night, so he was half an hour late for work today.
-1127 | 图书馆里不但很安静，而且环境也非常舒服。 | túshūguǎn li búdàn hěn ānjìng érqiě huánjìng yě fēicháng shūfu | The library is not only quiet but also a very comfortable place to be.
-1128 | 如果你不认识去那儿的路，可以用手机地图查一下。 | rúguǒ nǐ bú rènshi qù nàr de lù kěyǐ yòng shǒujī dìtú chá yíxià | If you don't know the way there, you can look it up on your phone's map.
-1129 | 妈妈让我们吃饭以前一定要先把手洗干净。 | māma ràng wǒmen chīfàn yǐqián yídìng yào xiān bǎ shǒu xǐ gānjìng | Mom insists that we wash our hands properly before eating.
 1130 | 虽然新闻说今天有大雨，但是到现在还没下呢。 | suīrán xīnwén shuō jīntiān yǒu dà yǔ dànshì dào xiànzài hái méi xià ne | Although the news said there would be heavy rain today, it still hasn't rained.
 1131 | 我昨天在商场遇到了一个很久没见面的老朋友。 | wǒ zuótiān zài shāngchǎng yùdào le yí ge hěn jiǔ méi jiànmiàn de lǎo péngyou | Yesterday at the mall I ran into an old friend I hadn't seen for ages.
-1132 | 公园里有很多人在拍照，因为花儿都开了。 | gōngyuán li yǒu hěn duō rén zài pāizhào yīnwèi huār dōu kāi le | Lots of people are taking photos in the park, because the flowers are all out.
 1133 | 他每天下午下班以后都要去体育馆锻炼一个小时。 | tā měi tiān xiàwǔ xiàbān yǐhòu dōu yào qù tǐyùguǎn duànliàn yí ge xiǎoshí | Every afternoon after work he goes to the gym to exercise for an hour.
 1134 | 我弟弟玩儿游戏玩儿得忘了做作业，爸爸很生气。 | wǒ dìdi wánr yóuxì wánr de wàng le zuò zuòyè bàba hěn shēngqì | My younger brother got so absorbed in his game that he forgot his homework, and Dad was very angry.
-1135 | 我刚学会开车的时候，总是害怕在马路上开得太快。 | wǒ gāng xuéhuì kāichē de shíhou zǒngshì hàipà zài mǎlù shang kāi de tài kuài | When I had just learned to drive, I was always afraid of going too fast on the road.
-1136 | 他每次去外地工作，都要给孩子带一些小礼物。 | tā měi cì qù wàidì gōngzuò dōu yào gěi háizi dài yìxiē xiǎo lǐwù | Every time he goes away for work, he brings his child back some little presents.
 1137 | 我本来打算今天去看他，但是他打电话说没时间。 | wǒ běnlái dǎsuàn jīntiān qù kàn tā dànshì tā dǎ diànhuà shuō méi shíjiān | I had meant to go and see him today, but he phoned to say he had no time.
-1138 | 这件大衣的颜色我很喜欢，但是比我想的贵多了。 | zhè jiàn dàyī de yánsè wǒ hěn xǐhuan dànshì bǐ wǒ xiǎng de guì duō le | I really like the colour of this coat, but it is much more expensive than I expected.
-1139 | 他工作很努力，经理决定让他去外地参加会议。 | tā gōngzuò hěn nǔlì jīnglǐ juédìng ràng tā qù wàidì cānjiā huìyì | He works very hard, so the manager has decided to send him to a conference out of town.
 1140 | 请你把这些旧报纸看一下，然后拿到楼下去。 | qǐng nǐ bǎ zhèxiē jiù bàozhǐ kàn yíxià ránhòu nádào lóuxià qù | Please have a look through these old newspapers, then take them downstairs.
-1141 | 现在在网上买票很方便，不用再去车站等半天了。 | xiànzài zài wǎngshang mǎi piào hěn fāngbiàn búyòng zài qù chēzhàn děng bàntiān le | Buying tickets online is easy now; there is no need to go and wait for ages at the station any more.
-1142 | 如果你们都同意这个办法，我们明天就开始做。 | rúguǒ nǐmen dōu tóngyì zhège bànfǎ wǒmen míngtiān jiù kāishǐ zuò | If you all agree with this plan, we will start tomorrow.
-1143 | 他虽然才学了两个月游泳，但是已经游得很好了。 | tā suīrán cái xué le liǎng ge yuè yóuyǒng dànshì yǐjīng yóu de hěn hǎo le | Although he has been learning to swim for only two months, he already swims very well.
-1144 | 我先去超市买点儿东西，你在家里把饭做好。 | wǒ xiān qù chāoshì mǎi diǎnr dōngxi nǐ zài jiā li bǎ fàn zuòhǎo | I'll go to the supermarket for a few things first while you get the meal ready at home.
-1145 | 虽然这个词我查过三次了，但是还是记不住。 | suīrán zhège cí wǒ cháguo sān cì le dànshì háishi jì bu zhù | Although I have looked this word up three times, I still can't remember it.
-1146 | 如果你不想走路，我们可以坐公交车回去。 | rúguǒ nǐ bù xiǎng zǒulù wǒmen kěyǐ zuò gōngjiāochē huíqù | If you don't feel like walking, we can take the bus back.
 1147 | 我们公司对面的那家饭馆，中午总是有很多客人。 | wǒmen gōngsī duìmiàn de nà jiā fànguǎn zhōngwǔ zǒngshì yǒu hěn duō kèrén | The restaurant opposite our company is always full of customers at lunchtime.
 1148 | 我叔叔开出租车开了十多年，对这个城市很了解。 | wǒ shūshu kāi chūzūchē kāi le shí duō nián duì zhège chéngshì hěn liǎojiě | My uncle has driven a taxi for more than ten years and knows this city very well.
-1149 | 请你在离开办公室以前，把电脑和空调都关上。 | qǐng nǐ zài líkāi bàngōngshì yǐqián bǎ diànnǎo hé kōngtiáo dōu guānshàng | Before you leave the office, please turn off the computer and the air conditioner.
-1150 | 北方冬天虽然外面很冷，但是屋子里面很热。 | běifāng dōngtiān suīrán wàimiàn hěn lěng dànshì wūzi lǐmiàn hěn rè | In the north in winter, although it is very cold outside, it is hot indoors.
-1151 | 这个节目不但孩子喜欢看，老人也很喜欢看。 | zhège jiémù búdàn háizi xǐhuan kàn lǎorén yě hěn xǐhuan kàn | Not only children but also old people enjoy watching this programme.
 1152 | 昨天的会议开得太久了，大家出来的时候天都很晚了。 | zuótiān de huìyì kāi de tài jiǔ le dàjiā chūlai de shíhou tiān dōu hěn wǎn le | Yesterday's meeting went on so long that it was very late when everyone came out.
-1153 | 如果你下班以后有时间，就跟我们一起去体育馆打打网球吧。 | rúguǒ nǐ xiàbān yǐhòu yǒu shíjiān jiù gēn wǒmen yìqǐ qù tǐyùguǎn dǎda wǎngqiú ba | If you have time after work, come and play some tennis with us at the gym.
 1154 | 我昨天把借来的那三本书都还给图书馆了，还借了两本新的。 | wǒ zuótiān bǎ jièlái de nà sān běn shū dōu huángěi túshūguǎn le hái jiè le liǎng běn xīn de | Yesterday I returned all three borrowed books to the library and borrowed two new ones.
-1155 | 因为最近天气变化太大，我们班有好几个同学都感冒了，没来上课。 | yīnwèi zuìjìn tiānqì biànhuà tài dà wǒmen bān yǒu hǎo jǐ ge tóngxué dōu gǎnmào le méi lái shàngkè | The weather has been so changeable lately that several people in our class have caught colds and missed lessons.
 1156 | 我刚搬到这个城市的时候很不习惯，现在已经越来越喜欢这里的生活了。 | wǒ gāng bāndào zhège chéngshì de shíhou hěn bù xíguàn xiànzài yǐjīng yuè lái yuè xǐhuan zhèlǐ de shēnghuó le | When I first moved to this city I found it hard to get used to, but now I like life here more and more.
-1157 | 虽然我们班在这次运动会上没有拿第一，但是大家都玩儿得很高兴。 | suīrán wǒmen bān zài zhè cì yùndònghuì shang méiyǒu ná dì yī dànshì dàjiā dōu wánr de hěn gāoxìng | Although our class did not come first at the sports day, everyone had a great time.
 1158 | 弟弟每天吃完晚饭以后，都要帮妈妈把盘子和碗洗得干干净净。 | dìdi měi tiān chīwán wǎnfàn yǐhòu dōu yào bāng māma bǎ pánzi hé wǎn xǐ de gāngānjìngjìng | Every day after dinner my younger brother helps Mom get the plates and bowls sparkling clean.
 1159 | 邻居上个星期借走了我的自行车，但是到现在还没有给我送回来呢。 | línjū shàng ge xīngqī jièzǒu le wǒ de zìxíngchē dànshì dào xiànzài hái méiyǒu gěi wǒ sòng huílái ne | A neighbour borrowed my bicycle last week but still hasn't brought it back to me.
 1160 | 虽然学汉字不是一件容易的事，但是只要天天练习就能记住。 | suīrán xué Hànzì bú shì yí jiàn róngyì de shì dànshì zhǐyào tiāntiān liànxí jiù néng jìzhù | Learning characters is not easy, but as long as you practise every day you can remember them.
-1161 | 如果你想提高汉语水平，就应该每天听中文节目、读中文书。 | rúguǒ nǐ xiǎng tígāo Hànyǔ shuǐpíng jiù yīnggāi měi tiān tīng Zhōngwén jiémù dú Zhōngwén shū | If you want to improve your Chinese, you should listen to Chinese programmes and read Chinese books every day.
-1162 | 为了参加下个月的汉语比赛，她每天都练习到晚上十一点多。 | wèile cānjiā xià ge yuè de Hànyǔ bǐsài tā měi tiān dōu liànxí dào wǎnshang shíyī diǎn duō | To enter next month's Chinese competition, she practises until after eleven every night.
-1163 | 我昨天看的那个电影太有意思了，我打算周末再跟朋友去看一次。 | wǒ zuótiān kàn de nàge diànyǐng tài yǒu yìsi le wǒ dǎsuàn zhōumò zài gēn péngyou qù kàn yí cì | The film I saw yesterday was so good that I plan to see it again with friends at the weekend.
 1164 | 虽然外面刮着很大的风，但是爷爷还是坚持要出去锻炼身体。 | suīrán wàimiàn guāzhe hěn dà de fēng dànshì yéye háishi jiānchí yào chūqu duànliàn shēntǐ | Although a strong wind is blowing outside, Grandpa still insists on going out to exercise.
 1165 | 昨天我们到车站的时候车已经开走了，只好花很多钱打车去机场。 | zuótiān wǒmen dào chēzhàn de shíhou chē yǐjīng kāizǒu le zhǐhǎo huā hěn duō qián dǎchē qù jīchǎng | By the time we got to the station yesterday the bus had gone, so we had to pay a lot for a taxi to the airport.
-1166 | 请你回家以后把今天学过的词好好儿复习一下，明天老师要检查。 | qǐng nǐ huí jiā yǐhòu bǎ jīntiān xuéguo de cí hǎohāor fùxí yíxià míngtiān lǎoshī yào jiǎnchá | Please go over today's words carefully when you get home; the teacher is going to check them tomorrow.
 1167 | 那个总是帮我们打扫楼梯的阿姨病了，大家都很担心她的身体。 | nàge zǒngshì bāng wǒmen dǎsǎo lóutī de āyí bìng le dàjiā dōu hěn dānxīn tā de shēntǐ | The woman who always cleans the stairs for us is ill, and everyone is worried about her health.
-1168 | 医生说我最近太胖了，应该少吃点儿甜的东西，每天多走路、多运动。 | yīshēng shuō wǒ zuìjìn tài pàng le yīnggāi shǎo chī diǎnr tián de dōngxi měi tiān duō zǒulù duō yùndòng | The doctor says I have got too heavy lately and should eat fewer sweet things, and walk and exercise more every day.
 1169 | 昨天我把手机忘在出租车上了，过了半个小时司机就给我送回来了。 | zuótiān wǒ bǎ shǒujī wàng zài chūzūchē shang le guò le bàn ge xiǎoshí sījī jiù gěi wǒ sòng huílái le | Yesterday I left my phone in a taxi, and half an hour later the driver brought it back to me.
-1170 | 我本来想星期天带孩子去动物园，但是他发烧了，只好在家休息。 | wǒ běnlái xiǎng xīngqītiān dài háizi qù dòngwùyuán dànshì tā fāshāo le zhǐhǎo zài jiā xiūxi | I meant to take my child to the zoo on Sunday, but he had a fever, so we had to stay home and rest.
-1171 | 为了给爷爷过生日，我们一家人在他最喜欢的饭馆请了很多客人。 | wèile gěi yéye guò shēngrì wǒmen yìjiārén zài tā zuì xǐhuan de fànguǎn qǐng le hěn duō kèrén | To celebrate Grandpa's birthday, our family invited many guests to his favourite restaurant.
 1172 | 我们班新来的那个男生不但学习很好，而且还特别愿意帮助别人。 | wǒmen bān xīn lái de nàge nánshēng búdàn xuéxí hěn hǎo érqiě hái tèbié yuànyì bāngzhù biérén | The new boy in our class not only studies well but is also very willing to help others.
-1173 | 如果你再这样每天晚上玩儿电脑游戏，眼睛就会越来越不好。 | rúguǒ nǐ zài zhèyàng měi tiān wǎnshang wánr diànnǎo yóuxì yǎnjing jiù huì yuè lái yuè bù hǎo | If you go on playing computer games every night like this, your eyes will get worse and worse.
-1174 | 经理说如果这个月能完成工作，下个月就让大家多休息几天。 | jīnglǐ shuō rúguǒ zhège yuè néng wánchéng gōngzuò xià ge yuè jiù ràng dàjiā duō xiūxi jǐ tiān | The manager says that if the work can be finished this month, everyone will get a few extra days off next month.
-1175 | 虽然搬家以后离公司远了一点儿，但是房子比以前大得多，也安静得多。 | suīrán bānjiā yǐhòu lí gōngsī yuǎn le yìdiǎnr dànshì fángzi bǐ yǐqián dà de duō yě ānjìng de duō | Since the move we are a bit further from the office, but the home is much bigger and much quieter than before.
 1176 | 我刚打开电脑准备工作，经理就打电话让我马上去办公室开会。 | wǒ gāng dǎkāi diànnǎo zhǔnbèi gōngzuò jīnglǐ jiù dǎ diànhuà ràng wǒ mǎshàng qù bàngōngshì kāihuì | I had just turned on my computer to start work when the manager phoned and told me to come to the office for a meeting at once.
 1177 | 虽然爸爸工作很忙，但是星期天经常带我们去公园玩儿一个下午。 | suīrán bàba gōngzuò hěn máng dànshì xīngqītiān jīngcháng dài wǒmen qù gōngyuán wánr yí ge xiàwǔ | Although Dad is very busy at work, on Sundays he often takes us to the park for an afternoon.
 1178 | 我昨天忘了把数学书带回家，只好去同学家跟他一起做作业。 | wǒ zuótiān wàng le bǎ shùxué shū dài huí jiā zhǐhǎo qù tóngxué jiā gēn tā yìqǐ zuò zuòyè | I forgot to take my maths book home yesterday, so I had to go to a classmate's and do the homework together.
-1179 | 如果明天天气还是这么冷，我们就别去公园了，在家看电视吧。 | rúguǒ míngtiān tiānqì háishi zhème lěng wǒmen jiù bié qù gōngyuán le zài jiā kàn diànshì ba | If it is still this cold tomorrow, let's not go to the park but watch television at home.
-1180 | 我看了很多关于中国文化的书以后，对中国的历史越来越感兴趣了。 | wǒ kàn le hěn duō guānyú Zhōngguó wénhuà de shū yǐhòu duì Zhōngguó de lìshǐ yuè lái yuè gǎn xìngqù le | After reading many books about Chinese culture, I became more and more interested in Chinese history.
-1181 | 他因为昨天晚上没睡好，今天开会的时候差一点儿睡着了。 | tā yīnwèi zuótiān wǎnshang méi shuìhǎo jīntiān kāihuì de shíhou chàyìdiǎnr shuìzháo le | Because he didn't sleep well last night, he nearly dozed off in today's meeting.
-1182 | 请你把这次会议的时间和地点用电子邮件发给办公室的同事们。 | qǐng nǐ bǎ zhè cì huìyì de shíjiān hé dìdiǎn yòng diànzǐ yóujiàn fāgěi bàngōngshì de tóngshìmen | Please email the time and place of this meeting to our colleagues in the office.
-1183 | 为了身体好一点儿，从今年开始我每天早上都去公园跑半个小时。 | wèile shēntǐ hǎo yìdiǎnr cóng jīnnián kāishǐ wǒ měi tiān zǎoshang dōu qù gōngyuán pǎo bàn ge xiǎoshí | To get healthier, since this year I have been going to the park every morning to run for half an hour.
 1184 | 虽然新房子还没有打扫干净，但是一家人已经高高兴兴地搬进去了。 | suīrán xīn fángzi hái méiyǒu dǎsǎo gānjìng dànshì yìjiārén yǐjīng gāogāoxìngxìng de bān jìnqù le | Although the new home was not completely clean yet, the family had already happily moved in.
-1185 | 经理让我把客人从机场接到宾馆以后，再回公司参加下午的会议。 | jīnglǐ ràng wǒ bǎ kèrén cóng jīchǎng jiēdào bīnguǎn yǐhòu zài huí gōngsī cānjiā xiàwǔ de huìyì | The manager wants me to take the guest from the airport to the hotel and then come back to the office for the afternoon meeting.
 1186 | 虽然我只在那个地方住过三天，但是到现在还常常想起那里的人。 | suīrán wǒ zhǐ zài nàge dìfang zhùguo sān tiān dànshì dào xiànzài hái chángcháng xiǎngqǐ nàlǐ de rén | Although I stayed there only three days, I still often think of the people there.
-1187 | 妹妹把爸爸最喜欢的杯子打坏了，害怕得一个晚上都没有说话。 | mèimei bǎ bàba zuì xǐhuan de bēizi dǎhuài le hàipà de yí ge wǎnshang dōu méiyǒu shuōhuà | My little sister broke Dad's favourite cup and was so scared that she didn't say a word all evening.
-1188 | 每次我遇到不高兴的事情，就去公园走一走，听听音乐。 | měi cì wǒ yùdào bù gāoxìng de shìqing jiù qù gōngyuán zǒu yi zǒu tīngting yīnyuè | Whenever something upsets me, I go for a walk in the park and listen to some music.
 1189 | 这次放假我们想先坐高铁去南方看朋友，然后坐飞机回来。 | zhè cì fàngjià wǒmen xiǎng xiān zuò gāotiě qù nánfāng kàn péngyou ránhòu zuò fēijī huílái | This holiday we want to take the high-speed train south to see friends and then fly back.
 1190 | 他虽然刚学会做饭，但是做出来的菜已经比我做的好吃了。 | tā suīrán gāng xuéhuì zuòfàn dànshì zuò chūlái de cài yǐjīng bǐ wǒ zuò de hǎochī le | Although he has only just learned to cook, his dishes are already tastier than mine.
-1191 | 我们经理平时对大家很关心，所以同事们工作起来都很认真。 | wǒmen jīnglǐ píngshí duì dàjiā hěn guānxīn suǒyǐ tóngshìmen gōngzuò qǐlái dōu hěn rènzhēn | Our manager is usually very caring towards everyone, so our colleagues all work conscientiously.
 1192 | 我昨天晚上刚要睡觉，一个老朋友突然打电话说他到了机场。 | wǒ zuótiān wǎnshang gāng yào shuìjiào yí ge lǎo péngyou tūrán dǎ diànhuà shuō tā dào le jīchǎng | I was just about to go to sleep last night when an old friend suddenly phoned to say he had arrived at the airport.
 1193 | 如果你能帮我把这些词典搬到教室去，我就请你喝咖啡。 | rúguǒ nǐ néng bāng wǒ bǎ zhèxiē cídiǎn bāndào jiàoshì qù wǒ jiù qǐng nǐ hē kāfēi | If you can help me carry these dictionaries to the classroom, I'll buy you a coffee.
 1194 | 爷爷每天早上起床以后，先看一下新闻再出去锻炼身体。 | yéye měi tiān zǎoshang qǐchuáng yǐhòu xiān kàn yíxià xīnwén zài chūqu duànliàn shēntǐ | Every morning after he gets up, Grandpa looks at the news before going out to exercise.
 1195 | 现在越来越多的人喜欢在网上点外卖，不愿意自己做饭了。 | xiànzài yuè lái yuè duō de rén xǐhuan zài wǎngshang diǎn wàimài bú yuànyì zìjǐ zuòfàn le | More and more people now like ordering takeaway online and no longer want to cook for themselves.
 1196 | 昨天考试的题太多了，很多同学到下课的时候还没有做完。 | zuótiān kǎoshì de tí tài duō le hěn duō tóngxué dào xiàkè de shíhou hái méiyǒu zuòwán | There were so many questions in yesterday's exam that many students still hadn't finished when the lesson ended.
-1197 | 虽然她上班的地方离家很远，但是她一次也没有迟到过。 | suīrán tā shàngbān de dìfang lí jiā hěn yuǎn dànshì tā yí cì yě méiyǒu chídàoguo | Although she works a long way from home, she has not been late even once.
