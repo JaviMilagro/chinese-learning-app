@@ -74,10 +74,15 @@ test("words marked as known reach 90 %, and Ready shows once", async ({
   await fits(page);
   await page.getByRole("button", { name: "Go to the HSK 2 mock" }).click();
   await expect(page).toHaveURL(/\/test\?tab=mock$/);
-  await page.goto("/vocabulary");
-  await expect(
-    page.getByText(`${String(NEEDED)} / ${String(OWN)} mastered`),
-  ).toBeVisible();
+  // Back inside the app, then opened again: it was kept on the device.
+  await page.goBack();
+  const mastered = page.getByText(
+    `${String(NEEDED)} / ${String(OWN)} mastered`,
+  );
+  await expect(mastered).toBeVisible();
+  await expect(page.getByText("Ready for the mock")).toHaveCount(0);
+  await page.reload();
+  await expect(mastered).toBeVisible();
   await expect(page.getByText("Ready for the mock")).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Words I know/ })).toHaveCount(0);
 });
