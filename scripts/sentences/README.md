@@ -4,6 +4,10 @@
 `data/content/games/sentences/hsk<N>.json` by `scripts/sentences_build.py`. Change a cut, then run
 the reader (it asks only about what changed), then the build.
 
+The second reader is a model other than the writer: `python scripts/sentences_read.py LEVEL MODEL JOBS`
+asks a `claude-…` model through `claude -p` and any other through `agy`, in a new conversation that
+sees only the prompt. `read.json` keeps the model of each sentence.
+
 ## A line
 
 ```

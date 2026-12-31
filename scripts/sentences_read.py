@@ -1,13 +1,17 @@
-"""Ask the second reader which orders of the cut sentences are right (never paid: agy).
+"""Ask the second reader which orders of the cut sentences are right (agy, or claude).
 
-usage: python scripts/sentences_read.py LEVEL [MODEL]
+usage: python scripts/sentences_read.py LEVEL [MODEL] [JOBS]
 
 docs/vocabulary.md, games: a reader of another model, shown the shuffled tiles and the English,
 first lists by itself the neutral written orders; then it judges every one-tile move and swap of
 the orders known. Each answer is kept with its model in
 scripts/sentences/hsk<N>.read.json, after every batch, so a run that stops can be run again; what
-belongs to a cut that no longer exists is left out. It runs `agy` in an empty folder and gives it
-no permission to read or change anything. `agy usage` shows what is left of its week.
+belongs to a cut that no longer exists is left out.
+
+A MODEL named claude-… is asked through `claude -p`, any other through `agy`; the read file keeps
+which model read each sentence. Either runs in an empty folder, in a new conversation, with no
+permission to read or change anything; claude has no tools, settings or project instructions.
+`agy usage` shows what is left of agy's week. JOBS batches are asked side by side (1 if not given).
 """
 
 import json
@@ -18,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 
 import sentences_build as S
@@ -56,7 +61,17 @@ Use no tool.
 """
 
 
+# no tool, no file, no setting and no project instruction: the prompt is all the reader sees
+ALONE = [
+    "--output-format", "json", "--tools", "", "--strict-mcp-config", "--setting-sources", "",
+    "--safe-mode", "--disable-slash-commands", "--no-session-persistence",
+    "--system-prompt", "Do what the message asks and answer as it says.",
+]  # fmt: skip
+
+
 def ask(prompt: str, model: str) -> dict[str, Any]:
+    if model.startswith("claude-"):
+        return ask_claude(prompt, model)
     agy = shutil.which("agy")
     if not agy:
         raise SystemExit("agy is not installed")
@@ -69,6 +84,23 @@ def ask(prompt: str, model: str) -> dict[str, Any]:
     if reply["status"] != "SUCCESS":
         raise ValueError(f"agy: {reply['status']}")
     return answer_of(reply["response"])
+
+
+def ask_claude(prompt: str, model: str) -> dict[str, Any]:
+    claude = shutil.which("claude")
+    if not claude:
+        raise SystemExit("claude is not installed")
+    with tempfile.TemporaryDirectory() as empty:
+        run = subprocess.run(
+            [claude, "-p", "--model", model, *ALONE], input=prompt,
+            cwd=empty, capture_output=True, encoding="utf-8", timeout=1800, check=True,
+        )  # fmt: skip
+    reply = json.loads(run.stdout)
+    if reply["subtype"] != "success" or reply["is_error"]:
+        raise ValueError(f"claude: {reply['subtype']}")
+    if model not in reply["modelUsage"]:
+        raise ValueError(f"claude: {model} did not answer")
+    return answer_of(reply["result"])
 
 
 def answer_of(text: str) -> dict[str, Any]:
@@ -136,6 +168,7 @@ def rounds(
     prompt: str,
     take: Callable[[S.Cut, Any, Any, dict[str, Any]], None],
     model: str,
+    jobs: int = 1,
 ) -> None:
     """Ask about every sentence that `wanted` has a question for, and keep each answer."""
     cuts, errors = S.parse(level)
@@ -161,22 +194,25 @@ def rounds(
 
     keep()  # also when there is nothing to ask
     todo = batches(items)
-    for n, batch in enumerate(todo, 1):
-        print(f"batch {n} of {len(todo)}: {len(batch)} sentences", flush=True)
-        try:
-            answers = ask(prompt + numbered(batch), model)
-        except (ValueError, subprocess.SubprocessError) as why:
-            print(f"  not kept: {why}")
-            continue
-        for number, (cut, _) in enumerate(batch, 1):
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        sent = {pool.submit(ask, prompt + numbered(b), model): b for b in todo}
+        for n, done in enumerate(as_completed(sent), 1):
+            batch = sent[done]
+            print(f"batch {n} of {len(todo)}: {len(batch)} sentences", flush=True)
             try:
-                take(cut, answers[str(number)], asked[cut.key], read)
-            except (ValueError, KeyError, TypeError) as why:
-                print(f"  {cut.key}: not kept: {why}")
-        keep()
+                answers = done.result()
+            except (ValueError, subprocess.SubprocessError) as why:
+                print(f"  not kept: {why}")
+                continue
+            for number, (cut, _) in enumerate(batch, 1):
+                try:
+                    take(cut, answers[str(number)], asked[cut.key], read)
+                except (ValueError, KeyError, TypeError) as why:
+                    print(f"  {cut.key}: not kept: {why}")
+            keep()
 
 
-def listing(level: int, model: str) -> None:
+def listing(level: int, model: str, jobs: int = 1) -> None:
     def wanted(cut: S.Cut, read: dict[str, Any] | None) -> tuple[str, None] | None:
         return None if read else (list_item(cut), None)
 
@@ -184,10 +220,10 @@ def listing(level: int, model: str) -> None:
         listed = take_list(cut, given)
         read[S.read_key(cut)] = {"model": model, "listed": listed, "judged": {}}
 
-    rounds(level, wanted, LIST, take, model)
+    rounds(level, wanted, LIST, take, model, jobs)
 
 
-def judging(level: int, model: str) -> None:
+def judging(level: int, model: str, jobs: int = 1) -> None:
     def wanted(cut: S.Cut, read: dict[str, Any] | None) -> tuple[str, list[str]] | None:
         orders = S.unasked(cut, read) if read else []
         return (judge_item(cut, orders), orders) if orders else None
@@ -198,15 +234,16 @@ def judging(level: int, model: str) -> None:
             raise ValueError(f"{cut.key}: listed by {answers['model']}")
         answers["judged"].update(take_judged(given, orders))
 
-    rounds(level, wanted, JUDGE, take, model)
+    rounds(level, wanted, JUDGE, take, model, jobs)
 
 
 def main(args: list[str]) -> None:
     level = int(args[0])
     model = args[1] if len(args) > 1 else MODEL
-    listing(level, model)
+    jobs = [int(n) for n in args[2:3]]
+    listing(level, model, *jobs)
     for _ in range(3):  # an order accepted in one round has moves to judge in the next
-        judging(level, model)
+        judging(level, model, *jobs)
 
 
 if __name__ == "__main__":

@@ -75,3 +75,118 @@
 1078 | 雨下得很大，我们还是等一会儿再走吧。 | yǔ xià de hěn dà wǒmen háishi děng yíhuìr zài zǒu ba | It is raining hard, so let's wait a while before we go.
 1079 | 你到家的时候别忘了给爸爸妈妈打个电话。 | nǐ dào jiā de shíhou bié wàng le gěi bàba māma dǎ gè diànhuà | When you get home, don't forget to give Mom and Dad a call.
 1080 | 妹妹走得很慢，我们到学校的时候已经上课了。 | mèimei zǒu de hěn màn wǒmen dào xuéxiào de shíhou yǐjīng shàng kè le | My little sister walked slowly, and class had already started when we got to school.
+1081 | 他昨天穿了一件很好看的白色衣服。 | tā zuótiān chuān le yí jiàn hěn hǎokàn de báisè yīfu | He wore a very nice white top yesterday.
+1082 | 我们下个星期天一起去看电影吧。 | wǒmen xià ge xīngqītiān yìqǐ qù kàn diànyǐng ba | Let's go and see a film together next Sunday.
+1083 | 这个房间比我们那个房间大多了。 | zhège fángjiān bǐ wǒmen nàge fángjiān dà duō le | This room is much bigger than ours.
+1084 | 我们班的同学都很喜欢唱歌跳舞。 | wǒmen bān de tóngxué dōu hěn xǐhuan chànggē tiàowǔ | The students in our class all love singing and dancing.
+1085 | 他每天早上都喝一大杯热牛奶。 | tā měi tiān zǎoshang dōu hē yí dà bēi rè niúnǎi | He drinks a big glass of hot milk every morning.
+1086 | 妈妈让我去超市买一点儿鸡蛋。 | māma ràng wǒ qù chāoshì mǎi yìdiǎnr jīdàn | Mom asked me to go to the supermarket and buy some eggs.
+1087 | 今天的天气比昨天的舒服多了。 | jīntiān de tiānqì bǐ zuótiān de shūfu duō le | The weather today is much nicer than yesterday's.
+1088 | 我的手机可能忘在出租车上了。 | wǒ de shǒujī kěnéng wàng zài chūzūchē shang le | I may have left my phone in the taxi.
+1089 | 爸爸每个星期天都给我们做鱼吃。 | bàba měi ge xīngqītiān dōu gěi wǒmen zuò yú chī | Dad cooks fish for us every Sunday.
+1090 | 他已经在医院住了两个星期了。 | tā yǐjīng zài yīyuàn zhù le liǎng ge xīngqī le | He has already been in hospital for two weeks.
+1091 | 我们坐公交车去比打车便宜多了。 | wǒmen zuò gōngjiāochē qù bǐ dǎchē piányi duō le | It is much cheaper for us to go by bus than by taxi.
+1092 | 请在本子上写一下你的名字。 | qǐng zài běnzi shang xiě yíxià nǐ de míngzi | Please write your name in the notebook.
+1093 | 我跟妹妹每天早上一起走路上学。 | wǒ gēn mèimei měi tiān zǎoshang yìqǐ zǒulù shàngxué | My younger sister and I walk to school together every morning.
+1094 | 弟弟笑着告诉我一件有意思的事。 | dìdi xiàozhe gàosu wǒ yí jiàn yǒu yìsi de shì | My younger brother smiled as he told me something interesting.
+1095 | 你回家的时候帮我买一点儿水果吧。 | nǐ huí jiā de shíhou bāng wǒ mǎi yìdiǎnr shuǐguǒ ba | Get me some fruit on your way home, would you?
+1096 | 我妈妈在一家很大的药店工作。 | wǒ māma zài yì jiā hěn dà de yàodiàn gōngzuò | My mom works at a very big pharmacy.
+1097 | 这件白色的比那件黑色的好看一点儿。 | zhè jiàn báisè de bǐ nà jiàn hēisè de hǎokàn yìdiǎnr | This white one looks a little nicer than that black one.
+1098 | 我们在火车站门口等了半个小时。 | wǒmen zài huǒchēzhàn ménkǒu děng le bàn ge xiǎoshí | We waited for half an hour at the station entrance.
+1099 | 老师让我们每天读半个小时书。 | lǎoshī ràng wǒmen měi tiān dú bàn ge xiǎoshí shū | The teacher has us read for half an hour every day.
+1100 | 我今天身体不太舒服，想早点儿睡。 | wǒ jīntiān shēntǐ bú tài shūfu xiǎng zǎodiǎnr shuì | I am not feeling well today and want to go to bed early.
+1101 | 我们从学校走到地铁站要十分钟。 | wǒmen cóng xuéxiào zǒu dào dìtiězhàn yào shí fēnzhōng | It takes us ten minutes to walk from school to the subway station.
+1102 | 医生叫我这几天不要喝咖啡。 | yīshēng jiào wǒ zhè jǐ tiān búyào hē kāfēi | The doctor told me not to drink coffee for a few days.
+1103 | 我的小猫最喜欢在爷爷的椅子上睡觉。 | wǒ de xiǎomāo zuì xǐhuan zài yéye de yǐzi shang shuìjiào | My kitten likes sleeping on Grandpa's chair best.
+1104 | 哥哥开车送我去机场坐飞机。 | gēge kāichē sòng wǒ qù jīchǎng zuò fēijī | My older brother drove me to the airport for my flight.
+1105 | 我们今天晚上在家里自己做饺子吃。 | wǒmen jīntiān wǎnshang zài jiā li zìjǐ zuò jiǎozi chī | We are making our own dumplings at home tonight.
+1106 | 爷爷每天早上都出去走一个小时。 | yéye měi tiān zǎoshang dōu chūqu zǒu yí ge xiǎoshí | Grandpa goes out for an hour's walk every morning.
+1107 | 他哥哥从小就比他高很多。 | tā gēge cóngxiǎo jiù bǐ tā gāo hěn duō | His brother has been much taller than him since they were little.
+1108 | 请大家在教室外面等一会儿。 | qǐng dàjiā zài jiàoshì wàimiàn děng yíhuìr | Everyone please wait outside the classroom for a moment.
+1109 | 下了课我们一起去打篮球好吗？ | xià le kè wǒmen yìqǐ qù dǎ lánqiú hǎo ma | Shall we go and play basketball together after class?
+1110 | 我爸爸开车开得比妈妈快。 | wǒ bàba kāichē kāi de bǐ māma kuài | My dad drives faster than my mom.
+1111 | 这个题我看了三次还是没看懂。 | zhège tí wǒ kàn le sān cì háishi méi kàndǒng | I read this question three times and still didn't understand it.
+1112 | 他们的孩子已经会自己穿衣服了。 | tāmen de háizi yǐjīng huì zìjǐ chuān yīfu le | Their child can already get dressed without help.
+1113 | 我每天睡觉前都喝一杯牛奶。 | wǒ měi tiān shuìjiào qián dōu hē yì bēi niúnǎi | Every day I drink a glass of milk before bed.
+1114 | 爸爸在网上给我买了两本书。 | bàba zài wǎngshang gěi wǒ mǎi le liǎng běn shū | Dad bought me two books online.
+1115 | 他们现在正在机场等飞机呢。 | tāmen xiànzài zhèngzài jīchǎng děng fēijī ne | They are at the airport waiting for their flight right now.
+1116 | 他上个月去中国看他姐姐了。 | tā shàng ge yuè qù Zhōngguó kàn tā jiějie le | He went to China to see his sister last month.
+1117 | 我们家旁边有一个很大的商场。 | wǒmen jiā pángbiān yǒu yí ge hěn dà de shāngchǎng | There is a big shopping mall next to our home.
+1118 | 他介绍他的朋友给我们认识。 | tā jièshào tā de péngyou gěi wǒmen rènshi | He introduced his friend to us.
+1119 | 我给你介绍一下我的新同学。 | wǒ gěi nǐ jièshào yíxià wǒ de xīn tóngxué | Let me introduce my new classmate to you.
+1120 | 今年的生日我想跟家人一起过。 | jīnnián de shēngrì wǒ xiǎng gēn jiārén yìqǐ guò | This year I want to spend my birthday with my family.
+1121 | 她看书的时候喜欢喝绿茶。 | tā kàn shū de shíhou xǐhuan hē lǜchá | She likes drinking green tea while she reads.
+1122 | 我妈妈每天早上六点就起床给我们做早饭。 | wǒ māma měi tiān zǎoshang liù diǎn jiù qǐchuáng gěi wǒmen zuò zǎofàn | My mom gets up at six every morning to make us breakfast.
+1123 | 那个在门口打电话的人是我们的新老师。 | nàge zài ménkǒu dǎ diànhuà de rén shì wǒmen de xīn lǎoshī | The person on the phone by the door is our new teacher.
+1124 | 你下班回来的时候别忘了买点儿牛奶和面包。 | nǐ xiàbān huílái de shíhou bié wàng le mǎi diǎnr niúnǎi hé miànbāo | Don't forget to buy some milk and bread on your way back from work.
+1125 | 我爸爸在那个公司已经工作了快二十年了。 | wǒ bàba zài nàge gōngsī yǐjīng gōngzuò le kuài èrshí nián le | My dad has been working at that company for nearly twenty years.
+1126 | 明天晚上我们请几个朋友来家里吃饺子吧。 | míngtiān wǎnshang wǒmen qǐng jǐ ge péngyou lái jiā li chī jiǎozi ba | Let's invite a few friends over for dumplings tomorrow night.
+1127 | 昨天晚上我们在电影院看了一个很有意思的电影。 | zuótiān wǎnshang wǒmen zài diànyǐngyuàn kàn le yí ge hěn yǒu yìsi de diànyǐng | Last night we saw a very interesting film at the cinema.
+1128 | 她每天下班回家前都要去超市买一点儿东西。 | tā měi tiān xiàbān huí jiā qián dōu yào qù chāoshì mǎi yìdiǎnr dōngxi | Every day before going home after work she has to go to the supermarket to buy a few things.
+1129 | 我爷爷每天早上都跟几个好朋友一起打球。 | wǒ yéye měi tiān zǎoshang dōu gēn jǐ ge hǎo péngyou yìqǐ dǎ qiú | Every morning my grandpa plays ball with a few good friends.
+1130 | 我们班有十几个同学明年要去中国读大学。 | wǒmen bān yǒu shíjǐ ge tóngxué míngnián yào qù Zhōngguó dú dàxué | More than ten students in our class are going to university in China next year.
+1131 | 弟弟花了一百多块钱买了一个黑色的书包。 | dìdi huā le yìbǎi duō kuài qián mǎi le yí ge hēisè de shūbāo | My younger brother spent over a hundred yuan on a black school bag.
+1132 | 你吃药的时候别喝茶，喝一点儿热水吧。 | nǐ chī yào de shíhou bié hē chá hē yìdiǎnr rè shuǐ ba | Don't drink tea when you take your medicine; have some hot water.
+1133 | 我的眼睛有点儿疼，想早一点儿回家休息。 | wǒ de yǎnjing yǒudiǎnr téng xiǎng zǎo yìdiǎnr huí jiā xiūxi | My eyes hurt a bit, so I want to go home early and rest.
+1134 | 我哥哥做饭做得比我姐姐好多了。 | wǒ gēge zuòfàn zuò de bǐ wǒ jiějie hǎo duō le | My older brother cooks much better than my older sister.
+1135 | 我每天晚上睡觉前都要跟妈妈说一会儿话。 | wǒ měi tiān wǎnshang shuìjiào qián dōu yào gēn māma shuō yíhuìr huà | Every night before I go to sleep I talk with Mom for a while.
+1136 | 公司里的人都知道他非常喜欢喝红茶。 | gōngsī li de rén dōu zhīdào tā fēicháng xǐhuan hē hóngchá | Everyone at the company knows that he really loves black tea.
+1137 | 我姐姐每个星期六上午都在咖啡店里看书。 | wǒ jiějie měi ge xīngqīliù shàngwǔ dōu zài kāfēidiàn li kàn shū | My older sister reads at a café every Saturday morning.
+1138 | 他昨天晚上在朋友家喝了很多红茶和咖啡。 | tā zuótiān wǎnshang zài péngyou jiā hē le hěn duō hóngchá hé kāfēi | He drank a lot of black tea and coffee at a friend's home last night.
+1139 | 那个穿黑色衣服的男孩儿是我们班的同学。 | nàge chuān hēisè yīfu de nánháir shì wǒmen bān de tóngxué | The boy in black is a student in our class.
+1140 | 我们学校门口那家饭馆的面条儿很好吃。 | wǒmen xuéxiào ménkǒu nà jiā fànguǎn de miàntiáor hěn hǎochī | The noodles at the restaurant by our school gate are delicious.
+1141 | 爸爸每天早上都自己开车送妈妈去医院上班。 | bàba měi tiān zǎoshang dōu zìjǐ kāichē sòng māma qù yīyuàn shàngbān | Every morning Dad drives Mom to work at the hospital himself.
+1142 | 我们打车去吧，走路要半个多小时呢。 | wǒmen dǎchē qù ba zǒulù yào bàn ge duō xiǎoshí ne | Let's take a taxi; it takes more than half an hour on foot.
+1143 | 现在坐地铁去机场比坐出租车去快一点儿。 | xiànzài zuò dìtiě qù jīchǎng bǐ zuò chūzūchē qù kuài yìdiǎnr | It is now a little quicker to get to the airport by subway than by taxi.
+1144 | 我的手机坏了，今天下午要去商场看看。 | wǒ de shǒujī huài le jīntiān xiàwǔ yào qù shāngchǎng kànkan | My phone is broken, so I need to go and have a look at the mall this afternoon.
+1145 | 我们一家人每年过年的时候都在奶奶家吃饭。 | wǒmen yìjiārén měi nián guònián de shíhou dōu zài nǎinai jiā chīfàn | Every New Year our whole family eats at Grandma's.
+1146 | 我给爸爸买的那块手表比这块便宜多了。 | wǒ gěi bàba mǎi de nà kuài shǒubiǎo bǐ zhè kuài piányi duō le | The watch I bought for Dad was much cheaper than this one.
+1147 | 请你们明天上午九点在学校门口等我。 | qǐng nǐmen míngtiān shàngwǔ jiǔ diǎn zài xuéxiào ménkǒu děng wǒ | Please wait for me at the school gate at nine tomorrow morning.
+1148 | 我妹妹的汉字写得比班里的同学都好看。 | wǒ mèimei de Hànzì xiě de bǐ bān li de tóngxué dōu hǎokàn | My younger sister's characters look nicer than anyone's in her class.
+1149 | 外面太热了，我们进去喝点儿东西怎么样？ | wàimiàn tài rè le wǒmen jìnqu hē diǎnr dōngxi zěnmeyàng | It's too hot outside; how about we go in and have something to drink?
+1150 | 我今天早上出门的时候忘了拿我的手机。 | wǒ jīntiān zǎoshang chūmén de shíhou wàng le ná wǒ de shǒujī | I forgot to take my phone when I left home this morning.
+1151 | 这件衣服的颜色很好看，但是有点儿贵。 | zhè jiàn yīfu de yánsè hěn hǎokàn dànshì yǒudiǎnr guì | The colour of this piece of clothing is lovely, but it is a bit expensive.
+1152 | 我昨天买的那个书包比你这个便宜三十块。 | wǒ zuótiān mǎi de nàge shūbāo bǐ nǐ zhège piányi sānshí kuài | The school bag I bought yesterday was thirty yuan cheaper than yours.
+1153 | 她每天中午都在房间里睡半个小时觉。 | tā měi tiān zhōngwǔ dōu zài fángjiān li shuì bàn ge xiǎoshí jiào | She takes a half-hour nap in her room every lunchtime.
+1154 | 我爸爸最喜欢吃我妈妈做的鱼和面条儿。 | wǒ bàba zuì xǐhuan chī wǒ māma zuò de yú hé miàntiáor | What my dad likes eating best is my mom's fish and noodles.
+1155 | 我家离公司不太远，走路二十分钟就到了。 | wǒ jiā lí gōngsī bú tài yuǎn zǒulù èrshí fēnzhōng jiù dào le | My home is not very far from the office; it's twenty minutes on foot.
+1156 | 我们班的同学都觉得新老师说话很有意思。 | wǒmen bān de tóngxué dōu juéde xīn lǎoshī shuōhuà hěn yǒu yìsi | Everyone in our class thinks the new teacher is fun to listen to.
+1157 | 你要的那几本书我都给你拿过来了。 | nǐ yào de nà jǐ běn shū wǒ dōu gěi nǐ ná guòlai le | I've brought you all the books you wanted.
+1158 | 从我们学校到火车站坐公交车要半个小时。 | cóng wǒmen xuéxiào dào huǒchēzhàn zuò gōngjiāochē yào bàn ge xiǎoshí | It takes half an hour by bus from our school to the railway station.
+1159 | 昨天下午我跟姐姐去商场买了两件衣服。 | zuótiān xiàwǔ wǒ gēn jiějie qù shāngchǎng mǎi le liǎng jiàn yīfu | Yesterday afternoon my older sister and I went to the mall and bought two pieces of clothing.
+1160 | 因为路上车太多了，所以今天我上班晚了半个小时。 | yīnwèi lùshang chē tài duō le suǒyǐ jīntiān wǒ shàngbān wǎn le bàn ge xiǎoshí | There was so much traffic that I was half an hour late for work today.
+1161 | 我妹妹虽然个子不高，但是篮球打得非常好。 | wǒ mèimei suīrán gèzi bù gāo dànshì lánqiú dǎ de fēicháng hǎo | My younger sister is not tall, but she plays basketball very well.
+1162 | 因为明天有考试，所以他今天晚上不能看电视。 | yīnwèi míngtiān yǒu kǎoshì suǒyǐ tā jīntiān wǎnshang bù néng kàn diànshì | Because there is an exam tomorrow, he can't watch television tonight.
+1163 | 这个星期六的机票太贵了，我们下个星期再去吧。 | zhège xīngqīliù de jīpiào tài guì le wǒmen xià ge xīngqī zài qù ba | Plane tickets this Saturday are too expensive, so let's go next week instead.
+1164 | 我的手机昨天坏了，所以没看见你给我打的电话。 | wǒ de shǒujī zuótiān huài le suǒyǐ méi kànjiàn nǐ gěi wǒ dǎ de diànhuà | My phone broke yesterday, so I didn't see your call.
+1165 | 虽然外面下着很大的雪，但是孩子们玩儿得很高兴。 | suīrán wàimiàn xiàzhe hěn dà de xuě dànshì háizimen wánr de hěn gāoxìng | Although it was snowing hard outside, the children had a great time playing.
+1166 | 医生说他身体不太好，每天要多走路、多休息。 | yīshēng shuō tā shēntǐ bú tài hǎo měi tiān yào duō zǒulù duō xiūxi | The doctor says his health is not very good and he should walk and rest more every day.
+1167 | 虽然这个手机很贵，但是买的人还是很多。 | suīrán zhège shǒujī hěn guì dànshì mǎi de rén háishi hěn duō | Although this phone is expensive, a lot of people still buy it.
+1168 | 今天是我妈妈的生日，我们要在家里给她做饭。 | jīntiān shì wǒ māma de shēngrì wǒmen yào zài jiā li gěi tā zuòfàn | Today is my mom's birthday, and we are going to cook for her at home.
+1169 | 昨天晚上我睡得很早，没有听见你打来的电话。 | zuótiān wǎnshang wǒ shuì de hěn zǎo méiyǒu tīngjiàn nǐ dǎlái de diànhuà | I went to bed early last night and didn't hear your call.
+1170 | 她唱得真好听，大家都让她再唱一个。 | tā chàng de zhēn hǎotīng dàjiā dōu ràng tā zài chàng yí ge | She sang so beautifully that everyone asked her for one more.
+1171 | 我今天早上起床晚了，所以没吃早饭就出门了。 | wǒ jīntiān zǎoshang qǐchuáng wǎn le suǒyǐ méi chī zǎofàn jiù chūmén le | I got up late this morning, so I left home without breakfast.
+1172 | 因为今天是星期天，所以商场里的人非常多。 | yīnwèi jīntiān shì xīngqītiān suǒyǐ shāngchǎng li de rén fēicháng duō | Today is Sunday, so there are a great many people in the mall.
+1173 | 虽然我很想去看那个电影，但是票早就卖完了。 | suīrán wǒ hěn xiǎng qù kàn nàge diànyǐng dànshì piào zǎo jiù màiwán le | Although I really wanted to see that film, the tickets had long since sold out.
+1174 | 昨天晚上我们正在吃饭的时候，老师打电话来了。 | zuótiān wǎnshang wǒmen zhèngzài chīfàn de shíhou lǎoshī dǎ diànhuà lái le | Last night the teacher phoned while we were having dinner.
+1175 | 这个星期六天气很好，我们一家人去外面走走怎么样？ | zhège xīngqīliù tiānqì hěn hǎo wǒmen yìjiārén qù wàimiàn zǒuzou zěnmeyàng | The weather is going to be fine this Saturday; how about the whole family goes out for a walk?
+1176 | 我想给奶奶打个电话，但是找了半天没找到手机。 | wǒ xiǎng gěi nǎinai dǎ gè diànhuà dànshì zhǎo le bàntiān méi zhǎodào shǒujī | I wanted to phone Grandma, but I searched for ages and couldn't find my phone.
+1177 | 因为车站离学校很近，所以很多学生坐公交车上学。 | yīnwèi chēzhàn lí xuéxiào hěn jìn suǒyǐ hěn duō xuésheng zuò gōngjiāochē shàngxué | Because the stop is close to the school, many students go to school by bus.
+1178 | 他虽然身体不太好，但是每天都很高兴。 | tā suīrán shēntǐ bú tài hǎo dànshì měi tiān dōu hěn gāoxìng | Although he is not very healthy, he is cheerful every day.
+1179 | 虽然她学画画儿的时间不长，但是画得很不错了。 | suīrán tā xué huà huàr de shíjiān bù cháng dànshì huà de hěn búcuò le | Although she has not been learning to draw for long, she already draws very well.
+1180 | 我很喜欢那家咖啡店，因为坐在里面很舒服。 | wǒ hěn xǐhuan nà jiā kāfēidiàn yīnwèi zuò zài lǐmiàn hěn shūfu | I really like that café, because it is comfortable to sit in.
+1181 | 他每天走路上下班，因为他觉得这样对身体好。 | tā měi tiān zǒulù shàngxiàbān yīnwèi tā juéde zhèyàng duì shēntǐ hǎo | He walks to and from work every day because he thinks it is good for his health.
+1182 | 现在外面雨下得很大，我们看完电影再回家吧。 | xiànzài wàimiàn yǔ xià de hěn dà wǒmen kànwán diànyǐng zài huí jiā ba | It is pouring outside now, so let's finish the film before we go home.
+1183 | 因为他昨天没有来上课，所以老师不太高兴。 | yīnwèi tā zuótiān méiyǒu lái shàngkè suǒyǐ lǎoshī bú tài gāoxìng | Because he didn't come to class yesterday, the teacher is not very pleased.
+1184 | 虽然外面很热，但是房间里面一点儿也不热。 | suīrán wàimiàn hěn rè dànshì fángjiān lǐmiàn yìdiǎnr yě bú rè | Although it is very hot outside, it isn't hot at all in the room.
+1185 | 因为我们家离商场很近，所以妈妈经常走路去买东西。 | yīnwèi wǒmen jiā lí shāngchǎng hěn jìn suǒyǐ māma jīngcháng zǒulù qù mǎi dōngxi | Because we live close to the mall, Mom often walks there to shop.
+1186 | 我出门的时候天气很好，下午就开始下雨了。 | wǒ chūmén de shíhou tiānqì hěn hǎo xiàwǔ jiù kāishǐ xiàyǔ le | The weather was fine when I left home, but it started raining in the afternoon.
+1187 | 哥哥说他这个星期很忙，不能回家跟我们一起吃饭。 | gēge shuō tā zhège xīngqī hěn máng bù néng huí jiā gēn wǒmen yìqǐ chīfàn | My older brother says he is busy this week and can't come home to eat with us.
+1188 | 我爸爸不喜欢喝咖啡，但是每天要喝很多茶。 | wǒ bàba bù xǐhuan hē kāfēi dànshì měi tiān yào hē hěn duō chá | My dad doesn't like coffee, but he drinks lots of tea every day.
+1189 | 因为手机坏了，所以我不知道现在几点了。 | yīnwèi shǒujī huài le suǒyǐ wǒ bù zhīdào xiànzài jǐ diǎn le | My phone is broken, so I don't know what time it is.
+1190 | 他昨天没有给我回电话，可能是忘了这件事。 | tā zuótiān méiyǒu gěi wǒ huí diànhuà kěnéng shì wàng le zhè jiàn shì | He didn't call me back yesterday; maybe he forgot about it.
+1191 | 饭店的人说我们点的菜太多了，两个人吃不完。 | fàndiàn de rén shuō wǒmen diǎn de cài tài duō le liǎng gè rén chībuwán | The restaurant staff say we have ordered too much for two people to finish.
+1192 | 昨天的雨太大了，所以我们没有出去踢球。 | zuótiān de yǔ tài dà le suǒyǐ wǒmen méiyǒu chūqu tī qiú | It rained too hard yesterday, so we didn't go out to play football.
+1193 | 他一边看电视一边吃饭，妈妈看见了很不高兴。 | tā yìbiān kàn diànshì yìbiān chīfàn māma kànjiàn le hěn bù gāoxìng | He was watching television while eating, and Mom was not happy when she saw it.
+1194 | 这次考试我考得很好，爸爸妈妈都非常高兴。 | zhè cì kǎoshì wǒ kǎo de hěn hǎo bàba māma dōu fēicháng gāoxìng | I did very well in this exam, and Mom and Dad are both delighted.
+1195 | 现在去商场的人太多了，我们晚上再去吧。 | xiànzài qù shāngchǎng de rén tài duō le wǒmen wǎnshang zài qù ba | There are too many people going to the mall now, so let's go this evening.
