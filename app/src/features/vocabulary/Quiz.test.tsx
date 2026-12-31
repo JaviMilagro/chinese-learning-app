@@ -107,12 +107,17 @@ test("a clean round stores a right day each and can be played again", async () =
   expect(screen.getByText("1 / 4")).toBeInTheDocument();
 });
 
-test("a miss makes the word due as it is given", async () => {
-  const words = await meet(5);
+// Opens the quiz from Today and misses its first word.
+async function missFirst(words: readonly Card[]) {
   await open(1);
   fireEvent.click(await screen.findByRole("link", { name: /Word quiz/ }));
   await screen.findByText("HSK 1 WORD QUIZ");
-  const missed = answer(words, false);
+  return answer(words, false);
+}
+
+test("a miss makes the word due as it is given", async () => {
+  const words = await meet(5);
+  const missed = await missFirst(words);
   expect(screen.getByText("✗")).toBeInTheDocument();
   await vi.waitFor(() => {
     expect(stored(missed)?.due_at).not.toBe(DUE);
@@ -212,10 +217,7 @@ test.each([
 
 test("leaving in the middle of a round keeps what was answered", async () => {
   const words = await meet(5);
-  await open(1);
-  fireEvent.click(await screen.findByRole("link", { name: /Word quiz/ }));
-  await screen.findByText("HSK 1 WORD QUIZ");
-  const missed = answer(words, false);
+  const missed = await missFirst(words);
   click("Back to Vocabulary");
   await screen.findByRole("tablist");
   await vi.waitFor(() => {
