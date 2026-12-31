@@ -280,7 +280,7 @@ function Session({
           </div>
         </>
       )}
-      <div className={done ? styles.undoing : styles.foot}>
+      <div className={styles.foot}>
         {!done && (
           <>
             <p role="status" className={styles.note}>

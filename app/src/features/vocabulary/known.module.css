@@ -61,17 +61,9 @@
   color: var(--tone-text);
 }
 
-.foot,
-.undoing {
+.foot {
   composes: foot from "../../ui/Dock.module.css";
   align-items: stretch;
-}
-
-/* Under the end screen's own button. */
-@media (max-width: 600px) {
-  .undoing {
-    margin-top: 0;
-  }
 }
 
 .note {
