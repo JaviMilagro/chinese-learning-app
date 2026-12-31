@@ -628,6 +628,7 @@
 1120 +1120 = Link:如果 Who:你 Does:有 What:什么问题 // Can:可以 How:马上 For:给我 Does:打电话 % if-then@If, for-before@Then | 01234576 | 02314567 | 02314576 | 10234567 | 10234576
 1121 +1121 = Which:我们公司的 What:电梯 When:每个星期 Also:都要 Does:检查一次 % also-before | +20134
 1122 +1122 = Does:请大家注意安全 // When:过马路的时候 Not:别 Does:看手机 % qing-first@First, bie-before@Also | 1023 | 1230
+1123 +1123 = When:昨天下班的时候 What:雨 Does:下得很大 // Who:我 Still:就 Does:坐出租车 Goes:回家了 % when-time@Why, go-then-do@Result | 3012456 | ~1023456 | no 雨: a second and third reader do not take it for the English
 1124 +1124 = Who:我奶奶 Link:虽然 Is:七十多岁了 // Link:但是 Does:用手机 Does:用得很好 % although@Although, de-degree@But | +123045 | +102345
 1125 +1125 = Who:我 Ba:把你要的词典 Does:放在 Where:经理办公室的桌子上了 % ba-thing
 1126 +1126 = Who:他 When:昨天晚上 Does:睡得太晚 // Link:所以 When:今天 Does:上班 Does:迟到了半个小时 % time-before@Why, reason-first@So | 1023456 | 1230456 | 1234056
@@ -667,9 +668,11 @@
 1162 +1162 = Aim:为了参加下个月的汉语比赛 Who:她 When:每天 Does:都练习 Long:到晚上十一点多 % frame-first | 02134 | 10234 | 12034 | 21034 | ~20134
 1163 +1163 = Which:我昨天看的 What:那个电影 Is:太有意思了 // Who:我 Can:打算 When:周末 Also:再 With:跟朋友 Goes:去看 Often:一次 % too-much@First, want-first@Result | 0123546789 | 0123547689 | 0125346789 | 0125347689 | ~5346789012 | ~5347689012 | ~3546789012 | ~3547689012 | ~3456789012 | ~0123457689 | ~0123475689
 1164 +1164 = Link:虽然 Where:外面 Happens:刮着很大的风 // Link:但是 Who:爷爷 Still:还是 Does:坚持要 Goes:出去 Does:锻炼身体 % although@Although, go-then-do@But | ~102345678
+1166 +1166 = Does:请你 When:回家以后 Ba:把今天学过的词 How:认真复习一下 // When:明天 Does:老师要检查 % ba-thing@Plan, reason-after@Why | 102345 | ~451023 | ~450123
 1167 +1167 = Which:那个总是帮我们打扫楼梯的 Who:阿姨 Is:病了 // Who:大家 Also:都 Does:很担心 What:她的身体 % owner-first@First, also-before@Result
 1168 +1168 = Who:医生说 Is:我最近太胖了 // Can:应该 Does:少吃点儿甜的东西 When:每天 Does:多走路多运动 % say-first@First, duo-before@So | 012435 | 012453 | 014235 | 014253 | ~234501
 1169 +1169 = When:昨天 Who:我 Ba:把手机 Does:忘在出租车上了 // Long:过了半个小时 Who:司机 Still:就 For:给我 Does:送回来了 % ba-thing@First, jiu-soon@Then | +102345678 | ~102354678 | ~012354678
+1170 +1170 = Who:我 Can:打算 When:星期天 Goes:带孩子去动物园 // Link:但是 Who:他 Does:发烧了 Does:只能在家休息 % want-first@First, but-second@But | 02134567 | 20134567
 1171 +1171 = Aim:为了给爷爷过生日 Who:我们一家人 Where:在他最喜欢的饭馆 Does:请了 What:很多客人 % frame-first | 10234 | ~02134 | no 在他最喜欢的饭馆: a second and third reader do not take it for the English
 1172 +1172 = Which:我们班新来的 Who:那个男生 Link:不但 Does:学习 Is:很好 // Link:而且 Also:还 Can:特别愿意 Does:帮助别人 % quality@First, link-and@Also
 1173 +1173 = Link:如果 Who:你 How:再这样 Does:每天晚上玩儿电脑游戏 // What:眼睛 Is:就会越来越不好 % if-then@If, yuelai@Then | 023145 | 102345 | ~130245 | ~310245 | ~301245 | ~302145

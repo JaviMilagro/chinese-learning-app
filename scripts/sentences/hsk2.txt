@@ -375,6 +375,7 @@
 1173 +1173 = Link:虽然 Who:我 Can:很想去看 What:那个电影 // Link:但是 What:票 Still:早就卖完了 % although@Although, jiu-soon@But | 1023456 | ~0312456 | ~3102456 | ~3012456
 1174 +1174 = When:昨天晚上 When:我们正在吃饭的时候 // Who:老师 Does:打电话来了 % when-time@First, le-end@News
 1175 +1175 = When:这个星期六 What:天气 Is:很好 // Who:我们一家人 Goes:去外面走走 End:怎么样 % quality@First, ma-end@Plan | ~345012
+1176 +1176 = Who:我 Can:想给奶奶 Does:打个电话 // Link:但是 Does:找了 Long:很长时间 Not:也没找到手机 % want-first@First, but-second@But | +1230456
 1177 +1177 = Link:因为 What:车站 Where:离学校 Is:很近 // Link:所以 Who:很多学生 How:坐公交车 Does:上学 % away-from@Why, way-first@So | 01234576 | 50123467 | 50123476
 1178 +1178 = Who:他 Link:虽然 Is:身体不太好 // Link:但是 When:每天 Also:都 Is:很高兴 % although@Although, but-second@But | +1023456 | +1230456 | +1234056
 1179 +1179 = Link:虽然 Which:她学画画儿的 What:时间 Is:不长 // Link:但是 Does:画得 Is:很不错了 % although@Although, de-degree@But | 1203456
@@ -391,5 +392,6 @@
 1190 +1190 = Who:他 When:昨天 Not:没有 Does:给我回电话 // Can:可能 Does:是忘了 What:这件事 % not-before@First, reason-after@Why | 1023456
 1191 +1191 = Who:饭店的人说 Which:我们点的 What:菜 Is:太多了 // Who:两个人 Does:吃不完 % say-first@First, or-statement@Result | ~123450
 1192 +1192 = Which:昨天的 What:雨 Is:太大了 // Link:所以 Who:我们 Not:没有 Does:出去踢球 % too-much@Why, not-before@So
+1193 +1193 = Who:他 When:吃饭的时候 Does:看电视 // Who:妈妈 Does:看见了 Is:很不高兴 % when-time@First, quality@Result | 102345 | ~345012 | ~345102
 1194 +1194 = What:这次考试 Who:我 Does:考得很好 // Who:爸爸妈妈 Also:都 Is:非常高兴 % topic-first@First, also-before@Result | ~102345 | ~345012
 1195 +1195 = When:现在 Which:去商场的 Who:人 Is:太多了 // Who:我们 When:晚上 Still:再 Goes:去吧 % too-much@Why, ba-end@Plan | 01235467 | 12034567 | 12035467 | ~45671203 | ~45670123 | ~54671203 | ~54670123
