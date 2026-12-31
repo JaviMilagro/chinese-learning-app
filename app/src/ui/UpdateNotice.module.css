@@ -1,0 +1,29 @@
+/* A small card in the page, above the screen. */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 390px;
+  margin: 8px auto;
+  width: calc(100% - 24px);
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--accent-edge);
+  border-radius: var(--radius-medium);
+  background: var(--card);
+  box-shadow: var(--shadow-control);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.notice p {
+  flex: 1 1 6em;
+  min-width: 0;
+  margin: 0;
+}
+
+.notice button:not([aria-label]) {
+  min-height: var(--tap);
+  font-size: 14px;
+}

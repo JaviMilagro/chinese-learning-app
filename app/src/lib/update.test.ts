@@ -1,0 +1,219 @@
+// docs/contracts/app.md, A new version.
+
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import {
+  GIVE_UP_MESSAGE,
+  STARTED_MESSAGE,
+  TAKE_OVER_WITHIN_MS,
+  UPDATE_MESSAGE,
+} from "./config";
+import { CHECK_EVERY_MS } from "./update";
+
+let seen: DocumentVisibilityState;
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.useFakeTimers();
+  seen = "visible";
+  vi.spyOn(document, "visibilityState", "get").mockImplementation(() => seen);
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+const newWorker = () =>
+  Object.assign(new EventTarget(), { postMessage: vi.fn() });
+type Worker = ReturnType<typeof newWorker>;
+
+// A registration and its container, as far as the module reads them.
+async function start({
+  controller = true,
+  active = true,
+  waiting = null as Worker | null,
+  installing = null as Worker | null,
+} = {}) {
+  const running = newWorker();
+  const registration = Object.assign(new EventTarget(), {
+    active: active ? running : null,
+    waiting,
+    installing,
+    update: vi.fn(() => Promise.resolve()),
+  });
+  const container = Object.assign(new EventTarget(), {
+    controller: controller ? running : null,
+  });
+  const app = await import("./update");
+  app.watchForUpdate(
+    container as unknown as ServiceWorkerContainer,
+    registration as unknown as ServiceWorkerRegistration,
+  );
+  const state = renderHook(app.useUpdate);
+  const fire = (target: EventTarget, type: string) => {
+    act(() => {
+      target.dispatchEvent(new Event(type));
+    });
+  };
+  return { app, registration, container, running, state, fire };
+}
+
+test("a version already waiting is ready", async () => {
+  const { state } = await start({ waiting: newWorker() });
+  expect(state.result.current).toBe("ready");
+});
+
+// Not completely stored: nothing is said of it.
+test("a version is ready once it is installed, not while it installs", async () => {
+  const worker = newWorker();
+  const { registration, state, fire } = await start();
+  registration.installing = worker;
+  fire(registration, "updatefound");
+  fire(worker, "statechange");
+  expect(state.result.current).toBe("none");
+  registration.waiting = worker;
+  fire(worker, "statechange");
+  expect(state.result.current).toBe("ready");
+});
+
+test("an install under way at the start is followed", async () => {
+  const worker = newWorker();
+  const { registration, state, fire } = await start({ installing: worker });
+  registration.waiting = worker;
+  fire(worker, "statechange");
+  expect(state.result.current).toBe("ready");
+});
+
+test("the first worker of all is no new version", async () => {
+  const worker = newWorker();
+  const { registration, container, state, fire } = await start({
+    controller: false,
+    active: false,
+    installing: worker,
+  });
+  // For a moment it waits, with nothing running.
+  registration.waiting = worker;
+  fire(worker, "statechange");
+  fire(container, "controllerchange");
+  expect(state.result.current).toBe("none");
+  // The next change of worker is one.
+  fire(container, "controllerchange");
+  expect(state.result.current).toBe("ready");
+});
+
+// The two numbers of the contract.
+test("8 seconds for the take over, and a look at most once an hour", () => {
+  expect([TAKE_OVER_WITHIN_MS, CHECK_EVERY_MS]).toEqual([8_000, 3_600_000]);
+});
+
+test("the worker in charge is told that a page has started", async () => {
+  const { running } = await start();
+  expect(running.postMessage).toHaveBeenCalledExactlyOnceWith(STARTED_MESSAGE);
+});
+
+test("nothing is asked of a worker before the tap", async () => {
+  const waiting = newWorker();
+  const { running } = await start({ waiting });
+  await vi.advanceTimersByTimeAsync(10 * CHECK_EVERY_MS);
+  expect(waiting.postMessage).not.toHaveBeenCalled();
+  expect(running.postMessage).not.toHaveBeenCalledWith(GIVE_UP_MESSAGE);
+});
+
+test("the tap asks once, and it is taken when the new one has taken over", async () => {
+  const waiting = newWorker();
+  const { app, container, running, state, fire } = await start({ waiting });
+  act(() => {
+    app.takeUpdate();
+    app.takeUpdate();
+  });
+  expect(state.result.current).toBe("loading");
+  expect(running.postMessage).toHaveBeenLastCalledWith(GIVE_UP_MESSAGE);
+  expect(running.postMessage).toHaveBeenCalledTimes(2);
+  expect(waiting.postMessage).toHaveBeenCalledExactlyOnceWith(UPDATE_MESSAGE);
+  fire(container, "controllerchange");
+  expect(state.result.current).toBe("taken");
+  // The time running out changes nothing then.
+  await act(() => vi.advanceTimersByTimeAsync(TAKE_OVER_WITHIN_MS));
+  expect(state.result.current).toBe("taken");
+});
+
+test.each([false, true])(
+  "a take over that has not come is said to be slow, and counts when it does (put away: %s)",
+  async (away) => {
+    const { app, container, state, fire } = await start({
+      waiting: newWorker(),
+    });
+    act(() => {
+      app.takeUpdate();
+    });
+    await act(() => vi.advanceTimersByTimeAsync(TAKE_OVER_WITHIN_MS - 1));
+    expect(state.result.current).toBe("loading");
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(state.result.current).toBe("slow");
+    if (away)
+      act(() => {
+        app.putUpdateAway();
+      });
+    fire(container, "controllerchange");
+    expect(state.result.current).toBe("taken");
+  },
+);
+
+test("another tab's tap leaves this one running until it is asked", async () => {
+  const { app, registration, container, state, fire } = await start({
+    waiting: newWorker(),
+  });
+  registration.waiting = null;
+  fire(container, "controllerchange");
+  expect(state.result.current).toBe("ready");
+  act(() => {
+    app.takeUpdate();
+  });
+  expect(state.result.current).toBe("taken");
+});
+
+test("put away, it stays away while the app runs", async () => {
+  const worker = newWorker();
+  const { app, registration, state, fire } = await start({ waiting: worker });
+  act(() => {
+    app.putUpdateAway();
+  });
+  registration.installing = worker;
+  fire(registration, "updatefound");
+  fire(worker, "statechange");
+  expect(state.result.current).toBe("put-away");
+  act(() => {
+    app.takeUpdate();
+  });
+  expect(worker.postMessage).not.toHaveBeenCalled();
+});
+
+test("a new version is looked for at the start and on coming back, at most hourly", async () => {
+  const { registration, fire } = await start();
+  const back = (state: DocumentVisibilityState) => {
+    seen = state;
+    fire(document, "visibilitychange");
+  };
+  expect(registration.update).toHaveBeenCalledTimes(1);
+  // Never on a poll.
+  await vi.advanceTimersByTimeAsync(5 * CHECK_EVERY_MS);
+  expect(registration.update).toHaveBeenCalledTimes(1);
+  back("hidden");
+  expect(registration.update).toHaveBeenCalledTimes(1);
+  back("visible");
+  expect(registration.update).toHaveBeenCalledTimes(2);
+  await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS - 1);
+  back("visible");
+  expect(registration.update).toHaveBeenCalledTimes(2);
+  // A look that fails, as with no connection, breaks nothing. A plain function:
+  // a mock would handle the rejection itself.
+  let failed = 0;
+  registration.update = (() => {
+    failed += 1;
+    return Promise.reject(new TypeError("offline"));
+  }) as typeof registration.update;
+  await vi.advanceTimersByTimeAsync(1);
+  back("visible");
+  expect(failed).toBe(1);
+  await vi.advanceTimersByTimeAsync(1);
+});

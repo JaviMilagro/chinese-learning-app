@@ -10,7 +10,11 @@ import {
   CLIP_LIMIT_MS,
   CLIP_TYPE,
   CONTENT_MAX_LEVEL,
+  GIVE_UP_MESSAGE,
   IMAGE_TYPE,
+  STARTED_MESSAGE,
+  TAKE_OVER_WITHIN_MS,
+  UPDATE_MESSAGE,
 } from "../src/lib/config.ts";
 
 // The clips and pictures are too many to store unasked (the worker keeps each
@@ -77,6 +81,10 @@ export function writeServiceWorker(outDir: string): void {
       `const FILES = ${JSON.stringify(urls)};\n` +
       `const CLIP_LIMIT_MS = ${String(CLIP_LIMIT_MS)};\n` +
       `const CLIP_TYPE = ${String(CLIP_TYPE)};\n` +
-      `const IMAGE_TYPE = ${String(IMAGE_TYPE)};\n${worker}`,
+      `const IMAGE_TYPE = ${String(IMAGE_TYPE)};\n` +
+      `const UPDATE_MESSAGE = ${JSON.stringify(UPDATE_MESSAGE)};\n` +
+      `const GIVE_UP_MESSAGE = ${JSON.stringify(GIVE_UP_MESSAGE)};\n` +
+      `const STARTED_MESSAGE = ${JSON.stringify(STARTED_MESSAGE)};\n` +
+      `const TAKE_OVER_WITHIN_MS = ${String(TAKE_OVER_WITHIN_MS)};\n${worker}`,
   );
 }

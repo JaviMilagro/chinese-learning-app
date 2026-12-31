@@ -4,6 +4,7 @@ import { App } from "./App";
 import { followSession } from "./data/learner";
 import { createSupabase, settingProblems } from "./data/supabase";
 import { writeTheme } from "./lib/theme";
+import { watchForUpdate } from "./lib/update";
 import "./ui/base";
 import { logCrash } from "./ui/logCrash";
 
@@ -19,7 +20,13 @@ writeTheme(document.documentElement);
 // A browser that refuses it, as some private windows do, works online as ever.
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   addEventListener("load", () => {
-    void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    const { serviceWorker } = navigator;
+    void serviceWorker
+      .register("/sw.js")
+      .then((registration) => {
+        watchForUpdate(serviceWorker, registration);
+      })
+      .catch(() => undefined);
   });
 
 createRoot(root, {

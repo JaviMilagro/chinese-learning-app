@@ -7,6 +7,7 @@ import { routes } from "./routes";
 import { AudioNotice } from "./ui/AudioNotice";
 import { ErrorScreen } from "./ui/ErrorScreen";
 import { Reload, useStale } from "./ui/Reload";
+import { UpdateNotice } from "./ui/UpdateNotice";
 
 function Screens() {
   const problems = settingProblems();
@@ -19,6 +20,7 @@ function Screens() {
     <main key={useUserId()}>
       {stale && <Reload>A part of the app could not be loaded.</Reload>}
       <NotSaved />
+      <UpdateNotice />
       {problems.length > 0 ? (
         <p role="alert">
           {problems.join(". ")}. Set this in app/.env, as app/.env.example

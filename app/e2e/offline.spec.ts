@@ -1376,3 +1376,377 @@ test("Writing from start to end, with a connection and without one", async () =>
   learned("人");
   await context.close();
 });
+
+// docs/contracts/app.md, A new version.
+
+const offer = (page: Page) => page.getByText("A new version is ready.");
+const takeIt = (page: Page) =>
+  page.getByRole("button", { name: "Update", exact: true }).click();
+const runs = (page: Page, script: string) =>
+  expect(page.locator("script[type=module]")).toHaveAttribute(
+    "src",
+    script,
+    SLOW,
+  );
+// Publishes V2 under an open tab and waits until it is all stored.
+async function publishNewer(page: Page) {
+  root = V2;
+  await update(page);
+  await expect
+    .poll(async () => (await workers(page)).waiting, SLOW)
+    .toBe("installed");
+}
+// Names only: opening a store that is being deleted would make it again.
+const appStores = async (page: Page) =>
+  (await page.evaluate(() => caches.keys())).filter((name) =>
+    name.startsWith("app-"),
+  );
+// Gone once the page is loaded again.
+const mark = (page: Page) =>
+  page.evaluate(() => {
+    document.documentElement.dataset.sameDocument = "yes";
+  });
+const unreloaded = (page: Page) =>
+  expect(page.locator("html")).toHaveAttribute("data-same-document", "yes");
+
+test("one tap on Update runs the new version on the same screen, with nothing lost", async () => {
+  const context = await open(profile());
+  const server = await keepReviews(context);
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await home(tab);
+  await stored(tab);
+  const old = await scriptOf(tab);
+
+  server.offline = true;
+  await tab.goto("/vocabulary/learn");
+  const known = tab.getByRole("button", { name: /^Already know/ });
+  for (let i = 0; i < 5; i++) await known.click();
+  await expect(
+    tab.getByRole("heading", { name: "New words learned" }),
+  ).toBeVisible();
+  await tab.goto("/test/mock/mini");
+  await tab.getByRole("button", { name: "Begin Listening" }).click(SLOW);
+  const clock = tab.getByText(/^第 \d+ \/ \d+ 题$/);
+  await expect(clock).toBeVisible();
+  const choice = tab.locator("main button[aria-pressed]").first();
+  await choice.click();
+  await expect.poll(() => keptMock(tab)).toMatch(/"answers":\{"/);
+  const mine = async () => {
+    const { formId, resultId, answers } = JSON.parse(
+      await keptMock(tab),
+    ) as Record<string, unknown>;
+    return { formId, resultId, answers };
+  };
+  const before = await mine();
+
+  // Never in a mock.
+  await publishNewer(tab);
+  await expect(offer(tab)).toHaveCount(0);
+
+  await tab.goto("/test?tab=mock");
+  await expect(offer(tab)).toBeVisible();
+  // No tap, nothing changes: not even by loading the page again.
+  await tab.reload();
+  await expect(offer(tab)).toBeVisible();
+  expect(await scriptOf(tab)).toBe(old);
+
+  await takeIt(tab);
+  await runs(tab, "/assets/index-newer.js");
+  await expect(tab.getByRole("tab", { name: "HSK Mock" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  expect(new URL(tab.url()).pathname + new URL(tab.url()).search).toBe(
+    "/test?tab=mock",
+  );
+  await expect(offer(tab)).toHaveCount(0);
+  // Signed in, the mock under way as it was, the reviews still to send.
+  await tab.goto("/test/mock/mini");
+  await expect(clock).toBeVisible();
+  expect(await mine()).toEqual(before);
+  expect(server.sent).toEqual([]);
+  // The only tab: the old version's files are gone.
+  await expect.poll(() => appStores(tab)).toHaveLength(1);
+
+  server.offline = false;
+  await tab.goto("/");
+  await home(tab);
+  await expect.poll(() => server.sent.length, SLOW).toBe(5);
+  await context.close();
+});
+
+test("another open tab goes on with its own files until it is asked", async () => {
+  const context = await open(profile());
+  const tapped = await context.newPage();
+  await tapped.goto("/profile");
+  await stored(tapped);
+  const old = await scriptOf(tapped);
+  // One in the middle of a mock, one that has opened no section yet.
+  const examined = await context.newPage();
+  await examined.goto("/test/mock/mini");
+  await examined.getByRole("button", { name: "Begin Listening" }).click(SLOW);
+  await expect(examined.getByText(/^第 \d+ \/ \d+ 题$/)).toBeVisible();
+  await mark(examined);
+  const other = await context.newPage();
+  await other.goto("/");
+  await home(other);
+  await mark(other);
+
+  await publishNewer(tapped);
+  await takeIt(tapped);
+  await runs(tapped, "/assets/index-newer.js");
+
+  expect(await appStores(tapped)).toHaveLength(2);
+  // The server has the old files no more: they come from the device.
+  await other.getByRole("link", { name: /Vocabulary/ }).click();
+  await vocabulary(other);
+  await unreloaded(other);
+  await expect(offer(other)).toBeVisible();
+  expect(await scriptOf(other)).toBe(old);
+  await unreloaded(examined);
+  await expect(offer(examined)).toHaveCount(0);
+  const choice = examined.locator("main button[aria-pressed]").first();
+  await choice.click();
+  await expect(choice).toHaveAttribute("aria-pressed", "true");
+
+  await takeIt(other);
+  await runs(other, "/assets/index-newer.js");
+  expect(new URL(other.url()).pathname).toBe("/vocabulary");
+  // The old stores go when a page starts and is the only one.
+  expect(await appStores(other)).toHaveLength(2);
+  await tapped.close();
+  await examined.close();
+  await other.reload();
+  await expect.poll(() => appStores(other), SLOW).toHaveLength(1);
+  await context.close();
+});
+
+test("Update works with no connection, all being stored already", async () => {
+  const { context, tab } = await withNewerWaiting();
+  await expect(offer(tab)).toBeVisible();
+  await stop();
+  try {
+    await context.setOffline(true);
+    await takeIt(tab);
+    await runs(tab, "/assets/index-newer.js");
+    await home(tab);
+  } finally {
+    await context.close();
+    await start();
+  }
+});
+
+test("nothing is offered until the new version is all stored", async () => {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await home(tab);
+  await stored(tab);
+  root = V2;
+  let release: (() => void) | undefined;
+  instead = (request, response) => {
+    if (!request.url?.endsWith("index-newer.js")) return false;
+    release = () => {
+      response
+        .writeHead(200, { "content-type": "text/javascript" })
+        .end(readFileSync(join(V2, request.url ?? "")));
+    };
+    return true;
+  };
+  await update(tab);
+  await expect.poll(() => release !== undefined, SLOW).toBe(true);
+  expect((await workers(tab)).installing).toBe("installing");
+  await expect(offer(tab)).toHaveCount(0);
+  release?.();
+  await expect(offer(tab)).toBeVisible(SLOW);
+  await context.close();
+});
+
+test("a notice put away comes back at the next start", async () => {
+  const { context, tab } = await withNewerWaiting();
+  await tab.getByRole("button", { name: "Dismiss update notice" }).click();
+  await expect(offer(tab)).toHaveCount(0);
+  await tab.getByRole("link", { name: "Profile" }).click();
+  await expect(tab.getByRole("link", { name: "Change level" })).toBeVisible();
+  await expect(offer(tab)).toHaveCount(0);
+  await tab.reload();
+  await expect(offer(tab)).toBeVisible();
+  await context.close();
+});
+
+test("the offer covers nothing at 320 px, with text twice its size", async () => {
+  const { context, tab } = await withNewerWaiting();
+  await tab.setViewportSize({ width: 320, height: 640 });
+  await expect(offer(tab)).toBeVisible();
+  await fits(tab);
+  await scaleText(tab, 2);
+  await fits(tab);
+  await context.close();
+});
+
+test("Update turns the switch-off worker on at once", async () => {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await home(tab);
+  await stored(tab);
+  root = OFF;
+  await update(tab);
+  await mark(tab);
+  await takeIt(tab);
+  // Loaded again, which the mark does not live through.
+  await expect(tab.locator("html")).not.toHaveAttribute(
+    "data-same-document",
+    "yes",
+    SLOW,
+  );
+  await home(tab);
+  await expect.poll(() => tab.evaluate(() => caches.keys()), SLOW).toEqual([]);
+  const answer = await tab.reload();
+  expect(answer?.fromServiceWorker()).toBe(false);
+  await home(tab);
+  await context.close();
+});
+
+// A recording the server never answers is asked for, and left hanging. Only
+// one: the browser keeps few connections, and the new version needs the rest.
+// Gives when it was asked for, after which the worker waits 30 s for it.
+async function hangRecording(tab: Page) {
+  let since = 0;
+  instead = (request) => {
+    if (since || !request.url?.startsWith("/audio/")) return false;
+    since = Date.now();
+    return true;
+  };
+  await tab.goto("/vocabulary/learn");
+  await expect.poll(() => since, SLOW).toBeGreaterThan(0);
+  return since;
+}
+// As a link would, with no page load.
+const goWithin = (page: Page, path: string) =>
+  page.evaluate((to) => {
+    history.pushState({}, "", to);
+    dispatchEvent(new PopStateEvent("popstate"));
+  }, path);
+
+test("a download under way at the tap is given up, and nothing breaks", async () => {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await home(tab);
+  await stored(tab);
+  const since = await hangRecording(tab);
+  await tab.goto("/vocabulary");
+  await publishNewer(tab);
+  // Still under way: the worker gives it up of itself only after 30 s.
+  expect(Date.now() - since).toBeLessThan(20_000);
+  await takeIt(tab);
+  await expect(tab.locator("script[type=module]")).toHaveAttribute(
+    "src",
+    "/assets/index-newer.js",
+    { timeout: 7000 },
+  );
+  await expect.poll(() => appStores(tab), SLOW).toHaveLength(1);
+  await stop();
+  try {
+    await context.setOffline(true);
+    await tab.getByRole("button", { name: "Back to Home" }).click();
+    await tab.getByRole("link", { name: /Writing/ }).click();
+    await expect(
+      tab.getByRole("heading", { name: "Writing", exact: true }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
+    await start();
+  }
+});
+
+test("a learner who moves on after the tap is left alone until a safe screen", async () => {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await home(tab);
+  await stored(tab);
+  const old = await scriptOf(tab);
+  await hangRecording(tab);
+  await tab.goto("/");
+  await publishNewer(tab);
+  await mark(tab);
+  instead = undefined;
+  await expect(offer(tab)).toBeVisible();
+  // Into a mock at once, before the new version can have taken over.
+  await tab.evaluate(() => {
+    [...document.querySelectorAll("button")]
+      .find((button) => button.textContent === "Update")
+      ?.click();
+    history.pushState({}, "", "/test/mock/mini");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await tab.getByRole("button", { name: "Begin Listening" }).click(SLOW);
+  await expect(tab.getByText(/^第 \d+ \/ \d+ 题$/)).toBeVisible();
+  await expect
+    .poll(async () => (await workers(tab)).waiting, SLOW)
+    .toBeUndefined();
+  const choice = tab.locator("main button[aria-pressed]").first();
+  await choice.click();
+  await expect(choice).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => keptMock(tab)).toMatch(/"answers":\{"/);
+  await unreloaded(tab);
+  expect(await scriptOf(tab)).toBe(old);
+
+  await goWithin(tab, "/");
+  await runs(tab, "/assets/index-newer.js");
+  expect(await keptMock(tab)).toMatch(/"answers":\{"/);
+  await context.close();
+});
+
+test("a take over that cannot come yet is said, and empties no other tab's stores", async () => {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await home(tab);
+  await stored(tab);
+  const other = await context.newPage();
+  await other.goto("/");
+  await home(other);
+  const before = await appStores(tab);
+  // The switch-off worker waits while another tab is open.
+  root = OFF;
+  await update(tab);
+  await mark(tab);
+  await takeIt(tab);
+  await expect(
+    tab.getByText("Close the app and open it again to finish updating."),
+  ).toBeVisible(SLOW);
+  await unreloaded(tab);
+  expect(await appStores(other)).toEqual(before);
+  await tab.getByRole("button", { name: "Dismiss update notice" }).click();
+  await expect(tab.getByRole("heading", { level: 1 })).toBeFocused();
+  await context.close();
+});
+
+test("a version that only waited is not kept in place of the one a tab is on", async () => {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await home(tab);
+  await stored(tab);
+  const other = await context.newPage();
+  await other.goto("/");
+  await home(other);
+  // Two releases before anyone taps.
+  await publishNewer(tab);
+  root = V3;
+  await update(tab);
+  await expect.poll(() => appStores(tab), SLOW).toHaveLength(3);
+  await expect
+    .poll(() => workers(tab), SLOW)
+    .toEqual({ installing: undefined, waiting: "installed" });
+  await takeIt(tab);
+  await runs(tab, "/assets/index-newest.js");
+  expect(await appStores(tab)).toHaveLength(2);
+  await other.getByRole("link", { name: /Vocabulary/ }).click();
+  await vocabulary(other);
+  await context.close();
+});

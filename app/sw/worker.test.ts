@@ -5,7 +5,15 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { expect, test, vi } from "vitest";
-import { CLIP_LIMIT_MS, CLIP_TYPE, IMAGE_TYPE } from "../src/lib/config";
+import {
+  CLIP_LIMIT_MS,
+  CLIP_TYPE,
+  GIVE_UP_MESSAGE,
+  IMAGE_TYPE,
+  STARTED_MESSAGE,
+  TAKE_OVER_WITHIN_MS,
+  UPDATE_MESSAGE,
+} from "../src/lib/config";
 
 const SOURCE = readFileSync(new URL("./worker.js", import.meta.url), "utf8");
 const ORIGIN = "https://app.test";
@@ -15,23 +23,34 @@ const PAGE = `<script type="module" src="${ENTRY}"></script>`;
 
 const served = (type: string, body = "", status = 200) =>
   new Response(body, { status, headers: { "content-type": type } });
-const good = (path: string) =>
-  path === "/" ? served("text/html", PAGE) : served("text/javascript");
+const good = (path: string) => {
+  // A request passed on as it is comes here too.
+  if (/^\/audio\//.test(path)) return served("audio/mp4", "0123");
+  return path === "/" ? served("text/html", PAGE) : served("text/javascript");
+};
+
+// A server may watch for the download being given up.
+const usual: (path: string, signal?: AbortSignal) => Response = good;
 
 // The worker, with the stores named at the start and what the server says.
 function worker(
-  { server = good, names = [] as string[], full = false, files = FILES } = {},
+  { server = usual, names = [] as string[], full = false, files = FILES } = {},
   { asked = [] as string[], matched = [] as unknown[] } = {},
+  // The pages that are open, whether the worker was told to hurry, and the
+  // stores whose page says its version was in charge.
+  { tabs = 0, hurried = vi.fn(), ran = new Set<string>() } = {},
 ) {
   const stores = new Map(names.map((name) => [name, new Set<string>()]));
   const open = (name: string) => {
     const held = stores.get(name) ?? new Set<string>();
     stores.set(name, held);
     return Promise.resolve({
-      put: (path: string) =>
-        full
-          ? Promise.reject(new DOMException("", "QuotaExceededError"))
-          : Promise.resolve(void held.add(path)),
+      put: (path: string, response?: Response) => {
+        if (full)
+          return Promise.reject(new DOMException("", "QuotaExceededError"));
+        if (response?.headers.has("x-ran")) ran.add(name);
+        return Promise.resolve(void held.add(path));
+      },
       match: () => Promise.resolve(undefined),
       keys: () => Promise.resolve([...held]),
     });
@@ -43,16 +62,35 @@ function worker(
      const FILES = ${JSON.stringify(files)};
      const CLIP_LIMIT_MS = ${String(CLIP_LIMIT_MS)};
      const CLIP_TYPE = ${String(CLIP_TYPE)};
-     const IMAGE_TYPE = ${String(IMAGE_TYPE)};\n${SOURCE}`,
+     const IMAGE_TYPE = ${String(IMAGE_TYPE)};
+     const UPDATE_MESSAGE = ${JSON.stringify(UPDATE_MESSAGE)};
+     const GIVE_UP_MESSAGE = ${JSON.stringify(GIVE_UP_MESSAGE)};
+     const STARTED_MESSAGE = ${JSON.stringify(STARTED_MESSAGE)};
+     const TAKE_OVER_WITHIN_MS = ${String(TAKE_OVER_WITHIN_MS)};\n${SOURCE}`,
     {
       URL,
       Response,
+      Headers,
       TransformStream,
       AbortSignal,
+      AbortController,
+      Date,
       crypto: { randomUUID: () => "new" },
-      fetch: (path: string, options?: { cache: string }) => {
+      fetch: (
+        path: string,
+        options?: { cache?: string; signal?: AbortSignal },
+      ) => {
         asked.push(`${path} ${options?.cache ?? ""}`);
-        return Promise.resolve(server(path));
+        // As a real one: given up, it fails.
+        const signal = options?.signal;
+        return new Promise((done, failed) => {
+          const stop = () => {
+            failed(new DOMException("", "AbortError"));
+          };
+          if (signal?.aborted) stop();
+          signal?.addEventListener("abort", stop);
+          Promise.resolve(server(path, signal)).then(done, failed);
+        });
       },
       caches: {
         open,
@@ -63,12 +101,23 @@ function worker(
           const held = options.cacheName
             ? stores.get(options.cacheName)?.has(path)
             : [...stores.values()].some((store) => store.has(path));
-          return Promise.resolve(held ? good(path) : undefined);
+          const found = held ? good(path) : undefined;
+          if (ran.has(options.cacheName ?? "")) found?.headers.set("x-ran", "");
+          return Promise.resolve(found);
         },
       },
       self: {
         location: { origin: ORIGIN },
-        clients: { claim: () => Promise.resolve() },
+        clients: {
+          claim: () => Promise.resolve(),
+          // A page the worker does not hold, as after a hard reload, is
+          // counted only when asked for.
+          matchAll: (of?: { includeUncontrolled: boolean }) =>
+            Promise.resolve(
+              Array.from({ length: of?.includeUncontrolled ? tabs : 0 }),
+            ),
+        },
+        skipWaiting: hurried,
         addEventListener: (type: string, listener: (e: object) => void) => {
           listeners[type] = listener;
         },
@@ -504,4 +553,202 @@ test("with no room to keep it, a clip is still given", async () => {
   const request = clip(`${ORIGIN}/audio/r11/a.mp4`);
   await send("fetch", { request });
   expect(await (await answer()).text()).toBe("0123456789");
+});
+
+// docs/contracts/app.md, A new version: only the learner's tap hurries it.
+test.each([
+  [UPDATE_MESSAGE, 1],
+  ["something else", 0],
+])("a message of %j hurries the worker %s times", async (data, times) => {
+  const hurried = vi.fn();
+  const { send } = worker({}, {}, { hurried });
+  await send("install");
+  await send("activate");
+  expect(hurried).not.toHaveBeenCalled();
+  await send("message", { data });
+  expect(hurried).toHaveBeenCalledTimes(times);
+});
+
+// docs/contracts/app.md, A new version: a page of the older version may be open.
+test.each([
+  [0, ["clips-c1", "app-v1-b"]],
+  [1, ["app-v0-a", "clips-c0", "clips-c1", "app-v1-b"]],
+])("taking over with %s pages open leaves %j", async (tabs, left) => {
+  const names = ["app-v0-a", "clips-c0", "clips-c1", "app-v1-b"];
+  const { send, stores, open } = worker({ names }, {}, { tabs });
+  const mine = await open("app-v1-b");
+  for (const file of FILES) await mine.put(file);
+  await send("activate");
+  expect([...stores.keys()]).toEqual(left);
+});
+
+test.each([
+  [1, ["clips-c1", "app-v1-b"]],
+  [2, ["app-v0-a", "clips-c0", "clips-c1", "app-v1-b"]],
+])(
+  "a page that has started with %s pages open leaves %j",
+  async (tabs, left) => {
+    const names = ["app-v0-a", "clips-c0", "clips-c1", "app-v1-b"];
+    const { send, stores, open } = worker({ names }, {}, { tabs });
+    const mine = await open("app-v1-b");
+    for (const file of FILES) await mine.put(file);
+    await send("message", { data: STARTED_MESSAGE });
+    expect([...stores.keys()]).toEqual(left);
+  },
+);
+
+// Or a browser that counts sleeping pages would keep every version.
+test("no more than one older version is kept", async () => {
+  const names = ["app-v0-a", "clips-b", "app-v0-b", "clips-c0", "app-v1-b"];
+  const { send, stores, open } = worker({ names }, {}, { tabs: 5 });
+  const mine = await open("app-v1-b");
+  for (const file of FILES) await mine.put(file);
+  await send("message", { data: STARTED_MESSAGE });
+  expect([...stores.keys()]).toEqual(["app-v0-b", "clips-c0", "app-v1-b"]);
+});
+
+// A download the server never answers, asked for as a clip or as a file the
+// build does not store.
+const silent = () => new Promise<Response>(() => undefined);
+const unanswered = (asked: string[] = []) =>
+  worker({ server: silent as unknown as () => Response }, { asked });
+
+test.each([
+  ["a clip", `${ORIGIN}/audio/r11/a.mp4`],
+  ["a file not stored", `${ORIGIN}/assets/elevenLabsSdk-a.js`],
+])(
+  "%s under way is given up when a new version is asked for",
+  async (_, url) => {
+    const asked: string[] = [];
+    const { send, answer } = unanswered(asked);
+    const sent = send("fetch", { request: clip(url) });
+    const failed = expect(sent).rejects.toThrow();
+    const response = expect(answer()).rejects.toThrow();
+    // Not before it is under way.
+    await vi.waitFor(() => {
+      expect(asked).toHaveLength(1);
+    });
+    await send("message", { data: GIVE_UP_MESSAGE });
+    await Promise.all([failed, response]);
+  },
+);
+
+test("one asked for while the new version takes over is given up too", async () => {
+  const now = vi.spyOn(Date, "now").mockReturnValue(1000);
+  const { send } = unanswered();
+  await send("message", { data: GIVE_UP_MESSAGE });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`);
+  await expect(send("fetch", { request })).rejects.toThrow();
+  // Had it not taken over, downloads go on as ever.
+  now.mockReturnValue(1000 + TAKE_OVER_WITHIN_MS);
+  let settled = false;
+  void send("fetch", { request }).then(
+    () => (settled = true),
+    () => (settled = true),
+  );
+  await new Promise((done) => setTimeout(done, 10));
+  expect(settled).toBe(false);
+  now.mockRestore();
+});
+
+test("an older version's file is answered from its store", async () => {
+  const asked: string[] = [];
+  const { send, open } = worker({ names: ["app-v0-a", "app-v1-b"] }, { asked });
+  await (await open("app-v0-a")).put("/assets/routes-old.js");
+  const request = {
+    method: "GET",
+    mode: "cors",
+    url: `${ORIGIN}/assets/routes-old.js`,
+  };
+  expect(await send("fetch", { request })).toBe(true);
+  expect(asked).toEqual([]);
+});
+
+// The server has the newer version's recording, or none at all.
+test.each([
+  ["with no connection", () => Promise.reject(new TypeError("offline"))],
+  ["the server no longer has", () => Promise.resolve(good("/"))],
+])("an older version's clip %s is still given", async (_, server) => {
+  const path = "/audio/r11/a.mp4";
+  const { send, answer, open } = worker({
+    server: server as unknown as (path: string) => Response,
+    names: ["clips-c0"],
+  });
+  await (await open("clips-c0")).put(path);
+  await send("fetch", { request: clip(ORIGIN + path, "bytes=0-1") });
+  expect((await answer()).status).toBe(206);
+});
+
+test("a clip that was never stored still fails with no connection", async () => {
+  const { send } = worker({
+    server: () => {
+      throw new TypeError("offline");
+    },
+    names: ["clips-c0"],
+  });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`);
+  await expect(send("fetch", { request })).rejects.toThrow("offline");
+});
+
+// docs/contracts/app.md, A new version: the store kept is that of the version
+// pages were on, not of one that only waited after it.
+test.each([
+  [["app-v0-a"], ["app-v0-a", "app-v1-b"]],
+  [["app-v0-b"], ["app-v0-b", "app-v1-b"]],
+  [[], ["app-v0-b", "app-v1-b"]],
+])("with %j in charge before, taking over keeps %j", async (was, left) => {
+  const names = ["app-v0-a", "app-v0-b", "app-v1-b"];
+  const ran = new Set(was);
+  const { send, stores, open } = worker({ names }, {}, { tabs: 1, ran });
+  for (const name of names) await (await open(name)).put("/");
+  await send("activate");
+  expect([...stores.keys()]).toEqual(left);
+  // Its own is marked, for the one after it.
+  expect(ran.has("app-v1-b")).toBe(true);
+});
+
+test("a take over goes on where there is no room to mark the store", async () => {
+  const { send, stores, open } = worker({ names: ["app-v1-b"], full: true });
+  await open("app-v1-b");
+  stores.get("app-v1-b")?.add("/");
+  await send("activate");
+  expect([...stores.keys()]).toEqual(["app-v1-b"]);
+});
+
+test("a file not stored is given up while its body still arrives", async () => {
+  // The headers are here, and nothing after them.
+  const server = (_: string, signal?: AbortSignal) =>
+    new Response(
+      new ReadableStream({
+        start(body) {
+          signal?.addEventListener("abort", () => {
+            body.error(new DOMException("", "AbortError"));
+          });
+        },
+      }),
+    );
+  const { send, answer } = worker({ server });
+  const url = `${ORIGIN}/assets/elevenLabsSdk-a.js`;
+  await send("fetch", { request: clip(url) });
+  const read = expect((await answer()).text()).rejects.toThrow();
+  await send("message", { data: GIVE_UP_MESSAGE });
+  await read;
+});
+
+// docs/contracts/app.md, Recorded audio.
+test("a clip that never answers is given up at its limit", async () => {
+  const limit = new AbortController();
+  const timeout = vi
+    .spyOn(AbortSignal, "timeout")
+    .mockReturnValue(limit.signal);
+  const asked: string[] = [];
+  const { send } = unanswered(asked);
+  const sent = send("fetch", { request: clip(`${ORIGIN}/audio/r11/a.mp4`) });
+  const failed = expect(sent).rejects.toThrow();
+  await vi.waitFor(() => {
+    expect(asked).toHaveLength(1);
+  });
+  limit.abort();
+  await failed;
+  timeout.mockRestore();
 });

@@ -1,6 +1,7 @@
 // The service worker: the app opens without a connection
 // (docs/contracts/app.md, Offline start). The build puts VERSION, CLIPS, IMAGES,
-// ENTRY, FILES, CLIP_LIMIT_MS, CLIP_TYPE and IMAGE_TYPE above this code (sw/build.ts). It never stores or answers anything
+// ENTRY, FILES, CLIP_LIMIT_MS, CLIP_TYPE, IMAGE_TYPE, the messages and
+// TAKE_OVER_WITHIN_MS above this code (sw/build.ts). It never stores or answers anything
 // of the learner's: only the build's own files.
 
 // Each install fills a store of its own, named after its version, so that one
@@ -92,26 +93,101 @@ async function install() {
   }
 }
 
-// Runs only once no page uses the version before: the browser keeps this one
-// waiting until then, since nothing here asks it to hurry.
-async function activate() {
+// The header the stored page of a version gets once that version is in charge,
+// so that its store can be told from one that only waited.
+const RAN = "x-ran";
+/** @param {string} name */
+const storedPage = (name) =>
+  caches.match(PAGE, { cacheName: name, ignoreVary: true });
+
+async function markRan() {
+  for (const name of await caches.keys()) {
+    if (!name.startsWith(STORE)) continue;
+    const page = await storedPage(name);
+    if (!page) continue;
+    const headers = new Headers(page.headers);
+    headers.set(RAN, "yes");
+    const marked = new Response(page.body, { headers });
+    // With no room left the store stays unmarked, and the take over goes on.
+    await (await caches.open(name)).put(PAGE, marked).catch(() => undefined);
+  }
+}
+
+// Deletes the stores of older versions, all but `spare` of each kind: the last
+// to go is the newest of a version that was in charge, whose pages may be open.
+/** @param {number} spare */
+async function deleteOlder(spare) {
   // Listed in the order they were made. Those after this version's full one
   // may be a newer version's, still being filled.
   const names = (await caches.keys()).filter((n) => n.startsWith("app-"));
   let own = 0;
   for (const [i, name] of names.entries())
-    if (name.startsWith(STORE)) {
-      const files = await (await caches.open(name)).keys();
-      if (files.length === FILES.length) own = i;
-    }
-  for (const name of names.slice(0, own)) await caches.delete(name);
+    // Only a full store holds the page.
+    if (name.startsWith(STORE) && (await storedPage(name))) own = i;
+  /** @type {string[]} */
+  const waited = [];
+  /** @type {string[]} */
+  const ran = [];
+  for (const name of names.slice(0, own))
+    ((await storedPage(name))?.headers.has(RAN) ? ran : waited).push(name);
   // Only the worker in charge fills a store of clips or pictures, so another of
   // either is an old one.
-  for (const name of await caches.keys())
-    if (/^(clips|images)-/.test(name) && !KEPT.some((k) => k.store === name))
+  const all = await caches.keys();
+  const older = [
+    // Those that only waited go first.
+    [...waited, ...ran],
+    ...KEPT.map(({ store }) =>
+      all.filter((name) => name.startsWith(kindOf(store)) && name !== store),
+    ),
+  ];
+  for (const kind of older)
+    for (const name of kind.slice(0, Math.max(0, kind.length - spare)))
       await caches.delete(name);
+}
+
+/** @param {string} store */
+const kindOf = (store) => store.slice(0, store.indexOf("-") + 1);
+
+// How many pages of the app are open, a page the worker does not hold among
+// them, as after a hard reload.
+const openPages = async () =>
+  (await sw.clients.matchAll({ type: "window", includeUncontrolled: true }))
+    .length;
+
+// Runs once no page uses the version before, or as soon as the learner asks for
+// this one (the message below). A page of an older version may then still be
+// open, so its stores stay. They go once a page starts and is the only one.
+// Never more than one older version is kept: a browser that counts pages it has
+// put to sleep would otherwise keep them all.
+async function activate() {
+  await markRan();
+  await deleteOlder((await openPages()) > 0 ? 1 : 0);
   // The page of the very first visit: its later files come from here too.
   await sw.clients.claim();
+}
+
+async function started() {
+  await deleteOlder((await openPages()) > 1 ? 1 : 0);
+}
+
+// What the worker is downloading for a page, each with how to give it up. The
+// browser does not let a new version take over while one is under way.
+/** @type {Set<AbortController>} */
+const waitedFor = new Set();
+// Until when a new one is given up as it starts: a new version is taking over.
+let givenUpUntil = 0;
+
+function givenUp() {
+  const stop = new AbortController();
+  waitedFor.add(stop);
+  if (Date.now() < givenUpUntil) stop.abort();
+  return stop;
+}
+
+function giveUp() {
+  givenUpUntil = Date.now() + TAKE_OVER_WITHIN_MS;
+  for (const stop of waitedFor) stop.abort();
+  waitedFor.clear();
 }
 
 // What this request is answered with from the store, or null to leave it alone.
@@ -120,8 +196,12 @@ function storedPath(request) {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== sw.location.origin)
     return null;
+  // A tab left on an older version asks for files this one no longer has.
   if (request.mode !== "navigate")
-    return known.has(url.pathname) && !url.search ? url.pathname : null;
+    return !url.search &&
+      (known.has(url.pathname) || url.pathname.startsWith("/assets/"))
+      ? url.pathname
+      : null;
   // A sign-in link, or what a provider sends back, goes to the server as it is.
   if (url.pathname === "/sign-in" && url.search) return null;
   if (url.searchParams.has("code") || url.searchParams.has("error"))
@@ -138,9 +218,11 @@ function storedPath(request) {
  * @param {string} path
  */
 async function answer(request, path) {
-  // Any store of this version holds the same files.
+  // Any store of this version holds the same files. A file it does not have is
+  // an older version's, and has its content in its name.
+  const from = known.has(path) ? STORE : "app-";
   for (const name of await caches.keys()) {
-    if (!name.startsWith(STORE)) continue;
+    if (!name.startsWith(from)) continue;
     // Not caches.open, which would make a store deleted a moment ago again.
     // A module asks with an Origin header and the copy was asked without.
     const stored = await caches.match(path, {
@@ -149,7 +231,19 @@ async function answer(request, path) {
     });
     if (stored) return stored;
   }
-  return fetch(request);
+  // A visit is the browser's own, and is passed on as it came.
+  if (request.mode === "navigate") return fetch(request);
+  const stop = givenUp();
+  const done = () => waitedFor.delete(stop);
+  try {
+    const response = await fetch(request, { signal: stop.signal });
+    // Under way until the last of it is here, not only its headers.
+    void response.clone().arrayBuffer().then(done, done);
+    return response;
+  } catch (error) {
+    done();
+    throw error;
+  }
 }
 
 // Which folder's rule a request for a file falls under.
@@ -267,6 +361,37 @@ async function store(cache, path, rule, download) {
   }
 }
 
+/**
+ * @param {Response} stored
+ * @param {string | null} range
+ */
+const fromStore = async (stored, range) =>
+  part(
+    await stored.arrayBuffer(),
+    stored.headers.get("content-type") ?? "",
+    range,
+  );
+
+// The answer from a store of clips or pictures that is left for a tab on an
+// older version (see activate), or undefined.
+/**
+ * @param {(typeof KEPT)[number]} rule
+ * @param {string} path
+ * @param {string | null} range
+ */
+async function fromOlder(rule, path, range) {
+  const kind = kindOf(rule.store);
+  for (const name of await caches.keys()) {
+    if (name === rule.store || !name.startsWith(kind)) continue;
+    const found = await caches.match(path, {
+      cacheName: name,
+      ignoreVary: true,
+    });
+    if (found) return fromStore(found, range);
+  }
+  return undefined;
+}
+
 // A clip or a picture is kept from its first use (docs/contracts/app.md,
 // Recorded audio and Offline start): the whole of it, whichever part was asked
 // for. One not yet kept is passed on as it arrives, so that a clip's first sound
@@ -280,27 +405,35 @@ async function keep(event, rule) {
   const range = event.request.headers.get("range");
   const cache = await caches.open(rule.store);
   const stored = await cache.match(pathname, { ignoreVary: true });
-  if (stored)
-    return part(
-      await stored.arrayBuffer(),
-      stored.headers.get("content-type") ?? "",
-      range,
-    );
+  if (stored) return fromStore(stored, range);
   let download = coming.get(pathname);
   if (!download) {
     // The page's own limit does not reach this fetch. Without one, a clip that
     // never answers keeps its connection, and says it is playing.
-    download = fetch(pathname, {
-      cache: "no-cache",
-      signal: AbortSignal.timeout(CLIP_LIMIT_MS),
+    const stop = givenUp();
+    AbortSignal.timeout(CLIP_LIMIT_MS).addEventListener("abort", () => {
+      stop.abort();
     });
+    download = fetch(pathname, { cache: "no-cache", signal: stop.signal });
     coming.set(pathname, download);
     // The worker stays until the file is kept, also if the player goes.
-    event.waitUntil(store(cache, pathname, rule, download));
+    event.waitUntil(
+      store(cache, pathname, rule, download).finally(() =>
+        waitedFor.delete(stop),
+      ),
+    );
   }
-  const response = await download;
+  let response;
+  try {
+    response = await download;
+  } catch (error) {
+    const old = await fromOlder(rule, pathname, range);
+    if (old) return old;
+    throw error;
+  }
   const copy = response.clone();
-  if (!isFile(response, rule)) return copy;
+  if (!isFile(response, rule))
+    return (await fromOlder(rule, pathname, range)) ?? copy;
   const type = response.headers.get("content-type") ?? "";
   const size = Number(response.headers.get("content-length"));
   // A part cannot be told before the size is: the whole file then.
@@ -316,6 +449,15 @@ sw.addEventListener("install", (event) => {
 });
 sw.addEventListener("activate", (event) => {
   event.waitUntil(activate());
+});
+// What a page says about a new version (docs/contracts/app.md, A new version).
+// Only the learner's tap on Update sends the first two: GIVE_UP_MESSAGE to the
+// running worker, UPDATE_MESSAGE to the waiting one, the one place that may hurry
+// it.
+sw.addEventListener("message", (event) => {
+  if (event.data === GIVE_UP_MESSAGE) giveUp();
+  if (event.data === UPDATE_MESSAGE) event.waitUntil(sw.skipWaiting());
+  if (event.data === STARTED_MESSAGE) event.waitUntil(started());
 });
 sw.addEventListener("fetch", (event) => {
   const rule = keptBy(event.request);
