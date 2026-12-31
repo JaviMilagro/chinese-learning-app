@@ -1674,6 +1674,12 @@ test("a learner who moves on after the tap is left alone until a safe screen", a
   await publishNewer(tab);
   await mark(tab);
   instead = undefined;
+  // The mock's screen is opened once before the tap, so that the way back to it
+  // asks for no file: one asked for during the take over can fail, and the page
+  // is then loaded again (the next test).
+  await goWithin(tab, "/test/mock/mini");
+  await expect(tab.getByText(/^Ready\./)).toBeVisible(SLOW);
+  await goWithin(tab, "/");
   await expect(offer(tab)).toBeVisible();
   // Into a mock at once, before the new version can have taken over.
   await tab.evaluate(() => {
@@ -1698,6 +1704,45 @@ test("a learner who moves on after the tap is left alone until a safe screen", a
   await goWithin(tab, "/");
   await runs(tab, "/assets/index-newer.js");
   expect(await keptMock(tab)).toMatch(/"answers":\{"/);
+  await context.close();
+});
+
+// The browser stops the old worker as the new one takes over, and a request on
+// its way to it gets no answer. That is left to chance, so here the old version
+// loses the file of a screen, which the server no longer has either.
+test("a screen that misses its file at the take over is loaded again", async () => {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await home(tab);
+  await stored(tab);
+  await publishNewer(tab);
+  const mocks = sectionsOf(V1).find((name) =>
+    readFileSync(join(V1, "assets", name), "utf8").includes("Begin Listening"),
+  );
+  expect(mocks).toBeDefined();
+  await tab.evaluate(
+    async (path) => {
+      for (const name of await caches.keys())
+        await (await caches.open(name)).delete(path, { ignoreVary: true });
+    },
+    `/assets/${mocks ?? ""}`,
+  );
+  await expect(offer(tab)).toBeVisible();
+  await tab.evaluate(() => {
+    [...document.querySelectorAll("button")]
+      .find((button) => button.textContent === "Update")
+      ?.click();
+    history.pushState({}, "", "/test/mock/mini");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  // Off the list of the notice, and loaded again all the same: at its address,
+  // in the new version.
+  await runs(tab, "/assets/index-newer.js");
+  await expect(
+    tab.getByRole("button", { name: "Begin Listening" }),
+  ).toBeVisible(SLOW);
+  expect(new URL(tab.url()).pathname).toBe("/test/mock/mini");
   await context.close();
 });
 
