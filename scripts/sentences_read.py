@@ -9,7 +9,8 @@ scripts/sentences/hsk<N>.read.json, after every batch, so a run that stops can b
 belongs to a cut that no longer exists is left out.
 
 A MODEL named claude-… is asked through `claude -p`, any other through `agy`; the read file keeps
-which model read each sentence. Either runs in an empty folder, in a new conversation, with no
+which model read each sentence. With no MODEL a sentence is judged by the model that listed it.
+Either runs in an empty folder, in a new conversation, with no
 permission to read or change anything; claude has no tools, settings or project instructions.
 `agy usage` shows what is left of agy's week. JOBS batches are asked side by side (1 if not given).
 """
@@ -167,7 +168,7 @@ def rounds(
     wanted: Callable[[S.Cut, dict[str, Any] | None], tuple[str, Any] | None],
     prompt: str,
     take: Callable[[S.Cut, Any, Any, dict[str, Any]], None],
-    model: str,
+    model: str | None,
     jobs: int = 1,
 ) -> None:
     """Ask about every sentence that `wanted` has a question for, and keep each answer."""
@@ -177,13 +178,15 @@ def rounds(
     read = S.reader_of(level)
     path = S.CUTS / f"hsk{level}.read.json"
     asked = {}
-    items = []
+    items: dict[str, list[tuple[S.Cut, str]]] = {}  # by the model that is asked
     for cut in cuts:
         if not S.played(level, cut):
             continue
-        question = wanted(cut, read.get(S.read_key(cut)))
+        answers = read.get(S.read_key(cut))
+        question = wanted(cut, answers)
         if question:
-            items.append((cut, question[0]))
+            who = model or (answers or {}).get("model", MODEL)
+            items.setdefault(who, []).append((cut, question[0]))
             asked[cut.key] = question[1]
 
     def keep() -> None:
@@ -193,9 +196,9 @@ def rounds(
         path.write_text(text + "\n", encoding="utf-8", newline="\n")
 
     keep()  # also when there is nothing to ask
-    todo = batches(items)
+    todo = [(who, batch) for who, of in items.items() for batch in batches(of)]
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        sent = {pool.submit(ask, prompt + numbered(b), model): b for b in todo}
+        sent = {pool.submit(ask, prompt + numbered(b), who): b for who, b in todo}
         for n, done in enumerate(as_completed(sent), 1):
             batch = sent[done]
             print(f"batch {n} of {len(todo)}: {len(batch)} sentences", flush=True)
@@ -223,14 +226,14 @@ def listing(level: int, model: str, jobs: int = 1) -> None:
     rounds(level, wanted, LIST, take, model, jobs)
 
 
-def judging(level: int, model: str, jobs: int = 1) -> None:
+def judging(level: int, model: str | None, jobs: int = 1) -> None:
     def wanted(cut: S.Cut, read: dict[str, Any] | None) -> tuple[str, list[str]] | None:
         orders = S.unasked(cut, read) if read else []
         return (judge_item(cut, orders), orders) if orders else None
 
     def take(cut: S.Cut, given: Any, orders: list[str], read: dict[str, Any]) -> None:
         answers = read[S.read_key(cut)]
-        if answers["model"] != model:
+        if model and answers["model"] != model:
             raise ValueError(f"{cut.key}: listed by {answers['model']}")
         answers["judged"].update(take_judged(given, orders))
 
@@ -239,9 +242,9 @@ def judging(level: int, model: str, jobs: int = 1) -> None:
 
 def main(args: list[str]) -> None:
     level = int(args[0])
-    model = args[1] if len(args) > 1 else MODEL
+    model = args[1] if len(args) > 1 else None
     jobs = [int(n) for n in args[2:3]]
-    listing(level, model, *jobs)
+    listing(level, model or MODEL, *jobs)
     for _ in range(3):  # an order accepted in one round has moves to judge in the next
         judging(level, model, *jobs)
 

@@ -560,6 +560,29 @@ def test_only_the_model_that_listed_a_sentence_judges_it(
     assert S.reader_of(1)[KEY]["judged"] == {}
 
 
+@pytest.mark.parametrize(
+    ("listed_by", "asked"), [("claude-x", "claude-x"), (None, R.MODEL)], ids=["listed", "new"]
+)
+def test_with_no_model_named_a_sentence_is_asked_with_the_one_that_listed_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, listed_by: str | None, asked: str
+) -> None:
+    content, out = folders(tmp_path, CUT)
+    wire(monkeypatch, content, out)
+    doc = {KEY: {"model": listed_by, "listed": {}, "judged": {}}} if listed_by else {}
+    (out / "hsk1.read.json").write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    models: list[str] = []
+
+    def ask(prompt: str, model: str) -> dict[str, Any]:
+        models.append(model)
+        return {"1": {"neutral": []}}
+
+    monkeypatch.setattr(R, "ask", ask)
+    R.main(["1"])
+    assert set(models) == {asked}
+    assert S.reader_of(1)[KEY]["model"] == asked
+    assert S.reader_of(1)[KEY]["judged"]
+
+
 def test_answers_about_a_cut_that_is_gone_are_left_out(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

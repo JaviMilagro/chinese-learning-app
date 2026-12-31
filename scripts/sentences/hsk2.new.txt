@@ -92,9 +92,8 @@
 1097 | 这件白色的比那件黑色的好看一点儿。 | zhè jiàn báisè de bǐ nà jiàn hēisè de hǎokàn yìdiǎnr | This white one looks a little nicer than that black one.
 1098 | 我们在火车站门口等了半个小时。 | wǒmen zài huǒchēzhàn ménkǒu děng le bàn ge xiǎoshí | We waited for half an hour at the station entrance.
 1102 | 医生叫我这几天不要喝咖啡。 | yīshēng jiào wǒ zhè jǐ tiān búyào hē kāfēi | The doctor told me not to drink coffee for a few days.
-1103 | 我的小猫最喜欢在爷爷的椅子上睡觉。 | wǒ de xiǎomāo zuì xǐhuan zài yéye de yǐzi shang shuìjiào | My kitten likes sleeping on Grandpa's chair best.
 1106 | 爷爷每天早上都出去走一个小时。 | yéye měi tiān zǎoshang dōu chūqu zǒu yí ge xiǎoshí | Grandpa goes out for an hour's walk every morning.
-1107 | 他哥哥从小就比他高很多。 | tā gēge cóngxiǎo jiù bǐ tā gāo hěn duō | His brother has been much taller than him since they were little.
+1107 | 他哥哥从小就比他高很多。 | tā gēge cóngxiǎo jiù bǐ tā gāo hěn duō | His older brother has been much taller than him since they were little.
 1108 | 请大家在教室外面等一会儿。 | qǐng dàjiā zài jiàoshì wàimiàn děng yíhuìr | Everyone please wait outside the classroom for a moment.
 1109 | 下了课我们一起去打篮球好吗？ | xià le kè wǒmen yìqǐ qù dǎ lánqiú hǎo ma | Shall we go and play basketball together after class?
 1112 | 他们的孩子已经会自己穿衣服了。 | tāmen de háizi yǐjīng huì zìjǐ chuān yīfu le | Their child can already get dressed without help.
@@ -108,7 +107,7 @@
 1127 | 昨天晚上我们在电影院看了一个很有意思的电影。 | zuótiān wǎnshang wǒmen zài diànyǐngyuàn kàn le yí ge hěn yǒu yìsi de diànyǐng | Last night we saw a very interesting film at the cinema.
 1128 | 她每天下班回家前都要去超市买一点儿东西。 | tā měi tiān xiàbān huí jiā qián dōu yào qù chāoshì mǎi yìdiǎnr dōngxi | Every day before going home after work she has to go to the supermarket to buy a few things.
 1132 | 你吃药的时候别喝茶，喝一点儿热水吧。 | nǐ chī yào de shíhou bié hē chá hē yìdiǎnr rè shuǐ ba | Don't drink tea when you take your medicine; have some hot water.
-1133 | 我的眼睛有点儿疼，想早一点儿回家休息。 | wǒ de yǎnjing yǒudiǎnr téng xiǎng zǎo yìdiǎnr huí jiā xiūxi | My eyes hurt a bit, so I want to go home early and rest.
+1133 | 我眼睛有点儿疼，想早一点儿回家休息。 | wǒ yǎnjing yǒudiǎnr téng xiǎng zǎo yìdiǎnr huí jiā xiūxi | My eyes hurt a bit, so I want to go home early and rest.
 1136 | 公司里的人都知道他非常喜欢喝红茶。 | gōngsī li de rén dōu zhīdào tā fēicháng xǐhuan hē hóngchá | Everyone at the company knows that he really loves black tea.
 1137 | 我姐姐每个星期六上午都在咖啡店里看书。 | wǒ jiějie měi ge xīngqīliù shàngwǔ dōu zài kāfēidiàn li kàn shū | My older sister reads at a café every Saturday morning.
 1138 | 他昨天晚上在朋友家喝了很多红茶和咖啡。 | tā zuótiān wǎnshang zài péngyou jiā hē le hěn duō hóngchá hé kāfēi | He drank a lot of black tea and coffee at a friend's home last night.

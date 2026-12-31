@@ -6,7 +6,8 @@ the reader (it asks only about what changed), then the build.
 
 The second reader is a model other than the writer: `python scripts/sentences_read.py LEVEL MODEL JOBS`
 asks a `claude-…` model through `claude -p` and any other through `agy`, in a new conversation that
-sees only the prompt. `read.json` keeps the model of each sentence.
+sees only the prompt. `read.json` keeps the model of each sentence. With no MODEL named, a sentence is
+judged by the model that listed it, and a new one is asked with the default.
 
 ## A line
 
@@ -25,6 +26,8 @@ sees only the prompt. `read.json` keeps the model of each sentence.
 - Each `| 1023` is one more neutral order, as tile indexes from 0.
 - `| +23401` is a right order a review settled: it is written though the second reader did not call
   it neutral. `| ~0132` is a spoken order a review listed, which the rule below does not make.
+  `~` also marks a spoken order that the build does make but the test of the shipped orders does
+  not know: in `hsk2` 1161, `~1234056` has 篮球 in front of 我妹妹, who has moved into its clause.
 - `| no 两个包子: <reason>` says that this part is odd in front as the topic (see below).
 - A sentence is dropped when it has fewer than three parts.
 - A level starts at a step of its own (HSK 2 at step 2, HSK 3 at step 3). A cut that is easier than
