@@ -1663,7 +1663,7 @@ test("the offer waits for a sheet to close, holds the focus, and gives it back",
           ? "in"
           : at?.outerHTML.slice(0, 200);
       }),
-      "tab " + i,
+      `Tab press ${String(i + 1)}`,
     ).toBe("in");
   }
   await tab.keyboard.press("Escape");
