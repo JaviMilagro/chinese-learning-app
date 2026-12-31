@@ -560,6 +560,29 @@ def test_only_the_model_that_listed_a_sentence_judges_it(
     assert S.reader_of(1)[KEY]["judged"] == {}
 
 
+@pytest.mark.parametrize(
+    ("listed_by", "asked"), [("claude-x", "claude-x"), (None, R.MODEL)], ids=["listed", "new"]
+)
+def test_with_no_model_named_a_sentence_is_asked_with_the_one_that_listed_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, listed_by: str | None, asked: str
+) -> None:
+    content, out = folders(tmp_path, CUT)
+    wire(monkeypatch, content, out)
+    doc = {KEY: {"model": listed_by, "listed": {}, "judged": {}}} if listed_by else {}
+    (out / "hsk1.read.json").write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    models: list[str] = []
+
+    def ask(prompt: str, model: str) -> dict[str, Any]:
+        models.append(model)
+        return {"1": {"neutral": []}}
+
+    monkeypatch.setattr(R, "ask", ask)
+    R.main(["1"])
+    assert set(models) == {asked}
+    assert S.reader_of(1)[KEY]["model"] == asked
+    assert S.reader_of(1)[KEY]["judged"]
+
+
 def test_answers_about_a_cut_that_is_gone_are_left_out(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -607,6 +630,42 @@ def test_an_answer_of_agy_counts_only_when_it_succeeded(
     else:
         with pytest.raises(ValueError, match="ERROR"):
             R.ask("p", "m")
+
+
+@pytest.mark.parametrize(
+    ("changed", "said"),
+    [
+        ({}, None),
+        ({"subtype": "error_during_execution"}, "error_during_execution"),
+        ({"is_error": True}, "success"),
+        ({"modelUsage": {"claude-small": {}}}, "did not answer"),
+    ],
+)
+def test_claude_is_asked_alone_and_its_answer_checked(
+    monkeypatch: pytest.MonkeyPatch, changed: dict[str, Any], said: str | None
+) -> None:
+    reply = {"subtype": "success", "is_error": False, "result": "{}"}
+    reply |= {"modelUsage": {"claude-x": {}}} | changed
+    calls: list[tuple[list[str], dict[str, Any]]] = []
+
+    def run(command: list[str], **how: Any) -> subprocess.CompletedProcess[str]:
+        assert list(Path(how["cwd"]).iterdir()) == []
+        calls.append((command, how))
+        return subprocess.CompletedProcess(command, 0, json.dumps(reply))
+
+    monkeypatch.setattr("shutil.which", lambda name: name)
+    monkeypatch.setattr("subprocess.run", run)
+    if said is None:
+        assert R.ask("p", "claude-x") == {}
+    else:
+        with pytest.raises(ValueError, match=said):
+            R.ask("p", "claude-x")
+    [(command, how)] = calls
+    assert command[:4] == ["claude", "-p", "--model", "claude-x"]
+    assert command[command.index("--tools") + 1] == ""
+    assert command[command.index("--setting-sources") + 1] == ""
+    assert {"--safe-mode", "--strict-mcp-config", "--no-session-persistence"} <= set(command)
+    assert how["input"] == "p"
 
 
 @pytest.mark.parametrize(("asked", "code"), [(True, 0), (False, 1)])
