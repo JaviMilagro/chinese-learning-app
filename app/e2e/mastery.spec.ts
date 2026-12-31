@@ -60,6 +60,10 @@ test("words marked as known reach 90 %, and Ready shows once", async ({
   await expect(
     page.getByText(`${String(NEEDED)} / ${String(OWN)} mastered`),
   ).toBeVisible();
+  // The end of the check and the card on Today, on a small phone too.
+  await page.setViewportSize({ width: 320, height: 568 });
+  await textSize(page, 32);
+  await fits(page);
   await page.getByRole("button", { name: "Done" }).click();
 
   await expect(page.getByText("Ready for the mock")).toBeVisible();
@@ -67,6 +71,7 @@ test("words marked as known reach 90 %, and Ready shows once", async ({
   // It stays until it is closed, also after the app is opened again.
   await page.reload();
   await expect(page.getByText("Ready for the mock")).toBeVisible();
+  await fits(page);
   await page.getByRole("button", { name: "Go to the HSK 2 mock" }).click();
   await expect(page).toHaveURL(/\/test\?tab=mock$/);
   await page.goto("/vocabulary");
@@ -102,3 +107,69 @@ for (const size of [16, 32])
     await expect(tiles(page).first()).toHaveAttribute("aria-pressed", "true");
     await fits(page);
   });
+
+// A word right on two earlier days: its third is one answer away.
+const twice = (item_key: string) => ({
+  kind: "word",
+  item_key,
+  level: 2,
+  source: "level",
+  saved_at: null,
+  saved_at_level: null,
+  snapshot: null,
+  started_at: "2026-03-01T00:00:00+00:00",
+  reps: 2,
+  interval_days: 6,
+  ease: 2.5,
+  lapses: 0,
+  last_rating: "good",
+  last_reviewed_at: "2026-03-03T12:00:00+00:00",
+  due_date: "2026-03-09",
+  right_dates: ["2026-03-02", "2026-03-03"],
+  missed_date: null,
+});
+
+test("dots and marks at 320 wide with doubled text", async ({
+  context,
+  page,
+}) => {
+  test.slow();
+  await signedIn(context);
+  const database = await keepReviews(context);
+  for (const { id } of JSON.parse(
+    readFileSync("../data/content/words/hsk2.json", "utf8"),
+  ) as { id: string }[])
+    database.rows.set(`word ${id}`, twice(id));
+  await page.setViewportSize({ width: 320, height: 568 });
+  await textSize(page, 32);
+
+  await page.goto("/vocabulary?tab=browse");
+  const row = page
+    .getByRole("listitem")
+    .filter({ hasText: "Learning, 2 of 3 days right" })
+    .first();
+  await expect(row).toBeVisible();
+  // Not `fits`: the filters above the list scroll sideways on purpose.
+  const spare = await row.evaluate(
+    (element) => window.innerWidth - element.getBoundingClientRect().right,
+  );
+  expect(spare).toBeGreaterThanOrEqual(0);
+  expect(await row.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+  // The row is the first button; the second plays its clip.
+  await row.getByRole("button").first().click();
+  await expect(page.getByText("2 of 3 days right")).toBeVisible();
+  await fits(page);
+
+  await page.goto("/vocabulary");
+  await page.getByRole("link", { name: /Word quiz/ }).click();
+  const options = page.getByRole("group", { name: "Answer choices" });
+  for (let i = 1; i <= 10; i++) {
+    await expect(page.getByText(`${String(i)} / 10`)).toBeVisible();
+    await options.getByRole("button").first().click();
+    await page.getByRole("button", { name: /^(Next|See results)/ }).click();
+  }
+  await expect(
+    page.getByText("Right on 3 different days = mastered."),
+  ).toBeVisible();
+  await fits(page);
+});
