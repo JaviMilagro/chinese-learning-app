@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from app import errors
 from app.auth import TokenVerifier, signed_in
 from app.routers import account, mock, speaking, talk
-from app.services.claude import ClaudeClient
+from app.services.deepseek import model_of
 from app.services.elevenlabs import ElevenLabs
 from app.services.supabase import Supabase
 from app.settings import Section, Settings
@@ -24,11 +24,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.supabase = Supabase(settings.supabase_url, settings.supabase_secret_key.get_secret_value())
     app.state.verifier = TokenVerifier(settings.supabase_url)
-    key, agent = settings.elevenlabs_api_key.get_secret_value(), settings.elevenlabs_agent_id
+    key, agent = settings.elevenlabs_api_key.get_secret_value(), settings.talk_agent_id
     app.state.elevenlabs = ElevenLabs(key, agent) if key and agent else None
     app.state.scribe = ElevenLabs(key, agent) if key else None
-    key = settings.anthropic_api_key.get_secret_value()
-    app.state.claude = ClaudeClient(key) if key else None
+    app.state.claude = model_of(settings)
     errors.install(app)
     # Added last, so it is outermost: an error, a crash too, is readable by the app.
     app.add_middleware(

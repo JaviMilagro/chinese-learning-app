@@ -1,0 +1,248 @@
+"""app/services/deepseek.py against the stand-in of tests/deepseek.py: docs/contracts/api.md, Which model."""
+
+import json
+import logging
+import time
+from collections.abc import Iterator
+
+import anthropic
+import httpx2
+import pytest
+from pydantic import BaseModel
+
+from app.errors import ApiError, Code, NotAvailable, ProviderError
+from app.main import create_app
+from app.services import deepseek
+from app.services.claude import ClaudeClient, Spent
+from app.services.deepseek import DeepSeekClient
+from app.settings import Settings
+from tests.conftest import KEY, URL
+from tests.deepseek import DeepSeek
+
+SAID = "我很喜欢看书。"
+
+
+class Shape(BaseModel):
+    note: str
+
+
+def client(stand: DeepSeek) -> DeepSeekClient:
+    return DeepSeekClient("ds-key", transport=httpx2.MockTransport(stand.handle))
+
+
+def answering(handle: httpx2.MockTransport) -> DeepSeekClient:
+    return DeepSeekClient("ds-key", transport=handle)
+
+
+def ask(model: DeepSeekClient) -> Shape:
+    return model.ask("Read it.", {"text": SAID}, Shape)
+
+
+def kept(raised: pytest.ExceptionInfo[ApiError]) -> None:
+    """provider_unavailable that gives nothing back, and drags nothing said along."""
+    assert raised.value.code is Code.PROVIDER_UNAVAILABLE
+    assert not isinstance(raised.value, ProviderError)
+    assert raised.value.__suppress_context__ or raised.value.__context__ is None
+
+
+def test_the_reply_comes_back_in_its_shape_and_the_text_goes_as_data() -> None:
+    stand = DeepSeek('{"note": "good"}')
+    assert ask(client(stand)) == Shape(note="good")
+    [sent] = stand.sent
+    system, user = sent["messages"]
+    # The form is told in the prompt, which the API holds the model to nothing of.
+    assert system["content"].startswith("Read it.") and "JSON Schema" in system["content"]
+    assert json.dumps(Shape.model_json_schema()) in system["content"]
+    assert SAID not in system["content"]
+    assert (user["role"], json.loads(user["content"])) == ("user", {"text": SAID})
+    assert SAID in user["content"]
+    assert (sent["model"], sent["response_format"]) == ("deepseek-flash", {"type": "json_object"})
+    assert (sent["thinking"], sent["reasoning_effort"], sent["max_tokens"]) == ({"type": "enabled"}, "high", 16000)
+    # Nothing that tells one learner from another.
+    assert "user_id" not in sent
+
+
+def test_marking_has_its_own_model() -> None:
+    stand = DeepSeek('{"note": "good"}')
+    model = DeepSeekClient("ds-key", "deepseek-flash", "deepseek-v4-pro", httpx2.MockTransport(stand.handle))
+    billed: list[Spent] = []
+    model.spent = billed.append
+    ask(model)
+    model.ask("Mark it.", {}, Shape, use="marking")
+    assert [sent["model"] for sent in stand.sent] == ["deepseek-flash", "deepseek-v4-pro"]
+    assert billed == [Spent(1000, 100, 500)] * 2
+    assert billed[0].dollars(model.price("feedback")) == pytest.approx(0.0009006)
+
+
+# The stand-in asks to be tried again in an hour: nothing waits, and nothing is sent twice.
+@pytest.mark.parametrize("status", [400, 422, 429, 500, 503])
+def test_an_error_status_is_a_provider_error_at_once(
+    status: int, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(time, "sleep", lambda seconds: pytest.fail(f"waited {seconds} s"))
+    stand = DeepSeek()
+    stand.status = status
+    with pytest.raises(ProviderError) as raised:
+        ask(client(stand))
+    # Nothing of the body is dragged along.
+    assert raised.value.code is Code.PROVIDER_UNAVAILABLE and raised.value.__context__ is None
+    assert len(stand.sent) == 1
+    assert "secret detail" not in caplog.text and SAID not in caplog.text
+
+
+@pytest.mark.parametrize("status", [401, 402, 403])
+def test_an_empty_balance_or_a_refused_key_is_not_available_and_costs_nothing(status: int) -> None:
+    stand = DeepSeek()
+    stand.status = status
+    model = client(stand)
+    with pytest.raises(NotAvailable):
+        ask(model)
+    with pytest.raises(NotAvailable):
+        model.check()
+
+
+def test_a_proxys_page_says_nothing_of_the_balance() -> None:
+    page = httpx2.MockTransport(lambda request: httpx2.Response(403, text="<html>"))
+    answering(page).check()
+    with pytest.raises(ProviderError) as raised:
+        ask(answering(page))
+    assert raised.value.code is Code.PROVIDER_UNAVAILABLE
+    page = httpx2.MockTransport(lambda request: httpx2.Response(200, html="<p>Log in to the network</p>"))
+    with pytest.raises(ProviderError):
+        ask(answering(page))
+
+
+def test_the_look_asks_for_the_balance_and_not_the_model() -> None:
+    stand = DeepSeek()
+    model = client(stand)
+    model.check()
+    model.check()
+    assert (stand.checked, stand.sent) == (1, [])
+    stand.available = False
+    model.answered = float("-inf")
+    with pytest.raises(NotAvailable):
+        model.check()
+
+
+def test_a_look_that_cannot_tell_passes() -> None:
+    def hangs(request: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ReadTimeout("slow", request=request)
+
+    model = answering(httpx2.MockTransport(hangs))
+    model.check()
+    assert model.unsure > float("-inf") and model.answered == float("-inf")
+
+
+@pytest.mark.parametrize("error", [httpx2.ConnectError, httpx2.ConnectTimeout, httpx2.PoolTimeout])
+def test_no_connection_is_a_provider_error(error: type[httpx2.TransportError]) -> None:
+    def fail(request: httpx2.Request) -> httpx2.Response:
+        raise error("lost", request=request)
+
+    with pytest.raises(ProviderError):
+        ask(answering(httpx2.MockTransport(fail)))
+
+
+@pytest.mark.parametrize(
+    "error", [httpx2.ReadTimeout, httpx2.WriteTimeout, httpx2.ReadError, httpx2.RemoteProtocolError]
+)
+def test_an_answer_that_never_came_keeps_the_unit_and_is_not_asked_again(
+    error: type[httpx2.TransportError],
+) -> None:
+    sent: list[httpx2.Request] = []
+
+    def fail(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request)
+        raise error("lost", request=request)
+
+    with pytest.raises(ApiError) as raised:
+        ask(answering(httpx2.MockTransport(fail)))
+    kept(raised)
+    assert len(sent) == 1
+
+
+class Waiting(httpx2.SyncByteStream):
+    """The empty lines of a request that waits for its turn, and never gets it."""
+
+    def __iter__(self) -> Iterator[bytes]:
+        while True:
+            yield b"\n"
+
+
+def test_a_request_kept_waiting_with_empty_lines_is_given_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(deepseek, "TOTAL_SECONDS", 0)
+    held = httpx2.Response(200, stream=Waiting(), headers={"content-type": "application/json"})
+    with pytest.raises(ApiError) as raised:
+        ask(answering(httpx2.MockTransport(lambda request: held)))
+    assert raised.value.code is Code.PROVIDER_UNAVAILABLE and not isinstance(raised.value, ProviderError)
+
+
+@pytest.mark.parametrize("body", ["", "[]", "{}", '{"choices": []}', '{"choices": [null]}', '{"choices": [{}]}'])
+def test_a_body_that_cannot_be_read_keeps_the_unit(body: str) -> None:
+    response = httpx2.Response(200, content=body, headers={"content-type": "application/json"})
+    with pytest.raises(ApiError) as raised:
+        ask(answering(httpx2.MockTransport(lambda request: response)))
+    kept(raised)
+
+
+@pytest.mark.parametrize(
+    ("finish_reason", "refusal", "reply"),
+    [
+        ("length", None, '{"note": "good"}'),
+        ("content_filter", None, '{"note": "good"}'),
+        ("insufficient_system_resource", None, '{"note": "good"}'),
+        ("aborted", None, '{"note": "good"}'),
+        ("stop", "I cannot.", '{"note": "good"}'),
+        ("stop", None, ""),
+        ("stop", None, "    "),
+        ("stop", None, None),
+        ("stop", None, f'{{"other": "{SAID}"}}'),
+        ("stop", None, f'```json\n{{"note": "{SAID}"}}\n```'),
+        ("stop", None, SAID),
+    ],
+)
+def test_a_reply_that_cannot_be_used_was_paid_for_and_is_not_asked_again(
+    finish_reason: str, refusal: str | None, reply: str | None, caplog: pytest.LogCaptureFixture
+) -> None:
+    stand = DeepSeek(reply)
+    stand.finish_reason, stand.refusal = finish_reason, refusal
+    with caplog.at_level(logging.DEBUG), pytest.raises(ApiError) as raised:
+        ask(client(stand))
+    kept(raised)
+    assert len(stand.sent) == 1
+    assert SAID not in caplog.text and "看书" not in caplog.text
+
+
+def settings(**given: str) -> Settings:
+    return Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, **given)  # type: ignore[arg-type]
+
+
+BOTH = {"anthropic_api_key": "an-key", "deepseek_api_key": "ds-key"}
+VOICE = {"elevenlabs_api_key": "xi", "elevenlabs_voice_id": "v", "elevenlabs_agent_id": "claude-agent"}
+
+
+def test_the_provider_is_anthropic_unless_said(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("AI_PROVIDER", raising=False)
+    made = create_app(settings(**BOTH, **VOICE, elevenlabs_deepseek_agent_id="other"))
+    assert isinstance(made.state.claude, ClaudeClient) and made.state.elevenlabs.agent_id == "claude-agent"
+
+
+def test_with_deepseek_nothing_of_anthropic_is_used(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(anthropic, "Anthropic", lambda **given: pytest.fail("Anthropic's client was made"))
+    chosen = settings(**BOTH, **VOICE, ai_provider="deepseek", elevenlabs_deepseek_agent_id="ds-agent")
+    made = create_app(chosen)
+    assert isinstance(made.state.claude, DeepSeekClient) and made.state.elevenlabs.agent_id == "ds-agent"
+    assert chosen.open_sections == ["talk", "marking"]
+
+
+# There is no fallback from one provider to the other: its key or its agent missing closes what needs it.
+def test_deepseek_without_its_own_key_or_agent_takes_neither_of_the_others() -> None:
+    none = settings(**VOICE, anthropic_api_key="an-key", ai_provider="deepseek")
+    assert create_app(none).state.claude is None and none.open_sections == []
+    no_agent = settings(**BOTH, **VOICE, ai_provider="deepseek")
+    assert create_app(no_agent).state.elevenlabs is None and no_agent.open_sections == ["marking"]
+
+
+@pytest.mark.parametrize("wrong", [{"ai_provider": "claude"}, {"deepseek_model": "deepseek-v4-flash"}])
+def test_a_setting_that_names_something_else_stops_the_server(wrong: dict[str, str]) -> None:
+    with pytest.raises(ValueError):
+        settings(**wrong)

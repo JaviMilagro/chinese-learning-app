@@ -1,4 +1,4 @@
-"""The feedback on a practice of HSK Speaking (docs/test-me-speaking.md §2): asks Claude about the answers' text and
+"""The feedback on a practice of HSK Speaking (docs/test-me-speaking.md §2): asks the model about the answers' text and
 checks the reply. Nothing is stored or logged.
 
 The blocks, their checks and the care for the learner's name are those of the feedback on a talk (feedback.py).
@@ -13,7 +13,7 @@ from app.errors import ApiError, Code, ProviderError
 from app.services import chinese
 from app.services import feedback as coaching
 from app.services.caps import Feature, reserved
-from app.services.claude import ClaudeClient
+from app.services.claude import ModelClient
 from app.services.content import read_data
 from app.services.levels import require_level
 from app.services.profiles import display_name
@@ -127,7 +127,7 @@ def _marked(turn: dict[str, Any]) -> dict[str, Any]:
 def of_practice(
     db: Supabase,
     settings: Settings,
-    claude: ClaudeClient | None,
+    claude: ModelClient | None,
     user: UUID,
     level: int,
     set_id: str,

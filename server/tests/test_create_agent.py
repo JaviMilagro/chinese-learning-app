@@ -34,7 +34,7 @@ class Stand:
 
 @pytest.fixture(autouse=True)
 def nothing_set(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("ELEVENLABS_API_KEY", "ELEVENLABS_AGENT_ID", "ELEVENLABS_VOICE_ID"):
+    for name in ("ELEVENLABS_API_KEY", "ELEVENLABS_AGENT_ID", "ELEVENLABS_VOICE_ID", "ELEVENLABS_DEEPSEEK_AGENT_ID"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("SUPABASE_URL", "https://project.supabase.co")
     monkeypatch.setenv("SUPABASE_SECRET_KEY", "sb_secret_x")
@@ -113,3 +113,20 @@ def test_a_failure_leaves_no_tool_and_writes_nothing(env: Path, broken: str) -> 
         ("DELETE", "tools/tool_2"),
     ]
     assert env.read_bytes() == before
+
+
+def test_the_deepseek_agent_is_made_beside_the_first(env: Path) -> None:
+    env.write_text(f"ELEVENLABS_API_KEY={KEY}\nELEVENLABS_AGENT_ID=agent_1\nELEVENLABS_VOICE_ID=voice_1\n", "utf-8")
+    stand = Stand()
+    made = create_agent.create(None, env, httpx2.MockTransport(stand.handle), deepseek=True)
+    agent = stand.sent[2][2]
+    assert agent["conversation_config"]["agent"]["prompt"]["llm"] == "deepseek-v41-flash"
+    assert agent["conversation_config"]["tts"]["voice_id"] == "voice_1"
+    # The first agent's id and voice stay.
+    assert env.read_text("utf-8") == (
+        f"ELEVENLABS_API_KEY={KEY}\nELEVENLABS_AGENT_ID=agent_1\nELEVENLABS_VOICE_ID=voice_1\n"
+        f"ELEVENLABS_DEEPSEEK_AGENT_ID={made}\n"
+    )
+    with pytest.raises(create_agent.Refused, match="ELEVENLABS_DEEPSEEK_AGENT_ID is set already"):
+        create_agent.create(None, env, httpx2.MockTransport(stand.handle), deepseek=True)
+    assert len(stand.sent) == 3

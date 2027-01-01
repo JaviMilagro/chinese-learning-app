@@ -1,0 +1,162 @@
+"""DeepSeek behind the door of claude.py, over plain HTTP: the model of the server when AI_PROVIDER=deepseek.
+
+https://api-docs.deepseek.com/api/create-chat-completion, /guides/json_mode and /quick_start/error_codes. Its JSON
+output promises JSON but no form, and may come back blank, so the form is told in the prompt and checked here. Strict
+tool calls would hold a form, but only at a beta address, and a call can be forced only without thinking.
+"""
+
+import json
+import logging
+import time
+from typing import Any
+
+import httpx2
+from pydantic import BaseModel, ValidationError
+
+from app.errors import ApiError, Code, NotAvailable, ProviderError
+from app.services.claude import LOOK_SECONDS, NEVER_SENT, ClaudeClient, ModelClient, Price, Spent, Use
+from app.settings import DeepSeekModel, Settings
+
+URL = "https://api.deepseek.com"
+# Silence that long is an answer that never came, as with Claude. A request DeepSeek has not begun is kept open with
+# empty lines for up to 10 minutes, so the whole wait has its own limit.
+SILENCE_SECONDS = 90
+TOTAL_SECONDS = 180
+# At peak hours, off-peak being half: https://api-docs.deepseek.com/quick_start/pricing
+PRICES: dict[DeepSeekModel, Price] = {
+    "deepseek-flash": Price(input=0.3, cached=0.006, output=1.2),
+    "deepseek-v4-pro": Price(input=1.32, cached=0.044, output=3.96),
+}
+# The end of every prompt: the prompts themselves are the same for both providers.
+FORM = """
+
+Answer with one JSON object and nothing else: no text before or after it and no code fence. It has every field of this
+JSON Schema, and is an answer that fits the schema, not the schema itself:
+"""
+
+log = logging.getLogger("app")
+
+
+def _closed(response: httpx2.Response) -> bool:
+    """No balance left, or the key refused: asking again fails the same way until the owner acts. Only DeepSeek's own
+    answer counts, not a proxy's page.
+    """
+    if response.status_code not in (401, 402, 403):
+        return False
+    try:
+        return isinstance(response.json()["error"], dict)
+    except (ValueError, TypeError, KeyError):
+        return False
+
+
+def _own(response: httpx2.Response) -> bool:
+    return response.status_code == 200 and "json" in response.headers.get("content-type", "")
+
+
+class DeepSeekClient(ModelClient):
+    def __init__(
+        self,
+        api_key: str,
+        model: DeepSeekModel = "deepseek-flash",
+        marking_model: DeepSeekModel = "deepseek-flash",
+        transport: httpx2.BaseTransport | None = None,
+    ) -> None:
+        super().__init__()
+        self.models: dict[Use, DeepSeekModel] = {"feedback": model, "marking": marking_model}
+        self.client = httpx2.Client(
+            base_url=URL, headers={"authorization": f"Bearer {api_key}"}, timeout=SILENCE_SECONDS, transport=transport
+        )
+
+    def _look(self) -> bool:
+        # Costs nothing: https://api-docs.deepseek.com/api/get-user-balance
+        response = self.client.get("/user/balance", timeout=LOOK_SECONDS)
+        there = response.json()["is_available"] if _own(response) else None
+        if there is False or _closed(response):
+            log.error("model not available %s", response.status_code)
+            raise NotAvailable
+        return there is True
+
+    def model_for(self, use: Use) -> str:
+        return self.models[use]
+
+    def price(self, use: Use) -> Price:
+        return PRICES[self.models[use]]
+
+    def ask[Shape: BaseModel](self, system: str, data: object, shape: type[Shape], use: Use = "feedback") -> Shape:
+        # Built before the try: a fault in them is ours, not a reply that cannot be read.
+        form = FORM + json.dumps(shape.model_json_schema(), ensure_ascii=False)
+        body = {
+            "model": self.models[use],
+            "max_tokens": self.max_tokens,
+            "messages": [
+                {"role": "system", "content": system + form},
+                {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
+            ],
+            "response_format": {"type": "json_object"},
+            "thinking": {"type": "enabled"},
+            "reasoning_effort": "high",
+        }
+        try:
+            reply = self._post(body)
+            if self.spent:
+                self.spent(_spent(reply["usage"]))
+            choice = reply["choices"][0]
+            # Only "stop" is a whole reply: "length" is cut off, "content_filter" and a refusal are refused, and the
+            # others were interrupted.
+            if choice["finish_reason"] != "stop" or choice["message"].get("refusal"):
+                log.error("model gave no reply %s", choice["finish_reason"])
+                raise ApiError(Code.PROVIDER_UNAVAILABLE)
+            self.answered = time.monotonic()
+            text = choice["message"]["content"] or ""
+            # Seen with JSON output: only spaces. It was billed, and is not asked again.
+            if not text.strip():
+                log.error("model reply blank")
+                raise ApiError(Code.PROVIDER_UNAVAILABLE)
+            return shape.model_validate_json(text)
+        # None is chained: an error may quote the reply, which may quote the learner.
+        except NEVER_SENT as exc:
+            log.error("model not reached %s", type(exc).__name__)
+            raise ProviderError from None
+        except httpx2.HTTPError as exc:
+            log.error("model not reached %s", type(exc).__name__)
+            raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
+        except ValidationError:
+            log.error("model reply not in its shape %s", shape.__name__)
+            raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
+        # A body that cannot be read, or lacks its content.
+        except (ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
+            log.error("model reply not read %s", type(exc).__name__)
+            raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
+
+    def _post(self, body: dict[str, Any]) -> Any:
+        """The reply's JSON. ProviderError for an error status and for a page that is not DeepSeek's."""
+        deadline = time.monotonic() + TOTAL_SECONDS
+        with self.client.stream("POST", "/chat/completions", json=body) as response:
+            if not _own(response):
+                response.read()
+                log.error("model not reached %s", response.status_code)
+                if _closed(response):
+                    self.answered = float("-inf")
+                    raise NotAvailable
+                raise ProviderError
+            read = bytearray()
+            for part in response.iter_bytes():
+                read += part
+                if time.monotonic() > deadline:
+                    log.error("model reply too slow")
+                    raise ApiError(Code.PROVIDER_UNAVAILABLE)
+        return json.loads(read)
+
+
+def _spent(usage: dict[str, Any]) -> Spent:
+    return Spent(usage["prompt_cache_miss_tokens"], usage["prompt_cache_hit_tokens"], usage["completion_tokens"])
+
+
+def model_of(settings: Settings) -> ModelClient | None:
+    """The client of the provider in use, or None without its key."""
+    key = settings.model_key
+    if not key:
+        return None
+    if settings.ai_provider == "deepseek":
+        return DeepSeekClient(key, settings.deepseek_model, settings.deepseek_marking_model)
+    return ClaudeClient(key)

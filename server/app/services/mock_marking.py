@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from app.errors import ApiError, Code, ProviderError
 from app.services import chinese
 from app.services.caps import Feature, reserved
-from app.services.claude import ClaudeClient
+from app.services.claude import ModelClient
 from app.services.feedback import disguise
 from app.services.mock_forms import pass_score, read_form
 from app.services.mock_scoring import AI_TYPES, section_score, total_of
@@ -155,7 +155,7 @@ def feedback(item: Mapping[str, Any], answer: str, marked: Marked) -> dict[str, 
     }
 
 
-def _tasks(items: Mapping[str, Any], waiting: Mapping[str, str]) -> list[dict[str, Any]]:
+def tasks_of(items: Mapping[str, Any], waiting: Mapping[str, str]) -> list[dict[str, Any]]:
     return [
         {
             "itemId": item,
@@ -167,8 +167,8 @@ def _tasks(items: Mapping[str, Any], waiting: Mapping[str, str]) -> list[dict[st
     ]
 
 
-def _ask(claude: ClaudeClient, level: int, tasks: Sequence[Mapping[str, Any]]) -> dict[str, Marked]:
-    reply = claude.ask(SYSTEM.format(level=level, grammar=grammar_lines(level)), {"tasks": tasks}, Marks)
+def _ask(claude: ModelClient, level: int, tasks: Sequence[Mapping[str, Any]]) -> dict[str, Marked]:
+    reply = claude.ask(SYSTEM.format(level=level, grammar=grammar_lines(level)), {"tasks": tasks}, Marks, use="marking")
     marks = Marks.model_validate(without_nul(reply.model_dump()))
     found = {sentence.itemId: sentence for sentence in marks.sentences}
     # A sentence left out, added or marked twice, or one with no corrected Chinese, breaks the schema as much as a
@@ -185,7 +185,7 @@ def _ask(claude: ClaudeClient, level: int, tasks: Sequence[Mapping[str, Any]]) -
 def mark(
     db: Supabase,
     settings: Settings,
-    claude: ClaudeClient | None,
+    claude: ModelClient | None,
     content: Path,
     user: UUID,
     row: dict[str, Any],
@@ -218,7 +218,7 @@ def mark(
             # Before the unit is reserved: a paper that no longer has an item fails here, at no cost.
             # The learner's name in a sentence is not told to the model (docs/contracts/api.md, rule 6).
             hidden, restored = disguise(display_name(db, user), list(waiting.values()))
-            tasks = _tasks(items, {item: hidden(answer) for item, answer in waiting.items()})
+            tasks = tasks_of(items, {item: hidden(answer) for item, answer in waiting.items()})
             with reserved(db, settings, user, Feature.MOCK_MARKING, 1):
                 marked = _ask(claude, row["level"], tasks)
             rows = [

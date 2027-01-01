@@ -1,4 +1,4 @@
-"""The feedback on a talk (docs/talk-to-me.md §7.3): asks Claude, checks the reply, and keeps it once.
+"""The feedback on a talk (docs/talk-to-me.md §7.3): asks the model, checks the reply, and keeps it once.
 
 HSK Speaking shows the same blocks, and uses from here what both prompts and checks need (speaking_feedback.py).
 """
@@ -17,7 +17,7 @@ from pydantic import BaseModel
 from app.errors import ApiError, Code, ProviderError
 from app.services import chinese
 from app.services.caps import Feature, reserved
-from app.services.claude import ClaudeClient
+from app.services.claude import ModelClient
 from app.services.content import read_data
 from app.services.profiles import display_name
 from app.services.replies import (
@@ -171,7 +171,7 @@ _failures: defaultdict[UUID, int] = defaultdict(int)
 
 
 def drafted[Shape: Draft](
-    claude: ClaudeClient, system: str, level: int, said: dict[str, Any], shape: type[Shape]
+    claude: ModelClient, system: str, level: int, said: dict[str, Any], shape: type[Shape]
 ) -> Shape:
     """The model's reply to a coaching prompt: `system` ends in coaching_rules()."""
     label = "HSK 7–9" if level == 7 else f"HSK {level}"
@@ -376,7 +376,7 @@ def _topic(level: int, topic_id: str | None) -> Topic | None:
 def of_talk(
     db: Supabase,
     settings: Settings,
-    claude: ClaudeClient | None,
+    claude: ModelClient | None,
     user: UUID,
     row: dict[str, Any],
     signals: dict[str, list[str]],
@@ -405,7 +405,7 @@ def of_talk(
 def _make(
     db: Supabase,
     settings: Settings,
-    claude: ClaudeClient,
+    claude: ModelClient,
     user: UUID,
     row: dict[str, Any],
     signals: dict[str, list[str]],

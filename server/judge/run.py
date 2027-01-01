@@ -1,0 +1,130 @@
+"""Sends the same made-up answers to the model of the server's provider, as a mock's marking does, and writes the
+replies side by side with their cost, so that DeepSeek's marking can be compared with Claude's.
+
+Run by hand from server/, never in CI: uv run python -m judge.run
+It reads AI_PROVIDER and the key from the environment or server/.env, and calls the real service: it costs money. A
+run spends at most 0.20 US dollars and stops there; run it again to go on with the groups that have no reply yet.
+What it writes is in server/judge/out/, which Git ignores: one file for each model, and compare.md with them all.
+"""
+
+import json
+from pathlib import Path
+from typing import Any
+
+from app.errors import ApiError
+from app.services import mock_marking
+from app.services.claude import ModelClient, Spent
+from app.services.deepseek import FORM, model_of
+from app.services.replies import grammar_lines
+from app.settings import Settings
+
+HERE = Path(__file__).parent
+OUT = HERE / "out"
+LIMIT = 0.20
+# A reply of five sentences with its thinking needs about this much room: with less left, nothing is asked.
+LEAST_TOKENS = 3000
+
+
+def _items(group: dict[str, Any]) -> dict[str, Any]:
+    return {one["id"]: {"prompt": {"givenWord": one["word"], "alt": one["picture"]}} for one in group["answers"]}
+
+
+def _room(model: ModelClient, sent: int, left: float) -> int:
+    """The tokens a reply may take without the call passing what is left. No text is more tokens than it has
+    characters, so `sent` characters bound what is read."""
+    price = model.price("marking")
+    return int((left - sent * price.input / 1_000_000) * 1_000_000 / price.output)
+
+
+def _ask(model: ModelClient, group: dict[str, Any], left: float) -> dict[str, Any] | None:
+    """One call for a group of answers: its replies and cost, or None when it no longer fits in what is left."""
+    level = group["level"]
+    system = mock_marking.SYSTEM.format(level=level, grammar=grammar_lines(level))
+    tasks = mock_marking.tasks_of(_items(group), {one["id"]: one["answer"] for one in group["answers"]})
+    form = FORM + json.dumps(mock_marking.Marks.model_json_schema())
+    sent = len(system) + len(form) + len(json.dumps({"tasks": tasks}, ensure_ascii=False))
+    room = _room(model, sent, left)
+    if room < LEAST_TOKENS:
+        return None
+    model.max_tokens = min(model.max_tokens, room)
+    billed: list[Spent] = []
+    model.spent = billed.append
+    result: dict[str, Any] = {"replies": {}}
+    try:
+        marks = model.ask(system, {"tasks": tasks}, mock_marking.Marks, use="marking")
+        result["replies"] = {one.itemId: one.model_dump() for one in marks.sentences}
+    except ApiError as error:
+        result["failed"] = error.code.value
+    # A call that told no cost may have cost all it could.
+    price = model.price("marking")
+    worst = (sent * price.input + model.max_tokens * price.output) / 1_000_000
+    result["dollars"] = billed[0].dollars(price) if billed else worst
+    return result
+
+
+def _shown(items: dict[str, Any], one: dict[str, Any], reply: dict[str, Any] | None) -> str:
+    """What the learner would be shown for one answer, on one line of the table."""
+    if reply is None:
+        return "no reply"
+    checked = mock_marking.feedback(items[one["id"]], one["answer"], mock_marking.Marked.model_validate(reply))
+    said = [f"**{checked['estimatedScore']}**", checked["correctedText"]]
+    said += [f"{c['id']} {c['score']}: {c['note']}" for c in checked["criteria"]]
+    said += [f"{e['original']} → {e['corrected']}: {e['reason']}" for e in checked["edits"]]
+    return "<br>".join(said).replace("|", "\\|").replace("\n", " ")
+
+
+def _table(groups: list[dict[str, Any]], runs: dict[str, dict[str, Any]]) -> str:
+    models = sorted(runs)
+    lines = ["# Marking, side by side", "", "Costs are at DeepSeek's peak price; off-peak is half.", ""]
+    for model in models:
+        total = sum(group["dollars"] for group in runs[model].values())
+        lines.append(f"- {model}: ${total:.4f} for {len(runs[model])} of {len(groups)} groups")
+    lines += ["", "| answer | " + " | ".join(models) + " |", "|---" * (len(models) + 1) + "|"]
+    for number, group in enumerate(groups):
+        items = _items(group)
+        for one in group["answers"]:
+            asked = f"{one['id']} HSK {group['level']}, {one['kind']}<br>{one['word']}: {one['answer']}"
+            replies = [runs[model].get(str(number), {}).get("replies", {}).get(one["id"]) for model in models]
+            lines.append(f"| {asked} | " + " | ".join(_shown(items, one, reply) for reply in replies) + " |")
+    return "\n".join(lines) + "\n"
+
+
+def run(model: ModelClient, out: Path = OUT, limit: float = LIMIT) -> float:
+    """What this run spent, in US dollars."""
+    groups: list[dict[str, Any]] = json.loads((HERE / "answers.json").read_text("utf-8"))
+    out.mkdir(exist_ok=True)
+    name = model.model_for("marking")
+    path = out / f"{name}.json"
+    done: dict[str, Any] = json.loads(path.read_text("utf-8")) if path.exists() else {}
+    spent, most = 0.0, model.max_tokens
+    for number, group in enumerate(groups):
+        if done.get(str(number), {}).get("replies"):
+            continue
+        model.max_tokens = most
+        result = _ask(model, group, limit - spent)
+        if result is None:
+            print(f"Stopped at ${spent:.4f}: run again for the rest.")
+            break
+        spent += result["dollars"]
+        done[str(number)] = result
+        # After each call, so that what was paid for is kept.
+        path.write_text(json.dumps(done, ensure_ascii=False, indent=1), "utf-8")
+        print(f"Group {number + 1} of {len(groups)}: {result.get('failed', 'marked')}, ${result['dollars']:.4f}")
+        # Closed, or failing: the next would do the same.
+        if "failed" in result:
+            break
+    runs = {file.stem: json.loads(file.read_text("utf-8")) for file in out.glob("*.json")}
+    (out / "compare.md").write_text(_table(groups, runs), "utf-8")
+    print(f"This run: ${spent:.4f}. The table: {out / 'compare.md'}")
+    return spent
+
+
+def main() -> None:
+    model = model_of(Settings())
+    if model is None:
+        raise SystemExit("No key for the provider of AI_PROVIDER.")
+    run(model)
+
+
+if __name__ == "__main__":
+    main()
