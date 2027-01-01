@@ -29,6 +29,7 @@ import { filterCards, topicsOf } from "./catalog";
 import { Chips } from "../../ui/Chips";
 import { useInSteps } from "../../ui/useInSteps";
 import { useNow } from "../../ui/useNow";
+import { LearningDays } from "./Marks";
 import { useWordList } from "./useWordList";
 import styles from "./vocabulary.module.css";
 
@@ -57,9 +58,14 @@ const Rows = memo(function Rows({
   onOpen: (id: string) => void;
   ref: Ref<HTMLUListElement>;
 }) {
-  const statusOf = (id: string) => {
+  const tagOf = (id: string) => {
     const item = states.get(id);
-    return item ? status(item, now) : "new";
+    const is = item ? status(item, now) : "new";
+    return item && is === "learning" ? (
+      <LearningDays item={item} />
+    ) : (
+      <StatusTag status={is} />
+    );
   };
   return (
     <ul ref={ref} className={`${String(styles.list)} ${String(styles.words)}`}>
@@ -78,7 +84,7 @@ const Rows = memo(function Rows({
                 {(states.get(card.id)?.lapses ?? 0) >= TRICKY_LAPSES && (
                   <span className={styles.tricky}>Tricky word</span>
                 )}
-                {read && <StatusTag status={statusOf(card.id)} />}
+                {read && tagOf(card.id)}
                 {card.audio.word && (
                   <AudioButton
                     compact

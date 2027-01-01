@@ -19,6 +19,7 @@ export async function signedIn(
   context: BrowserContext,
   name = "Ana",
   level = 2,
+  highest = 3,
 ) {
   await context.addInitScript((session) => {
     localStorage.setItem("chinese-learning-app.auth", session);
@@ -31,7 +32,7 @@ export async function signedIn(
               user_id: USER,
               display_name: name,
               hsk_level: level,
-              highest_unlocked_level: 3,
+              highest_unlocked_level: highest,
               onboarded: true,
             },
           ]

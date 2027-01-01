@@ -2,15 +2,9 @@
 
 import { expect, test } from "vitest";
 import type { ReviewItem } from "../../data/functions";
-import { localDate, NEW_STATE } from "../../lib/srs";
+import { NEW_STATE } from "../../lib/srs";
 import { synonymGroups, wordsOfLevel, type Card } from "../../lib/words";
-import {
-  makeRound,
-  metWords,
-  pulledForward,
-  ROUND,
-  wrongOptions,
-} from "./quizRound";
+import { makeRound, metWords, ROUND, wrongOptions } from "./quizRound";
 
 const cards = (await Promise.all([1, 2, 3].map(wordsOfLevel))).flat();
 const groups = await synonymGroups();
@@ -277,35 +271,4 @@ test("the nearest lower level comes first", () => {
   const pool = [...at(1, ["a", "b", "c"]), ...at(2, ["d", "e", "f"])];
   const picked = wrongOptions(made("answer"), pool, [], seeded(1));
   expect(picked?.map((c) => c.id).sort()).toEqual(["d", "e", "f"]);
-});
-
-// docs/srs.md, Right days: a miss makes a word due now and takes its days.
-test("a missed word is due now, and its history stays", () => {
-  const [late, due, unmet, right] = cards as [Card, Card, Card, Card];
-  const now = new Date("2026-03-10T00:00:00Z");
-  const reviewed = { reps: 3, lastReviewedAt: "2026-03-01T00:00:00.123456Z" };
-  const items = [
-    item(late, reviewed),
-    item(due, { dueAt: "2026-03-02T00:00:00+00:00" }),
-    item(unmet, { startedAt: null, dueAt: null }),
-    item(right),
-  ];
-  const updates = pulledForward([late, due, unmet], items, now);
-  expect(updates).toEqual([
-    expect.objectContaining({
-      ...reviewed,
-      kind: "word",
-      itemKey: late.id,
-      dueAt: now.toISOString(),
-      rightDates: [],
-      missedDate: localDate(now),
-      basedOn: reviewed.lastReviewedAt,
-    }),
-    // One already due keeps its date, and the miss is stored all the same.
-    expect.objectContaining({
-      itemKey: due.id,
-      dueAt: "2026-03-02T00:00:00+00:00",
-      missedDate: localDate(now),
-    }),
-  ]);
 });

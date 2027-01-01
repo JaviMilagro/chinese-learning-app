@@ -4,10 +4,11 @@ import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { gameWords } from "../../lib/games";
 import { bubblePool, readBubbles, withBubbles } from "../../lib/gamesBubbles";
+import { localDate } from "../../lib/srs";
 import { fakeMedia } from "../../lib/test-media";
 import { wordsOfLevel, type Card } from "../../lib/words";
 import { currentLearner, currentView } from "../../data/learner";
-import { click, heading, lastHeard, open } from "./testing";
+import { blank, click, heading, lastHeard, open, shell } from "./testing";
 
 let media: ReturnType<typeof fakeMedia>;
 let cards: ReadonlyMap<string, Card>;
@@ -373,6 +374,16 @@ test("a whole round, the missed word again and still", async () => {
   await next();
   expect(heading()).toBe("Round done");
   expect(screen.getAllByRole("listitem")).toHaveLength(10);
+  // The missed word is new and stays so; the other nine have their first day.
+  expect(screen.getAllByText("1 of 3 days right")).toHaveLength(9);
+  expect(screen.getByText("Missed, 0 of 3 days right")).toBeInTheDocument();
+  await vi.waitFor(() => {
+    expect(shell.server.items(shell.me).size).toBe(9);
+  });
+  expect(
+    screen.getByText("Right on 3 different days = mastered."),
+  ).toBeInTheDocument();
+  expect(screen.getByText("0 / 197 mastered")).toBeInTheDocument();
   expect(screen.getByText("Next round: new words")).toBeInTheDocument();
   await vi.waitFor(() => {
     expect(kept().levels[2]).toEqual({ step: 1, good: 1 });
@@ -383,6 +394,64 @@ test("a whole round, the missed word again and still", async () => {
   });
   await sounding();
   expect(heading()).toBe("Bubbles, HSK 2: word 1 of 10");
+});
+
+// Every word of HSK 2 and under with these right days.
+async function underWay(rightDays: readonly number[]) {
+  const dates = rightDays.map((ago) => {
+    const day = new Date();
+    day.setDate(day.getDate() - ago);
+    return localDate(day);
+  });
+  const all = (await Promise.all([1, 2].map(wordsOfLevel))).flat();
+  for (const { id, level } of all)
+    shell.server.items(shell.me).set(`word ${id}`, {
+      ...blank(id),
+      level,
+      started_at: "2026-03-01T00:00:00+00:00",
+      right_dates: dates,
+      due_at: "2030-01-01T00:00:00+00:00",
+    });
+}
+const dated = () =>
+  [...shell.server.items(shell.me).values()].map(
+    (row) => row.right_dates?.length ?? 0,
+  );
+
+// The third day is named only when both are behind.
+test.each([
+  [
+    [3, 2],
+    "Right on 3 different days = mastered, the 3rd in Pairs or the quiz.",
+  ],
+  [[1, 0], "Right on 3 different days = mastered."],
+])(
+  "two days right %j stay two in Bubbles",
+  async (ago, rule) => {
+    await underWay(ago);
+    await start();
+    for (let i = 0; i < 10; i++) {
+      await sounding();
+      answer(true);
+      await next();
+    }
+    expect(screen.getAllByText("2 of 3 days right")).toHaveLength(10);
+    expect(screen.getByText(rule)).toBeInTheDocument();
+    expect(new Set(dated())).toEqual(new Set([2]));
+  },
+  20_000,
+);
+
+test("a word that floated away is neither right nor missed", async () => {
+  await underWay([2]);
+  await start();
+  clipOver();
+  animated(group());
+  animated(group());
+  expect(said()).toMatch(/^It floated away/);
+  // Time enough for a write to have been sent.
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(shell.server.calls.filter((c) => c.method === "POST")).toEqual([]);
 });
 
 test("a second good round brings closer sounds, and four bubbles", async () => {

@@ -7,11 +7,13 @@ import {
   toneVariables,
   type Tone,
 } from "../../lib/theme";
+import type { ReviewItem } from "../../data/functions";
 import type { Card } from "../../lib/words";
 import { Disclosure } from "../../ui/Disclosure";
 import { useScreenHeading } from "../../ui/focus";
 import { Example, pointedMeasure, WordClips } from "./cardParts";
 import styles from "./learn.module.css";
+import { CardDays } from "./Marks";
 import { hasParts, wordLength } from "./wordLength";
 
 const newMeaning: Tone = {
@@ -37,7 +39,14 @@ function callouts(card: Card) {
   return { badge, notes };
 }
 
-export function WordCard({ card }: { card: Card }) {
+export function WordCard({
+  card,
+  item,
+}: {
+  card: Card;
+  // Its row: one that is started shows its right days.
+  item?: ReviewItem | undefined;
+}) {
   const heading = useScreenHeading(`${card.word} ${card.pinyin}`);
   const { badge, notes } = callouts(card);
   const name = `${card.word} ${card.pinyin}`;
@@ -66,6 +75,7 @@ export function WordCard({ card }: { card: Card }) {
         </h1>
         <p className={styles.pinyin}>{card.pinyin}</p>
         <p className={styles.meaning}>{card.meanings.join("; ")}</p>
+        {item && item.startedAt !== null && <CardDays item={item} />}
       </div>
       {notes.map((note) => (
         <p key={note} className={styles.note} style={tone}>

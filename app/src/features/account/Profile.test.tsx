@@ -5,7 +5,12 @@ import { BrowserRouter, useRoutes } from "react-router";
 import { beforeEach, expect, test, vi, afterEach } from "vitest";
 import { signIn } from "../../data/fake-supabase";
 import { currentLearner } from "../../data/learner";
-import { putReviews, setLevel, submitMock } from "../../data/functions";
+import {
+  confirmKnown,
+  putReviews,
+  setLevel,
+  submitMock,
+} from "../../data/functions";
 import type { ResultRow } from "../../data/results";
 import type { MockRequest } from "../../lib/api-types";
 import { onboarded, setUpShell } from "../../data/test-shell";
@@ -579,6 +584,17 @@ test("signing out from the sheet warns, then ends the session", async () => {
   await vi.waitFor(() => {
     expect(shell.server.ended).toContain(shell.me);
   });
+});
+
+// docs/vocabulary.md 5.1: what "Words I know" still holds is not lost.
+test("signing out stores a screen of Words I know first", async () => {
+  await open();
+  shell.server.state.down = true;
+  const words = await wordsOfLevel(2);
+  await act(() => confirmKnown(2, words.slice(0, 10), new Set()));
+  const sheet = askToSignOut();
+  fireEvent.click(sheet.getByRole("button", { name: "Sign out" }));
+  await sheet.findByText(/1 change has not been saved/);
 });
 
 test("Back leads Home when the app was opened here", async () => {

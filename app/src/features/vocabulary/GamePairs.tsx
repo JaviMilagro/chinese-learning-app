@@ -24,7 +24,7 @@ import { once } from "../../lib/once";
 import { shuffled } from "../../lib/shuffle";
 import { answerTone, toneVariables } from "../../lib/theme";
 import { synonymGroups, type Card } from "../../lib/words";
-import type { ReviewItem } from "../../data/functions";
+import { answerWord, type ReviewItem } from "../../data/functions";
 import { Button } from "../../ui/Button";
 import notice from "../../ui/AudioNotice.module.css";
 import { ProgressHeader } from "../../ui/ProgressHeader";
@@ -33,6 +33,7 @@ import { cardsThere } from "./gameList";
 import { GameShell, ItemLabel } from "./GameShell";
 import styles from "./gamesPairs.module.css";
 import { RoundDone } from "./RoundDone";
+import { RoundMarks } from "./RoundMarks";
 import { useInTurn } from "./useInTurn";
 import { useRounds } from "./useRound";
 
@@ -112,6 +113,11 @@ function Tile({
     </button>
   );
 }
+
+// Stored as it is given, so that leaving half way keeps it. A failure is said
+// by the app.
+const answered = (word: Card, right: boolean) =>
+  void answerWord(word, right, "pairs").catch(() => undefined);
 
 // One board, from its tiles to the way on.
 function Words({
@@ -262,6 +268,8 @@ interface Made {
 
 function Round({
   level,
+  cards,
+  items,
   made,
   alikes,
   memory,
@@ -271,6 +279,8 @@ function Round({
   onAgain,
 }: {
   level: number;
+  cards: readonly Card[];
+  items: readonly ReviewItem[];
   made: Made;
   alikes: Alikes;
   memory: PairsMemory;
@@ -324,6 +334,16 @@ function Round({
     return (
       <RoundDone
         stamps={words}
+        summary={
+          <RoundMarks
+            game="pairs"
+            level={level}
+            cards={cards}
+            items={items}
+            words={words}
+            missed={new Set(missed.map((word) => word.id))}
+          />
+        }
         next={end.line}
         onAgain={() => {
           onAgain(end.next);
@@ -358,6 +378,7 @@ function Round({
         onMiss={(word) => {
           if (again || missed.includes(word)) return;
           setMissed([...missed, word]);
+          answered(word, false);
           const at = Date.now();
           onSave((kept) => pairAnswered(kept, word.id, true, at));
         }}
@@ -366,6 +387,7 @@ function Round({
           setCount((n) => n + 1);
           // A second wrong join shows the pair in the tap that missed it.
           if (missed.includes(word)) return;
+          answered(word, true);
           const at = Date.now();
           onSave((kept) => pairAnswered(kept, word.id, false, at));
         }}
@@ -412,6 +434,8 @@ function Session({
     <Round
       key={round.n}
       level={level}
+      cards={cards}
+      items={items}
       made={round.value}
       alikes={alikes}
       memory={memory}

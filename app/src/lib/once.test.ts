@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { once } from "./once";
+import { once, tapCounts } from "./once";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -38,4 +38,31 @@ test("a mouse and the keyboard are not held back by the time", () => {
   expect(clicked(9000, "mouse")).toBe(true);
   expect(clicked(9100, "mouse")).toBe(true);
   expect(clicked(9200, "touch", 0)).toBe(true);
+});
+
+test("a tap on a neighbour soon after one is a choice of its own", () => {
+  const row = document.createElement("div");
+  const [first, second] = ["a", "b"].map(() =>
+    row.appendChild(document.createElement("button")),
+  ) as [HTMLButtonElement, HTMLButtonElement];
+  const taps = (at: number, button: HTMLButtonElement) => {
+    vi.spyOn(performance, "now").mockReturnValue(at);
+    button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    window.dispatchEvent(
+      new PointerEvent("pointerdown", { pointerType: "touch" }),
+    );
+    let counted = false;
+    button.onclick = () => {
+      counted = tapCounts(1, button);
+    };
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+    return counted;
+  };
+  document.body.append(row);
+  expect(taps(40000, first)).toBe(true);
+  expect(taps(40100, second)).toBe(true);
+  // The same one again is a double tap.
+  expect(taps(40200, second)).toBe(false);
+  expect(taps(40250, first)).toBe(true);
+  row.remove();
 });

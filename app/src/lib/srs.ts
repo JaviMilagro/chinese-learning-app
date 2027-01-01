@@ -69,8 +69,8 @@ export const RIGHT_DAYS = 3;
 // A word's first right day: Review asks it after these days.
 const UNREVIEWED_DAYS = 4;
 // A word marked as known is due on a day this far ahead, the first to the last.
-const KNOWN_FROM = 21;
-const KNOWN_TO = 60;
+export const KNOWN_FROM = 21;
+export const KNOWN_TO = 60;
 
 // The game in which a word was answered. Tones and Build the sentence count for
 // nothing here.
@@ -124,6 +124,10 @@ function mastered(state: SrsState, now: Date): SrsState {
   };
 }
 
+// Whether only the third right day is left, which Bubbles cannot give.
+export const awaitsThird = (state: SrsState) =>
+  rightDays(state).length === RIGHT_DAYS - 1;
+
 // The first answer to a word in a round was right. Null when that changes
 // nothing: the word already has today, was missed today, or has two days and the
 // game is Bubbles, which cannot give the third.
@@ -138,7 +142,7 @@ export function answerRight(
   if ((state.missedDate ?? "") >= today || (days.at(-1) ?? "") >= today)
     return null;
   if (days.length >= RIGHT_DAYS) return null;
-  if (days.length === RIGHT_DAYS - 1 && game === "bubbles") return null;
+  if (game === "bubbles" && awaitsThird(state)) return null;
   const next = { ...kept(state), rightDates: [...days, today] };
   if (state.startedAt === null)
     return {
@@ -270,7 +274,7 @@ export function addToReview(state: SrsState, now: Date): SrsState {
 export const isDue = (dueAt: string | null, now: Date) =>
   dueAt !== null && new Date(dueAt) <= now;
 
-// docs/srs.md, Vocabulary Word quiz: a missed word becomes due now.
+// docs/srs.md, Listening: a practice attempt with a miss makes the clip due now.
 export function pullForward(state: SrsState, now: Date): SrsState {
   if (state.startedAt === null || isDue(state.dueAt, now)) return state;
   return {

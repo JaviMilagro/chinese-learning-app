@@ -11,7 +11,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { fakeSupabase, signIn } from "./fake-supabase";
-import { useMockResult } from "./functions";
+import { wordsOfLevel } from "../lib/words";
+import { confirmKnown, useMockResult, useReviewItems } from "./functions";
 import { followSession } from "./learner";
 import { createSupabase } from "./supabase";
 
@@ -78,6 +79,19 @@ export async function signInOnboarded(shell: ReturnType<typeof setUpShell>) {
   vi.stubEnv("VITE_API_URL", "https://api.test");
   shell.server.profiles.set(shell.me, onboarded());
   await act(() => signIn(shell.client, shell.me));
+}
+
+// A learner whose first ten words were taken as known, not yet stored.
+export async function confirmUnstored(shell: ReturnType<typeof setUpShell>) {
+  shell.server.profiles.set(shell.me, onboarded());
+  await signIn(shell.client, shell.me);
+  const items = renderHook(() => useReviewItems("word"));
+  await vi.waitFor(() => {
+    expect(items.result.current).toBeDefined();
+  });
+  const words = await wordsOfLevel(2);
+  await act(() => confirmKnown(2, words.slice(0, 10), new Set()));
+  items.unmount();
 }
 
 // Presses the screen's Reload, and gives what stands for the page's reload.

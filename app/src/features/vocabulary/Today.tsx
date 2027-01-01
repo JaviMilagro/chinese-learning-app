@@ -1,15 +1,22 @@
-import { useNavigate } from "react-router";
-import { useReviewItems, type ReviewItem } from "../../data/functions";
+import { Link, useNavigate } from "react-router";
+import {
+  useReady,
+  useReviewItems,
+  useWordsMemory,
+  type ReviewItem,
+} from "../../data/functions";
 import { DAILY_WORDS } from "../../lib/config";
 import { byId } from "../../lib/levels";
-import { progress } from "../../lib/progress";
-import { count } from "../../lib/format";
+import { wordsToAsk } from "../../lib/known";
+import { levelProgress } from "../../lib/progress";
 import { formatDue } from "../../lib/srs";
 import { statusTone, toneVariables } from "../../lib/theme";
 import type { Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { CardLink } from "../../ui/CardLink";
 import { Loading } from "../../ui/Loading";
+import { LevelBar } from "./LevelBar";
+import { ReadyCard } from "./ReadyCard";
 import { dailyWords, learnLabel, topicRange } from "./daily";
 import { listedGames } from "./gameList";
 import { Chevron, GamesIcon, QuizIcon } from "./icons";
@@ -29,11 +36,14 @@ function ReviewCard({
   level,
   waiting,
   now,
+  quiet,
 }: {
   items: readonly ReviewItem[];
   level: number;
   waiting: readonly ReviewWord[];
   now: Date;
+  // Under the Ready card, which is then what the screen is for.
+  quiet: boolean;
 }) {
   const navigate = useNavigate();
   const next = nextDue(items, level);
@@ -42,7 +52,7 @@ function ReviewCard({
     : "Your review queue starts tomorrow once you learn your first words.";
   return (
     <section
-      className={`${String(styles.card)} ${waiting.length > 0 ? String(styles.waiting) : ""}`}
+      className={`${String(styles.card)} ${waiting.length > 0 && !quiet ? String(styles.waiting) : ""}`}
     >
       <div className={styles.review}>
         <p className={styles.due}>
@@ -55,6 +65,7 @@ function ReviewCard({
       </div>
       {waiting.length > 0 && (
         <Button
+          variant={quiet ? "tinted" : "primary"}
           onClick={(clicks) => {
             if (tapCounts(clicks)) void navigate("/vocabulary/review");
           }}
@@ -90,22 +101,39 @@ export function Today({
   const items = useReviewItems("word");
   const navigate = useNavigate();
   const now = useNow(items);
+  const memory = useWordsMemory();
+  const ready = useReady(level, cards);
   if (items === undefined) return <Loading />;
   const { done, words } = dailyWords(cards, level, items, now);
-  const { total, mastered, learning } = progress(cards, items);
+  const counts = levelProgress(cards, level, items);
+  const unasked = memory
+    ? wordsToAsk(cards, level, items, memory).length > 0
+    : false;
   const first = !items.some((item) => item.startedAt !== null);
   const games = listedGames(level);
   const quiz = Math.min(ROUND, metWords(cards, level, items).length);
   const queue = reviewWords(items, level, cards, now);
   const waiting = queue.length > 0;
   const review = (
-    <ReviewCard items={items} level={level} waiting={queue} now={now} />
+    <ReviewCard
+      items={items}
+      level={level}
+      waiting={queue}
+      now={now}
+      quiet={ready}
+    />
   );
   // A learner with nothing to review starts with the new words.
   const reviewFirst = waiting || !first;
-  const share = (n: number) => `${String((n / total) * 100)}%`;
   return (
     <>
+      {ready && (
+        <ReadyCard
+          level={level}
+          mastered={counts.mastered}
+          total={counts.total}
+        />
+      )}
       {reviewFirst && review}
       <section className={styles.card}>
         <div className={styles.head}>
@@ -136,7 +164,7 @@ export function Today({
             </ul>
             <div className={styles.action}>
               <Button
-                variant={waiting ? "tinted" : "primary"}
+                variant={waiting || ready ? "tinted" : "primary"}
                 onClick={(clicks) => {
                   // A second click would open the session twice.
                   if (tapCounts(clicks)) void navigate("/vocabulary/learn");
@@ -146,6 +174,14 @@ export function Today({
               </Button>
             </div>
           </>
+        )}
+        {unasked && (
+          <p className={styles.known}>
+            <span>Know some of {byId(level).label} already?</span>
+            <Link to="/vocabulary/known">
+              Words I know <span aria-hidden="true">›</span>
+            </Link>
+          </p>
         )}
       </section>
       {!reviewFirst && review}
@@ -165,31 +201,8 @@ export function Today({
           text={games.map((game) => game.name).join(" · ")}
         />
       )}
-      <section
-        className={`${String(styles.card)} ${String(styles.progress)}`}
-        style={toneVariables(statusTone.mastered)}
-      >
-        <div className={styles.head}>
-          <h2>{byId(level).label} word list</h2>
-          <span>
-            {count(mastered + learning)} / {count(total)}
-          </span>
-        </div>
-        <div className={styles.bar} aria-hidden="true">
-          <span
-            className={styles.mastered}
-            style={{ width: share(mastered) }}
-          />
-          <span
-            className={styles.learning}
-            style={{ width: share(learning) }}
-          />
-        </div>
-        <ul className={styles.legend}>
-          <li className={styles.mastered}>{count(mastered)} mastered</li>
-          <li className={styles.learning}>{count(learning)} learning</li>
-          <li>{count(total - mastered - learning)} new</li>
-        </ul>
+      <section className={`${String(styles.card)} ${String(styles.progress)}`}>
+        <LevelBar level={level} {...counts} legend />
       </section>
     </>
   );

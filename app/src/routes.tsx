@@ -1,8 +1,28 @@
 // Joins the routes each feature exports (docs/contracts/app.md, Routes).
 
-import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
-import { Navigate, Outlet, useRoutes, type RouteObject } from "react-router";
-import { useProfile, useUserId } from "./data/functions";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
+import {
+  matchPath,
+  Navigate,
+  Outlet,
+  useLocation,
+  useRoutes,
+  type RouteObject,
+} from "react-router";
+import {
+  storeKnown,
+  useProfile,
+  useReviewItems,
+  useUserId,
+  useWordsMemory,
+} from "./data/functions";
 import { useSpeakingOpen } from "./data/open";
 import { onboardingRoutes, signInRoutes } from "./features/account/routes";
 import { Home } from "./Home";
@@ -95,6 +115,31 @@ function SignedIn() {
   return useUserId() === null ? <Navigate to="/sign-in" replace /> : <Outlet />;
 }
 
+// A screen of "Words I know" left unstored, as when the app was closed on it,
+// is stored as the app starts, on any route but its own: opened or reloaded
+// there, it keeps Undo, and leaving stores it. No screen shows while the store
+// waits, so that no game asks its words first.
+function KnownStored() {
+  const items = useReviewItems("word");
+  const memory = useWordsMemory();
+  const read = !!items && !!memory;
+  const { pathname } = useLocation();
+  // Decided by the address the app starts at.
+  const [done, setDone] = useState(
+    () => matchPath("/vocabulary/known", pathname) !== null,
+  );
+  useEffect(() => {
+    if (!read || done) return;
+    // A failure is said by the app, and does not hold the screens.
+    void storeKnown()
+      .catch(() => undefined)
+      .finally(() => {
+        setDone(true);
+      });
+  }, [read, done]);
+  return !done && read && memory.pending ? <Loading /> : <Outlet />;
+}
+
 // The database refuses reviews before onboarding. While the profile is not yet
 // read, nobody is sent away.
 function Onboarded() {
@@ -114,7 +159,12 @@ export const routes: RouteObject[] = [
       ...onboardingRoutes,
       {
         element: <Onboarded />,
-        children: [{ path: "/", element: <Home /> }, ...sections],
+        children: [
+          {
+            element: <KnownStored />,
+            children: [{ path: "/", element: <Home /> }, ...sections],
+          },
+        ],
       },
     ],
   },

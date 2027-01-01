@@ -4,7 +4,12 @@ import { act, render, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { App } from "./App";
 import { signIn } from "./data/fake-supabase";
-import { onboarded, pressReload, setUpShell } from "./data/test-shell";
+import {
+  confirmUnstored,
+  onboarded,
+  pressReload,
+  setUpShell,
+} from "./data/test-shell";
 import { SLOW_MS } from "./ui/Loading";
 
 // jsdom records nothing, and HSK Speaking says so before it starts.
@@ -17,6 +22,16 @@ vi.mock(
   "./features/vocabulary/routes",
   () => new Promise<never>(() => undefined),
 );
+
+// The store of a waiting screen of "Words I know", which a test can hold back.
+const store = vi.hoisted(() => ({ held: Promise.resolve() }));
+vi.mock("./data/functions", async (actual) => {
+  const real = await actual<typeof import("./data/functions")>();
+  return {
+    ...real,
+    storeKnown: () => store.held.then(real.storeKnown),
+  };
+});
 
 const shell = setUpShell("routes");
 
@@ -83,4 +98,25 @@ test("a first visit waits for the server before it decides", async () => {
   });
   await shows(/^Three parts:/);
   expect(at()).toBe("/test/speaking");
+});
+
+// docs/vocabulary.md 5.1: the app was closed on "Words I know".
+test("a screen left unstored is stored as the app starts, on any route", async () => {
+  await confirmUnstored(shell);
+  expect(shell.server.items(shell.me).size).toBe(0);
+  let release: () => void = () => undefined;
+  store.held = new Promise<void>((done) => {
+    release = done;
+  });
+  history.replaceState(null, "", "/");
+  render(<App />);
+  // No screen shows while the store waits.
+  await act(() => new Promise((done) => setTimeout(done, 100)));
+  expect(screen.getByRole("status")).toHaveTextContent("Loading");
+  expect(screen.queryByRole("heading")).toBeNull();
+  release();
+  expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
+  await vi.waitFor(() => {
+    expect(shell.server.items(shell.me).size).toBe(10);
+  });
 });

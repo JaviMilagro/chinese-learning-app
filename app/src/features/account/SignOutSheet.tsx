@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { countUnsaved, signOut } from "../../data/account";
+import { storeKnown } from "../../data/functions";
 import { Button } from "../../ui/Button";
 import { useMessage } from "../../ui/focus";
 import { useSettled } from "../../ui/press";
@@ -38,6 +39,8 @@ export function SignOutSheet({ onClose }: { onClose: () => void }) {
   async function leave(sure: boolean) {
     say(null);
     try {
+      // What "Words I know" still holds is stored, or counted as unsaved.
+      if (!sure) await storeKnown();
       const count = sure ? 0 : await countUnsaved();
       if (count === 0) await signOut();
       else setUnsaved(count);

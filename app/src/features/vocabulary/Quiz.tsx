@@ -1,10 +1,10 @@
-// The word quiz: a round of up to 15 met words, four options each
-// (docs/vocabulary.md 5.5). Nothing is stored until the round is finished.
+// The word quiz: a round of up to 10 met words, four options each
+// (docs/vocabulary.md 5.5). Each answer is stored as it is given.
 
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import {
-  putReviews,
+  answerWord,
   useProfile,
   useReviewItems,
   type ReviewItem,
@@ -23,8 +23,9 @@ import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { QuizOption } from "../../ui/QuizOption";
 import { SectionBackground } from "../../ui/SectionBackground";
-import { FEWEST, makeRound, pulledForward, type Question } from "./quizRound";
+import { FEWEST, makeRound, type Question } from "./quizRound";
 import styles from "./quiz.module.css";
+import { marksOf } from "./Marks";
 import { QuizResults } from "./QuizResults";
 import shared from "../../ui/shared.module.css";
 import { useLeave } from "../../ui/useLeave";
@@ -123,6 +124,7 @@ function Round({
         <QuizResults
           total={total}
           missed={missed}
+          words={marksOf(asked, items, new Set(missed.map((word) => word.id)))}
           onAgain={() => {
             onAgain(next);
           }}
@@ -146,10 +148,7 @@ function Round({
   const forward = (clicks: number) => {
     // The second click of a double tap would skip what comes next.
     if (!tapCounts(clicks)) return;
-    if (last) {
-      // The one time the round writes: each missed word becomes due.
-      void putReviews(pulledForward(missed, items, new Date()));
-    } else setDirection(next);
+    if (!last) setDirection(next);
     setIndex(index + 1);
     scrollTo(0, 0);
   };
@@ -229,6 +228,10 @@ function Round({
                 ? undefined
                 : () => {
                     setPicks([...picks, option]);
+                    // A failure to store it is said by the app.
+                    void answerWord(word, option === word, "quiz").catch(
+                      () => undefined,
+                    );
                   }
             }
           />
