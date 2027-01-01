@@ -424,6 +424,13 @@ put(item("忘|wàng", **rated_again))
 check("old app: Again takes the days up to it", u(DATES, ("忘|wàng",))[0], (["2026-01-07"], "2026-01-05"))
 put(item("忘|wàng", **(rated_again | dict(last_rating="good", last_reviewed_at="2026-01-09T00:00Z"))))
 check("old app: any other rating takes none", u(DATES, ("忘|wàng",))[0], (["2026-01-07"], "2026-01-05"))
+# Its date is that of the rating as the server keeps it: never ahead of now.
+put(item("超|chāo", right_dates=["2026-01-02"], missed_date=None))
+put(item("超|chāo", **(rated_again | dict(last_reviewed_at="2099-01-01T00:00Z"))))
+TODAY = one("select (now() at time zone 'utc')::date::text")
+check("old app: an Again from a clock ahead is today's", u(DATES, ("超|chāo",))[0], ([], TODAY))
+check("right_dates null is no date", put(item("空|kōng", right_dates=None, missed_date=None)), 1)
+check("...and stores none", u(DATES, ("空|kōng",))[0], ([], None))
 # A learner reaches only their own dates.
 check("another learner's write", put(item("忘|wàng", right_dates=["2026-01-09"], days_only=True), uid=B), 0)
 check("...leaves them", u(DATES, ("忘|wàng",))[0], (["2026-01-07"], "2026-01-05"))

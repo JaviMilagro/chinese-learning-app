@@ -346,9 +346,17 @@ export function mergedRow(
     // The server keeps the level of an item it has.
     level: old?.level ?? update.level,
   };
+  // A write without a review keeps the earlier start.
+  if (
+    old?.started_at &&
+    update.started_at &&
+    !update.last_reviewed_at &&
+    Date.parse(old.started_at) < Date.parse(update.started_at)
+  )
+    row.started_at = old.started_at;
   // Two devices can start a word before either has heard of the other. Where
-  // either brings a day or a miss and neither has rated it, the two become one
-  // whichever arrives first.
+  // either brings a day or a miss and neither has rated it, the due date of the
+  // two is the same whichever arrives first.
   if (
     old?.started_at &&
     update.started_at &&
@@ -360,10 +368,6 @@ export function mergedRow(
     const [first, last] = [old.due_at, update.due_at].sort(
       (a, b) => Date.parse(a ?? "") - Date.parse(b ?? ""),
     );
-    row.started_at =
-      Date.parse(old.started_at) < Date.parse(update.started_at)
-        ? old.started_at
-        : update.started_at;
     // A missed word waits in Review.
     row.due_at = (missed ? first : last) ?? null;
   }

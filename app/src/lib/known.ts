@@ -1,7 +1,7 @@
 // "Words I know" (docs/vocabulary.md), and what the device alone keeps of the
 // words: none of it is sent.
 
-import type { Card } from "./words";
+import { wordKey, type Card } from "./words";
 
 export const SCREEN = 10;
 
@@ -67,16 +67,15 @@ export function wordsToAsk(
   items: readonly { itemKey: string; startedAt: string | null }[],
   { asked, pending }: WordsMemory,
 ): Card[] {
-  const word = (id: string) => id.replace(/@.*/, "");
   const done = new Set(
     [
       ...items.filter((i) => i.startedAt !== null).map((i) => i.itemKey),
       ...asked,
       ...(pending?.known.map((k) => k.id) ?? []),
       ...(pending?.unknown ?? []),
-    ].map(word),
+    ].map(wordKey),
   );
   return cards
-    .filter((c) => c.level === level && !c.sense && !done.has(word(c.id)))
+    .filter((c) => c.level === level && !c.sense && !done.has(wordKey(c.id)))
     .toSorted((a, b) => a.rank - b.rank);
 }

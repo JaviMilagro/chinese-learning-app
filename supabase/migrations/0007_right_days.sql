@@ -99,14 +99,10 @@ begin
      set -- Two devices can start a word before either has heard of the other. Where either brings a day or a miss and
          -- neither has rated it, the two become one whichever arrives first: the earlier start, and the later due date,
          -- or the earlier one of a missed word, which waits in Review.
-         started_at = case
-           when r.last_reviewed_at is null and excluded.last_reviewed_at is null
-                and v_knows ? (r.kind || ' ' || r.item_key)
-                and (r.right_dates || excluded.right_dates <> '{}' or coalesce(r.missed_date, excluded.missed_date) is not null)
-             then least(r.started_at, excluded.started_at)
-           else excluded.started_at end,
+         started_at = case when excluded.last_reviewed_at is null then least(r.started_at, excluded.started_at)
+                           else excluded.started_at end,
          due_at = case
-           when r.started_at is null or r.last_reviewed_at is not null or excluded.last_reviewed_at is not null
+           when r.last_reviewed_at is not null or excluded.last_reviewed_at is not null
                 or not v_knows ? (r.kind || ' ' || r.item_key) then excluded.due_at
            when coalesce(r.missed_date, excluded.missed_date) is not null then least(r.due_at, excluded.due_at)
            when r.right_dates || excluded.right_dates <> '{}' then greatest(r.due_at, excluded.due_at)

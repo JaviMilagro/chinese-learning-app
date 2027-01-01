@@ -1324,6 +1324,255 @@
         "right_dates": [],
         "mastered_by": null
       }
+    },
+    {
+      "name": "two starts with no day and no miss: the first one stands",
+      "anyOrder": false,
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z"
+        },
+        {
+          "started_at": "2026-01-02T12:00:00Z",
+          "due_at": "2026-01-06T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "started_at": "2026-01-01T12:00:00Z",
+        "due_at": "2026-01-05T12:00:00Z"
+      }
+    },
+    {
+      "name": "a rating does not outrank a start that no game made",
+      "anyOrder": false,
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z"
+        },
+        {
+          "started_at": "2026-01-02T12:00:00Z",
+          "reps": 1,
+          "interval_days": 2,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-08T12:00:00Z",
+          "due_at": "2026-01-10T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "started_at": "2026-01-01T12:00:00Z",
+        "reps": 0,
+        "last_rating": null
+      }
+    },
+    {
+      "name": "an old app's start does not join a game's",
+      "anyOrder": false,
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-02T12:00:00Z",
+          "due_at": "2026-01-06T12:00:00Z",
+          "olderApp": true
+        }
+      ],
+      "expect": {
+        "started_at": "2026-01-01T12:00:00Z",
+        "due_at": "2026-01-05T12:00:00Z",
+        "right_dates": ["2026-01-01"]
+      }
+    },
+    {
+      "name": "an old app's write over its own start moves the due date as before",
+      "anyOrder": false,
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-09T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-02T12:00:00Z",
+          "olderApp": true
+        }
+      ],
+      "expect": {
+        "due_at": "2026-01-02T12:00:00Z",
+        "right_dates": ["2026-01-01"]
+      }
+    },
+    {
+      "name": "a rating outranks a start that only a miss marks",
+      "anyOrder": false,
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z"
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-03T12:00:00Z",
+          "missed_date": "2026-01-03"
+        },
+        {
+          "started_at": "2026-01-02T12:00:00Z",
+          "reps": 1,
+          "interval_days": 2,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-08T12:00:00Z",
+          "due_at": "2026-01-10T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "started_at": "2026-01-02T12:00:00Z",
+        "reps": 1,
+        "last_rating": "good"
+      }
+    },
+    {
+      "name": "a miss alone joins two starts",
+      "anyOrder": false,
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z"
+        },
+        {
+          "started_at": "2026-01-02T12:00:00Z",
+          "due_at": "2026-01-03T12:00:00Z",
+          "missed_date": "2026-01-03"
+        }
+      ],
+      "expect": {
+        "started_at": "2026-01-01T12:00:00Z",
+        "due_at": "2026-01-03T12:00:00Z",
+        "missed_date": "2026-01-03"
+      }
+    },
+    {
+      "name": "a miss under a mastery keeps the earlier start",
+      "anyOrder": false,
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T12:00:00Z",
+          "due_at": "2026-01-24T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-03",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-03"]
+        },
+        {
+          "started_at": "2026-01-02T12:00:00Z",
+          "due_at": "2026-01-04T12:00:00Z",
+          "missed_date": "2026-01-04"
+        }
+      ],
+      "expect": {
+        "started_at": "2026-01-01T12:00:00Z",
+        "interval_days": 0,
+        "due_at": "2026-01-04T12:00:00Z",
+        "mastered_by": null
+      },
+      "base": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-02"]
+        }
+      ]
+    },
+    {
+      "name": "a miss under a mastery keeps the earlier start, the other way round",
+      "anyOrder": false,
+      "writes": [
+        {
+          "started_at": "2026-01-02T12:00:00Z",
+          "due_at": "2026-01-04T12:00:00Z",
+          "missed_date": "2026-01-04"
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T12:00:00Z",
+          "due_at": "2026-01-24T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-03",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-03"]
+        }
+      ],
+      "expect": {
+        "started_at": "2026-01-01T12:00:00Z",
+        "interval_days": 0,
+        "due_at": "2026-01-04T12:00:00Z",
+        "mastered_by": null
+      },
+      "base": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-02"]
+        }
+      ]
+    },
+    {
+      "name": "a voided mastery leaves the due date of the miss's write, not its own",
+      "anyOrder": false,
+      "base": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-02"]
+        }
+      ],
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T12:00:00Z",
+          "due_at": "2026-01-24T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-03",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-03"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-30T12:00:00Z",
+          "missed_date": "2026-01-30"
+        }
+      ],
+      "expect": {
+        "interval_days": 0,
+        "due_at": "2026-01-30T12:00:00Z",
+        "mastered_by": null
+      }
     }
   ]
 }

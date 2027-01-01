@@ -46,3 +46,11 @@ test("the words still to ask, in curriculum order", async () => {
     ...rest,
   ]);
 });
+
+// docs/srs.md, Words mastered by playing: a later sense is not asked as a word.
+test("a later sense is not a word to ask", async () => {
+  const [first] = await wordsOfLevel(2);
+  const card = first as NonNullable<typeof first>;
+  const sense = { ...card, id: `${card.word}x|x@2`, sense: 2 as const };
+  expect(wordsToAsk([sense], card.level, [], NO_MEMORY)).toEqual([]);
+});

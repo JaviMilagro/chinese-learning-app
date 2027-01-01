@@ -3,6 +3,7 @@
 
 import { shuffled } from "./shuffle";
 import { isMastered, localDate, rightDays, type SrsState } from "./srs";
+import { wordKey } from "./words";
 
 // What is remembered of an item that was played: when, and whether its first
 // answer was wrong.
@@ -317,7 +318,6 @@ export function pairTones(pairs: Pairs): number[] {
 }
 
 // A word and a later sense of it (`过去|guòqù@3`) are the same word to a game.
-const wordKey = (id: string) => id.replace(/@\d+$/, "");
 
 // The keys of the words that are started: among those not seen, a game takes
 // theirs first. A word that is due has been started.

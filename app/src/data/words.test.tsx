@@ -17,6 +17,7 @@ import {
   useWordsMemory,
 } from "./functions";
 import { currentLearner } from "./learner";
+import { signIn } from "./fake-supabase";
 import type { ReviewRow } from "./rows";
 import { onboarded, setUpShell, signInOnboarded } from "./test-shell";
 
@@ -67,6 +68,25 @@ const sent = () =>
   waitFor(async () => {
     expect(await (await currentLearner()).outbox.unsent()).toEqual([]);
   });
+
+test("an answer still waiting when somebody else signs in is not stored", async () => {
+  await start();
+  const learner = await currentLearner();
+  let release = () => {};
+  const record = vi.spyOn(learner, "record").mockReturnValueOnce(
+    new Promise<void>((resolve) => {
+      release = resolve;
+    }),
+  );
+  const first = answerWord(word, true, "pairs");
+  const second = answerWord(level[1] as typeof word, true, "pairs");
+  await act(() => signIn(shell.client, "somebody-else"));
+  release();
+  await act(async () => {
+    await Promise.all([first, second]);
+  });
+  expect(record).toHaveBeenCalledTimes(1);
+});
 
 test("an answer is kept as it is given, under its own date", async () => {
   const result = await start();

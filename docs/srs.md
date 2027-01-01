@@ -4,19 +4,19 @@ One rule for every item the app schedules: characters in Writing, words in Vocab
 
 ## State per item
 
-| Field                      | Start | Meaning                                                                                                                                                                                                                                                               |
-| -------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `reps`                     | 0     | Reviews in a row not rated Again                                                                                                                                                                                                                                      |
-| `intervalDays`             | 0     | Days until the next review                                                                                                                                                                                                                                            |
-| `ease`                     | 2.5   | Growth factor, kept between 1.3 and 2.8                                                                                                                                                                                                                               |
-| `lapses`                   | 0     | Times rated Again after being learned (an item is _learned_ when `reps ≥ 1` before the rating)                                                                                                                                                                        |
-| `startedAt`                | none  | When the learner added the item to review or first rated it. None = saved, not studied yet                                                                                                                                                                            |
-| `lastRating`               | none  | The last rating. Again or Hard keeps the item in the mistakes list                                                                                                                                                                                                    |
-| `lastReviewedAt`           | none  | When it was last rated. It never goes back: a phone whose clock is behind the stored time keeps that time                                                                                                                                                             |
-| `rightDates`               | empty | Words only (below): up to 3 local dates on which the word was answered right in a game                                                                                                                                                                                |
-| `missedDate`               | none  | Words only: the local date of the last miss or Again                                                                                                                                                                                                                  |
-| `masteredBy`, `masteredOn` | none  | Words only: `days` or `known`, and the local date, where the word was mastered without a review. A review leaves neither                                                                                                                                              |
-| `dueAt`                    | none  | When it is due: the start of the learner's local day, `intervalDays` days after the day of the review. "Tomorrow" is therefore due from midnight, not 24 hours later. It is a fixed moment: after travelling, an item is still due at the moment it was scheduled for |
+| Field | Start | Meaning |
+|---|---|---|
+| `reps` | 0 | Reviews in a row not rated Again |
+| `intervalDays` | 0 | Days until the next review |
+| `ease` | 2.5 | Growth factor, kept between 1.3 and 2.8 |
+| `lapses` | 0 | Times rated Again after being learned (an item is _learned_ when `reps ≥ 1` before the rating) |
+| `startedAt` | none | When the learner added the item to review or first rated it. None = saved, not studied yet |
+| `lastRating` | none | The last rating. Again or Hard keeps the item in the mistakes list |
+| `lastReviewedAt` | none | When it was last rated. It never goes back: a phone whose clock is behind the stored time keeps that time |
+| `rightDates` | empty | Words only (below): up to 3 local dates on which the word was answered right in a game |
+| `missedDate` | none | Words only: the local date of the last miss or Again |
+| `masteredBy`, `masteredOn` | none | Words only: `days` or `known`, and the local date, where the word was mastered without a review. A review leaves neither |
+| `dueAt` | none | When it is due: the start of the learner's local day, `intervalDays` days after the day of the review. "Tomorrow" is therefore due from midnight, not 24 hours later. It is a fixed moment: after travelling, an item is still due at the moment it was scheduled for |
 
 `docs/vocabulary.md` (Due-date wording) says how a due date is worded.
 
@@ -26,13 +26,13 @@ One rule for every item the app schedules: characters in Writing, words in Vocab
 
 The first line that fits:
 
-| Status     | When                          |
-| ---------- | ----------------------------- |
-| `new`      | `startedAt` is none           |
-| `mistake`  | `lastRating` is Again or Hard |
-| `due`      | `dueAt` has passed            |
-| `mastered` | `intervalDays ≥ 21`           |
-| `learning` | anything else                 |
+| Status | When |
+|---|---|
+| `new` | `startedAt` is none |
+| `mistake` | `lastRating` is Again or Hard |
+| `due` | `dueAt` has passed |
+| `mastered` | `intervalDays ≥ 21` |
+| `learning` | anything else |
 
 Progress bars count _mastered_ as `intervalDays ≥ 21`, whatever the status, and _learning_ as every other started item. Today's bar and "Ready" count the words of the learner's level only; Profile adds the levels under it.
 
@@ -40,24 +40,24 @@ Progress bars count _mastered_ as `intervalDays ≥ 21`, whatever the status, an
 
 `round` means round half up (6.5 → 7). Intervals are capped at 180 days.
 
-| Rating    | When `reps = 0` (new or lapsed) | When `reps ≥ 1`                               | Then                                                                                                                                                |
-| --------- | ------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Again** | 1 day                           | 1 day                                         | `reps = 0`, `ease −= 0.20`, `lapses += 1` only when `reps ≥ 1` before the rating (so a new or already-lapsed item rated Again does not add a lapse) |
-| **Hard**  | 1 day                           | `max(interval + 1, round(interval × 1.2))`    | `reps += 1`, `ease −= 0.15`                                                                                                                         |
-| **Good**  | 2 days                          | `max(interval + 1, round(interval × ease))`   | `reps += 1`                                                                                                                                         |
-| **Easy**  | 4 days                          | `max(Good + 1, round(interval × ease × 1.3))` | `reps += 1`, `ease += 0.15`                                                                                                                         |
+| Rating | When `reps = 0` (new or lapsed) | When `reps ≥ 1` | Then |
+|---|---|---|---|
+| **Again** | 1 day | 1 day | `reps = 0`, `ease −= 0.20`, `lapses += 1` only when `reps ≥ 1` before the rating (so a new or already-lapsed item rated Again does not add a lapse) |
+| **Hard** | 1 day | `max(interval + 1, round(interval × 1.2))` | `reps += 1`, `ease −= 0.15` |
+| **Good** | 2 days | `max(interval + 1, round(interval × ease))` | `reps += 1` |
+| **Easy** | 4 days | `max(Good + 1, round(interval × ease × 1.3))` | `reps += 1`, `ease += 0.15` |
 
 An item is **mastered** once `intervalDays ≥ 21`. A mastered item rated Again goes back to learning, and loses its right days.
 
 ### Worked examples (use these numbers in designs)
 
-| Item                                                        | Again                    | Hard    | Good    | Easy    |
-| ----------------------------------------------------------- | ------------------------ | ------- | ------- | ------- |
-| New item                                                    | 1 day                    | 1 day   | 2 days  | 4 days  |
-| `interval 2`, `ease 2.5`                                    | 1 day                    | 3 days  | 5 days  | 7 days  |
-| `interval 4`, `ease 2.5`                                    | 1 day                    | 5 days  | 10 days | 13 days |
-| `interval 10`, `ease 2.35`                                  | 1 day                    | 12 days | 24 days | 31 days |
-| Lapsed item: `reps 0`, `interval 1`, `ease 2.3`, `lapses 1` | 1 day (`lapses` stays 1) | 1 day   | 2 days  | 4 days  |
+| Item | Again | Hard | Good | Easy |
+|---|---|---|---|---|
+| New item | 1 day | 1 day | 2 days | 4 days |
+| `interval 2`, `ease 2.5` | 1 day | 3 days | 5 days | 7 days |
+| `interval 4`, `ease 2.5` | 1 day | 5 days | 10 days | 13 days |
+| `interval 10`, `ease 2.35` | 1 day | 12 days | 24 days | 31 days |
+| Lapsed item: `reps 0`, `interval 1`, `ease 2.3`, `lapses 1` | 1 day (`lapses` stays 1) | 1 day | 2 days | 4 days |
 
 ## How each section picks the rating
 
@@ -84,12 +84,12 @@ Words only. Characters and clips have no right days.
 
 **Right days** are the dates in `rightDates` after `missedDate`. Only the first answer to a word in a round counts, and a word gets one right day a date at most, by the learner's local date at the moment of the answer. A date that is not later than the last right day or miss adds nothing.
 
-| Answer                                     | On a word not started                                                | On a started word                                                                                     | On a mastered word                             |
-| ------------------------------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Right (right days 0 or 1)                  | Started, unrated, due in 4 days; 1 day                               | A day. Unrated, it stays 4 days away                                                                  | Nothing changes                                |
-| Right (right days 2), in Pairs or the quiz |                                                                      | Mastered: `intervalDays` 21 (a longer one stays), due in as many days, `reps` at least 1, rating Good | Nothing changes                                |
-| Right (right days 2), in Bubbles           |                                                                      | Nothing: the third day must come from Pairs or the quiz                                               |                                                |
-| Miss                                       | Stays new; the device remembers it, so that it gets no day that date | Days gone, due now                                                                                    | Days gone, due now; mastered until rated Again |
+| Answer | On a word not started | On a started word | On a mastered word |
+|---|---|---|---|
+| Right (right days 0 or 1) | Started, unrated, due in 4 days; 1 day | A day. Unrated, it stays 4 days away | Keeps its schedule; the day is stored, three at most |
+| Right (right days 2), in Pairs or the quiz | | Mastered: `intervalDays` 21 (a longer one stays), due in as many days, `reps` at least 1, rating Good | Keeps its schedule; the day is stored, three at most |
+| Right (right days 2), in Bubbles | | Nothing: the third day must come from Pairs or the quiz | |
+| Miss | Stays new; the device remembers it, so that it gets no day that date | Days gone, due now | Days gone, due now; mastered until rated Again |
 
 A rating in Review gives no right day, and Again takes them away. A row that holds 3 right days and an interval under 21, as two offline devices can make it, is mastered by the app that reads it.
 
