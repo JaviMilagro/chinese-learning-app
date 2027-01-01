@@ -4,6 +4,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { answerWord } from "../../data/functions";
 import { currentView } from "../../data/learner";
+import { gameWords } from "../../lib/games";
 import { wordsOfLevel, type Card } from "../../lib/words";
 import { blank, click, open, shell } from "./testing";
 
@@ -133,6 +134,64 @@ async function missFirst(words: readonly Card[]) {
   await screen.findByText("HSK 1 WORD QUIZ");
   return answer(words, false);
 }
+
+// docs/vocabulary.md 5.6: only a started word is due after a miss. With every
+// missed word started it is the test above that says so.
+const DUE_LINE = /due today/;
+const variantOf = (name: string) =>
+  screen.getByRole("button", { name }).className;
+
+test("with no missed word started, nothing is due and none to review", async () => {
+  const words = await wordsOfLevel(1);
+  await open(1, "/vocabulary/quiz");
+  await screen.findByText("HSK 1 WORD QUIZ");
+  for (let i = 1; i <= 10; i++) {
+    answer(words, false);
+    click(i < 10 ? "Next" : /See results/);
+  }
+  expect(screen.getByText("0 right · 10 missed")).toBeInTheDocument();
+  expect(screen.getAllByText("Missed, 0 of 3 days right")).toHaveLength(10);
+  expect(screen.queryByText(DUE_LINE)).toBeNull();
+  expect(screen.queryByRole("button", { name: "Review these" })).toBeNull();
+  // Play again is the main button.
+  expect(variantOf("Play again")).not.toBe(variantOf("Done"));
+});
+
+test("with some missed words new, only the started ones are due", async () => {
+  const pool = gameWords(await wordsOfLevel(1), 1);
+  const met = pool.slice(0, 5);
+  for (const word of met)
+    shell.server.items(shell.me).set(`word ${word.id}`, {
+      ...blank(word.id),
+      started_at: "2026-03-01T00:00:00+00:00",
+      reps: 2,
+      interval_days: 9,
+      due_at: DUE,
+    });
+  // One number for every draw: the ten asked are the first ten of the pool.
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+  await open(1, "/vocabulary/quiz");
+  await screen.findByText("HSK 1 WORD QUIZ");
+  for (let i = 1; i <= 10; i++) {
+    answer(pool, false);
+    click(i < 10 ? "Next" : /See results/);
+  }
+  vi.spyOn(Math, "random").mockRestore();
+  expect(
+    screen.getByText("Missed words you have started are due today."),
+  ).toBeInTheDocument();
+  expect(screen.getAllByText("Missed, 0 of 3 days right")).toHaveLength(10);
+  await vi.waitFor(() => {
+    for (const word of met) expect(stored(word)?.due_at).not.toBe(DUE);
+  });
+  click("Review these");
+  expect(await screen.findByText("HSK 1 REVIEW")).toBeInTheDocument();
+  // Five are waiting: the started ones alone.
+  expect(screen.getByText("1 / 5")).toBeInTheDocument();
+  expect(met.map((w) => w.word)).toContain(
+    screen.getByRole("heading", { level: 1 }).textContent,
+  );
+});
 
 test("a miss makes the word due as it is given", async () => {
   const words = await meet();

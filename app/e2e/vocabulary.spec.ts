@@ -568,14 +568,14 @@ for (const width of [320, 390, 1280]) {
       })),
     );
     await page.goto("/vocabulary");
-    await page.getByRole("link", { name: /Word quiz · 5 words/ }).focus();
+    await page.getByRole("link", { name: /Word quiz · 10 words/ }).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByText("HSK 1 WORD QUIZ")).toBeVisible();
     database.offline = true;
     await context.setOffline(true);
     const options = page.getByRole("group", { name: "Answer choices" });
-    for (let i = 1; i <= 5; i++) {
-      await expect(page.getByText(`${String(i)} / 5`)).toBeVisible();
+    for (let i = 1; i <= 10; i++) {
+      await expect(page.getByText(`${String(i)} / 10`)).toBeVisible();
       await options.getByRole("button").first().focus();
       await page.keyboard.press("Enter");
       expect(await fits(page)).toBe(true);
@@ -624,10 +624,10 @@ test("quiz: a double tap on Next answers nothing", async ({ page }) => {
   );
   await page.goto("/vocabulary/quiz");
   const options = page.getByRole("group", { name: "Answer choices" });
-  for (let i = 1; i < 5; i++) {
+  for (let i = 1; i < 10; i++) {
     await options.getByRole("button").first().click();
     await page.getByRole("button", { name: "Next", exact: true }).dblclick();
-    await expect(page.getByText(`${String(i + 1)} / 5`)).toBeVisible();
+    await expect(page.getByText(`${String(i + 1)} / 10`)).toBeVisible();
     await expect(options.getByRole("button", { pressed: true })).toHaveCount(0);
   }
 });
@@ -918,6 +918,11 @@ test("today: the button's arrow is never alone on a line", async ({ page }) => {
 
 // docs/vocabulary.md 5.5 and 9.6.
 test("quiz: a word of one or two characters is 52 px", async ({ page }) => {
+  // One number for every draw: the words asked are the first of the list,
+  // which are of one or two characters.
+  await page.addInitScript(() => {
+    Math.random = () => 0.5;
+  });
   await signedIn(page, 1, dueRows(5));
   await page.goto("/vocabulary/quiz");
   const word = page.getByRole("heading", { level: 1 });
@@ -1087,7 +1092,8 @@ for (const text of ["usual", "doubled"]) {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 700 });
-    await signedIn(page, 1, dueRows(12));
+    // Every word met, so that each one missed is due and has "Review these".
+    await signedIn(page, 1, dueRows(hsk1Words().length));
     await page.goto("/vocabulary/quiz");
     const options = page
       .getByRole("group", { name: "Answer choices" })
@@ -1107,7 +1113,7 @@ for (const text of ["usual", "doubled"]) {
     await expect(again).toBeInViewport({ ratio: 1 });
     if (text === "doubled") await page.evaluate(doubleText);
     const listen = page.getByRole("listitem").getByRole("button");
-    // A round is 10 questions (docs/srs.md), of the 12 words met.
+    // A round is 10 questions (docs/srs.md).
     const count = 10;
     await expect(listen).toHaveCount(count);
     await page.getByRole("button", { name: "Back to Vocabulary" }).focus();

@@ -162,7 +162,7 @@ Picks travel across screens in browser storage (`hskApp.<key>`) via `writeSessio
 | `vocabulary.word` | `{ word, level, source: 'browse' \| 'saved' }`, `{ mode: 'saved', source: 'all' \| 'talk' \| 'test' }`, or `null` (clear to open the level's 5-word daily Learn set) | `Vocabulary` (tapping a Browse row, Saved row, `Learn N saved words`, `Learn 5 new words`, or switching level), `VocabularySummary` (`Learn N new words` clears it) | `VocabularyLearn` (opens the tapped single word as `1 / 1`, the saved deck, or the active level's 5-word daily set) |
 | `vocabulary.reviewSession` | `{ level, ratings: ('again' \| 'hard' \| 'good' \| 'easy')[] }` or `null` | `VocabularyReview` (on `End session` / `View summary` when at least one card was rated), `Vocabulary` (cleared on level switch) | `VocabularySummary` (uses handed-over ratings for the active level, or derives default ratings from `VOCAB_REVIEW_BY_LEVEL[level]`) |
 | `vocabulary.quizResult` | `{ level, missedIdxs: number[] }` or `null` | `VocabularyQuiz` (`See results` on the last question), `VocabularyQuizResults` (`Play again` clears it), `Vocabulary` (cleared on level switch) | `VocabularyQuizResults` (derives score and missed words directly from `VOCAB_QUIZ_BY_LEVEL[level]`; falls back to `defaultMissedIdxs` when standalone) |
-| `vocabulary.reviewFocus` | `{ level, words: [{ word, level }] }` or `null` | `VocabularyQuizResults` (`Review these`: the missed words); `null` from the hub's and Learn's `Review due words` | `VocabularyReview` puts these words first, then the level's due set; `vocabulary.reviewSession` carries the same `focus` so `VocabularySummary` rebuilds the same set |
+| `vocabulary.reviewFocus` | `{ level, words: [{ word, level }] }` or `null` | `VocabularyQuizResults` (`Review these`: the missed words that are due); `null` from the hub's and Learn's `Review due words` | `VocabularyReview` puts these words first, then the level's due set; `vocabulary.reviewSession` carries the same `focus` so `VocabularySummary` rebuilds the same set |
 | `vocabulary.quizDir` | `'zh-en' \| 'en-zh'` | `VocabularyQuiz` (`See results` carries over `nextDir`) | `VocabularyQuiz` (fallback `QUIZ_DIRECTION = 'zh-en'`) |
 
 #### Per-Level Prototype Content (HSK 1, HSK 2 & HSK 3)
@@ -235,12 +235,12 @@ Picks travel across screens in browser storage (`hskApp.<key>`) via `writeSessio
 
 ### 5.6 `design/VocabularyQuizResults.dc.html` — Quiz Results
 - **Header:** Back → `Vocabulary.dc.html`, `HSK N WORD QUIZ`, completed bar (`total / total`).
-- **Score Card:** score tile (`right / total`), a heading (`Clean sweep!` with none missed, `Nice work!` at 60 % or more, else `Round complete`), `N right · M missed`, and, when a word was missed, `Missed words are due today.`
+- **Score Card:** score tile (`right / total`), a heading (`Clean sweep!` with none missed, `Nice work!` at 60 % or more, else `Round complete`), `N right · M missed`, and, when a missed word was a started one, which the miss makes due, `Missed words are due today.`, or `Missed words you have started are due today.` when some missed words are new. A new word missed stays new: with none started there is no line.
 - **Missed Words List:** `MISSED WORDS (M)`: hanzi, pinyin, meaning, `✕` with three empty dots, and `Listen`. With none, `No missed words`.
 - **Marks:** under it `Right on 3 different days = mastered.`, then a tile for each word answered right with its dots or `✓ Mastered`, as the words stand now. The three marks are read as `2 of 3 days right`, `Mastered` and `Missed, 0 of 3 days right`.
 - **Actions:**
-  - **Review these** (primary blue button, shown when a word was missed): Review, with the missed words first.
-  - **Play again** → `VocabularyQuiz.dc.html` (clears `vocabulary.quizResult`, preserves `vocabulary.level`, starts in any direction carried over via `vocabulary.quizDir`; promotes to primary style on a clean sweep).
+  - **Review these** (primary blue button, shown when a missed word is due): Review, with those missed words first.
+  - **Play again** → `VocabularyQuiz.dc.html` (clears `vocabulary.quizResult`, preserves `vocabulary.level`, starts in any direction carried over via `vocabulary.quizDir`; promotes to primary style where there is no `Review these`, as on a clean sweep).
   - **Done** → `Vocabulary.dc.html`.
 
 ---

@@ -1,6 +1,6 @@
 // The Pairs game in a real browser (docs/vocabulary.md 5.7).
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { fits } from "./fits";
 import { atLevel3, signedIn } from "./learner";
@@ -9,7 +9,7 @@ const CARDS = [1, 2, 3].flatMap(
   (level) =>
     JSON.parse(
       readFileSync(`../data/content/words/hsk${String(level)}.json`, "utf8"),
-    ) as { id: string; word: string; gloss: string }[],
+    ) as { id: string; word: string; gloss: string; level: number }[],
 );
 
 const tiles = (page: Page, group: "Words" | "Meanings") =>
@@ -130,14 +130,52 @@ test("Pairs is played without a connection, with no sound", async ({
 // board that is taller than a low screen, however tight its tiles.
 const LONGEST = "受 分 地 了 离 认识 子 哪里 一下 半".split(" ");
 
-// What the device keeps: every word seen, those listed longest ago and in that
-// order, so that they are the round's.
-async function seen(page: Page, first: readonly string[]) {
+// A round that is these ten, the first five on the first board: those five
+// were missed, the other five answered right today, and every other word is
+// mastered. With one number for every draw the heaviest come first.
+async function only(context: BrowserContext, words: readonly string[]) {
+  await context.addInitScript(() => {
+    Math.random = () => 0.5;
+  });
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((n) => String(n).padStart(2, "0"))
+    .join("-");
+  const rows = CARDS.filter(
+    ({ word }) => !words.slice(0, 5).includes(word),
+  ).map(({ id, word, level }) => ({
+    kind: "word",
+    item_key: id,
+    level,
+    source: "level",
+    saved_at: null,
+    saved_at_level: null,
+    snapshot: null,
+    started_at: "2026-03-02T00:00:00+00:00",
+    reps: 1,
+    interval_days: words.includes(word) ? 4 : 30,
+    ease: 2.5,
+    lapses: 0,
+    last_rating: null,
+    last_reviewed_at: null,
+    due_at: "2126-03-02T00:00:00+00:00",
+    right_dates: words.includes(word) ? [today] : [],
+  }));
+  await context.route("https://supabase.test/**/review_items*", (route) => {
+    const from = Number(
+      new URL(route.request().url()).searchParams.get("offset") ?? 0,
+    );
+    return route.fulfill({ json: rows.slice(from, from + 1000) });
+  });
+}
+
+// What the device keeps: these words were missed in this game.
+async function missed(page: Page, words: readonly string[]) {
   const history = Object.fromEntries(
-    CARDS.map(({ id, word }) => {
-      const at = first.indexOf(word);
-      return [id, { at: at < 0 ? 1000 : at + 1, missed: false }];
-    }),
+    CARDS.filter(({ word }) => words.includes(word)).map(({ id }) => [
+      id,
+      { missed: true },
+    ]),
   );
   await page.evaluate(
     async (memory) => {
@@ -169,10 +207,11 @@ test("on a low screen the way on is in view without a scroll", async ({
   page,
 }) => {
   await atLevel3(context);
+  await only(context, LONGEST);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/vocabulary/games");
   await expect(page.getByRole("link", { name: /^Pairs/ })).toBeVisible();
-  await seen(page, LONGEST);
+  await missed(page, LONGEST.slice(0, 5));
   await page.goto("/vocabulary/games/pairs");
   await board(page);
   expect((await read(page)).words.sort()).toEqual(LONGEST.slice(0, 5).sort());

@@ -120,6 +120,11 @@ function Round({
   const asked = questions.map((q) => q.word);
   const missed = asked.filter((word, i) => picks[i] && picks[i] !== word);
   const question = questions[index];
+  // A miss makes a started word due; a new one stays new.
+  const started = new Set(
+    items.filter((item) => item.startedAt !== null).map((i) => i.itemKey),
+  );
+  const due = missed.filter((word) => started.has(word.id));
   if (!question)
     return (
       <>
@@ -127,13 +132,14 @@ function Round({
         <QuizResults
           total={total}
           missed={missed}
+          due={due}
           words={marksOf(asked, items, new Set(missed.map((word) => word.id)))}
           onAgain={() => {
             onAgain(next);
           }}
           onDone={onLeave}
           onReview={() => {
-            onReview(missed);
+            onReview(due);
           }}
         />
       </>
