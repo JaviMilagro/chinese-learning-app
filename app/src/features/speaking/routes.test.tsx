@@ -15,6 +15,8 @@ const sets = vi.hoisted(() => ({
   has: false,
   level: 3,
 }));
+const neverShown = vi.hoisted(() => vi.fn());
+vi.mock("../../lib/update", () => ({ useNeverShown: neverShown }));
 vi.mock("../../data/api", async (original) => ({
   ...(await original()),
   api: {
@@ -47,6 +49,7 @@ beforeEach(() => {
   vi.spyOn(audio, "prefetchClips").mockResolvedValue();
 });
 afterEach(() => {
+  neverShown.mockClear();
   vi.restoreAllMocks();
   stopFakes();
 });
@@ -112,6 +115,21 @@ test.each([
   expect(says(new RegExp(text))).toBe(true);
   await goesBack();
 });
+
+test.each([
+  ["being read", undefined, false],
+  ["that failed", null, true],
+  ["that is there", SET, false],
+])(
+  "a set %s counts as a screen that never showed only if it failed",
+  (_, read, never) => {
+    sets.has = true;
+    sets.read = read;
+    go("/test/speaking");
+    open();
+    expect(neverShown).toHaveBeenLastCalledWith(never);
+  },
+);
 
 test("the sentences are fetched as the practice opens", () => {
   sets.has = true;

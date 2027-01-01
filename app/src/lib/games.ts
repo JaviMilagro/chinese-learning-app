@@ -317,8 +317,6 @@ export function pairTones(pairs: Pairs): number[] {
   return [...new Set(worst.flatMap(({ pair }) => pair))].sort();
 }
 
-// A word and a later sense of it (`过去|guòqù@3`) are the same word to a game.
-
 // The keys of the words that are started: among those not seen, a game takes
 // theirs first. A word that is due has been started.
 export const startedKeys = (

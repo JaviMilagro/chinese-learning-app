@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useNeverShown } from "../lib/update";
 import { Loading } from "./Loading";
 import { Reload, useStale } from "./Reload";
 
@@ -41,6 +42,7 @@ export function WhenRead<T>({
 }) {
   // The app already asks for a reload when a part of it is gone: once is enough.
   const stale = useStale();
+  useNeverShown(value === "failed");
   if (value === undefined) return <Loading />;
   if (value === "failed") return stale ? null : <Reload>{failure}</Reload>;
   return children(value);

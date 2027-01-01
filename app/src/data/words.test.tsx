@@ -128,13 +128,17 @@ test("three days of playing master a word, not Bubbles the third", async () => {
     interval_days: 21,
     last_rating: "good",
     right_dates: ["2026-03-01", "2026-03-02", "2026-03-03"],
+    mastered_by: "days",
+    mastered_on: "2026-03-03",
   });
-  // And a miss after it takes the days and leaves it mastered.
+  // A miss takes the days and leaves it mastered.
   await moveTo(new Date(2026, 2, 4, 12));
   await answer(false);
   await sent();
   expect(row()).toMatchObject({
     interval_days: 21,
+    mastered_by: "known",
+    mastered_on: "2026-03-03",
     missed_date: "2026-03-04",
     right_dates: [],
   });
@@ -237,3 +241,17 @@ test("Ready does not show where the next level is open", async () => {
   await act(() => storeKnown());
   expect(result.current.ready).toBe(false);
 }, 60_000);
+
+// docs/srs.md, "Words I know": the words were marked when the button was
+// tapped, however late the screen is stored.
+test("a screen stored days later counts from its button", async () => {
+  await start();
+  await act(() => confirmKnown(2, level.slice(0, 10), new Set()));
+  await moveTo(new Date(2026, 2, 5, 12));
+  await act(() => storeKnown());
+  await sent();
+  expect(row()).toMatchObject({
+    mastered_on: "2026-03-01",
+    started_at: expect.stringContaining("2026-03-01") as string,
+  });
+});

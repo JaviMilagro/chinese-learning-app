@@ -2,10 +2,11 @@
 // (docs/test-me.md §4.2).
 
 import type { MockStimulus, TestItem } from "./content-types";
+import { wordKey } from "./words";
 
 // A word card's id is "word|pinyin", with "@N" for a later sense.
 const cardOf = (id: string) => {
-  const parts = id.replace(/@.*/, "").split("|");
+  const parts = wordKey(id).split("|");
   return { word: String(parts[0]), pinyin: parts[1] ?? "" };
 };
 

@@ -244,28 +244,76 @@ const loads = () => {
   return reload;
 };
 
+// What stands in place of a screen that never showed, once it is up.
+const stuck = (app: typeof import("./update")) =>
+  renderHook(() => {
+    app.useNeverShown();
+  });
+// The tap, with the new version waiting.
+async function tapped() {
+  const reload = loads();
+  const started = await start({ waiting: newWorker() });
+  act(() => {
+    started.app.takeUpdate();
+  });
+  const takeOver = () => {
+    started.fire(started.container, "controllerchange");
+  };
+  return { ...started, reload, takeOver };
+}
+const later = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
 test.each(["before", "after"])(
-  "a part missed %s the take over loads the page again once it has come",
+  "a screen missed %s the take over is loaded again once it has come",
   async (when) => {
-    const reload = loads();
-    const { app, container, fire } = await start({ waiting: newWorker() });
-    act(() => {
-      app.takeUpdate();
-    });
-    if (when === "before") miss();
-    expect(reload).not.toHaveBeenCalled();
-    fire(container, "controllerchange");
-    if (when === "after") miss();
+    const { app, reload, takeOver } = await tapped();
+    if (when === "after") takeOver();
+    miss();
+    stuck(app);
+    if (when === "before") {
+      expect(reload).not.toHaveBeenCalled();
+      takeOver();
+    }
     expect(reload).toHaveBeenCalledOnce();
   },
 );
 
-test("a part missed with no tap loads nothing", async () => {
+test("a screen that is showing is not loaded again for what it asks", async () => {
+  const { reload, takeOver } = await tapped();
+  miss();
+  takeOver();
+  miss();
+  expect(reload).not.toHaveBeenCalled();
+});
+
+test.each([
+  [TAKE_OVER_WITHIN_MS, 1],
+  [TAKE_OVER_WITHIN_MS + 1, 0],
+  [3_600_000, 0],
+])(
+  "a miss %i ms before or after the take over counts %i times",
+  async (apart, times) => {
+    for (const first of ["miss", "take over"]) {
+      vi.resetModules();
+      const { app, reload, takeOver } = await tapped();
+      // The slow notice comes at 8 s, and does not decide this.
+      const acts = first === "miss" ? [miss, takeOver] : [takeOver, miss];
+      acts[0]?.();
+      await later(apart);
+      acts[1]?.();
+      stuck(app);
+      expect(reload).toHaveBeenCalledTimes(times);
+    }
+  },
+);
+
+test("a screen missed with no tap loads nothing", async () => {
   const reload = loads();
   const { app, registration, container, fire } = await start({
     waiting: newWorker(),
   });
   miss();
+  stuck(app);
   // Another tab's tap.
   registration.waiting = null;
   fire(container, "controllerchange");
@@ -276,14 +324,40 @@ test("a part missed with no tap loads nothing", async () => {
   expect(reload).not.toHaveBeenCalled();
 });
 
-test("a learner who has left what was missed is not loaded again for it", async () => {
-  const reload = loads();
-  const { app, container, fire } = await start({ waiting: newWorker() });
-  act(() => {
-    app.takeUpdate();
-  });
+test.each(["with", "without"])(
+  "leaving the address forgets the miss, %s a screen that never showed up",
+  async (standIn) => {
+    const { app, reload, takeOver } = await tapped();
+    miss();
+    const first = standIn === "with" ? stuck(app) : undefined;
+    location.pathname = "/vocabulary";
+    first?.unmount();
+    app.forgetLeftMiss();
+    location.pathname = "/test/mock/mini";
+    app.forgetLeftMiss();
+    stuck(app);
+    takeOver();
+    expect(reload).not.toHaveBeenCalled();
+  },
+);
+
+test("another screen that never showed is not loaded for a miss elsewhere", async () => {
+  const { app, reload, takeOver } = await tapped();
+  // With nothing missed, one comes and goes.
+  stuck(app).unmount();
   miss();
   location.pathname = "/vocabulary/learn";
-  fire(container, "controllerchange");
+  stuck(app);
+  takeOver();
   expect(reload).not.toHaveBeenCalled();
+});
+
+test("what stands for the screen, drawn again at its address, keeps the miss", async () => {
+  const { app, reload, takeOver } = await tapped();
+  miss();
+  stuck(app).unmount();
+  app.forgetLeftMiss();
+  stuck(app);
+  takeOver();
+  expect(reload).toHaveBeenCalledOnce();
 });

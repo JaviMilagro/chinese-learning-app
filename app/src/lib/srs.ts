@@ -172,6 +172,9 @@ export function answerMiss(state: SrsState, now: Date): SrsState | null {
     ...kept(state),
     rightDates: rightDays({ ...state, missedDate }),
     missedDate,
+    // This device knows the word as mastered, so its miss leaves it so: the
+    // mastery no longer rests on the days the miss takes.
+    ...(state.masteredBy === "days" && { masteredBy: "known" as const }),
     dueAt: isDue(state.dueAt, now) ? state.dueAt : now.toISOString(),
   };
 }

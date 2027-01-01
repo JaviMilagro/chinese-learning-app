@@ -15,7 +15,7 @@ One rule for every item the app schedules: characters in Writing, words in Vocab
 | `lastReviewedAt` | none | When it was last rated. It never goes back: a phone whose clock is behind the stored time keeps that time |
 | `rightDates` | empty | Words only (below): up to 3 local dates on which the word was answered right in a game |
 | `missedDate` | none | Words only: the local date of the last miss or Again |
-| `masteredBy`, `masteredOn` | none | Words only: `days` or `known`, and the local date, where the word was mastered without a review. A review leaves neither |
+| `masteredBy`, `masteredOn` | none | Words only: `days` or `known`, and the local date, where the word was mastered without a review. `days` rests on the three right days and a miss can undo it; `known` does not. A review leaves neither |
 | `dueAt` | none | When it is due: the start of the learner's local day, `intervalDays` days after the day of the review. "Tomorrow" is therefore due from midnight, not 24 hours later. It is a fixed moment: after travelling, an item is still due at the moment it was scheduled for |
 
 `docs/vocabulary.md` (Due-date wording) says how a due date is worded.
@@ -89,7 +89,7 @@ Words only. Characters and clips have no right days.
 | Right (right days 0 or 1) | Started, unrated, due in 4 days; 1 day | A day. Unrated, it stays 4 days away | Keeps its schedule; the day is stored, three at most |
 | Right (right days 2), in Pairs or the quiz | | Mastered: `intervalDays` 21 (a longer one stays), due in as many days, `reps` at least 1, rating Good | Keeps its schedule; the day is stored, three at most |
 | Right (right days 2), in Bubbles | | Nothing: the third day must come from Pairs or the quiz | |
-| Miss | Stays new; the device remembers it, so that it gets no day that date | Days gone, due now | Days gone, due now; mastered until rated Again |
+| Miss | Stays new; the device remembers it, so that it gets no day that date | Days gone, due now | Days gone, due now; mastered until rated Again in Review. One mastered by days becomes `known`, on the same date |
 
 A rating in Review gives no right day, and Again takes them away. A row that holds 3 right days and an interval under 21, as two offline devices can make it, is mastered by the app that reads it.
 
@@ -106,9 +106,12 @@ The Word quiz takes the words already met in the same order, and keeps its share
 
 **A mastery and a miss from two devices.** The result is the same in whichever order they arrive.
 
-- A mastery by days is taken only where the two copies together hold three right days after the later miss. So a third day, or a promotion, made without knowing of a miss or an Again changes nothing.
-- One already stored gives way to the miss of a device that did not know of it: the word takes the schedule that device had. A miss by a device that knew of the mastery leaves it mastered, as above.
+- A miss by a device that holds the word as mastered leaves it mastered and due: the write says `known`, so the mastery no longer rests on the days the miss takes.
+- A miss by a device that did not know of a mastery by days takes it. A word is mastered by `days` only while it holds three right days after its last miss: whatever way a write took, a row with fewer loses the mastery, is as after Again (`reps` 0, `intervalDays` 1) and is due. So a third day, or a promotion, made without knowing of a miss changes nothing.
+- A miss computed from a mastery the server refused is sent as `days_only`, like anything built on a refused write, so that mastery is lost even if the other device's arrived first. Which of `reps`, the rating and the due date's hour a row ends with can also differ with the order the writes arrived in.
 - A word marked as known stays mastered. A miss on or after the date it was marked makes it due that day (the date's midnight in UTC, the server's only clock for it).
+
+**Known limit.** A rating in Review on one device does not give way to a later miss on another: the miss takes the days, but the schedule of the rating stands, and the word can wait until its date. A miss is dated by the learner's local day and a review by a UTC time, so the server cannot always tell which came first.
 
 **Ready for the mock:** 90 % of the words of the learner's level are mastered, rounded up. It unlocks nothing.
 
