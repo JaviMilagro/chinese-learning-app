@@ -12,6 +12,8 @@ import {
   type Input,
   type Route,
 } from "./request";
+import { storedUserId } from "./supabase";
+import { awake, heard, ready } from "./wake";
 
 export { ApiError, NoAnswer, ServerError };
 
@@ -35,27 +37,66 @@ export type Args<I> = keyof I extends never
     ? [input?: I, limit?: number, signal?: AbortSignal]
     : [input: I, limit?: number, signal?: AbortSignal];
 
+// What the server's answer, or the lack of one, says of whether it is awake.
+async function noted<T>(answer: Promise<T>): Promise<T> {
+  try {
+    const value = await answer;
+    heard(true);
+    return value;
+  } catch (error) {
+    if (error instanceof ServerError) heard(true);
+    // No answer, or the host's page in its place.
+    else if (error instanceof ApiError && error.code === "provider_unavailable")
+      heard(false);
+    throw error;
+  }
+}
+
+// Waits for a server that sleeps, before anything is sent to it: a call that
+// costs is not sent to find out. It goes as the learner who asked for it, or
+// not at all.
+async function woken(signal: AbortSignal | undefined) {
+  const asker = storedUserId();
+  const up = await new Promise<boolean>((done, fail) => {
+    const stop = () => {
+      fail(unavailable());
+    };
+    if (signal?.aborted) stop();
+    signal?.addEventListener("abort", stop);
+    void awake().then((answered) => {
+      signal?.removeEventListener("abort", stop);
+      done(answered);
+    });
+  });
+  if (!up) throw new NoAnswer();
+  if (storedUserId() !== asker) throw new ApiError("not_signed_in");
+}
+
 // Exported for its tests: features call `api`.
 export function call<R extends Route>(
   route: R,
   ...[input, limit = TIMEOUT_MS, signal]: Args<Input<R>>
 ): Promise<Routes[R]["answer"]> {
   const send = (given: () => AbortSignal) =>
-    request(route, input as Input<R> | undefined, token, given);
-  if (!signal) return send(() => AbortSignal.timeout(limit));
-  if (signal.aborted) return Promise.reject(unavailable());
-  // The two joined without AbortSignal.any, which the oldest supported
-  // browsers lack.
-  const giveUp = new AbortController();
-  const abort = () => {
-    giveUp.abort();
+    noted(request(route, input as Input<R> | undefined, token, given));
+  // The time limit starts once the server is awake.
+  const go = () => {
+    if (!signal) return send(() => AbortSignal.timeout(limit));
+    if (signal.aborted) return Promise.reject(unavailable());
+    // The two joined without AbortSignal.any, which the oldest supported
+    // browsers lack.
+    const giveUp = new AbortController();
+    const abort = () => {
+      giveUp.abort();
+    };
+    const tooLong = setTimeout(abort, limit);
+    signal.addEventListener("abort", abort);
+    return send(() => giveUp.signal).finally(() => {
+      clearTimeout(tooLong);
+      signal.removeEventListener("abort", abort);
+    });
   };
-  const tooLong = setTimeout(abort, limit);
-  signal.addEventListener("abort", abort);
-  return send(() => giveUp.signal).finally(() => {
-    clearTimeout(tooLong);
-    signal.removeEventListener("abort", abort);
-  });
+  return ready() ? go() : woken(signal).then(go);
 }
 
 // A recording takes longer to send and to hear than other calls take, in ms.

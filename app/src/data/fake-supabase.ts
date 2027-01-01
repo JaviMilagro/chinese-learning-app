@@ -550,6 +550,9 @@ export function fakeSupabase() {
       return new Response("<html>Sign in to the Wi-Fi</html>", {
         headers: { "Content-Type": "text/html" },
       });
+    // The backend's public route, which the app wakes it with at its start.
+    if (url.host === "api.test" && url.pathname === "/health")
+      return Response.json({ ok: true, open: [] });
     const userId = subject(request);
     if (url.host === "api.test") return mock(userId, request, url.pathname);
     // The second step of PKCE. The stand-in's codes name their user and, after a

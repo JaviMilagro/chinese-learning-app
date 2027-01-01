@@ -15,7 +15,10 @@ import {
   UPDATE_MESSAGE,
 } from "../src/lib/config";
 
-const SOURCE = readFileSync(new URL("./worker.js", import.meta.url), "utf8");
+const SOURCE = ["./range.js", "./worker.js"]
+  .map((name) => readFileSync(new URL(name, import.meta.url), "utf8"))
+  .join("")
+  .replaceAll(/^export /gm, "");
 const ORIGIN = "https://app.test";
 const ENTRY = "/assets/index-a.js";
 const FILES = ["/", ENTRY, "/licenses/font.txt"];

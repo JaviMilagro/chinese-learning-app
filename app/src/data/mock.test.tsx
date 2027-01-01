@@ -318,7 +318,9 @@ test("while a result is being marked, asking and looking read nothing again", as
     await expect(lookAtMarking(request.id)).resolves.toBe("marking");
   });
   // The two calls, and none to the project.
-  expect(sent.mock.calls.map(([url]) => url)).toEqual([
+  // Beside what asks whether the server is awake.
+  const urls = sent.mock.calls.map(([url]) => url as string);
+  expect(urls.filter((url) => !url.endsWith("/health"))).toEqual([
     `https://api.test/mock/results/${request.id}/mark`,
     `https://api.test/mock/results/${request.id}/mark`,
   ]);

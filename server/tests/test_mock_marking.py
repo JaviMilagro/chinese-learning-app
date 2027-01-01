@@ -492,3 +492,18 @@ def test_a_marking_with_no_budget_leaves_the_writing_to_be_marked_later(
     assert (used(address, user), stored(address, result)[FIRST]) == (0, None)
     claude.status = 200
     assert mark().json()["status"] == "final"
+
+
+# docs/contracts/api.md, Writing feedback: a marking cut by a restart counts as failed, and can be asked again.
+def test_a_marking_cut_by_a_restart_reads_as_failed_and_can_be_asked_again(
+    mark: Any, claude: Claude, app: FastAPI, result: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The server died with the marking under way: the next one holds nothing of it.
+    monkeypatch.setattr(mock_marking, "_marking", set())
+    assert TestClient(app).get(f"/mock/results/{result}/mark").status_code == 503
+    assert mark().json()["status"] == "final"
+    # A restart after it: the stored marks, and the model is not asked again.
+    monkeypatch.setattr(mock_marking, "_marking", set())
+    assert TestClient(app).get(f"/mock/results/{result}/mark").json()["status"] == "final"
+    assert mark().json()["status"] == "final"
+    assert len(claude.sent) == 1

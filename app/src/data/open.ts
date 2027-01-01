@@ -1,92 +1,68 @@
 // Which sections the server has what it needs for (GET /health,
-// docs/contracts/api.md). Asked once at each start, with a connection, and the
-// last answer kept on the device. Public, so signing out leaves it.
+// docs/contracts/api.md). Asked at each start, which also wakes it (./wake), and
+// the last answer kept on the device. Public, so signing out leaves it.
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { Health } from "../lib/api-types";
 import { hasSpeakingTest } from "../lib/levels";
-import { TIMEOUT_MS } from "./account";
 import { apiUrl } from "./supabase";
+import {
+  hasAnswered,
+  isSilent,
+  isSlow,
+  KEPT_SECTIONS,
+  subscribe,
+  wake,
+  wakeIfStale,
+} from "./wake";
 
 export type Section = Health["open"][number];
 
-const KEY = "open-sections";
-const listeners = new Set<() => void>();
-// The server that has answered, or is being asked, since the app started.
-let asked: string | undefined;
-// The server whose last asking brought nothing.
-let silent: string | undefined;
+// What a screen says while it waits for a server that sleeps.
+export const WAKING = "Waking up the service. This can take a minute.";
 
-const tellAll = () => {
-  listeners.forEach((tell) => {
-    tell();
+// Whether the server is being woken and has not answered at once, for what has
+// to wait for it. A screen that needs it asks as it opens (`needed`).
+export function useWaking(needed = true) {
+  useEffect(() => {
+    const base = apiUrl();
+    if (needed && base) wakeIfStale(base);
+  }, [needed]);
+  return useSyncExternalStore(subscribe, () => {
+    const base = apiUrl();
+    return !!base && isSlow(base);
   });
-};
-
-async function ask() {
-  const base = apiUrl();
-  if (!base || asked === base) return;
-  asked = base;
-  try {
-    const response = await fetch(`${base}/health`, {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      redirect: "error",
-    });
-    // A login portal's page, or an error's, is no answer.
-    const body = (await response.json()) as Partial<Health> | null;
-    if (!response.ok || !Array.isArray(body?.open))
-      throw new Error("no answer");
-    localStorage.setItem(KEY, JSON.stringify(body.open));
-    tellAll();
-  } catch {
-    // Asked again when the connection returns, or by the next screen.
-    asked = undefined;
-    silent = base;
-    tellAll();
-  }
-}
-
-function subscribe(tell: () => void) {
-  listeners.add(tell);
-  return () => {
-    listeners.delete(tell);
-  };
 }
 
 // What is known: the answer kept, or none open once there is none to wait for.
 // Null while the first answer may still come.
 function known() {
-  const answer = localStorage.getItem(KEY);
+  const answer = localStorage.getItem(KEPT_SECTIONS);
   if (answer) return answer;
   const base = apiUrl();
-  return !base || silent === base ? "[]" : null;
+  return !base || isSilent(base) ? "[]" : null;
 }
 
-// Whether the one asking brought nothing and nothing is kept: whether a section
-// is open cannot be said, and `askAgain` may find out.
+// Whether the asking brought nothing and nothing is kept: whether a section is
+// open cannot be said, and `askAgain` may find out.
 export const useNoAnswer = () =>
   useSyncExternalStore(subscribe, () => {
     const base = apiUrl();
-    return !localStorage.getItem(KEY) && !!base && silent === base;
+    return !localStorage.getItem(KEPT_SECTIONS) && !!base && isSilent(base);
   });
 
 export function askAgain() {
-  silent = undefined;
-  tellAll();
-  void ask();
+  const base = apiUrl();
+  if (base) void wake(base);
 }
 
 // Undefined until it is known which sections are open.
 export function useKnownSections(): readonly Section[] | undefined {
   useEffect(() => {
-    const online = () => {
-      void ask();
-    };
-    online();
-    window.addEventListener("online", online);
-    return () => {
-      window.removeEventListener("online", online);
-    };
+    const base = apiUrl();
+    // Asked once at each start (data/supabase), and here where that brought
+    // nothing.
+    if (base && !hasAnswered(base)) void wake(base);
   }, []);
   const text = useSyncExternalStore(subscribe, known);
   return useMemo(
@@ -95,11 +71,13 @@ export function useKnownSections(): readonly Section[] | undefined {
   );
 }
 
-// Whether HSK Speaking can be used at `level`: the level has a speaking test and
-// the server has it open. Undefined while that is not known.
+// Whether HSK Speaking's screens are to be shown at `level`: the level has a
+// speaking test and the server has it open, or may still say so and is being
+// woken, which those screens tell. Undefined while that is not known.
 export function useSpeakingOpen(level: number | null | undefined) {
   const sections = useKnownSections();
+  const waking = useWaking(false);
   if (!level) return undefined;
   if (!hasSpeakingTest(level)) return false;
-  return sections?.includes("speaking");
+  return sections?.includes("speaking") ?? (waking || undefined);
 }

@@ -4,6 +4,7 @@ ElevenLabs that answers as its API reference says (app/services/elevenlabs.py). 
 import json
 import logging
 import threading
+from collections import defaultdict
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
@@ -19,6 +20,7 @@ from fastapi.testclient import TestClient
 
 from app.auth import signed_in
 from app.main import create_app
+from app.services import feedback as coaching
 from app.services import talk
 from app.services.claude import ClaudeClient
 from app.services.elevenlabs import ElevenLabs
@@ -1153,3 +1155,31 @@ def test_an_account_deleted_over_a_call_being_processed_waits_for_it(
     assert api.delete("/account").status_code == 204
     assert list(voice.held) == ([] if ready else ["conv_1"])
     assert waited == list(talk.LATER)[: 1 if ready else None]
+
+
+def restarted(address: str, voice: Voice, user: UUID, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    """The server anew, as after it slept or was restarted: nothing of what the other held in memory."""
+    for name, empty in (("_asked", {}), ("_waiting", set())):
+        monkeypatch.setattr(talk, name, empty)
+    monkeypatch.setattr(coaching, "_locks", defaultdict(threading.Lock))
+    monkeypatch.setattr(coaching, "_failures", defaultdict(int))
+    app = create_app(Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY))
+    install(app, address, voice, user)
+    return TestClient(app)
+
+
+# docs/contracts/api.md, A restart: a talk is held by the database.
+def test_a_talk_its_finish_and_its_feedback_survive_a_restart(
+    api: TestClient, address: str, voice: Voice, user: UUID, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = uuid4()
+    assert start(api, session).status_code == 200
+    voice.held["conv_1"] = ("done", 45)
+    finished = finish(restarted(address, voice, user, monkeypatch), session, conversation="conv_1").json()
+    assert finished["feedback"]["takeaway"] == DRAFT["takeaway"]
+    assert used(address, user) == 45
+    # Sent again after another restart: the stored feedback, and nothing booked or paid twice.
+    again = finish(restarted(address, voice, user, monkeypatch), session, conversation="conv_1").json()
+    assert again == finished
+    assert used(address, user) == 45
+    assert usage(address, user)[("talk_feedback", today())] == 1

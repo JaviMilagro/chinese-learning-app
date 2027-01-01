@@ -9,6 +9,8 @@ import {
 import { join, resolve } from "node:path";
 import { loadEnv, normalizePath, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+// docs/contracts/app.md, What the host must send.
+import { pagesFiles } from "./host/pages.ts";
 // docs/contracts/app.md, Offline start.
 import { serviceWorker } from "./sw/build.ts";
 import { STATE_LIMIT_MS } from "./src/test-limit.ts";
@@ -289,6 +291,7 @@ export default defineConfig(({ mode }) => {
       servedFiles("audio", ".mp4"),
       servedFiles("images", ".webp"),
       strokeData(),
+      pagesFiles(env),
       serviceWorker(),
     ],
     // The clips and pictures are outside app/.

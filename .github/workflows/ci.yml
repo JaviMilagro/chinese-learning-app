@@ -46,6 +46,8 @@ jobs:
       - run: npm run knip
       - run: npm run jscpd
       - run: npm run build
+      # What the free host takes: the number of files and the size of each.
+      - run: npm run host:check
 
   # The browser tests, in a real Chromium, in parts that run side by side.
   browser:

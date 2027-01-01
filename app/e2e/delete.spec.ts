@@ -3,6 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
+import { asleep } from "./sleeping";
 import { settle } from "./settle";
 import { scaleText } from "./text";
 
@@ -12,7 +13,7 @@ test("a deleted account leaves nothing on the device, and sign-in says so", asyn
   await page.setViewportSize({ width: 320, height: 640 });
   await signedIn(page.context(), "Maya");
   const asked: string[] = [];
-  await page.route("https://api.test/**", (route) => {
+  await page.route("https://api.test/account", (route) => {
     asked.push(`${route.request().method()} ${route.request().url()}`);
     return route.fulfill({
       status: 204,
@@ -49,6 +50,8 @@ test("a deleted account leaves nothing on the device, and sign-in says so", asyn
     await page.evaluate(() => Object.fromEntries(Object.entries(localStorage))),
   ).toEqual({
     "chinese-learning-app.wipe": "[]",
+    // Which sections the server has open: nothing of the learner's.
+    "open-sections": "[]",
   });
   expect(
     await page.evaluate(async () =>
@@ -82,7 +85,7 @@ test("a failure after Back is told where the learner is", async ({ page }) => {
   await signedIn(page.context(), "Maya");
   let fail: () => Promise<void> = () => Promise.resolve();
   const held = new Promise<void>((asked) => {
-    void page.route("https://api.test/**", (route) => {
+    void page.route("https://api.test/account", (route) => {
       fail = () => route.abort();
       asked();
     });
@@ -132,7 +135,7 @@ for (const [opener, sheet] of [
     await signedIn(page.context(), "Maya");
     let fail: () => Promise<void> = () => Promise.resolve();
     const held = new Promise<void>((asked) => {
-      void page.route("https://api.test/**", (route) => {
+      void page.route("https://api.test/account", (route) => {
         fail = () => route.abort();
         asked();
       });
@@ -157,3 +160,32 @@ for (const [opener, sheet] of [
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(notice).toBeFocused();
   });
+
+test("a deletion waits for a server that sleeps, and is sent once", async ({
+  page,
+  context,
+}) => {
+  await signedIn(context, "Maya");
+  const wake = await asleep(context, []);
+  let deletions = 0;
+  await page.route("https://api.test/account", (route) => {
+    deletions += 1;
+    return route.fulfill({
+      status: 204,
+      headers: { "access-control-allow-origin": "*" },
+    });
+  });
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Delete account" }).click();
+  const dialog = page.getByRole("dialog", { name: "Delete your account?" });
+  await dialog.getByRole("textbox").fill("delete");
+  await settle(page);
+  await dialog.getByRole("button", { name: "Delete forever" }).click();
+  await page.waitForTimeout(2000);
+  expect(deletions).toBe(0);
+  wake();
+  await expect(
+    page.getByText("Your account and learning data have been deleted."),
+  ).toBeVisible();
+  expect(deletions).toBe(1);
+});

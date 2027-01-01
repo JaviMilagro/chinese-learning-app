@@ -3,6 +3,17 @@
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { fits } from "./fits";
+import { asleep, saysWaking, WAKING } from "./sleeping";
+
+// The screen waits for a server that has not answered (data/wake.ts).
+test.beforeEach(({ context }) =>
+  context.route("https://api.test/health", (route) =>
+    route.fulfill({
+      json: { ok: true, open: ["speaking"] },
+      headers: { "access-control-allow-origin": "*" },
+    }),
+  ),
+);
 
 test.use({
   permissions: ["microphone"],
@@ -149,3 +160,16 @@ for (const width of [390, 320]) {
     await expect(page.getByText("Left")).toBeVisible();
   });
 }
+
+test("a practice does not begin until a server that sleeps has answered", async ({
+  page,
+  context,
+}) => {
+  const wake = await asleep(context, ["speaking"]);
+  await page.goto("/e2e/speaking/index.html");
+  await saysWaking(page, "speaking-start");
+  await expect(page.getByRole("button", { name: "Start" })).toBeHidden();
+  wake();
+  await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
+  await expect(page.getByText(WAKING)).toBeHidden();
+});

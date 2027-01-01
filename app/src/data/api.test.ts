@@ -2,11 +2,12 @@
 
 import { act } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
-import { api, ApiError, call, type Args } from "./api";
+import { api, ApiError, call, NoAnswer, type Args } from "./api";
 import { signIn } from "./fake-supabase";
 import { currentLearner } from "./learner";
 import { setUpShell } from "./test-shell";
 import { settingProblems } from "./supabase";
+import { heard as noted, wake } from "./wake";
 
 // Routes of every kind the client carries, beside the real one: the server has
 // no route with a parameter, a body or an answer yet.
@@ -473,4 +474,72 @@ test.each([
   await expect(finish()).rejects.toMatchObject({
     code: "provider_unavailable",
   });
+});
+
+// docs/contracts/app.md, A server that sleeps. Last in the file: the app has set
+// out to wake a server from here on.
+async function sleeping() {
+  let wakeUp: (up: Response) => void = () => undefined;
+  const health = new Promise<Response>((done) => {
+    wakeUp = done;
+  });
+  const asked: Request[] = await server(() =>
+    asked.at(-1)?.url.endsWith("/health") ? health : nothing(),
+  );
+  const sent = () =>
+    asked.map(({ method, url }) => `${method} ${new URL(url).pathname}`);
+  return {
+    sent,
+    answer: () => {
+      wakeUp(Response.json({ ok: true, open: [] }));
+    },
+  };
+}
+// The server asked, and not heard from lately.
+const asleep = async () => {
+  const stand = await sleeping();
+  void wake("https://api.test");
+  noted(false);
+  return stand;
+};
+const pause = () => new Promise((later) => setTimeout(later, 20));
+
+test("a call waits for a server that sleeps, and is then sent once", async () => {
+  const { sent, answer } = await asleep();
+  const done = api.deleteAccount();
+  await pause();
+  expect(sent()).toEqual(["GET /health"]);
+  answer();
+  await expect(done).resolves.toBeUndefined();
+  expect(sent()).toEqual(["GET /health", "DELETE /account"]);
+});
+
+test("what waited is not sent for a learner who has since signed in", async () => {
+  const { sent, answer } = await asleep();
+  const done = api.deleteAccount();
+  const refused = expect(done).rejects.toMatchObject({ code: "not_signed_in" });
+  await act(() => signIn(shell.client, `${shell.me}-other`));
+  answer();
+  await refused;
+  expect(sent()).toEqual(["GET /health"]);
+});
+
+test("a wait that is given up sends nothing", async () => {
+  const { sent, answer } = await asleep();
+  const giveUp = new AbortController();
+  const done = api.transcribe(new Blob(["x"]), giveUp.signal);
+  giveUp.abort();
+  await expect(done).rejects.toMatchObject({ code: "provider_unavailable" });
+  answer();
+  await pause();
+  expect(sent()).toEqual(["GET /health"]);
+});
+
+test("a server that cannot be woken is no answer, and nothing is sent", async () => {
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  const asked = await server(() => Promise.reject(new TypeError("offline")));
+  void wake("https://api.test");
+  noted(false);
+  await expect(api.deleteAccount()).rejects.toBeInstanceOf(NoAnswer);
+  expect(asked.map(({ method }) => method)).not.toContain("DELETE");
 });

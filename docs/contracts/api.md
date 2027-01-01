@@ -29,6 +29,12 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 8. **CORS:** only a browser on an origin listed in `APP_ORIGINS` (comma-separated, none when unset) may read an answer.
 9. **Not available** is told apart from a passing fault, and only from the provider's own answer, never a proxy's page. At Anthropic: status 401, 402 or 403; a 429 whose `error_code` is `enforced_spend_limit_reached`; a 400 that says the credit balance is too low or that the specified usage limit is reached. At ElevenLabs: 401, 402 or 403, or the status or code `quota_exceeded` or `insufficient_credits`. The provider did no work, so rule 4 gives the units back. So that nothing is paid for whose feedback could not be made, `POST /talk/sessions` and `POST /speaking/transcribe` first ask Anthropic for one token, at most once in five minutes while it answers, and refuse before reserving; any other fault of that request passes. That request is waited for 5 seconds at most, so that the app has not given the start up meanwhile, and one that could not tell is not made again for a minute. The app offers no "try again" for this code, and keeps what the learner did: a finished talk is sent again when the app is next opened, and a mock stays `marking`.
 
+## Upload limits and restarts
+
+The host sets no limit on uploads, so the server does. A body over 1,000,000 bytes is `invalid` on every route: by its `Content-Length` before any of it is read, and without one as soon as more than that has arrived. One learner may have 8 requests at once; a further one is `provider_unavailable` and does nothing. The pinyin of a talk's turns is not counted: it has its own limit.
+
+The server may sleep or restart at any time. A talk, its reservation, its feedback and a marking are in the database. What is held only in memory is safe to lose. A call to a model that a restart cuts off may have been paid for, so its units stay used (rule 4): a marking cut this way reads as failed, and can be asked again while the day has a unit left.
+
 ## Open sections
 
 `GET /health` answers `{ "ok": true, "open": [...] }` to anyone: no token, no paid call, and only the names of what this server has set up, never a value.

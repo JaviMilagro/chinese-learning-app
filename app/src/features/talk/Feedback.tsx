@@ -4,6 +4,7 @@
 
 import { useState, type ReactNode } from "react";
 import { saveSuggestedWords } from "../../data/functions";
+import { useWaking, WAKING } from "../../data/open";
 import { useSignInAgain } from "../../data/useSignInAgain";
 import type { Routes } from "../../lib/api-types";
 import { duration } from "../../lib/format";
@@ -64,6 +65,7 @@ export function Feedback({
     return { ...answer, opens: opensAgain() };
   });
   const signInAgain = useSignInAgain();
+  const waking = useWaking(asked.status === "waiting");
   // A lost call is said by the message that takes the focus on arrival, and by
   // that of a failure, which may replace it at once. Else the words stand on
   // the screen.
@@ -88,7 +90,7 @@ export function Feedback({
         <section className={styles.card}>
           <FeedbackPending
             failure={asked.status === "failed" ? asked : undefined}
-            waiting={`${announces ? `${lostSaid} ` : ""}Getting your feedback. This can take a minute. If you leave now, you will not see it.`}
+            waiting={`${announces ? `${lostSaid} ` : ""}${waking ? WAKING : "Getting your feedback. This can take a minute."} If you leave now, you will not see it.`}
             kept="Your talk is"
             before={lost ? `${lostSaid} ` : ""}
             leaveLabel="Back to Talk To Me"
