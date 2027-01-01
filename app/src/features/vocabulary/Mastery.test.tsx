@@ -168,6 +168,10 @@ test("marking words as known reaches 90 %, and Ready shows once", async () => {
     "You have mastered 270 of 300 HSK 1 words. Passing the full mock opens HSK 2.",
   );
   click("Not now");
+  // Not left on the page's body, with the button gone.
+  expect(document.activeElement).toBe(
+    screen.getByRole("heading", { level: 1 }),
+  );
   await vi.waitFor(() => {
     expect(screen.queryByText("Ready for the mock")).toBeNull();
   });
@@ -219,4 +223,71 @@ test("a new word has no marks on its card", async () => {
   await screen.findByRole("heading", { level: 1 });
   expect(heading()).toBe("朋友");
   expect(screen.queryByText(/days right/)).toBeNull();
+});
+
+test("on a touch screen two words tapped at once are both taken", async () => {
+  await openKnown();
+  const [first, second] = tiles() as [HTMLElement, HTMLElement];
+  const tap = (tile: HTMLElement) => {
+    fireEvent.pointerDown(tile, { pointerType: "touch" });
+    fireEvent.click(tile, { detail: 1 });
+  };
+  tap(first);
+  tap(second);
+  expect(first).toHaveAttribute("aria-pressed", "true");
+  expect(second).toHaveAttribute("aria-pressed", "true");
+  // The same one again at once is a double tap.
+  tap(second);
+  expect(second).toHaveAttribute("aria-pressed", "true");
+  fireEvent.pointerDown(second, { pointerType: "mouse" });
+});
+
+test("a double tap on Next 10 confirms one screen", async () => {
+  await openKnown();
+  await press("Next 10", "11–20 of 300");
+  fireEvent.click(screen.getByRole("button", { name: "Next 10" }), {
+    detail: 2,
+  });
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(screen.getByText("11–20 of 300")).toBeInTheDocument();
+});
+
+test("the word card says Mastered", async () => {
+  const card = level1[0] as Card;
+  master([card]);
+  await open(1, `/vocabulary/learn?word=${encodeURIComponent(card.id)}`);
+  await screen.findByRole("heading", { level: 1 });
+  expect(
+    screen.getByText((_, element) => element?.textContent === "✓ Mastered"),
+  ).toBeInTheDocument();
+});
+
+test("at HSK 3 Ready says nothing of a level to open", async () => {
+  master(await wordsOfLevel(3));
+  await open(3, "/vocabulary", undefined, 3);
+  expect(
+    await screen.findByText(/^You have mastered \d+ of \d+ HSK 3 words\.$/),
+  ).toBeInTheDocument();
+});
+
+test.each([
+  ["Start review", true],
+  [/^Learn /, false],
+])("%s is the quieter button under Ready", async (name, due) => {
+  master(level1.slice(0, 270));
+  if (due)
+    put((level1[280] as Card).id, {
+      reps: 1,
+      interval_days: 2,
+      due_at: "2026-03-02T00:00:00+00:00",
+    });
+  await open(1, "/vocabulary", undefined, 1);
+  const go = await screen.findByRole("button", { name: /^Go to the/ });
+  const primary = go.className;
+  const other = () => screen.getByRole("button", { name });
+  expect(other().className).not.toBe(primary);
+  click("Not now");
+  await vi.waitFor(() => {
+    expect(other().className).toBe(primary);
+  });
 });

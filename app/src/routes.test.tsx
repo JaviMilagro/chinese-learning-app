@@ -1,10 +1,12 @@
 // Joining the features' routes (docs/contracts/app.md, Routes).
 
-import { act, render, screen } from "@testing-library/react";
+import { act, render, renderHook, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { App } from "./App";
 import { signIn } from "./data/fake-supabase";
+import { confirmKnown, useReviewItems } from "./data/functions";
 import { onboarded, pressReload, setUpShell } from "./data/test-shell";
+import { wordsOfLevel } from "./lib/words";
 import { SLOW_MS } from "./ui/Loading";
 
 // jsdom records nothing, and HSK Speaking says so before it starts.
@@ -83,4 +85,23 @@ test("a first visit waits for the server before it decides", async () => {
   });
   await shows(/^Three parts:/);
   expect(at()).toBe("/test/speaking");
+});
+
+// docs/vocabulary.md 5.1: the app was closed on "Words I know".
+test("a screen left unstored is stored as the app starts, on any route", async () => {
+  shell.server.profiles.set(shell.me, onboarded());
+  await signIn(shell.client, shell.me);
+  const items = renderHook(() => useReviewItems("word"));
+  await vi.waitFor(() => {
+    expect(items.result.current).toBeDefined();
+  });
+  const words = await wordsOfLevel(2);
+  await act(() => confirmKnown(2, words.slice(0, 10), new Set()));
+  items.unmount();
+  expect(shell.server.items(shell.me).size).toBe(0);
+  history.replaceState(null, "", "/profile");
+  render(<App />);
+  await vi.waitFor(() => {
+    expect(shell.server.items(shell.me).size).toBe(10);
+  });
 });

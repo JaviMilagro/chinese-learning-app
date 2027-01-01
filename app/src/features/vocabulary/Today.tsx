@@ -1,7 +1,5 @@
-import { useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import {
-  storeKnown,
   useReady,
   useReviewItems,
   useWordsMemory,
@@ -105,12 +103,6 @@ export function Today({
   const now = useNow(items);
   const memory = useWordsMemory();
   const ready = useReady(level, cards);
-  // A screen of "Words I know" left unstored, as when the app was closed on it.
-  const unstored = !!items && !!memory?.pending;
-  useEffect(() => {
-    // A failure is said by the app.
-    if (unstored) void storeKnown().catch(() => undefined);
-  }, [unstored]);
   if (items === undefined) return <Loading />;
   const { done, words } = dailyWords(cards, level, items, now);
   const counts = levelProgress(cards, level, items);

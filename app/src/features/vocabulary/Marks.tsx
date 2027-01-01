@@ -3,7 +3,7 @@
 // told in words.
 
 import type { ReviewItem } from "../../data/functions";
-import { isMastered, rightDays, RIGHT_DAYS } from "../../lib/srs";
+import { awaitsThird, isMastered, rightDays, RIGHT_DAYS } from "../../lib/srs";
 import { statusTone, toneVariables } from "../../lib/theme";
 import type { Card } from "../../lib/words";
 import tag from "../../ui/Tag.module.css";
@@ -96,8 +96,7 @@ export const Rule = ({ third = false }: { third?: boolean }) => (
   </p>
 );
 
-// What the word card says of a word under way. The third day is only to be had
-// in Pairs and the quiz.
+// What the word card says of a word under way.
 export function CardDays({ item }: { item: ReviewItem }) {
   const days = rightDays(item).length;
   if (isMastered(item)) return <MarkOf days={days} mastered missed={false} />;
@@ -110,7 +109,9 @@ export function CardDays({ item }: { item: ReviewItem }) {
       {left > 0 && (
         <p>
           {left} more {left === 1 ? "day" : "days"} in{" "}
-          {left === 1 ? "Pairs or the quiz." : "Pairs, Bubbles or the quiz."}
+          {awaitsThird(item)
+            ? "Pairs or the quiz."
+            : "Pairs, Bubbles or the quiz."}
         </p>
       )}
     </div>

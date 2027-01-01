@@ -135,6 +135,10 @@ export function unlockRule(exam: Exam, next: HskLevel): string {
   return `Score ${String(exam.passScore)} / ${String(exam.maxScore)} on the ${byId(exam.level).label} mock${benchmark} to unlock ${next.label}`;
 }
 
+// What passing the full mock of the level below does for `next`.
+export const mockOpens = (next: HskLevel) =>
+  `Passing the full mock opens ${next.label}.`;
+
 // Said of a level that has no content yet.
 export const COMING_LATER = "Coming later";
 

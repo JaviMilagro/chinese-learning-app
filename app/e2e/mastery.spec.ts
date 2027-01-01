@@ -180,3 +180,23 @@ test("dots and marks at 320 wide with doubled text", async ({
   ).toBeVisible();
   await fits(page);
 });
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("Words I know takes two words tapped one after the other", async ({
+    context,
+    page,
+  }) => {
+    await signedIn(context);
+    await keepReviews(context);
+    await page.goto("/vocabulary/known");
+    await expect(tiles(page)).toHaveCount(10);
+    // Well under the time a second tap on one thing is left out for.
+    await tiles(page).nth(0).tap();
+    await page.waitForTimeout(100);
+    await tiles(page).nth(1).tap();
+    for (const i of [0, 1])
+      await expect(tiles(page).nth(i)).toHaveAttribute("aria-pressed", "true");
+  });
+});

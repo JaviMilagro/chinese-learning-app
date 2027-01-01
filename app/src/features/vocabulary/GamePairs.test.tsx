@@ -208,6 +208,27 @@ test("a whole round: two boards, the missed again, and its end", async () => {
   expect(count()).toBe("0");
 });
 
+test("a mastered word says so at the end, and one just missed the cross", async () => {
+  for (const { id, level } of cards)
+    shell.server.items(shell.me).set(`word ${id}`, {
+      ...blank(id),
+      level,
+      started_at: "2026-03-01T00:00:00+00:00",
+      interval_days: 30,
+      due_at: "2030-01-01T00:00:00+00:00",
+    });
+  await start();
+  miss(tiles("Words")[0] as HTMLElement);
+  joinAll();
+  click("Next five");
+  joinAll();
+  click("Next");
+  joinAll();
+  click("Next");
+  expect(screen.getByText("Missed, 0 of 3 days right")).toBeInTheDocument();
+  expect(screen.getAllByText("Mastered")).toHaveLength(9);
+});
+
 test("leaving half way through a round keeps what was answered", async () => {
   await start();
   const [word] = tiles("Words") as [HTMLElement];

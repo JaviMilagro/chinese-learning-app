@@ -87,20 +87,11 @@
 }
 
 .end {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  text-align: center;
+  composes: end from "./games.module.css";
 }
 
-.end h1 {
-  margin: 0;
-  font-family: var(--font-title);
-  font-size: 32px;
-  font-weight: 600;
+.title {
+  composes: endTitle from "./games.module.css";
 }
 
 .end p {

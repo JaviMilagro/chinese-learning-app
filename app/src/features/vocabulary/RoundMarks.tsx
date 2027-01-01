@@ -3,17 +3,20 @@
 
 import type { ReviewItem } from "../../data/functions";
 import { levelProgress } from "../../lib/progress";
-import { localDate, rightDays, type MasteryGame } from "../../lib/srs";
+import {
+  awaitsThird,
+  localDate,
+  rightDays,
+  type MasteryGame,
+} from "../../lib/srs";
 import type { Card } from "../../lib/words";
 import { LevelBar } from "./LevelBar";
 import { MarkedWords, marksOf, Rule } from "./Marks";
 
 // Whether a word answered right in Bubbles stayed at two days that are both
 // behind: the third is not to be had there.
-const heldAtTwo = (item: ReviewItem, today: string) => {
-  const days = rightDays(item);
-  return days.length === 2 && (days.at(-1) ?? "") < today;
-};
+const heldAtTwo = (item: ReviewItem, today: string) =>
+  awaitsThird(item) && (rightDays(item).at(-1) ?? "") < today;
 
 export function RoundMarks({
   game,

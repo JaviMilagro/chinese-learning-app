@@ -227,14 +227,21 @@ test("leaving in the middle of a round keeps what was answered", async () => {
   expect(posts()).toHaveLength(1);
 });
 
-test("Done on the results goes back to the hub", async () => {
+test("the results mark a mastered word, and Done goes to the hub", async () => {
   const words = await meet(4);
+  for (const word of words)
+    Object.assign(stored(word) ?? {}, { interval_days: 30 });
   await open(1, "/vocabulary/quiz");
   await screen.findByText("HSK 1 WORD QUIZ");
   for (let i = 1; i <= 4; i++) {
     answer(words, true);
     click(i < 4 ? "Next" : "See results (4 / 4)");
   }
+  expect(
+    within(screen.getByRole("list", { name: "Right answers" })).getAllByText(
+      "Mastered",
+    ),
+  ).toHaveLength(4);
   click("Done");
   expect(await screen.findByRole("tablist")).toBeInTheDocument();
 });

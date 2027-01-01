@@ -418,22 +418,29 @@ const dated = () =>
     (row) => row.right_dates?.length ?? 0,
   );
 
-test("two days right stay two in Bubbles, and the end says why", async () => {
-  await underWay([3, 2]);
-  await start();
-  for (let i = 0; i < 10; i++) {
-    await sounding();
-    answer(true);
-    await next();
-  }
-  expect(screen.getAllByText("2 of 3 days right")).toHaveLength(10);
-  expect(
-    screen.getByText(
-      "Right on 3 different days = mastered, the 3rd in Pairs or the quiz.",
-    ),
-  ).toBeInTheDocument();
-  expect(new Set(dated())).toEqual(new Set([2]));
-}, 20_000);
+// The third day is named only when both are behind.
+test.each([
+  [
+    [3, 2],
+    "Right on 3 different days = mastered, the 3rd in Pairs or the quiz.",
+  ],
+  [[1, 0], "Right on 3 different days = mastered."],
+])(
+  "two days right %j stay two in Bubbles",
+  async (ago, rule) => {
+    await underWay(ago);
+    await start();
+    for (let i = 0; i < 10; i++) {
+      await sounding();
+      answer(true);
+      await next();
+    }
+    expect(screen.getAllByText("2 of 3 days right")).toHaveLength(10);
+    expect(screen.getByText(rule)).toBeInTheDocument();
+    expect(new Set(dated())).toEqual(new Set([2]));
+  },
+  20_000,
+);
 
 test("a word that floated away is neither right nor missed", async () => {
   await underWay([2]);

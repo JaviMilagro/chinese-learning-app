@@ -4,9 +4,11 @@
 import { useNavigate } from "react-router";
 import { dismissReady } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
+import { mockOpens } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { once, tapCounts } from "../../lib/once";
 import { Button } from "../../ui/Button";
+import { focusScreenHeading } from "../../ui/focus";
 import styles from "./today.module.css";
 
 export function ReadyCard({
@@ -30,8 +32,7 @@ export function ReadyCard({
       <h2 id="ready">Ready for the mock</h2>
       <p>
         You have mastered {mastered} of {total} {label} words.
-        {level < CONTENT_MAX_LEVEL &&
-          ` Passing the full mock opens ${byId(level + 1).label}.`}
+        {level < CONTENT_MAX_LEVEL && ` ${mockOpens(byId(level + 1))}`}
       </p>
       <Button
         onClick={(clicks) => {
@@ -42,7 +43,14 @@ export function ReadyCard({
       >
         Go to the {label} mock
       </Button>
-      <Button variant="ghost" onClick={once(close)}>
+      <Button
+        variant="ghost"
+        onClick={once(() => {
+          // The card goes, and the button with it.
+          focusScreenHeading();
+          close();
+        })}
+      >
         Not now
       </Button>
     </section>

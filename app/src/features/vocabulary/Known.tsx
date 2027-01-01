@@ -17,6 +17,7 @@ import { SCREEN, wordsToAsk, type WordsMemory } from "../../lib/known";
 import { byId } from "../../lib/levels";
 import { once, tapCounts } from "../../lib/once";
 import { levelProgress } from "../../lib/progress";
+import { KNOWN_FROM, KNOWN_TO } from "../../lib/srs";
 import { statusTone, toneVariables } from "../../lib/theme";
 import type { Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
@@ -63,8 +64,9 @@ function Tile({
       style={unknown ? toneVariables(statusTone.due) : undefined}
       aria-pressed={unknown}
       onClick={(event) => {
-        // A double tap is one tap, or it would take the word back.
-        if (tapCounts(event.detail)) onTap();
+        // A double tap is one tap, or it would take the word back. Another
+        // word tapped right after counts.
+        if (tapCounts(event.detail, event.currentTarget)) onTap();
       }}
     >
       <span lang="zh-CN" className={styles.word}>
@@ -104,7 +106,7 @@ function AllChecked({
   const { known, unknown } = tally;
   return (
     <div className={styles.end}>
-      <h1 ref={heading} tabIndex={-1}>
+      <h1 ref={heading} tabIndex={-1} className={styles.title}>
         All checked
       </h1>
       <p>
@@ -120,7 +122,8 @@ function AllChecked({
       {known > 0 && (
         <p className={styles.note}>
           {known === 1 ? "It" : `Each of the ${String(known)}`} comes back once
-          in Review, in 3 to 9 weeks.
+          in Review, in {Math.floor(KNOWN_FROM / 7)} to{" "}
+          {Math.ceil(KNOWN_TO / 7)} weeks.
         </p>
       )}
       <LevelBar

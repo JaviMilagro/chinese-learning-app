@@ -10,6 +10,9 @@ const SETTLE_MS = 350;
 let finger = false;
 let previous = -Infinity;
 let latest = -Infinity;
+// The buttons those two clicks were on, if any.
+let previousOn: Element | null = null;
+let latestOn: Element | null = null;
 
 // One clock for the whole app: a click on a button that never asks counts too.
 // The browser tests import ui/press, and so this file, in Node, where there is
@@ -27,20 +30,33 @@ if (typeof window !== "undefined") {
   // below change the screen.
   window.addEventListener(
     "click",
-    () => {
+    ({ target }) => {
       previous = latest;
       latest = performance.now();
+      previousOn = latestOn;
+      latestOn = target instanceof Element ? target.closest("button") : null;
     },
     true,
   );
 }
 
 // Whether a click is to be acted on, asked once for each. One left out does not
-// hold back the next.
-export function tapCounts(clicks: number) {
+// hold back the next. `button` is given where its neighbours, the other buttons
+// of the same parent, are meant to be tapped one after another: a tap soon after
+// one on a neighbour is then a choice of its own.
+export function tapCounts(clicks: number, button?: Element) {
+  const beside =
+    !!button &&
+    !!previousOn &&
+    previousOn !== button &&
+    previousOn.parentElement === button.parentElement;
   const second =
-    clicks > 1 || (clicks === 1 && finger && latest - previous < SETTLE_MS);
-  if (second) latest = previous;
+    clicks > 1 ||
+    (clicks === 1 && finger && !beside && latest - previous < SETTLE_MS);
+  if (second) {
+    latest = previous;
+    latestOn = previousOn;
+  }
   return !second;
 }
 
