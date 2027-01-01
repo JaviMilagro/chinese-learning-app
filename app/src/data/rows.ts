@@ -128,6 +128,8 @@ export interface UpdateRow {
   // app from before them, which the server takes as "keep".
   right_dates?: readonly string[];
   missed_date?: string | null;
+  mastered_by?: "days" | "known" | null;
+  mastered_on?: string | null;
   // Only in what is sent: they are no columns.
   based_on?: string | null;
   days_only?: boolean;
@@ -166,6 +168,10 @@ export const toUpdateRow = (item: ReviewUpdate): UpdateRow => {
     due_at: item.dueAt,
     right_dates: item.rightDates ?? [],
     missed_date: item.missedDate ?? null,
+    ...(item.masteredBy && {
+      mastered_by: item.masteredBy,
+      mastered_on: item.masteredOn ?? null,
+    }),
     ...(item.basedOn !== undefined && { based_on: item.basedOn }),
   };
   return item.daysOnly ? datesOnly(row) : row;
@@ -191,6 +197,10 @@ const toItem = (row: ReviewRow): ReviewItem => ({
   dueAt: row.due_at,
   rightDates: row.right_dates ?? [],
   missedDate: row.missed_date ?? null,
+  ...(row.mastered_by && {
+    masteredBy: row.mastered_by,
+    masteredOn: row.mastered_on ?? null,
+  }),
   source: row.source,
   savedAt: row.saved_at,
   savedAtLevel: row.saved_at_level,
@@ -252,6 +262,50 @@ export function isBehind(update: UpdateRow, stored: UpdateRow): boolean {
 const later = (a?: string | null, b?: string | null) =>
   (a ?? "") > (b ?? "") ? (a ?? null) : (b ?? null);
 
+// An app from before the dates says only that it rated Again: the miss is dated
+// by that rating, in UTC, as put_reviews dates it.
+function missOf(update: UpdateRow): string | null | undefined {
+  const { missed_date, last_rating, last_reviewed_at: reviewed } = update;
+  if (missed_date !== undefined) return missed_date;
+  return last_rating === "again" && reviewed
+    ? new Date(reviewed).toISOString().slice(0, 10)
+    : undefined;
+}
+
+// Whether put_reviews takes the schedule of a write over a row there was. A new
+// mastery by days needs three days that no miss has taken, and a stored one
+// gives way to a miss that it did not know of.
+function takes(
+  update: UpdateRow,
+  old: ReviewRow,
+  missed: string | null | undefined,
+  days: number,
+): boolean {
+  const reviewed = !sameTime(
+    update.last_reviewed_at,
+    old.last_reviewed_at ?? null,
+  );
+  if (reviewed && update.mastered_by === "days" && days < 3) return false;
+  const undoes =
+    reviewed &&
+    old.mastered_by === "days" &&
+    update.mastered_by !== "days" &&
+    !!missed &&
+    (missed >= (old.mastered_on ?? "") ||
+      (old.right_dates?.length === 3 && days < 3));
+  return undoes || !isBehind(update, old);
+}
+
+// A miss on or after the date of a mastery makes the word due that day.
+function dueAfterMiss(row: ReviewRow): ReviewRow {
+  const { mastered_by, mastered_on, missed_date: missed, due_at: due } = row;
+  if (!mastered_by || !missed || missed < (mastered_on ?? "")) return row;
+  const day = `${missed}T00:00:00.000Z`;
+  return due && Date.parse(due) <= Date.parse(day)
+    ? row
+    : { ...row, due_at: day };
+}
+
 // The row put_reviews leaves of one there was and a write: the dates of both,
 // whatever becomes of the schedule. Null where the write stores nothing.
 export function mergedRow(
@@ -260,7 +314,8 @@ export function mergedRow(
 ): ReviewRow | null {
   // It only adds to a row the server has.
   if (!old && update.days_only) return null;
-  const missed = later(old?.missed_date, update.missed_date);
+  const own = missOf(update);
+  const missed = later(old?.missed_date, own);
   const dates = {
     missed_date: missed,
     right_dates: rightDays({
@@ -269,13 +324,25 @@ export function mergedRow(
       missedDate: missed,
     }),
   };
-  if (old && (update.days_only || isBehind(update, old)))
-    return { ...old, ...dates };
+  if (
+    old &&
+    (update.days_only || !takes(update, old, own, dates.right_dates.length))
+  )
+    return dueAfterMiss({ ...old, ...dates });
+  // A write that keeps the stored review keeps how the word was mastered.
+  const kept =
+    old &&
+    sameTime(update.last_reviewed_at, old.last_reviewed_at ?? null) &&
+    !update.mastered_by
+      ? old
+      : update;
   const row = {
     ...BLANK,
     ...old,
     ...update,
     ...dates,
+    mastered_by: kept.mastered_by ?? null,
+    mastered_on: kept.mastered_on ?? null,
     // The server keeps the level of an item it has.
     level: old?.level ?? update.level,
   };
@@ -300,7 +367,7 @@ export function mergedRow(
     // A missed word waits in Review.
     row.due_at = (missed ? first : last) ?? null;
   }
-  return row;
+  return dueAfterMiss(row);
 }
 
 // A state the server did not take, named by its item and review time.

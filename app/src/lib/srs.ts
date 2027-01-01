@@ -23,6 +23,10 @@ export interface SrsState {
   // the local date of its last miss or Again. Absent is none.
   rightDates?: readonly string[];
   missedDate?: string | null;
+  // How and on which local date the word was mastered without a review: by
+  // three right days, or by "Words I know". A review leaves neither.
+  masteredBy?: "days" | "known" | null;
+  masteredOn?: string | null;
   // Set by the functions here on a write that only adds to those two: the
   // server leaves the schedule of its row as it is.
   daysOnly?: boolean;
@@ -97,6 +101,10 @@ const kept = (state: SrsState): SrsState => ({
   dueAt: state.dueAt,
   rightDates: rightDays(state),
   missedDate: state.missedDate ?? null,
+  ...(state.masteredBy && {
+    masteredBy: state.masteredBy,
+    masteredOn: state.masteredOn,
+  }),
   basedOn: state.lastReviewedAt,
 });
 
@@ -110,6 +118,8 @@ function mastered(state: SrsState, now: Date): SrsState {
     lastRating: "good",
     lastReviewedAt: reviewedAt(state.lastReviewedAt, now),
     dueAt: startOfDay(now, MASTERED_DAYS),
+    masteredBy: "days",
+    masteredOn: localDate(now),
   };
 }
 
@@ -187,6 +197,7 @@ export function markKnown(
   return {
     ...mastered(kept(state), now),
     startedAt: now.toISOString(),
+    masteredBy: "known",
     intervalDays: days,
     dueAt: startOfDay(now, days),
   };

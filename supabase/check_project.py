@@ -158,7 +158,11 @@ class Check:
         # function, the fourth adds two constraints, the fifth four and three functions, and replaces one constraint,
         # the sixth adds the app's usage and the limits of rows, and the seventh the right days of words. The third only
         # replaces put_reviews, which the seventh replaces again: whoever lacks the seventh needs no third.
-        right_days = ('constraint on review_items "review_items_right_dates', "function merged_days(")
+        right_days = (
+            'constraint on review_items "review_items_right_dates',
+            'constraint on review_items "review_items_mastered',
+            "function merged_days(",
+        )
         seventh = {line for line in changed if line.startswith(right_days)}
         if seventh & missing:
             seventh |= {line for line in changed if line.startswith("function put_reviews(")}

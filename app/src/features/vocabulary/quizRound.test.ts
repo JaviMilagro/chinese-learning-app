@@ -284,3 +284,24 @@ test("a missed word is due now, and its history stays", () => {
     }),
   ]);
 });
+
+// docs/srs.md, Which words a round takes: with no history of its own, the quiz
+// tells "longest ago" by the rows.
+test("among mastered words, those answered or reviewed longest ago are asked", () => {
+  const met = cards.filter((c) => c.level === 1).slice(0, 30);
+  const items = met.map((card, i) =>
+    item(card, {
+      intervalDays: 21,
+      ...(i % 2
+        ? { lastReviewedAt: new Date(Date.UTC(2026, 0, 1 + i)).toISOString() }
+        : { rightDates: [localDate(new Date(2026, 0, 1 + i))] }),
+    }),
+  );
+  const { questions } = makeRound(cards, 1, items, groups, seeded(5));
+  expect(questions.map((q) => q.word.id).sort()).toEqual(
+    met
+      .slice(0, ROUND)
+      .map((c) => c.id)
+      .sort(),
+  );
+});

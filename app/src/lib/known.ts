@@ -11,6 +11,9 @@ interface KnownScreen {
   level: number;
   // The words to be stored as known.
   known: readonly { id: string; rank: number }[];
+  // When its button was tapped: the words were marked then, however late they
+  // are stored.
+  at: string;
   // Those tapped as not known.
   unknown: readonly string[];
 }

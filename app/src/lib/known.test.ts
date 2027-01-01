@@ -34,6 +34,7 @@ test("the words still to ask, in curriculum order", async () => {
     asked: [String(asked)],
     pending: {
       level: 2,
+      at: "2026-03-01T00:00:00.000Z",
       known: [{ id: String(known), rank: 4 }],
       unknown: [String(unknown)],
     },
