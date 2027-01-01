@@ -117,44 +117,48 @@ test("a word recorded inside a phrase, or not at all, is not played", () => {
   ]);
 });
 
-test("step 2 takes a word that none is like only when there is no other", () => {
-  const plain = Array.from("书喝猫车山水火木金土人口手").map((w, i) =>
-    word(
-      w,
-      [
-        "ba",
-        "de",
-        "fo",
-        "ge",
-        "hu",
-        "ka",
-        "le",
-        "mu",
-        "nü",
-        "pa",
-        "ri",
-        "se",
-        "tu",
-      ][i] ?? "",
-    ),
-  );
-  const memory = readBubbles({
-    bubbles: { levels: { 1: { step: 2, good: 0 } }, seen: {}, still: false },
-  });
-  // In the order given: one that is alike is ranked first and one last, past
-  // the ten.
-  const round = bubbleRound([BUY, ...plain, SELL], {
-    level: 1,
-    memory,
-    items: [],
-    missed: new Set(),
-    alikeness,
-    random: inOrder,
-  });
-  const targets = round.map((asked) => asked.target.word);
-  expect(new Set(targets).size).toBe(10);
-  expect(targets).toEqual(expect.arrayContaining(["买", "卖"]));
-});
+test.each([1, 2, 3])(
+  "at step %i the words asked are the next in the order, whatever is like them",
+  (step) => {
+    const plain = Array.from("书喝猫车山水火木金土人口手").map((w, i) =>
+      word(
+        w,
+        [
+          "ba",
+          "de",
+          "fo",
+          "ge",
+          "hu",
+          "ka",
+          "le",
+          "mu",
+          "nü",
+          "pa",
+          "ri",
+          "se",
+          "tu",
+        ][i] ?? "",
+      ),
+    );
+    const memory = readBubbles({
+      bubbles: { levels: { 1: { step, good: 0 } }, seen: {}, still: false },
+    });
+    // In the order given: two that are alike, one first and one last, past the
+    // ten. The last is not brought forward.
+    const round = bubbleRound([BUY, ...plain, SELL], {
+      level: 1,
+      memory,
+      items: [],
+      missed: new Set(),
+      alikeness,
+      random: inOrder,
+    });
+    const targets = round.map((asked) => asked.target.word);
+    expect([...targets].sort()).toEqual(
+      words({ bubbles: [BUY, ...plain.slice(0, 9)] }),
+    );
+  },
+);
 
 test("two written alike never float together", () => {
   const pool = [word("长", "cháng"), { ...word("长", "zhǎng"), id: "长2" }];

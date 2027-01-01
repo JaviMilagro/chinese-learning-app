@@ -109,7 +109,6 @@ describe.each([1, 2, 3] as const)("at step %i", (step) => {
 
   test.each([
     ["nine in ten", 1],
-    // Step 2 looks first for words with one alike: not among the mastered.
     ["all but a few", 1],
     ["all", 10],
   ] as const)(

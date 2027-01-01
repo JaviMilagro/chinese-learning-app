@@ -5,7 +5,6 @@ import {
   gameMemory,
   nextStep,
   drawWords,
-  masteredOnes,
   ROUND,
   type History,
   type SentenceState as StepState,
@@ -197,9 +196,8 @@ export function question<T extends BubbleWord>(
   return { target, bubbles: shuffled(chosen, random) };
 }
 
-// A round: ten targets drawn by weight, each among its wrong ones, one of them
-// mastered at most while there are others. Step 2 takes a word that none is
-// like only when there is no other.
+// A round: the first ten of the draw, whatever is like them, each among its
+// wrong ones.
 export function bubbleRound<T extends BubbleWord>(
   pool: readonly T[],
   {
@@ -230,31 +228,7 @@ export function bubbleRound<T extends BubbleWord>(
     right,
     random,
   });
-  const mastered = masteredOnes(items);
-  const targets: T[] = [];
-  const take = (from: readonly T[], capped: boolean) => {
-    for (const word of from) {
-      if (targets.length === ROUND) return;
-      const second =
-        capped &&
-        mastered.has(word.id) &&
-        targets.some((other) => mastered.has(other.id));
-      if (!second && !targets.includes(word)) targets.push(word);
-    }
-  };
-  if (step === 2)
-    take(
-      order.filter((word) =>
-        pool.some(
-          (other) =>
-            together(word, other, alikeness) && alike(word, other, alikeness),
-        ),
-      ),
-      true,
-    );
-  take(order, true);
-  take(order, false);
-  return shuffled(targets, random).map((target) =>
+  return shuffled(order.slice(0, ROUND), random).map((target) =>
     question(target, pool, step, alikeness, random),
   );
 }
