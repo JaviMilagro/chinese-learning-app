@@ -76,7 +76,7 @@ export function expireSession(userId: string) {
 export async function signIn(
   client: Client,
   userId: string,
-  method: "oauth" | "magiclink" = "magiclink",
+  method: "oauth" | "magiclink" | "password" = "magiclink",
 ) {
   methods.set(userId, method);
   const { error } = await client.auth.setSession({

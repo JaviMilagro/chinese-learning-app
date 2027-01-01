@@ -1,33 +1,68 @@
 // docs/account.md §9, decision 8, and docs/architecture.md, Privacy: what the app
 // says it stores. It must stay true of what the app does.
 
+import { signInWays } from "../../data/account";
 import { transcriptRetentionDays } from "../../lib/config";
 import { Button } from "../../ui/Button";
 import { Sheet } from "../../ui/Sheet";
 import styles from "./account.module.css";
 
-const WHAT_WE_STORE = [
-  [
-    "Account",
-    "Your display name, HSK level and study progress. Our sign-in provider, Supabase, keeps your email address and, if you use Google, the name and picture Google sends. Google and email links with the same verified email share one account.",
-  ],
-  [
-    "Voice",
-    `The app never stores microphone audio. Talk To Me transcripts and their feedback are deleted after ${String(transcriptRetentionDays)} days.`,
-  ],
-  [
-    "AI services",
-    "When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Anthropic keeps requests to its AI model for 30 days, or up to 2 years if its safety checks flag them. ElevenLabs, which provides the voice, also keeps a copy for a while.",
-  ],
-  [
-    "This device",
-    "A copy of your progress is kept on this device and removed when you sign out.",
-  ],
-  [
-    "Delete",
-    "Delete account in your profile permanently removes your account and learning data from our database. AI services delete their copies on their own schedule.",
-  ],
-] as const;
+// What of the account Supabase keeps depends on the ways in that are shown.
+function account() {
+  const { google, email, password } = signInWays();
+  return [
+    "Your display name, HSK level and study progress. Our sign-in provider, Supabase, keeps your email address",
+    password && " and a scrambled copy of your password",
+    google && ` and, if you use Google, the name and picture Google sends`,
+    ".",
+    google &&
+      email &&
+      " Google and email links with the same verified email share one account.",
+  ]
+    .filter(Boolean)
+    .join("");
+}
+
+// What is said of the AI services, by whose AI marks and answers: Anthropic's,
+// or DeepSeek's in a build with VITE_AI_PROVIDER=deepseek, for where Claude may
+// not be used. The words of the second wait for the owner's approval (docs/account.md §9, decision 9).
+const deepSeek = () => import.meta.env.VITE_AI_PROVIDER === "deepseek";
+const AI_SERVICES = {
+  anthropic: {
+    processing:
+      "When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Anthropic keeps requests to its AI model for 30 days, or up to 2 years if its safety checks flag them. ElevenLabs, which provides the voice, also keeps a copy for a while.",
+    deletion: "AI services delete their copies on their own schedule.",
+  },
+  deepseek: {
+    processing:
+      "When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Our AI feedback is written by DeepSeek's AI and can be wrong. DeepSeek stores what it receives in China, sets no fixed time for deleting it and may use it to train its models. ElevenLabs, which provides the voice and the conversation in Talk To Me, also keeps a copy for a while.",
+    deletion: "AI services keep their copies under their own rules.",
+  },
+};
+
+function whatWeStore() {
+  const ai = AI_SERVICES[deepSeek() ? "deepseek" : "anthropic"];
+  return [
+    ["Account", account()],
+    [
+      "Voice",
+      `The app never stores microphone audio. Talk To Me transcripts and their feedback are deleted after ${String(transcriptRetentionDays)} days.`,
+    ],
+    ["AI services", ai.processing],
+    [
+      "This device",
+      "A copy of your progress is kept on this device and removed when you sign out.",
+    ],
+    [
+      "Delete",
+      `Delete account in your profile permanently removes your account and learning data from our database. ${ai.deletion}`,
+    ],
+    [
+      "Hosting",
+      "Cloudflare serves the app and Render runs its server, so what you send to that server passes through them.",
+    ],
+  ] as const;
+}
 
 // The whole of it, for the sign-in screen and the profile.
 export function PrivacySheet({
@@ -43,7 +78,7 @@ export function PrivacySheet({
   return (
     <Sheet title={title} onClose={onClose}>
       <ul className={styles.facts}>
-        {WHAT_WE_STORE.map(([name, text]) => (
+        {whatWeStore().map(([name, text]) => (
           <li key={name}>
             <strong>{name}:</strong> {text}
           </li>
@@ -74,6 +109,9 @@ export function Privacy({
       <div className={styles.privacy}>
         We keep your name, email, HSK level, study progress and answers, and how
         much you use the AI features.{" "}
+        {/* Agreed to by signing in, so it is read before. */}
+        {deepSeek() &&
+          "By signing in you agree that what you say or write in the AI features is sent to DeepSeek, which keeps it in China. "}
         <button
           type="button"
           className={styles.link}

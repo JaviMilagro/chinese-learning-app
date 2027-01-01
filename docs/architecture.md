@@ -7,7 +7,7 @@ The plan the designs and the code follow. The exact database contract is `supaba
 | Part | Choice | Why |
 |---|---|---|
 | App | React web app, installable on the phone (PWA) | Hanzi Writer and the ElevenLabs web SDK run in the browser as they are; one codebase for phone and desktop |
-| Sign-in | Supabase Auth with Google (email magic link as a fallback) | Built-in Google login; no passwords to store |
+| Sign-in | Supabase Auth: Google and an email link, or, in the published app, an email and password given by invitation (`docs/account.md` §2.1) | Built in; the published app needs no email sender and no Google |
 | Database | Supabase Postgres with row-level security | The database itself decides what each user may read and change, so progress and level unlocks can't be faked from the client |
 | Backend | Python (FastAPI) | Holds the ElevenLabs and AI keys (never in the app); AI feedback on writing and conversations, mock exam scoring, account deletion |
 | Voice | ElevenLabs (text-to-speech clips, Conversational AI agent for Talk To Me) | See each section's "Audio needs" |

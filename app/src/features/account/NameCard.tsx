@@ -80,6 +80,12 @@ function Editor({ name, onDone }: { name: string; onDone: () => void }) {
   );
 }
 
+const SIGNED_IN = {
+  google: "Signed in with Google",
+  email: "Signed in with email link",
+  password: "Signed in with password",
+};
+
 export function NameCard({ name }: { name: string }) {
   const { method } = useAuthUser();
   const online = useOnline();
@@ -108,11 +114,7 @@ export function NameCard({ name }: { name: string }) {
           </span>
           <div className={styles.named}>
             <bdi className={styles.name}>{name}</bdi>
-            <span className={styles.muted}>
-              {method === "google"
-                ? "Signed in with Google"
-                : "Signed in with email link"}
-            </span>
+            <span className={styles.muted}>{SIGNED_IN[method]}</span>
           </div>
           <button
             ref={edit}

@@ -29,6 +29,22 @@ export const TIMEOUT_MS = 15_000;
 // the Supabase project's redirect list needs the entry <app address>/sign-in**.
 const returnTo = () => `${location.origin}/sign-in`;
 
+// The ways of signing in that are shown (docs/account.md §2.1). VITE_SIGN_IN
+// names them, such as "password"; not set, or naming none, Google and the email
+// link are.
+export function signInWays() {
+  const set = (import.meta.env.VITE_SIGN_IN as string | undefined) ?? "";
+  const named = set.split(",").map((way) => way.trim().toLowerCase());
+  const ways = {
+    google: named.includes("google"),
+    email: named.includes("email"),
+    password: named.includes("password"),
+  };
+  return ways.google || ways.email || ways.password
+    ? ways
+    : { google: true, email: true, password: false };
+}
+
 export async function signInWithGoogle(): Promise<void> {
   const { error } = await currentClient().auth.signInWithOAuth({
     provider: "google",
@@ -53,7 +69,7 @@ async function within<T>(request: Promise<T>): Promise<T> {
 // What became of a request for a link, for the screen to word.
 export async function sendSignInLink(
   email: string,
-): Promise<"sent" | "too-many" | "bad-address" | "failed"> {
+): Promise<"sent" | "too-many" | "bad-address" | "not-invited" | "failed"> {
   try {
     const { error } = await within(
       currentClient().auth.signInWithOtp({
@@ -63,12 +79,36 @@ export async function sendSignInLink(
     );
     if (!error) return "sent";
     if (error.status === 429) return "too-many";
+    // Sign-ups are off and this address was not added.
+    if (error.code === "otp_disabled" || error.code === "signup_disabled")
+      return "not-invited";
     return error.code === "email_address_invalid" ||
       error.code === "validation_failed"
       ? "bad-address"
       : "failed";
   } catch {
     return "failed";
+  }
+}
+
+// What became of a try with a password, for the screen to word. "closed": the
+// pair was right, but the account may not sign in.
+export async function signInWithPassword(
+  email: string,
+  password: string,
+): Promise<"in" | "wrong" | "closed" | "too-many" | "unreachable" | "failed"> {
+  try {
+    const { error } = await within(
+      currentClient().auth.signInWithPassword({ email, password }),
+    );
+    if (!error) return "in";
+    if (error.status === 429) return "too-many";
+    if (error.code === "invalid_credentials") return "wrong";
+    if (error.code === "email_not_confirmed" || error.code === "user_banned")
+      return "closed";
+    return error.name === "AuthRetryableFetchError" ? "unreachable" : "failed";
+  } catch {
+    return "unreachable";
   }
 }
 
@@ -82,15 +122,17 @@ const firstVisible = (value: unknown, split: RegExp | null) => {
 // How the session began (its token's `amr`), which app_metadata.provider does
 // not tell: that names the account's first provider, and stays "google" when
 // the learner of a linked account comes by email link.
-function byGoogle(token = "") {
+function methodOf(token = ""): "google" | "email" | "password" {
   try {
     const payload = token.split(".")[1] ?? "";
     const { amr } = JSON.parse(
       atob(payload.replaceAll("-", "+").replaceAll("_", "/")),
     ) as { amr?: { method: string }[] };
-    return amr?.some(({ method }) => method === "oauth");
+    const began = amr?.map(({ method }) => method) ?? [];
+    if (began.includes("oauth")) return "google";
+    return began.includes("password") ? "password" : "email";
   } catch {
-    return false;
+    return "email";
   }
 }
 
@@ -98,11 +140,10 @@ function authUser() {
   const session = storedSession();
   const { given_name, full_name } = session?.user?.user_metadata ?? {};
   return {
-    // Supabase's Google sign-in gives the full name only; an email link none.
+    // Supabase's Google sign-in gives the full name only; an email link and a
+    // password none.
     givenName: firstVisible(given_name, null) || firstVisible(full_name, /\s+/),
-    method: byGoogle(session?.access_token)
-      ? ("google" as const)
-      : ("email" as const),
+    method: methodOf(session?.access_token),
   };
 }
 
@@ -251,10 +292,12 @@ export async function completeOnboarding(
 // without a session, read from the address they arrived at.
 export function signInProblem(
   address: string,
-): "expired" | "cancelled" | "failed" | null {
+): "expired" | "cancelled" | "uninvited" | "failed" | null {
   const { hash, search } = new URL(address);
   const params = new URLSearchParams(hash.slice(1) || search);
   if (params.get("error_code") === "otp_expired") return "expired";
+  // Before "access_denied", which Supabase sends with it too.
+  if (params.get("error_code") === "signup_disabled") return "uninvited";
   if (!params.get("error")) return null;
   return params.get("error") === "access_denied" ? "cancelled" : "failed";
 }

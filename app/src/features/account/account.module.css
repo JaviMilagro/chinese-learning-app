@@ -305,6 +305,26 @@
   background: transparent;
 }
 
+/* "Show", at the end of the password's box. */
+.nameField .show {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  min-width: var(--tap);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+.nameField input[name="password"] {
+  padding-inline-end: 64px;
+}
+
 .error {
   font-size: 12.5px;
   font-weight: 500;
