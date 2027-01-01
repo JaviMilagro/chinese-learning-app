@@ -291,7 +291,7 @@
 289 一块儿 = Who:我们 How:一块儿 Goes:去 Does:吃午饭 End:吧 % go-then-do
 290 冰激凌 = Who:孩子们 Also:都 How:很 Does:喜欢吃 What:冰激凌 % also-before
 291 勺子 = What:这个勺子 Is:太大了 // For:给孩子 Does:换 What:个小的 End:吧 % too-much@Why, for-before@So | 342501 | 013425 | no 个小的: a measure word cannot open the clause | ~234501
-292 雨衣 = Where:外面 Does:下雨了 // Does:出门 Does:记得 What:穿雨衣 % le-end@Why, verb-first@So | 01342 | 34201 | +01324 | +32401 | ~23401 | no 穿雨衣: what is to be remembered follows 记得
+292 雨衣 = Where:外面 Does:下雨了 // Does:出门 Does:记得 What:穿雨衣 % le-end@Why, verb-first@So | 01342 | 34201 | +01324 | ~23401 | ~32401 | no 穿雨衣: what is to be remembered follows 记得
 293 聊天儿 = When:下课以后 // Who:我们 Often:常常 How:坐在一起 Does:聊天儿 % time-before@When, how-before@What | 10234 | 12034
 294 担心 = Who:妈妈 How:一直 Is:很担心 What:我的身体 % who-does-what
 295 发烧 = Who:孩子 Is:发烧了 // Who:我 Can:得 Does:带他 Goes:去医院 % le-end@Why, go-then-do@So | 201345 | ~234501
@@ -627,7 +627,7 @@
 1119 +1119 = Who:她 How:因为感冒发烧 // When:今天 Does:请假没来 Does:上班 % reason-first@Why, not-before@So | 02134 | 10234 | 12034 | 20134 | 21034 | ~20341 | ~02341
 1120 +1120 = Link:如果 Who:你 Does:有 What:什么问题 // Can:可以 How:马上 For:给我 Does:打电话 % if-then@If, for-before@Then | 01234576 | 02314567 | 02314576 | 10234567 | 10234576
 1121 +1121 = Which:我们公司的 What:电梯 When:每个星期 Also:都要 Does:检查一次 % also-before | +20134
-1122 +1122 = Does:请大家注意 What:安全 // When:过马路的时候 Not:别 Does:看手机 % qing-first@First, bie-before@Also | 20134 | 23401
+1122 +1122 = Does:请大家注意 What:安全 // When:过马路的时候 Not:别 Does:看手机 % qing-first@First, bie-before@Also | 20134 | 23401 | ~32401 | ~01324 | no 安全: it belongs to 请大家注意 and does not go in front
 1123 +1123 = When:昨天下班的时候 What:雨 Does:下得很大 // Who:我 Still:就 Does:坐出租车 Goes:回家了 % when-time@Why, go-then-do@Result | 3012456 | ~1023456 | no 雨: a second and third reader do not take it for the English
 1124 +1124 = Who:我奶奶 Link:虽然 Is:七十多岁了 // Link:但是 Does:用手机 Does:用得很好 % although@Although, de-degree@But | +123045 | +102345 | ~401235
 1125 +1125 = Who:我 Ba:把你要的词典 Does:放在 Where:经理办公室的桌子上了 % ba-thing

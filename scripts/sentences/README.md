@@ -7,7 +7,7 @@ the reader (it asks only about what changed), then the build.
 The second reader is a model other than the writer: `python scripts/sentences_read.py LEVEL MODEL JOBS`
 asks a `claude-…` model through `claude -p` and any other through `agy`, in a new conversation that
 sees only the prompt. `read.json` keeps the model of each sentence. With no MODEL named, a sentence is
-judged by the model that listed it, and a new one is asked with the default.
+judged by the model that listed it, and a new one is asked with the default, `claude-opus-5-6`.
 
 ## A line
 
@@ -121,8 +121,16 @@ The rule of `docs/vocabulary.md` §5.7, for every level and every new batch:
   two is right (老师每天让我们读), a review lists it for that sentence alone.
 
 What the third reader said of each order it was asked about is in `judge.json`, with its model and
-its prompt: A written, B spoken, C another meaning, D not Chinese. An order a review listed against
-a C or D is named there under `overruled`, with why.
+its prompt: A written, B spoken, C another meaning, D not Chinese.
+
+- **An order rated A is accepted.** It is Right where a shape above says so and the sentence does
+  not have six, else Spoken, which has no limit. It stays out only where it is a **Neither** shape,
+  named under `left_out` (`"Neither: …"`).
+- A listed order rated C or D is named under `overruled`, with why.
+- An answer about an order that the tiles can no longer make (the cut has since joined them) says
+  nothing about the game. Where the answers of one sentence grow too many, join tiles.
+
+A test holds the built files to both.
 
 A sentence holds six right orders at most. Where the shapes give more, join tiles (the person with
 what is said of them, the day with the time, the place with what is done there). Where no join

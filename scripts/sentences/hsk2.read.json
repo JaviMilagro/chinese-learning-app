@@ -9380,7 +9380,7 @@
 "今天 身体不太舒服 我 想早点儿 睡": "neutral",
 "我 今天 身体不太舒服 想早点儿 睡": "neutral"
 },
-"model": "gemini-4-neon-high"
+"model": "claude-opus-5-6"
 },
 "我 今天早上 起床晚了 所以 没吃早饭 就出门了 | I got up late this morning, so I left home without breakfast.": {
 "judged": {

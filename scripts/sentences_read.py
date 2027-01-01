@@ -1,4 +1,4 @@
-"""Ask the second reader which orders of the cut sentences are right (agy, or claude).
+"""Ask the second reader which orders of the cut sentences are right (claude, or agy).
 
 usage: python scripts/sentences_read.py LEVEL [MODEL] [JOBS]
 
@@ -29,7 +29,7 @@ from typing import Any
 import sentences_build as S
 from console import utf8_output
 
-MODEL = "gemini-4-neon-high"
+MODEL = "claude-opus-5-6"
 LIMIT = 20_000  # characters of a batch's items: the command line holds 32 767
 
 NEUTRAL = """A NEUTRAL order is a written sentence with the neutral meaning, one a teacher would \

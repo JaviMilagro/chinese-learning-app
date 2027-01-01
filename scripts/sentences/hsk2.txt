@@ -379,14 +379,14 @@
 1177 +1177 = Link:因为 What:车站 Where:离学校 Is:很近 // Link:所以 Who:很多学生 How:坐公交车 Does:上学 % away-from@Why, way-first@So | 01234576 | 50123467 | 50123476
 1178 +1178 = Who:他 Link:虽然 Is:身体不太好 // Link:但是 When:每天 Also:都 Is:很高兴 % although@Although, but-second@But | +1023456 | +1230456 | +1234056
 1179 +1179 = Link:虽然 Which:她学画画儿的 What:时间 Is:不长 // Link:但是 Does:画得 Is:很不错了 % although@Although, de-degree@But | 1203456
-1180 +1180 = Who:我 Can:很喜欢 What:那家咖啡店 // Link:因为 Does:坐在里面 Is:很舒服 % who-does-what@First, reason-after@Why | +034512 | 324501 | 345012 | ~345201 | ~320451 | ~123045 | ~201345
+1180 +1180 = Who:我 Can:很喜欢 What:那家咖啡店 // Link:因为 Does:坐在里面 Is:很舒服 % who-does-what@First, reason-after@Why | +034512 | 324501 | 345012 | +304512 | ~345201 | ~320451 | ~123045 | ~201345
 1181 +1181 = Who:他 When:每天 Does:走路上下班 // Link:因为 Who:他觉得 How:这样 Is:对身体好 % how-before@First, reason-after@Why | 0124356 | 1023456 | 1024356 | +3456012 | +3456102
 1182 +1182 = When:现在 Where:外面 What:雨 Does:下得很大 // Who:我们 Does:看完电影 Goes:再回家吧 % de-degree@Why, first-then@Plan | 0123546 | 1023456 | 1023546 | ~1203546 | ~4561023 | ~4561203 | ~4560123 | ~5461023 | ~5461203 | ~5460123 | no 雨: a second and third reader do not take it for the English
 1183 +1183 = Link:因为 Who:他昨天没有来上课 // Link:所以 Who:老师 Is:不太高兴 % reason-first@Why, reason-first@So | 30124
 1184 +1184 = Link:虽然 Where:外面 Is:很热 // Link:但是 Where:房间里面 Much:一点儿 Is:也不热 % although@Although, but-second@But | ~1023456
 1185 +1185 = Link:因为 What:我们家 Where:离商场 Is:很近 // Link:所以 Who:妈妈 How:经常走路 Goes:去买东西 % away-from@Why, way-first@So | ~50123467 | ~10234567
 1186 +1186 = When:我出门的时候 What:天气 Is:很好 // When:下午 Still:就 Does:开始下雨了 % when-time@First, le-end@News
-1187 +1187 = Who:哥哥说 Who:他 When:这个星期 Is:很忙 // Not:不能 Goes:回家 With:跟我们 Does:一起吃饭 % say-first@First, not-before@So | 01324567 | 02134567 | +02314567 | ~45670123 | ~45670213
+1187 +1187 = Who:哥哥说 Who:他 When:这个星期 Is:很忙 // Not:不能 Goes:回家 With:跟我们 Does:一起吃饭 % say-first@First, not-before@So | 01324567 | 02134567 | +02314567 | +03214567 | ~45670123 | ~45670213
 1188 +1188 = Who:我爸爸 Not:不喜欢 Does:喝咖啡 // Link:但是 When:每天 Can:要 Does:喝 What:很多茶 % not-before@First, but-second@But
 1189 +1189 = Link:因为 What:手机 Is:坏了 // Link:所以 Who:我 Does:不知道 When:现在几点了 % reason-first@Why, reason-first@So | +0412356 | +4012356 | ~0412365 | ~4012365
 1190 +1190 = Who:他 When:昨天 Not:没有 Does:给我回电话 // Can:可能 Does:是忘了 What:这件事 % not-before@First, reason-after@Why | 1023456
