@@ -138,7 +138,9 @@ test("the last screen reads Finish and says what came of it", async () => {
     ?.parentElement as HTMLElement;
   expect(end).toHaveTextContent("10 more words mastered.");
   expect(end).toHaveTextContent("2 stay new.");
-  expect(end).toHaveTextContent("Each of the 10 comes back once");
+  expect(end).toHaveTextContent(
+    "Each of the 10 comes back once in Review, in 3 to 9 weeks.",
+  );
   // The last screen counts before it is stored.
   expect(screen.getByText("298 / 300 mastered")).toBeInTheDocument();
   await press("Undo last 2", "11–12 of 12");
@@ -167,6 +169,8 @@ test("marking words as known reaches 90 %, and Ready shows once", async () => {
   expect(screen.getByText(/270 of 300 HSK 1 words/)).toHaveTextContent(
     "You have mastered 270 of 300 HSK 1 words. Passing the full mock opens HSK 2.",
   );
+  // Focused as by a keyboard, which a click here does not do.
+  screen.getByRole("button", { name: "Not now" }).focus();
   click("Not now");
   // Not left on the page's body, with the button gone.
   expect(document.activeElement).toBe(
@@ -228,7 +232,11 @@ test("a new word has no marks on its card", async () => {
 test("on a touch screen two words tapped at once are both taken", async () => {
   await openKnown();
   const [first, second] = tiles() as [HTMLElement, HTMLElement];
+  // The guard's clock, so that the taps are as close on any computer.
+  const clock = vi.spyOn(performance, "now");
+  let at = 1e9;
   const tap = (tile: HTMLElement) => {
+    clock.mockReturnValue((at += 100));
     fireEvent.pointerDown(tile, { pointerType: "touch" });
     fireEvent.click(tile, { detail: 1 });
   };
@@ -240,6 +248,18 @@ test("on a touch screen two words tapped at once are both taken", async () => {
   tap(second);
   expect(second).toHaveAttribute("aria-pressed", "true");
   fireEvent.pointerDown(second, { pointerType: "mouse" });
+});
+
+// With no click count, as from a keyboard, the guard takes both.
+test("a second press while a screen is being confirmed does nothing", async () => {
+  await openKnown();
+  const next = screen.getByRole("button", { name: "Next 10" });
+  fireEvent.click(next);
+  fireEvent.click(next);
+  await screen.findByText("11–20 of 300");
+  // A second confirming would have stored the first screen by now.
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  expect(shell.server.items(shell.me).size).toBe(0);
 });
 
 test("a double tap on Next 10 confirms one screen", async () => {

@@ -20,6 +20,16 @@ vi.mock(
   () => new Promise<never>(() => undefined),
 );
 
+// The store of a waiting screen of "Words I know", which a test can hold back.
+const store = vi.hoisted(() => ({ held: Promise.resolve() }));
+vi.mock("./data/functions", async (actual) => {
+  const real = await actual<typeof import("./data/functions")>();
+  return {
+    ...real,
+    storeKnown: () => store.held.then(real.storeKnown),
+  };
+});
+
 const shell = setUpShell("routes");
 
 test("a long wait for a section offers a way out", async () => {
@@ -99,8 +109,18 @@ test("a screen left unstored is stored as the app starts, on any route", async (
   await act(() => confirmKnown(2, words.slice(0, 10), new Set()));
   items.unmount();
   expect(shell.server.items(shell.me).size).toBe(0);
-  history.replaceState(null, "", "/profile");
+  let release: () => void = () => undefined;
+  store.held = new Promise<void>((done) => {
+    release = done;
+  });
+  history.replaceState(null, "", "/");
   render(<App />);
+  // No screen shows while the store waits.
+  await act(() => new Promise((done) => setTimeout(done, 100)));
+  expect(screen.getByRole("status")).toHaveTextContent("Loading");
+  expect(screen.queryByRole("heading")).toBeNull();
+  release();
+  expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
   await vi.waitFor(() => {
     expect(shell.server.items(shell.me).size).toBe(10);
   });

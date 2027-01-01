@@ -190,11 +190,13 @@ test.describe("on a touch screen", () => {
   }) => {
     await signedIn(context);
     await keepReviews(context);
+    await page.clock.install();
     await page.goto("/vocabulary/known");
     await expect(tiles(page)).toHaveCount(10);
-    // Well under the time a second tap on one thing is left out for.
+    // The page's clock stands still: the two taps are at the same moment, on
+    // a fast computer as on a slow one.
+    await page.clock.pauseAt(Date.now() + 60_000);
     await tiles(page).nth(0).tap();
-    await page.waitForTimeout(100);
     await tiles(page).nth(1).tap();
     for (const i of [0, 1])
       await expect(tiles(page).nth(i)).toHaveAttribute("aria-pressed", "true");

@@ -8,7 +8,14 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import { Navigate, Outlet, useRoutes, type RouteObject } from "react-router";
+import {
+  matchPath,
+  Navigate,
+  Outlet,
+  useLocation,
+  useRoutes,
+  type RouteObject,
+} from "react-router";
 import {
   storeKnown,
   useProfile,
@@ -109,22 +116,27 @@ function SignedIn() {
 }
 
 // A screen of "Words I know" left unstored, as when the app was closed on it,
-// is stored as the app starts, on any route. No screen shows while it waits, so
-// that no game asks its words first.
+// is stored as the app starts, on any route but its own: opened or reloaded
+// there, it keeps Undo, and leaving stores it. No screen shows while the store
+// waits, so that no game asks its words first.
 function KnownStored() {
   const items = useReviewItems("word");
   const memory = useWordsMemory();
   const read = !!items && !!memory;
-  const [done, setDone] = useState(false);
+  const { pathname } = useLocation();
+  // Decided by the address the app starts at.
+  const [done, setDone] = useState(
+    () => matchPath("/vocabulary/known", pathname) !== null,
+  );
   useEffect(() => {
-    if (!read) return;
+    if (!read || done) return;
     // A failure is said by the app, and does not hold the screens.
     void storeKnown()
       .catch(() => undefined)
       .finally(() => {
         setDone(true);
       });
-  }, [read]);
+  }, [read, done]);
   return !done && read && memory.pending ? <Loading /> : <Outlet />;
 }
 
