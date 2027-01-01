@@ -12,7 +12,7 @@ How agents build the real app (`app/`, `server/`, `supabase/`) from the specs an
 | 4. First wave | Done, 27 Dec 2026 | Writing (trace, recall, mistakes, choosing characters, sentence practice), Listening (nine clips, practice and exam conditions, review), Quick Quiz and Retest with every kind of question at HSK 1 to 3, and Account (sign-in, first steps, profile, change of level, preview, deleting the account) work online and offline. Every pull request passed CI and two independent reviews with no Blocker or Major open. Every recording was checked by two speech models and the bad cuts were repaired; twelve words or sentences need a new recording. `docs/simplicity-report-3.md` judges the screens. Left out: the AI check of sentences (no budget yet), and the mock exam papers, which are written at the start of phase 5. Not tried: a real phone, Safari, Firefox, a screen reader, a native speaker, the deletion of an account on the real project |
 | 5. Second wave | Done, 27 Dec 2026 | A learner can sit the mock exams of HSK 1 to 3 (two full papers and a mini one a level, all recorded and with their pictures), see the score, the missed items and the feedback on the writing, and unlock the next level. Talk To Me holds a spoken talk at the learner's level with pinyin, help, tips and conversation starters, and ends in feedback. HSK Speaking 3 is built and stays closed until the owner has tried it with their own voice (`SPEAKING_OPEN`). The owner's five simpler screens and the small points of `docs/simplicity-report-4.md` are in. Every pull request passed CI and two independent reviews with no Blocker or Major open. All AI services were stand-ins: no real call has been made. Not tried: a real phone, Safari, Firefox, a screen reader, a native speaker |
 | 6. Hardening | Done, 28 Dec 2026 | The flows across sections, offline use, privacy and running costs were each looked at by an agent of its own, and every Blocker and Major found is settled. Real calls have been made: talks, their feedback, the marking of a mock and the transcription of spoken answers work with ElevenLabs and Anthropic, and what each costs is measured ("What it costs", below). The whole app now has daily limits besides each learner's own, a recording is measured by the server before it is paid for, a full or refused storage on the device is said and survived, a talk whose connection is cut ends in 20 seconds, and an account deleted elsewhere is wiped from the device. Every pull request passed CI and two independent reviews with no Blocker or Major open. HSK Speaking stays closed (`SPEAKING_OPEN`) until the owner has tried it. Not tried: a real phone, Safari, Firefox, a screen reader, a native speaker, a device whose storage is really full |
-| 7. More to practise | In progress | **In the app on 30 Dec 2026:** the fix for the crash of long audio on iPhones (built and tested, not yet confirmed on a real iPhone); the four games in Vocabulary (Build the sentence, Tones, Pairs, Bubbles; `vocabulary.md` §5.7); 896 sentences (348, 198 and 350 at HSK 1 to 3) that grow to long ones, all recorded; 303 listening clips (103, 100 and 100) and a Listening screen that always has a next clip; answer options that are harder to pick by matching words alone (`listening.md` §5.3). Every pull request passed CI and two independent reviews. **Not done:** nobody has listened to the recordings; two speech programs compared each with its text. The new screens were not run in WebKit or with a screen reader. **Open:** the owner's try of the games and the audio on an iPhone; more long sentences for the last steps of HSK 2 and 3 |
+| 7. More to practise | In progress | **In the app on 1 Jan 2027:** long audio works on the owner's iPhone, who tried the games, the mock and Listening there on 31 Dec; the four games in Vocabulary (Build the sentence, Tones, Pairs, Bubbles; `vocabulary.md` §5.7); 1,137 sentences (348, 312 and 477 at HSK 1 to 3) that grow to long ones, all recorded, where every order judged good is accepted; 303 listening clips (103, 100 and 100) and a Listening screen that always has a next clip; answer options that are harder to pick by matching words alone (`listening.md` §5.3); words that become mastered by playing, and "Words I know" (`srs.md`, `vocabulary.md` §5.1 and 5.5 to 5.7); a pop-up that offers a new version (`contracts/app.md`, A new version). Every pull request passed CI and two independent reviews. **Not done:** nobody has listened to the recordings; two speech programs compared each with its text. No native speaker has read the texts. The new screens were not run in WebKit or with a screen reader. **Open:** migration `0007_right_days.sql` on the real project, before the app that uses it; the owner's try of "mastered" and of the pop-up |
 
 ## Agents
 
@@ -54,6 +54,7 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 | Whenever the owner wants it | An Anthropic API key with a budget, for Writing's sentence checking. The rest of Writing works without it |
 | Phase 5, the first real call | Done, 27 Dec 2026: keys for the server, one of the owner's ElevenLabs plan and an Anthropic one with a budget |
 | The next start of the server | Migration `0006_limits.sql`, run in the Supabase SQL editor. The server of phase 6 needs it |
+| The next version on the owner's phone | Migration `0007_right_days.sql`, run in the Supabase SQL editor. The app before it goes on working |
 | Release | At ElevenLabs: "Improve the models for everyone" off (Terms and privacy, Data use), no usage billing or top-up, and a credit limit on the key. At Anthropic: auto-reload off and a monthly limit |
 | Release | In Supabase, Authentication, Audit Logs: stop writing them to the database. They keep the email of a deleted account |
 | Release | A Google sign-in client. Until then the app is tested with email links |
@@ -129,13 +130,23 @@ An ordinary learner (20 talks of 5 minutes, 8 speaking practices and 2 mocks a m
 11. The app must never run out of things to do at a level.
 12. Sentences get long at HSK 2 and 3.
 13. The two games as designed (`vocabulary.md` §5.7): fewer sentences in a round of long ones, tone progress kept on the device only, and new sentences recorded once their text is checked.
-14. Up to 60,000 more credits of the owner's existing ElevenLabs plan, for the recordings of the new listening clips and of the new game sentences. Nothing is bought.
+14. Up to 60,000 more credits of the owner's existing ElevenLabs plan, for the recordings of the new listening clips and of the new game sentences. Nothing is bought. About 26,200 used by 1 Jan 2027.
 15. Gemini 4 Neon helps with all design work and checks it, besides Claude.
 
 **Product owner, 30 Dec 2026**
 
 16. The second reader of the Chinese texts is Gemini 4 Neon, not Codex.
 17. The new Listening screen and the games Bubbles and Pairs are built as proposed (`listening.md`, `vocabulary.md` §5.7).
+
+**Product owner, 31 Dec 2026**
+
+18. The second reader of the Chinese texts may be another Claude model that has not seen them, or a better one. Gemini's weekly allowance is used sparingly.
+19. Where two readers differ on the order of a sentence, both orders are probably right: a sentence is left out only for a reason of its own.
+20. A word answered right on three different days in Bubbles, Pairs or the Word quiz is mastered, the third day in Pairs or the quiz. Tones and Build the sentence do not count (`srs.md`).
+21. The next level opens only by passing the full mock, never by choice.
+22. Words are offered 10 at a time, and the Word quiz has 10 questions at every level. Today's bar counts the words of the learner's own level only.
+23. A new version is offered in a pop-up in the middle of the screen.
+24. Once the main part is finished and the owner likes it, their Chinese teacher tries the app, free of charge. Where it is published is still to be decided, with the owner's yes.
 
 **Coordinator, open to change.** Each is stated in the spec it belongs to.
 
