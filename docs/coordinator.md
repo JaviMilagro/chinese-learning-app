@@ -25,7 +25,7 @@ Standing instructions for the agent or bot that runs the build in `docs/build-pl
 
 **These stay in code:** simple interface icons, the voice orb's animation, and anything that must be exactly right: characters, strokes, components and pinyin, which come from `data/strokes/` and the content files. No generated picture contains text.
 
-Since 29 Dec 2026, by the owner: Gemini 4 Neon helps with all design work and checks it, besides Claude.
+Since 29 Dec 2026, by the owner: Gemini 4 Neon helps with all design work and checks it, besides Claude. Since 31 Dec 2026 its weekly allowance is used sparingly: Claude may design a screen from the parts the app already has, with one short check by Gemini at most. Pictures and art still never come from Claude.
 
 How to run it (tried on 24 Dec 2026, `agy` 1.6.3):
 
