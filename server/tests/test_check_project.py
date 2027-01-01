@@ -450,7 +450,8 @@ def before(project: Project, number: str) -> tuple[str, str]:
     if number == "sixth":
         return without_sixth(), sql
     if number == "seventh":
-        dates = "drop column right_dates, drop column missed_date"
+        columns = ("right_dates", "missed_date", "mastered_by", "mastered_on")
+        dates = ", ".join(f"drop column {column}" for column in columns)
         return (
             f"alter table public.review_items {dates}; drop function public.merged_days(date[], date[], date);"
             f"{function_of('0003_review_overwrite.sql', 'put_reviews')}",

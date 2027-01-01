@@ -31,10 +31,12 @@ const send = (write: object) => {
 const instant = (value: unknown) =>
   typeof value === "string" && value.includes("T") ? Date.parse(value) : value;
 
-test.each(vectors.cases)("$name", ({ writes, anyOrder, expect: want }) => {
+test.each(vectors.cases)("$name", (testCase) => {
+  const { writes, anyOrder, expect: want } = testCase;
+  const base = "base" in testCase ? testCase.base : [];
   const orders = anyOrder ? [writes, writes.toReversed()] : [writes];
   for (const order of orders) {
-    const row = order.reduce<ReviewRow | undefined>(
+    const row = [...(base ?? []), ...order].reduce<ReviewRow | undefined>(
       (old, write) => mergedRow(old, send(write)) ?? old,
       undefined,
     );
@@ -93,4 +95,27 @@ test("a miss alone is kept too", () => {
   expect(withoutLost(write, lost)?.args.p_items).toEqual([
     { ...miss, days_only: true, started_at: NO_START },
   ]);
+});
+
+// An app from before may still have an Again to send when the new one opens: it
+// is dated as put_reviews will date it, so that nothing is promoted over it.
+test("an old app's Again that waits takes the days at once", () => {
+  const three = send({
+    reps: 1,
+    interval_days: 2,
+    last_rating: "good",
+    last_reviewed_at: "2026-01-02T00:00:00Z",
+    right_dates: ["2026-01-01", "2026-01-02", "2026-01-03"],
+  }) as ReviewRow;
+  const again = send({
+    olderApp: true,
+    reps: 0,
+    interval_days: 1,
+    last_rating: "again",
+    last_reviewed_at: "2026-01-04T23:00:00Z",
+  });
+  expect(mergedRow(three, again)).toMatchObject({
+    missed_date: "2026-01-04",
+    right_dates: [],
+  });
 });

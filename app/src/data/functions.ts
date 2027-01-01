@@ -271,9 +271,9 @@ async function storeScreen(learner: Learner) {
   const { pending } = memoryOf(currentView().words);
   if (!pending) return;
   const rows = wordRows();
-  const now = new Date();
+  const marked = new Date(pending.at);
   const updates = pending.known.flatMap(({ id, rank }) => {
-    const next = markKnown(rows.get(id) ?? NEW_STATE, rank, now);
+    const next = markKnown(rows.get(id) ?? NEW_STATE, rank, marked);
     if (!next) return [];
     const item = { kind: "word", itemKey: id, level: pending.level } as const;
     return [{ ...next, ...item }];
@@ -293,12 +293,14 @@ export function confirmKnown(
   screen: readonly Card[],
   unknown: ReadonlySet<string>,
 ): Promise<void> {
+  const at = new Date().toISOString();
   return inTurn(async (learner) => {
     await storeScreen(learner);
     await remember(learner, (memory) => ({
       ...memory,
       pending: {
         level,
+        at,
         known: screen
           .filter((card) => !unknown.has(card.id))
           .map(({ id, rank }) => ({ id, rank })),

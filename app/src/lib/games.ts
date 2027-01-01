@@ -3,6 +3,7 @@
 
 import { shuffled } from "./shuffle";
 import { isMastered, localDate, rightDays, type SrsState } from "./srs";
+import { wordKey } from "./words";
 
 // What is remembered of an item that was played: when, and whether its first
 // answer was wrong.
@@ -74,6 +75,8 @@ interface WordState {
   mastered: boolean;
   missed: boolean;
   days: readonly string[];
+  // When it was last answered right or reviewed, as far as its rows say.
+  at: number;
 }
 
 export type WordItem = SrsState & { itemKey: string };
@@ -89,6 +92,11 @@ function wordStates(items: readonly WordItem[]) {
         mastered: had?.mastered === true || isMastered(item),
         missed: had?.missed === true || !!item.missedDate,
         days: had && had.days.length > days.length ? had.days : days,
+        at: Math.max(
+          had?.at ?? 0,
+          Date.parse(days.at(-1) ?? "") || 0,
+          Date.parse(item.lastReviewedAt ?? "") || 0,
+        ),
       });
     }
   }
@@ -124,7 +132,8 @@ export function rankWords<T extends { id: string; level: number }>(
     const state = states.get(word.id);
     const seen = history[word.id];
     const last = state?.days.at(-1);
-    const later = [3, 0, seen?.at ?? 0] as const;
+    // Longest ago first: by what the game remembers, or else by the rows.
+    const later = [3, 0, seen?.at ?? state?.at ?? 0] as const;
     if (state?.mastered) return later;
     if (state && last !== undefined)
       return last < today
@@ -309,7 +318,6 @@ export function pairTones(pairs: Pairs): number[] {
 }
 
 // A word and a later sense of it (`过去|guòqù@3`) are the same word to a game.
-const wordKey = (id: string) => id.replace(/@\d+$/, "");
 
 // The keys of the words that are started: among those not seen, a game takes
 // theirs first. A word that is due has been started.

@@ -347,7 +347,8 @@ check("old app: a new copy", put(reviewed("旧|jiù", "2026-03-01T00:00Z", start
 # docs/srs.md, Right days (0007). The rows from before are as they were, with no dates.
 kept = [row[0] for row in db.execute(ROWS, (EARLIER,)).fetchall()]
 check("before 0007 a new write is stored and a dates-only one changes no row", before_0007, [1])
-check("rows from before 0007 are kept", kept, [row | {"right_dates": [], "missed_date": None} for row in earlier])
+NEW_COLUMNS: dict[str, Any] = {"right_dates": [], "missed_date": None, "mastered_by": None, "mastered_on": None}
+check("rows from before 0007 are kept", kept, [row | NEW_COLUMNS for row in earlier])
 db.execute("delete from auth.users where id=%s", (EARLIER,))
 
 # The merge, by the cases the app's view of unsent writes runs too.
@@ -380,7 +381,7 @@ def instant(value: Any) -> Any:
 for case in VECTORS["cases"]:
     orders = [case["writes"], case["writes"][::-1]] if case["anyOrder"] else [case["writes"]]
     for order, writes in zip(("", ", the other way round"), orders, strict=False):
-        row, want = merged(writes), case["expect"]
+        row, want = merged(case.get("base", []) + writes), case["expect"]
         if want is not None:
             row = row and {name: instant(row[name]) for name in want}
             want = {name: instant(value) for name, value in want.items()}
@@ -393,6 +394,16 @@ put(item("未|wèi", right_dates=["2099-01-01", "2099-01-02", "2099-01-03"], mis
 check("three days ahead of the date are one", u(DATES, ("未|wèi",))[0], ([TOMORROW], None))
 put(item("未|wèi", right_dates=["2099-01-04"], missed_date=None))
 check("...and no more the next time", u(DATES, ("未|wèi",))[0], ([TOMORROW], None))
+# So the third write of such a clock masters nothing: its mastery has two days, not three.
+for days in (1, 2, 3):
+    ahead = [f"2099-02-0{day}" for day in range(1, days + 1)]
+    write: dict[str, Any] = dict(right_dates=ahead, missed_date=None)
+    if days == 3:
+        write |= dict(reps=1, interval_days=21, last_rating="good", last_reviewed_at="2099-02-03T00:00Z",
+                      mastered_by="days", mastered_on="2099-02-03")  # fmt: skip
+    put(item("速|sù", **write))
+STATE = "select interval_days, mastered_by from review_items where item_key=%s"
+check("a clock that runs ahead masters nothing", u(STATE, ("速|sù",))[0], (0, None))
 # A miss dated far ahead blocks no more than today and tomorrow.
 put(item("误|wù", right_dates=["2026-01-01"], missed_date="2099-01-01"))
 check("a miss ahead of the date is tomorrow's", u(DATES, ("误|wù",))[0], ([], TOMORROW))
@@ -413,6 +424,13 @@ put(item("忘|wàng", **rated_again))
 check("old app: Again takes the days up to it", u(DATES, ("忘|wàng",))[0], (["2026-01-07"], "2026-01-05"))
 put(item("忘|wàng", **(rated_again | dict(last_rating="good", last_reviewed_at="2026-01-09T00:00Z"))))
 check("old app: any other rating takes none", u(DATES, ("忘|wàng",))[0], (["2026-01-07"], "2026-01-05"))
+# Its date is that of the rating as the server keeps it: never ahead of now.
+put(item("超|chāo", right_dates=["2026-01-02"], missed_date=None))
+put(item("超|chāo", **(rated_again | dict(last_reviewed_at="2099-01-01T00:00Z"))))
+TODAY = one("select (now() at time zone 'utc')::date::text")
+check("old app: an Again from a clock ahead is today's", u(DATES, ("超|chāo",))[0], ([], TODAY))
+check("right_dates null is no date", put(item("空|kōng", right_dates=None, missed_date=None)), 1)
+check("...and stores none", u(DATES, ("空|kōng",))[0], ([], None))
 # A learner reaches only their own dates.
 check("another learner's write", put(item("忘|wàng", right_dates=["2026-01-09"], days_only=True), uid=B), 0)
 check("...leaves them", u(DATES, ("忘|wàng",))[0], (["2026-01-07"], "2026-01-05"))

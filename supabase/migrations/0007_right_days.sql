@@ -1,11 +1,16 @@
 -- Words are mastered by playing (docs/srs.md, Right days). A row keeps the local dates on which its word was answered
 -- right and the date of its last miss. Dates, not a count, so that the writes of two devices give the same row in
--- whichever order they arrive. Rows there are get no dates, and an app from before them goes on as it did.
+-- whichever order they arrive. A row mastered without a review also says how and on which date: by three right days,
+-- which a miss can undo, or by "Words I know". Rows there are get no dates, and an app from before them goes on as it did.
 
 alter table public.review_items
   add column right_dates date[] not null default '{}',
   add column missed_date date,
-  add constraint review_items_right_dates_check check (cardinality(right_dates) <= 3);
+  add column mastered_by text,
+  add column mastered_on date,
+  add constraint review_items_right_dates_check check (cardinality(right_dates) <= 3),
+  add constraint review_items_mastered_check check (
+    (mastered_by is null) = (mastered_on is null) and mastered_by in ('days', 'known'));
 
 -- The dates of both lists that are after the last miss, the newest three.
 create function public.merged_days(p_one date[], p_other date[], p_missed date) returns date[]
@@ -18,11 +23,13 @@ as $$
 $$;
 revoke execute on function public.merged_days(date[], date[], date) from public, anon, authenticated;
 
--- As in 0003, with the dates. An item may also bring right_dates, missed_date and days_only. An absent date keeps
+-- As in 0003, with the dates. An item may also bring right_dates, missed_date, mastered_by, mastered_on and days_only. An absent date keeps
 -- what is stored, and nothing ever empties them but a later miss. They are merged even where the schedule of the write
 -- is skipped, and days_only asks for nothing else. A date after tomorrow in UTC, which is nobody's local date yet, is
 -- taken as tomorrow's, so that a clock running ahead cannot store several days at once. What a past date is worth
--- cannot be told: a device that was offline brings them too.
+-- cannot be told: a device that was offline brings them too. A new mastery by days is taken only where the two rows
+-- hold three days after the later miss; one already stored gives way to the miss of a device that did not know of it.
+-- A miss on or after the date of a mastery makes the word due that day.
 create or replace function public.put_reviews(p_items jsonb) returns integer
 language plpgsql security definer set search_path = ''
 as $$
@@ -71,60 +78,81 @@ begin
                case when isfinite((e ->> 'missed_date')::date) then least((e ->> 'missed_date')::date, v_latest) end
              when e ->> 'last_rating' = 'again' and e ->> 'last_reviewed_at' is not null then
                (least((e ->> 'last_reviewed_at')::timestamptz, now()) at time zone 'utc')::date
-           end)), '[]')
+           end,
+           'mastered_on', case when isfinite((e ->> 'mastered_on')::date)
+                               then least((e ->> 'mastered_on')::date, v_latest) end)), '[]')
     into v_items
     from jsonb_array_elements(p_items) e;
 
   insert into public.review_items as r (user_id, kind, item_key, level, started_at, reps, interval_days, ease, lapses,
-                                        last_rating, last_reviewed_at, due_at, right_dates, missed_date)
+                                        last_rating, last_reviewed_at, due_at, right_dates, missed_date, mastered_by,
+                                        mastered_on)
   -- A phone whose clock runs ahead must not block later reviews, so review times are capped at the server's now.
   select auth.uid(), i.kind, i.item_key, i.level, i.started_at, i.reps, i.interval_days, i.ease, i.lapses,
          i.last_rating, least(i.last_reviewed_at, case when i.last_reviewed_at is not null then now() end), i.due_at,
-         public.merged_days(i.right_dates, '{}', i.missed_date), i.missed_date
+         public.merged_days(i.right_dates, '{}', i.missed_date), i.missed_date, i.mastered_by, i.mastered_on
     from jsonb_to_recordset(v_items) as i (kind text, item_key text, level smallint, started_at timestamptz, reps integer,
          interval_days smallint, ease numeric, lapses integer, last_rating text, last_reviewed_at timestamptz,
-         due_at timestamptz, right_dates date[], missed_date date, days_only boolean)
+         due_at timestamptz, right_dates date[], missed_date date, mastered_by text, mastered_on date, days_only boolean)
    where i.days_only is not true
   on conflict (user_id, kind, item_key) do update
      set -- Two devices can start a word before either has heard of the other. Where either brings a day or a miss and
          -- neither has rated it, the two become one whichever arrives first: the earlier start, and the later due date,
          -- or the earlier one of a missed word, which waits in Review.
-         started_at = case
-           when r.last_reviewed_at is null and excluded.last_reviewed_at is null
-                and v_knows ? (r.kind || ' ' || r.item_key)
-                and (r.right_dates || excluded.right_dates <> '{}' or coalesce(r.missed_date, excluded.missed_date) is not null)
-             then least(r.started_at, excluded.started_at)
-           else excluded.started_at end,
+         started_at = case when excluded.last_reviewed_at is null then least(r.started_at, excluded.started_at)
+                           else excluded.started_at end,
          due_at = case
-           when r.started_at is null or r.last_reviewed_at is not null or excluded.last_reviewed_at is not null
+           when r.last_reviewed_at is not null or excluded.last_reviewed_at is not null
                 or not v_knows ? (r.kind || ' ' || r.item_key) then excluded.due_at
            when coalesce(r.missed_date, excluded.missed_date) is not null then least(r.due_at, excluded.due_at)
            when r.right_dates || excluded.right_dates <> '{}' then greatest(r.due_at, excluded.due_at)
            else excluded.due_at end,
          reps = excluded.reps, interval_days = excluded.interval_days, ease = excluded.ease, lapses = excluded.lapses,
-         last_rating = excluded.last_rating, last_reviewed_at = excluded.last_reviewed_at
-   where
-     -- The first answer to start an item wins: a copy that did not know it was started brings a start of its own.
-     -- Not over an unrated one: there two starts are merged, as above, and a rating outranks a start a game made.
-     (r.started_at is null or excluded.started_at = r.started_at
-      or (r.last_reviewed_at is null
-          and case when excluded.last_reviewed_at is not null then r.right_dates <> '{}' or r.missed_date is not null
-                   else v_knows ? (r.kind || ' ' || r.item_key)
-                        and (r.right_dates || excluded.right_dates <> '{}'
-                             or coalesce(r.missed_date, excluded.missed_date) is not null) end))
-     and (r.last_reviewed_at is null or excluded.last_reviewed_at >= r.last_reviewed_at)
-     -- Nor one computed from an older review than the stored one. "Later than", not "other than": review times are
-     -- capped at now above, so what a device sent can be later than what was stored.
-     and not (v_based_on ? (r.kind || ' ' || r.item_key) and r.last_reviewed_at is not null
-              and r.last_reviewed_at > (v_based_on ->> (r.kind || ' ' || r.item_key))::timestamptz);
+         last_rating = excluded.last_rating, last_reviewed_at = excluded.last_reviewed_at,
+         -- A write that keeps the stored review, as a quiz's pull-forward, keeps how the word was mastered.
+         mastered_by = case when excluded.last_reviewed_at is not distinct from r.last_reviewed_at
+                            then coalesce(excluded.mastered_by, r.mastered_by) else excluded.mastered_by end,
+         mastered_on = case when excluded.last_reviewed_at is not distinct from r.last_reviewed_at
+                            then coalesce(excluded.mastered_on, r.mastered_on) else excluded.mastered_on end
+   where (
+       -- The first answer to start an item wins: a copy that did not know it was started brings a start of its own.
+       -- Not over an unrated one: there two starts are merged, as above, and a rating outranks a start a game made.
+       (r.started_at is null or excluded.started_at = r.started_at
+        or (r.last_reviewed_at is null
+            and case when excluded.last_reviewed_at is not null then r.right_dates <> '{}' or r.missed_date is not null
+                     else v_knows ? (r.kind || ' ' || r.item_key)
+                          and (r.right_dates || excluded.right_dates <> '{}'
+                               or coalesce(r.missed_date, excluded.missed_date) is not null) end))
+       and (r.last_reviewed_at is null or excluded.last_reviewed_at >= r.last_reviewed_at)
+       -- Nor one computed from an older review than the stored one. "Later than", not "other than": review times are
+       -- capped at now above, so what a device sent can be later than what was stored.
+       and not (v_based_on ? (r.kind || ' ' || r.item_key) and r.last_reviewed_at is not null
+                and r.last_reviewed_at > (v_based_on ->> (r.kind || ' ' || r.item_key))::timestamptz)
+     -- A new mastery by days needs three days that no miss has taken.
+     and not (excluded.mastered_by is not distinct from 'days'
+              and excluded.last_reviewed_at is distinct from r.last_reviewed_at
+              and cardinality(public.merged_days(r.right_dates, excluded.right_dates,
+                                                 greatest(r.missed_date, excluded.missed_date))) < 3))
+     -- And a stored one gives way to a miss that it did not know of, whichever review is the later: the write of that
+     -- miss brings the schedule the word had on its device.
+     or (r.mastered_by = 'days' and excluded.mastered_by is distinct from 'days'
+         and excluded.last_reviewed_at is distinct from r.last_reviewed_at and excluded.missed_date is not null
+         and (excluded.missed_date >= r.mastered_on
+              or (cardinality(r.right_dates) = 3
+                  and cardinality(public.merged_days(r.right_dates, excluded.right_dates,
+                                                     greatest(r.missed_date, excluded.missed_date))) < 3)));
   get diagnostics v_count = row_count;
 
   -- After the rows are there, so that a write that was skipped above, or asked for nothing else, still counts its days.
   update public.review_items r
      set right_dates = public.merged_days(r.right_dates, i.right_dates, greatest(r.missed_date, i.missed_date)),
-         missed_date = greatest(r.missed_date, i.missed_date)
-    from jsonb_to_recordset(v_items) as i (kind text, item_key text, right_dates date[], missed_date date)
+         missed_date = greatest(r.missed_date, i.missed_date),
+         due_at = case when r.mastered_by is not null and greatest(r.missed_date, i.missed_date) >= r.mastered_on
+                       then least(r.due_at, greatest(r.missed_date, i.missed_date)::timestamp at time zone 'utc')
+                       else r.due_at end
+    from jsonb_to_recordset(v_items)
+      as i (kind text, item_key text, right_dates date[], missed_date date, mastered_by text)
    where r.user_id = auth.uid() and r.kind = i.kind and r.item_key = i.item_key
-     and (i.right_dates <> '{}' or i.missed_date is not null);
+     and (i.right_dates <> '{}' or i.missed_date is not null or i.mastered_by is not null);
   return v_count;
 end $$;
