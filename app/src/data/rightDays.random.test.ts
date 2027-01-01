@@ -41,6 +41,8 @@ const march = (day: number, hour: number) => new Date(2026, 2, day, hour);
 function played(read: ReviewRow, random: ReturnType<typeof generator>) {
   const writes: UpdateRow[] = [];
   const rated = new Set<string>();
+  // The writes of a miss on a word this device held as mastered.
+  const knowing = new Set<UpdateRow>();
   let row = read;
   let time = march(3, 8);
   for (let events = 1 + random.below(4); events > 0; events--) {
@@ -56,26 +58,27 @@ function played(read: ReviewRow, random: ReturnType<typeof generator>) {
     }
     if (!next) continue;
     const write = sent(next);
+    if (kind >= 2 && kind < 4 && state.masteredBy) knowing.add(write);
     writes.push(write);
     row = mergedRow(row, write) ?? row;
   }
-  return { writes, rated };
+  return { writes, rated, knowing };
 }
 
 // Days 1 and 2 are on every device; the word is new to Review, or reviewed.
 function base(reviewed: boolean): ReviewRow {
-  const start: SrsState = reviewed
-    ? schedule(NEW_STATE, "good", march(1, 7))
-    : NEW_STATE;
-  let row = mergedRow(
-    undefined,
-    sent({ ...start, startedAt: null }),
-  ) as ReviewRow;
+  let row = reviewed
+    ? (mergedRow(
+        undefined,
+        sent(schedule(NEW_STATE, "good", march(1, 7))),
+      ) as ReviewRow)
+    : undefined;
   for (const day of [1, 2]) {
-    const next = answerRight(toItem(row), march(day, 9), "pairs") as SrsState;
+    const state = row ? toItem(row) : NEW_STATE;
+    const next = answerRight(state, march(day, 9), "pairs") as SrsState;
     row = mergedRow(row, sent(next)) as ReviewRow;
   }
-  return row;
+  return row as ReviewRow;
 }
 
 function run(seed: number) {
@@ -87,6 +90,8 @@ function run(seed: number) {
   }));
   const rated = new Set(devices.flatMap((d) => [...d.rated]));
   let server = read;
+  // Whether such a miss reached the server as written, not as its days alone.
+  let knew = false;
   let waiting = devices.filter((d) => d.writes.length);
   while (waiting.length) {
     const device = waiting[random.below(waiting.length)] as (typeof devices)[0];
@@ -97,24 +102,36 @@ function run(seed: number) {
     );
     if (out) {
       const items = out.args.p_items;
+      knew ||= device.knowing.has(write) && items[0] === write;
       for (const item of items) server = mergedRow(server, item) ?? server;
       for (const state of lostStates(items, [server])) device.lost.add(state);
     }
-    check(server, rated, seed);
+    check(server, { rated, knew }, seed);
     waiting = devices.filter((d) => d.writes.length);
   }
 }
 
-function check(row: ReviewRow, rated: ReadonlySet<string>, seed: number) {
+function check(
+  row: ReviewRow,
+  { rated, knew }: { rated: ReadonlySet<string>; knew: boolean },
+  seed: number,
+) {
+  const at = `seed ${String(seed)}`;
   const days = row.right_dates?.length ?? 0;
-  if (row.mastered_by === "days")
-    expect(days, `seed ${String(seed)}: mastered`).toBe(3);
+  if (row.mastered_by === "days") expect(days, `${at}: by days`).toBe(3);
   const missed = row.missed_date;
   // A schedule a rating in Review set is its own: Again is due tomorrow.
-  const fromReview = rated.has(row.last_reviewed_at ?? "");
-  if (!missed || days > 0 || fromReview) return;
+  if (!missed || rated.has(row.last_reviewed_at ?? "")) return;
+  // A miss by a device that knew of the mastery leaves the word mastered.
+  // Without one, only three days after the miss master it.
+  if (knew) expect(row.mastered_by, `${at}: kept`).toBeTruthy();
+  else {
+    expect(row.mastered_by, `${at}: taken`).not.toBe("known");
+    if (days > 0) return;
+    expect(row.mastered_by, `${at}: taken`).toBeNull();
+  }
   const due = new Date(row.due_at ?? 0);
-  expect(localDate(due) <= missed, `seed ${String(seed)}: due`).toBe(true);
+  expect(localDate(due) <= missed, `${at}: due`).toBe(true);
 }
 
 test("no order of two or three devices breaks the rules of a miss", () => {

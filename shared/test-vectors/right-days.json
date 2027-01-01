@@ -1120,7 +1120,7 @@
       }
     },
     {
-      "name": "a miss loses a mastery by days, also by a device that knew of it",
+      "name": "a miss by a device that knew of a mastery by days leaves it mastered",
       "anyOrder": false,
       "base": [
         {
@@ -1153,17 +1153,17 @@
           "interval_days": 21,
           "last_rating": "good",
           "last_reviewed_at": "2026-01-03T12:00:00Z",
-          "mastered_by": "days",
+          "mastered_by": "known",
           "mastered_on": "2026-01-03",
           "right_dates": [],
           "missed_date": "2026-01-09"
         }
       ],
       "expect": {
-        "interval_days": 1,
-        "reps": 0,
-        "last_rating": "again",
-        "mastered_by": null,
+        "interval_days": 21,
+        "reps": 1,
+        "mastered_by": "known",
+        "mastered_on": "2026-01-03",
         "missed_date": "2026-01-09",
         "right_dates": [],
         "due_at": "2026-01-09T00:00:00Z"
@@ -2009,7 +2009,7 @@
       }
     },
     {
-      "name": "both devices master and one then misses: the other first",
+      "name": "both devices master and one then misses: the other first, the miss built on a refused mastery",
       "anyOrder": false,
       "base": [
         {
@@ -2053,8 +2053,6 @@
           "last_rating": "good",
           "last_reviewed_at": "2026-01-03T12:00:00Z",
           "due_at": "2026-01-24T00:00:00Z",
-          "mastered_by": "days",
-          "mastered_on": "2026-01-03",
           "right_dates": ["2026-01-01", "2026-01-02", "2026-01-03"],
           "missed_date": "2026-01-03",
           "days_only": true
@@ -2102,7 +2100,7 @@
           "last_rating": "good",
           "last_reviewed_at": "2026-01-03T12:00:00Z",
           "due_at": "2026-01-03T15:00:00Z",
-          "mastered_by": "days",
+          "mastered_by": "known",
           "mastered_on": "2026-01-03",
           "right_dates": [],
           "missed_date": "2026-01-03"
@@ -2120,8 +2118,9 @@
         }
       ],
       "expect": {
-        "mastered_by": null,
-        "interval_days": 1,
+        "mastered_by": "known",
+        "mastered_on": "2026-01-03",
+        "interval_days": 21,
         "due_at": "2026-01-03T00:00:00Z",
         "right_dates": ["2026-01-04"],
         "missed_date": "2026-01-03"

@@ -131,13 +131,14 @@ test("three days of playing master a word, not Bubbles the third", async () => {
     mastered_by: "days",
     mastered_on: "2026-03-03",
   });
-  // A miss before its first review takes the days, and the mastery with them.
+  // A miss takes the days and leaves it mastered.
   await moveTo(new Date(2026, 2, 4, 12));
   await answer(false);
   await sent();
   expect(row()).toMatchObject({
-    interval_days: 1,
-    mastered_by: null,
+    interval_days: 21,
+    mastered_by: "known",
+    mastered_on: "2026-03-03",
     missed_date: "2026-03-04",
     right_dates: [],
   });

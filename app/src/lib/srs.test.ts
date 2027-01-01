@@ -430,6 +430,16 @@ describe("right days", () => {
     expect(answerMiss(missed, noon(3))?.dueAt).toBe(missed.dueAt);
   });
 
+  test("a mastery by days no longer rests on them once missed", () => {
+    const missed = answerMiss(playedOn(1, 2, 3), noon(4)) as SrsState;
+    expect(isMastered(missed)).toBe(true);
+    expect(missed).toMatchObject({
+      rightDates: [],
+      masteredBy: "known",
+      masteredOn: date(3),
+    });
+  });
+
   test("rated Again in Review, a word loses its days", () => {
     const again = schedule(playedOn(1, 2, 3), "again", noon(24));
     expect(rightDays(again)).toEqual([]);

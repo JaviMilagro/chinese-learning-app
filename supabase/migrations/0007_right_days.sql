@@ -1,7 +1,8 @@
 -- Words are mastered by playing (docs/srs.md, Right days). A row keeps the local dates on which its word was answered
 -- right and the date of its last miss. Dates, not a count, so that the writes of two devices give the same row in
--- whichever order they arrive. A row mastered without a review also says how and on which date: by three right days,
--- which a miss can undo, or by "Words I know". Rows there are get no dates, and an app from before them goes on as it did.
+-- whichever order they arrive. A row mastered without a review also says how and on which date: 'days', by three right
+-- days, which a miss can undo, or 'known', by "Words I know" or once a device that held the word as mastered has missed
+-- it. Rows there are get no dates, and an app from before them goes on as it did.
 
 alter table public.review_items
   add column right_dates date[] not null default '{}',
