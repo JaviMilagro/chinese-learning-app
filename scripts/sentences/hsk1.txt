@@ -174,7 +174,7 @@
 173 买 = Who:妈妈 Goes:去超市 Does:买菜 End:了 % go-then-do
 174 开 = Who:你 Can:可以 Does:开一下 What:电视 End:吗 % ma-end | 02314
 175 觉得 = Who:你 Does:觉得 What:这件衣服 How:怎么样 % question-in-place
-176 不要 = Who:你 Is:病了 // Not:不要 Goes:去上班 End:了 % le-end@Why, not-before@So | +23401
+176 不要 = Who:你 Is:病了 // Not:不要 Goes:去上班 End:了 % le-end@Why, not-before@So | +23401 | ~02341
 177 钱 = When:这个月 Who:我 Not:没有钱了 % le-end | 102
 178 听 = Who:你 Does:听 // Where:外边 Does:下雨了 % who-does-what@Listen, le-end@What is new | +2301
 179 回 = Who:我们 When:几点 Goes:回 To:学校 % question-in-place
@@ -326,7 +326,7 @@
 1021 +1021 = Who:我 When:今天下课后 Can:想 Goes:去书店 Does:买 What:两本书 % go-then-do | 102345 | 021345
 1022 +1022 = Who:那只小猫 Does:很喜欢 Where:在我的椅子上 Does:睡觉 % place-before
 1023 +1023 = What:天气 Is:很冷 // Who:你 Does:多穿 What:一件衣服 End:吧 % quality@First, ba-end@Then | +234501
-1024 +1024 = Who:我 Not:没有时间 // When:今天 Can:不能 With:和你 Does:去看电影 % you-has@First, not-before@Then | 201345 | 021345 | ~234501 | +013245 | ~023451 | +102345 | +120345 | ~203451
+1024 +1024 = Who:我 Not:没有时间 // When:今天 Can:不能 With:和你 Does:去看电影 % you-has@First, not-before@Then | 201345 | 021345 | +013245 | +102345 | +120345 | ~234501 | ~023451 | ~203451 | ~210345
 1025 +1025 = Whose:我姐姐的 Who:女儿 When:今年 Much:两岁半 End:了 % le-end | 20134
 1026 +1026 = Whose:我们学校的 Who:中文老师 How:非常 Is:漂亮 % quality
 1027 +1027 = Who:他 When:现在 Where:在一个很大的公司 Does:工作 % place-before | 1023 | +1203

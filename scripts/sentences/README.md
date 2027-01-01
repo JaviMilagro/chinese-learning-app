@@ -7,7 +7,7 @@ the reader (it asks only about what changed), then the build.
 The second reader is a model other than the writer: `python scripts/sentences_read.py LEVEL MODEL JOBS`
 asks a `claude-…` model through `claude -p` and any other through `agy`, in a new conversation that
 sees only the prompt. `read.json` keeps the model of each sentence. With no MODEL named, a sentence is
-judged by the model that listed it, and a new one is asked with the default.
+judged by the model that listed it, and a new one is asked with the default, `claude-opus-5-6`.
 
 ## A line
 
@@ -85,15 +85,52 @@ lists with `| ~…` a spoken order that the build does not make. Every other ord
 
 The rule of `docs/vocabulary.md` §5.7, for every level and every new batch:
 
-- **Right** (`| +…` where the reader does not have it): the time, or the time and then the place,
-  before the person; the person before or after 因为, 虽然, 如果 or 只要; the person and then the time
-  before 因为 or 虽然, where only one time stands there; the person named in only one
-  of the two clauses, whichever, where both have the same person; the time before 想, 打算 or 都要.
-- **Spoken** (`| ~…`): place, then time, then person; the time after 想, 打算 or 都要; a time that
-  asks, before the person; a suggestion, request or reason said second, where no linking word
-  forbids it (no other change of the two clauses counts); two times stacked before 因为 or 虽然; any part put in front for stress.
-- **Neither**: a time taken away from its 就 or 才; a time behind 就, or inside 要 … 了; a clause
-  whose missing person the reader would take for someone else; anything moved behind its verb.
+- **Right** (`| +…` where the reader does not have it):
+  - the time, or the time and then the place, before the person; the person before or after 因为,
+    虽然, 如果 or 只要; the person and then the time before 因为 or 虽然, where only one time stands
+    there; the person named in only one of the two clauses, whichever, where both have the same
+    person; the time before 想, 打算 or 都要;
+  - 给 and who, before the verb or behind what is handed over or sent (给我买了书, 买了书给我,
+    打了两次电话给你);
+  - two things said side by side, in either order, where the English gives none (一边 … 一边 …,
+    又唱又跳, 多走路多休息, 大得多也安静得多);
+  - 已经 before or behind the place; a 比 part before the first verb or before the 得 one
+    (开车比妈妈开得快, 比妈妈开车开得快);
+  - a reminder before or behind the occasion it is for (记得出门穿雨衣, 出门记得穿雨衣); 要 before
+    the action that takes the time or before the time (坐车要一个小时, 要坐车一个小时); what
+    one has a view of, before or behind 觉得 (妹妹觉得学跳舞很有意思, 妹妹学跳舞觉得很有意思).
+- **Spoken** (`| ~…`):
+  - place, then time, then person; the time after 想, 打算 or 都要; a time that asks, before the
+    person; two times stacked before 因为 or 虽然; any part put in front for stress;
+  - a suggestion, request or reason said second (see **Neither** for where it cannot be);
+  - an activity said first as the topic, in front of every right order (做饭我哥哥做得比我姐姐
+    好多了, 开车我爸爸开得比妈妈快);
+  - 已经 between the verb and the length of time (住了已经两个星期了);
+  - 给 and who behind something done for them (做早饭给我们, 唱歌给我和姐姐, 介绍 … 给你);
+  - the time behind a verb of liking or not forgetting (喜欢, 别忘了), as behind 想;
+  - 都 behind 给 and who (我给你都拿过来了).
+- **Neither**:
+  - a time taken away from its 就 or 才; a time behind 就, or inside 要 … 了;
+  - a clause whose missing person the reader would take for someone else, and a 说 moved behind
+    a 他 it covers (他很忙哥哥说 …);
+  - anything moved behind its verb (已经 before a length of time is the one exception), and a
+    part moved to the very end as an afterthought (… 很方便现在);
+  - two clauses the other way round where a linking word forbids it: 如果 or 虽然 said second;
+    但是, 所以, 就 or 还是 said first.
+- A time does not cross 让 or 叫: before it, it is the time of the asking. Where one order of the
+  two is right (老师每天让我们读), a review lists it for that sentence alone.
+
+What the third reader said of each order it was asked about is in `judge.json`, with its model and
+its prompt: A written, B spoken, C another meaning, D not Chinese.
+
+- **An order rated A is accepted.** It is Right where a shape above says so and the sentence does
+  not have six, else Spoken, which has no limit. It stays out only where it is a **Neither** shape,
+  named under `left_out` (`"Neither: …"`).
+- A listed order rated C or D is named under `overruled`, with why.
+- An answer about an order that the tiles can no longer make (the cut has since joined them) says
+  nothing about the game. Where the answers of one sentence grow too many, join tiles.
+
+A test holds the built files to both.
 
 A sentence holds six right orders at most. Where the shapes give more, join tiles (the person with
 what is said of them, the day with the time, the place with what is done there). Where no join

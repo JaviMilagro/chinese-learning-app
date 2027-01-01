@@ -696,6 +696,36 @@ def test_the_shipped_file_is_its_build(level: int) -> None:
     assert {e["id"] for e in json.loads(text)} <= set(S.released())
 
 
+def made_of(text: str, tiles: list[str]) -> bool:
+    """Whether the tiles, each used once, can be put in an order that reads as the text."""
+    if not tiles:
+        return not text
+    return any(
+        text.startswith(tile) and made_of(text[len(tile) :], tiles[:n] + tiles[n + 1 :])
+        for n, tile in enumerate(tiles)
+    )
+
+
+@pytest.mark.parametrize("level", S.levels())
+def test_the_lists_agree_with_the_third_reader(level: int) -> None:
+    """judge.json: a listed order rated C or D is overruled with a reason, and an order rated A that
+    the tiles can make is listed, or left out under a "Neither" shape."""
+    judge = json.loads((S.CUTS / "judge.json").read_text(encoding="utf-8"))
+    unexplained = []
+    for item in json.loads((S.OUT / f"hsk{level}.json").read_text(encoding="utf-8")):
+        tiles = [t["hanzi"] for t in item["tiles"]]
+        listed = {"".join(tiles[i] for i in o) for o in item["orders"] + item["spoken"]}
+        overruled = judge["overruled"].get(item["id"], {})
+        left_out = judge["left_out"].get(item["id"], {})
+        for order, said in judge["answers"].get(item["id"], {}).items():
+            if said in ("C", "D") and order in listed and not overruled.get(order):
+                unexplained.append((item["id"], order, said, "listed"))
+            missed = said == "A" and order not in listed and made_of(order, tiles)
+            if missed and not left_out.get(order, "").startswith("Neither"):
+                unexplained.append((item["id"], order, said, "in neither list"))
+    assert unexplained == []
+
+
 @pytest.mark.parametrize(
     "amount",
     [
