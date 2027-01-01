@@ -2233,6 +2233,34 @@
         "interval_days": 30,
         "due_at": "2026-01-05T00:00:00Z"
       }
+    },
+    {
+      "name": "a miss dated before a word was marked known leaves its due date",
+      "anyOrder": false,
+      "writes": [
+        {
+          "started_at": "2026-01-05T09:00:00Z",
+          "reps": 1,
+          "interval_days": 30,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-05T09:00:00Z",
+          "due_at": "2026-02-04T00:00:00Z",
+          "mastered_by": "known",
+          "mastered_on": "2026-01-05"
+        },
+        {
+          "started_at": "2026-01-05T09:00:00Z",
+          "due_at": "2026-01-03T15:00:00Z",
+          "missed_date": "2026-01-03"
+        }
+      ],
+      "expect": {
+        "mastered_by": "known",
+        "mastered_on": "2026-01-05",
+        "missed_date": "2026-01-03",
+        "interval_days": 30,
+        "due_at": "2026-02-04T00:00:00Z"
+      }
     }
   ]
 }

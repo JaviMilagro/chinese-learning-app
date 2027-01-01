@@ -281,8 +281,8 @@ const takes = (update: UpdateRow, old: ReviewRow, days: number) =>
 
 // What put_reviews settles once the dates are merged, whatever became of the
 // write: a mastery by days that no longer has three is lost, and the word is due
-// as after an Again. A word marked as known keeps its mastery, and is due from a
-// miss on or after it.
+// as after an Again. A "known" one ("Words I know", or days since missed by a
+// device that held them) stays, and is due from a miss on or after its date.
 function settled(row: ReviewRow): ReviewRow {
   const { mastered_by, mastered_on, missed_date: missed, due_at: due } = row;
   const lost = mastered_by === "days" && (row.right_dates?.length ?? 0) < 3;

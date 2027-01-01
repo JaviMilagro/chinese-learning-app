@@ -15,7 +15,7 @@ One rule for every item the app schedules: characters in Writing, words in Vocab
 | `lastReviewedAt` | none | When it was last rated. It never goes back: a phone whose clock is behind the stored time keeps that time |
 | `rightDates` | empty | Words only (below): up to 3 local dates on which the word was answered right in a game |
 | `missedDate` | none | Words only: the local date of the last miss or Again |
-| `masteredBy`, `masteredOn` | none | Words only: `days` or `known`, and the local date, where the word was mastered without a review. `days` rests on the three right days and a miss can undo it; `known` does not. A review leaves neither |
+| `masteredBy`, `masteredOn` | none | Words only: `days` or `known`, and the local date, where the word was mastered without a review. `days` rests on the three right days and a miss can undo it; `known` does not, and `days` turns into it when a device that holds the word as mastered misses it. A review leaves neither |
 | `dueAt` | none | When it is due: the start of the learner's local day, `intervalDays` days after the day of the review. "Tomorrow" is therefore due from midnight, not 24 hours later. It is a fixed moment: after travelling, an item is still due at the moment it was scheduled for |
 
 `docs/vocabulary.md` (Due-date wording) says how a due date is worded.
@@ -108,10 +108,12 @@ The Word quiz takes the words already met in the same order, and keeps its share
 
 - A miss by a device that holds the word as mastered leaves it mastered and due: the write says `known`, so the mastery no longer rests on the days the miss takes.
 - A miss by a device that did not know of a mastery by days takes it. A word is mastered by `days` only while it holds three right days after its last miss: whatever way a write took, a row with fewer loses the mastery, is as after Again (`reps` 0, `intervalDays` 1) and is due. So a third day, or a promotion, made without knowing of a miss changes nothing.
-- A miss computed from a mastery the server refused is sent as `days_only`, like anything built on a refused write, so that mastery is lost even if the other device's arrived first. Which of `reps`, the rating and the due date's hour a row ends with can also differ with the order the writes arrived in.
+- A miss computed from a mastery the server refused is sent as `days_only`, like anything built on a refused write, so that mastery is lost even if the other device's arrived first. The order the writes arrived in can also change `reps`, the rating and the rest of the schedule a row ends with, and its due date by days (Known limits, below).
 - A word marked as known stays mastered. A miss on or after the date it was marked makes it due that day (the date's midnight in UTC, the server's only clock for it).
 
-**Known limit.** A rating in Review on one device does not give way to a later miss on another: the miss takes the days, but the schedule of the rating stands, and the word can wait until its date. A miss is dated by the learner's local day and a review by a UTC time, so the server cannot always tell which came first.
+**Known limits.** A rating in Review on one device does not give way to a later miss on another: the miss takes the days, but the schedule of the rating stands, and the word can wait until its date. A miss is dated by the learner's local day and a review by a UTC time, so the server cannot always tell which came first.
+
+With two devices offline, a miss computed from a mastery the server refused goes as `days_only` and does not pull the due date: the word comes back at the date of its last review, some days later, and not today. No progress is lost.
 
 **Ready for the mock:** 90 % of the words of the learner's level are mastered, rounded up. It unlocks nothing.
 
