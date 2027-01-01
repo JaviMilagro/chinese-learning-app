@@ -22,6 +22,12 @@ import { quizAddress, retestAddress } from "./addresses";
 import { useWithMocks } from "./mockQuestions";
 import { button, click, open, shell } from "./testing";
 
+const neverShown = vi.hoisted(() => vi.fn());
+vi.mock("../../lib/update", async (original) => ({
+  ...(await original()),
+  useNeverShown: neverShown,
+}));
+
 const PICTURE = "hsk1-full-1/L1/1";
 const DIALOGUE = "hsk1-full-1/L3/1";
 const REPLY = "hsk1-full-1/R3/1";
@@ -331,8 +337,11 @@ test("papers that cannot be read are not counted, and a retest says so", async (
   await screen.findByRole("button", { name: /Start/ });
   expect(screen.queryByRole("link", { name: /Retest missed/ })).toBeNull();
   cleanup();
+  neverShown.mockClear();
   await open(1, retestAddress(1, [PICTURE]));
   await screen.findByText("The questions could not be loaded.");
+  // So that a paper missed as a new version took over is loaded again.
+  expect(neverShown).toHaveBeenLastCalledWith(true);
 });
 
 test.each([

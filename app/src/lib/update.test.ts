@@ -324,17 +324,22 @@ test("a screen missed with no tap loads nothing", async () => {
   expect(reload).not.toHaveBeenCalled();
 });
 
-test("leaving the address forgets the miss, also on coming back", async () => {
-  const { app, reload, takeOver } = await tapped();
-  miss();
-  const first = stuck(app);
-  location.pathname = "/vocabulary";
-  first.unmount();
-  location.pathname = "/test/mock/mini";
-  stuck(app);
-  takeOver();
-  expect(reload).not.toHaveBeenCalled();
-});
+test.each(["with", "without"])(
+  "leaving the address forgets the miss, %s a screen that never showed up",
+  async (standIn) => {
+    const { app, reload, takeOver } = await tapped();
+    miss();
+    const first = standIn === "with" ? stuck(app) : undefined;
+    location.pathname = "/vocabulary";
+    first?.unmount();
+    app.forgetLeftMiss();
+    location.pathname = "/test/mock/mini";
+    app.forgetLeftMiss();
+    stuck(app);
+    takeOver();
+    expect(reload).not.toHaveBeenCalled();
+  },
+);
 
 test("another screen that never showed is not loaded for a miss elsewhere", async () => {
   const { app, reload, takeOver } = await tapped();
@@ -351,6 +356,7 @@ test("what stands for the screen, drawn again at its address, keeps the miss", a
   const { app, reload, takeOver } = await tapped();
   miss();
   stuck(app).unmount();
+  app.forgetLeftMiss();
   stuck(app);
   takeOver();
   expect(reload).toHaveBeenCalledOnce();

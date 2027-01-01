@@ -7,7 +7,7 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import { MemoryRouter, useNavigate } from "react-router";
+import { Link, MemoryRouter, useNavigate } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { SETTLE_MS } from "./press";
 import { standInForDialog } from "./test-dialog";
@@ -17,11 +17,13 @@ const app = vi.hoisted(() => ({
   update: "",
   takeUpdate: vi.fn(),
   putUpdateAway: vi.fn(),
+  forgetLeftMiss: vi.fn(),
 }));
 vi.mock("../lib/update", () => ({
   useUpdate: () => app.update,
   takeUpdate: app.takeUpdate,
   putUpdateAway: app.putUpdateAway,
+  forgetLeftMiss: app.forgetLeftMiss,
 }));
 
 const reload = vi.fn();
@@ -253,4 +255,39 @@ test("the page is loaded again only on a screen of the list", () => {
   expect(reload).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Home" }));
   expect(reload).toHaveBeenCalledOnce();
+});
+
+test("a change in the page does not cut short the pause after a field", async () => {
+  render(<Page />);
+  act(() => {
+    screen.getByRole("textbox", { name: "Search" }).focus();
+  });
+  await after(SETTLE_MS);
+  act(() => {
+    button("Elsewhere").focus();
+  });
+  const added = document.createElement("div");
+  act(() => {
+    document.body.append(added);
+  });
+  await after(1);
+  expect(said()).not.toBeInTheDocument();
+  added.remove();
+});
+
+test("each change of address is told, also with no notice up", async () => {
+  app.update = "none";
+  app.forgetLeftMiss.mockReset();
+  render(
+    <MemoryRouter>
+      <Link to="/talk/live">Away</Link>
+      <UpdateNotice />
+    </MemoryRouter>,
+  );
+  expect(app.forgetLeftMiss).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("link", { name: "Away" }));
+    await vi.advanceTimersByTimeAsync(0);
+  });
+  expect(app.forgetLeftMiss).toHaveBeenCalledTimes(2);
 });

@@ -77,7 +77,8 @@ export function Dialog({
     if (scrolls && scrolls.scrollHeight > scrolls.clientHeight)
       scrolls.tabIndex = 0;
     // The first control of the dialog on top: a browser may pick the panel. A
-    // heading marked `data-first` comes before them. While busy there is none, and the line that says so takes the focus.
+    // heading marked `data-first` comes before them. While busy there is none,
+    // and the line that says so takes the focus.
     const top =
       Array.from(element.querySelectorAll("dialog")).at(-1) ?? element;
     top

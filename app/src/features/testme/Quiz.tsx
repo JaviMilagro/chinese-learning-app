@@ -17,6 +17,7 @@ import type { QuizFile, TestItem } from "../../lib/content-types";
 import { byId, selectable } from "../../lib/levels";
 import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
+import { useNeverShown } from "../../lib/update";
 import { Reload } from "../../ui/Reload";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { WhenRead } from "../../ui/WhenRead";
@@ -222,8 +223,9 @@ function Found({
     // a paper that could not be read.
     return there.length === found.length || (retest && unread) ? there : [];
   }, [file, ids, retest, unread]);
-  if (retest && unread && questions.length === 0)
-    return <Reload>{QUIZ_FAILED}</Reload>;
+  const nothingRead = retest && unread && questions.length === 0;
+  useNeverShown(nothingRead);
+  if (nothingRead) return <Reload>{QUIZ_FAILED}</Reload>;
   const round = { level, quiz, file, questions };
   // A retest takes what is answered right off the list, and stores no result.
   return retest ? (

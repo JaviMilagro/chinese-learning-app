@@ -49,10 +49,14 @@ export function useNeverShown(never = true) {
     loadWhatWasMissed();
     return () => {
       neverShown -= 1;
-      // Left, the miss is forgotten: coming back is not the take over's doing.
-      if (missed?.address !== location.pathname) missed = undefined;
     };
   }, [never]);
+}
+
+// For each change of address, whatever the screen shows: once left, a miss is
+// forgotten, since coming back is not the take over's doing.
+export function forgetLeftMiss() {
+  if (missed?.address !== location.pathname) missed = undefined;
 }
 
 function set(next: Update) {

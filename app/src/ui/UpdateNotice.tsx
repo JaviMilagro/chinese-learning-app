@@ -3,7 +3,12 @@
 
 import { useEffect, useId, useState } from "react";
 import { useLocation } from "react-router";
-import { putUpdateAway, takeUpdate, useUpdate } from "../lib/update";
+import {
+  forgetLeftMiss,
+  putUpdateAway,
+  takeUpdate,
+  useUpdate,
+} from "../lib/update";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
 import styles from "./Dialog.module.css";
@@ -134,6 +139,9 @@ export function UpdateNotice() {
   const update = useUpdate();
   const { pathname } = useLocation();
   const quiet = SHOWN_ON.has(pathname.replace(/(?<=.)\/+$/, ""));
+  useEffect(() => {
+    forgetLeftMiss();
+  }, [pathname]);
   // Loaded again only here: a learner who has moved on is left alone until they
   // are back on a screen of the list (but for a screen that never came,
   // lib/update).
