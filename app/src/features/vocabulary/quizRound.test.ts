@@ -165,6 +165,31 @@ test("only met words are asked, mostly the learner's level", () => {
   ).toBe(true);
 });
 
+// docs/srs.md, Which words a round takes: with no history of its own, the quiz
+// tells "longest ago" by the rows.
+test("among mastered words, those answered or reviewed longest ago are asked", () => {
+  const met = cards.filter((c) => c.level === 1).slice(0, 30);
+  const items = met.map((card, i) =>
+    item(card, {
+      intervalDays: 21,
+      ...(i % 2
+        ? { lastReviewedAt: new Date(Date.UTC(2026, 0, 1 + i)).toISOString() }
+        : {
+            rightDates: [
+              new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10),
+            ],
+          }),
+    }),
+  );
+  const { questions } = makeRound(cards, 1, items, groups, seeded(5));
+  expect(questions.map((q) => q.word.id).sort()).toEqual(
+    met
+      .slice(0, ROUND)
+      .map((c) => c.id)
+      .sort(),
+  );
+});
+
 // docs/vocabulary.md 5.5 and 9.9: a short round.
 test("lower levels make up a round the learner's own cannot", () => {
   const two = cards.filter((c) => c.level === 2).slice(0, 1);
@@ -283,25 +308,4 @@ test("a missed word is due now, and its history stays", () => {
       missedDate: localDate(now),
     }),
   ]);
-});
-
-// docs/srs.md, Which words a round takes: with no history of its own, the quiz
-// tells "longest ago" by the rows.
-test("among mastered words, those answered or reviewed longest ago are asked", () => {
-  const met = cards.filter((c) => c.level === 1).slice(0, 30);
-  const items = met.map((card, i) =>
-    item(card, {
-      intervalDays: 21,
-      ...(i % 2
-        ? { lastReviewedAt: new Date(Date.UTC(2026, 0, 1 + i)).toISOString() }
-        : { rightDates: [localDate(new Date(2026, 0, 1 + i))] }),
-    }),
-  );
-  const { questions } = makeRound(cards, 1, items, groups, seeded(5));
-  expect(questions.map((q) => q.word.id).sort()).toEqual(
-    met
-      .slice(0, ROUND)
-      .map((c) => c.id)
-      .sort(),
-  );
 });
