@@ -23,8 +23,9 @@ export interface SrsState {
   // the local date of its last miss or Again. Absent is none.
   rightDates?: readonly string[];
   missedDate?: string | null;
-  // How and on which local date the word was mastered without a review: by
-  // three right days, or by "Words I know". A review leaves neither.
+  // How and on which local date the word was mastered without a review: "days",
+  // by three right days, or "known", by "Words I know" or once missed on a
+  // device that held it as mastered. A review leaves neither.
   masteredBy?: "days" | "known" | null;
   masteredOn?: string | null;
   // Set by the functions here on a write that only adds to those two: the

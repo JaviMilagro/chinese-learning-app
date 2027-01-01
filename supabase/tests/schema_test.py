@@ -414,6 +414,14 @@ check(
 )
 put(item("误|wù", right_dates=["2026-01-01"], missed_date="2099-01-01"))
 check("a miss ahead of the date is tomorrow's", u(DATES, ("误|wù",))[0], ([], TOMORROW))
+# The dates are settled inside the caller's rows: another learner has a row of their own for the same word.
+BOTH = "select right_dates::text[], missed_date::text from review_items where user_id=%s and item_key='各|gè'"
+put(item("各|gè", right_dates=["2026-01-01", "2026-01-02"]))
+put(item("各|gè", right_dates=["2026-01-05"]), uid=B)
+put(item("各|gè", missed_date="2026-01-03", days_only=True), uid=B)
+check("B's miss leaves A's row", db.execute(BOTH, (A,)).fetchone(), (["2026-01-01", "2026-01-02"], None))
+check("...and B's row is merged from its own", db.execute(BOTH, (B,)).fetchone(), (["2026-01-05"], "2026-01-03"))
+db.execute("delete from review_items where user_id=%s", (B,))
 put(item("限|xiàn", right_dates=["-infinity", "infinity", "2026-01-01"], missed_date="-infinity"))
 check("an endless date is no day", u(DATES, ("限|xiàn",))[0], (["2026-01-01"], None))
 denied(

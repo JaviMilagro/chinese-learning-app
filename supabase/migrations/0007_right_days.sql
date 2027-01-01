@@ -141,7 +141,8 @@ begin
 
   -- After the rows are there, so that a write that was skipped above, or asked for nothing else, still counts its days.
   -- Here alone is it settled, whatever became of the write: a mastery by days that no longer has three is lost, and the
-  -- word is due as after an Again. A word marked as known keeps its mastery, and is due from a miss on or after it.
+  -- word is due as after an Again. A 'known' one ("Words I know", or days since missed by a device that held them)
+  -- stays, and is due from a miss on or after its date.
   update public.review_items r
      set right_dates = m.days, missed_date = m.missed,
          mastered_by = case when m.lost then null else r.mastered_by end,
