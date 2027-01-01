@@ -12,6 +12,7 @@ import { byId } from "../../lib/levels";
 import { Button } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
 import { Reload } from "../../ui/Reload";
+import { useNeverShown } from "../../lib/update";
 import { useLeave } from "../../ui/useLeave";
 import { Feedback } from "./Feedback";
 import { Frame } from "./Frame";
@@ -56,6 +57,7 @@ function Practice({ level }: { level: number }) {
   useEffect(() => {
     if (set) void prefetchClips(set.repeat.map((one) => one.audio));
   }, [set]);
+  useNeverShown(set === null);
   if (!hasSet(level) || !set)
     return (
       <Frame title={title} onBack={leave}>
