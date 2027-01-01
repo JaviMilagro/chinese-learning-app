@@ -295,7 +295,8 @@ async function startWith(
     const learner = await currentLearner();
     await learner.changeGames(withPairs(() => ({ ...NEW_PAIRS, ...memory })));
   });
-  fireEvent.click(screen.getByRole("link", { name: /Games/ }));
+  // The tabs are drawn before the cards are read, and the link with them.
+  fireEvent.click(await screen.findByRole("link", { name: /Games/ }));
   fireEvent.click(await screen.findByRole("link", { name: /^Pairs/ }));
   await screen.findByRole("group", { name: "Words" });
 }
