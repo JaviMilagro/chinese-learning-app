@@ -16,6 +16,7 @@ import {
 import {
   lostStates,
   mergedRow,
+  toItem,
   toUpdateRow,
   withoutLost,
   type ReviewRow,
@@ -34,23 +35,6 @@ function generator(seed: number) {
 const sent = (state: SrsState) =>
   toUpdateRow({ ...state, kind: "word", itemKey: "词|cí", level: 1 });
 
-const stateOf = (row: ReviewRow): SrsState => ({
-  reps: row.reps,
-  intervalDays: row.interval_days,
-  ease: row.ease,
-  lapses: row.lapses,
-  startedAt: row.started_at,
-  lastRating: row.last_rating,
-  lastReviewedAt: row.last_reviewed_at,
-  dueAt: row.due_at,
-  rightDates: row.right_dates ?? [],
-  missedDate: row.missed_date ?? null,
-  ...(row.mastered_by && {
-    masteredBy: row.mastered_by,
-    masteredOn: row.mastered_on ?? null,
-  }),
-});
-
 const march = (day: number, hour: number) => new Date(2026, 2, day, hour);
 
 // What one device writes over some days, from the row it last read.
@@ -61,7 +45,7 @@ function played(read: ReviewRow, random: ReturnType<typeof generator>) {
   let time = march(3, 8);
   for (let events = 1 + random.below(4); events > 0; events--) {
     time = new Date(time.getTime() + (1 + random.below(40)) * 3_600_000);
-    const state = stateOf(row);
+    const state = toItem(row);
     const kind = random.below(5);
     let next: SrsState | null;
     if (kind < 2) next = answerRight(state, time, "pairs");
@@ -88,7 +72,7 @@ function base(reviewed: boolean): ReviewRow {
     sent({ ...start, startedAt: null }),
   ) as ReviewRow;
   for (const day of [1, 2]) {
-    const next = answerRight(stateOf(row), march(day, 9), "pairs") as SrsState;
+    const next = answerRight(toItem(row), march(day, 9), "pairs") as SrsState;
     row = mergedRow(row, sent(next)) as ReviewRow;
   }
   return row;

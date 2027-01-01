@@ -183,7 +183,7 @@ export const toSaveRow = ({ itemKey, level, snapshot }: SaveItem) => ({
   snapshot,
 });
 
-const toItem = (row: ReviewRow): ReviewItem => ({
+export const toItem = (row: ReviewRow): ReviewItem => ({
   kind: row.kind,
   itemKey: row.item_key,
   level: row.level,
