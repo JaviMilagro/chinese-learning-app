@@ -4,7 +4,22 @@
 import { useMemo, useSyncExternalStore } from "react";
 import type { MockRequest, Routes } from "../lib/api-types";
 import { selectable } from "../lib/levels";
-import { findWord } from "../lib/words";
+import { findWord, type Card } from "../lib/words";
+import {
+  missedOn,
+  NO_MEMORY,
+  withMissed,
+  type WordsMemory,
+} from "../lib/known";
+import { levelProgress } from "../lib/progress";
+import {
+  answerMiss,
+  answerRight,
+  localDate,
+  markKnown,
+  NEW_STATE,
+  type MasteryGame,
+} from "../lib/srs";
 import { call } from "./api";
 import {
   currentLearner,
@@ -189,6 +204,149 @@ export async function putReviews(items: ReviewUpdate[]): Promise<void> {
     },
   });
 }
+
+// The words the learner plays are answered, and kept, one after another, so
+// that each is worked out from what the one before left.
+let turn: Promise<unknown> = Promise.resolve();
+type Learner = Awaited<ReturnType<typeof currentLearner>>;
+function inTurn(work: (learner: Learner) => Promise<void>): Promise<void> {
+  // Theirs who is signed in as they answer.
+  const owner = currentUserId();
+  const learner = currentLearner();
+  const done = turn.then(async () => {
+    const opened = await learner;
+    if (currentUserId() === owner) await work(opened);
+  });
+  turn = done.catch(() => undefined);
+  return done;
+}
+
+const memoryOf = (kept: unknown) => (kept as WordsMemory | null) ?? NO_MEMORY;
+const remember = (
+  learner: Learner,
+  change: (memory: WordsMemory) => WordsMemory,
+) => learner.changeWords((kept) => change(memoryOf(kept)));
+
+function wordRows() {
+  const { items } = currentView();
+  if (!items) throw new Error("the words are not read yet");
+  return new Map(
+    items.filter((i) => i.kind === "word").map((i) => [i.itemKey, i]),
+  );
+}
+
+const record = (learner: Learner, updates: ReviewUpdate[]) =>
+  learner.record({
+    fn: "put_reviews",
+    args: { p_items: updates.map(toUpdateRow) },
+    at: new Date().toISOString(),
+  });
+
+// The first answer to a word in a round of Bubbles, Pairs or the Word quiz,
+// stored as it is given under the local date of the answer (docs/srs.md, Right
+// days). Not the `AGAIN` try, nor a bubble that floated away: neither counts.
+export function answerWord(
+  word: { id: string; level: number },
+  right: boolean,
+  game: MasteryGame,
+): Promise<void> {
+  const now = new Date();
+  return inTurn(async (learner) => {
+    const state = wordRows().get(word.id) ?? NEW_STATE;
+    const date = localDate(now);
+    if (right && missedOn(memoryOf(currentView().words), word.id, date)) return;
+    const next = right ? answerRight(state, now, game) : answerMiss(state, now);
+    if (next)
+      await record(learner, [
+        { ...next, kind: "word", itemKey: word.id, level: word.level },
+      ]);
+    // A miss on a new word leaves no row: the device remembers it.
+    else if (!right)
+      await remember(learner, (memory) => withMissed(memory, word.id, date));
+  });
+}
+
+// Stores the screen of "Words I know" that waits, if one does.
+async function storeScreen(learner: Learner) {
+  const { pending } = memoryOf(currentView().words);
+  if (!pending) return;
+  const rows = wordRows();
+  const marked = new Date(pending.at);
+  const updates = pending.known.flatMap(({ id, rank }) => {
+    const next = markKnown(rows.get(id) ?? NEW_STATE, rank, marked);
+    if (!next) return [];
+    const item = { kind: "word", itemKey: id, level: pending.level } as const;
+    return [{ ...next, ...item }];
+  });
+  if (updates.length) await record(learner, updates);
+  await remember(learner, (memory) => ({
+    ...memory,
+    asked: [...new Set([...memory.asked, ...pending.unknown])],
+    pending: null,
+  }));
+}
+
+// A screen of "Words I know", confirmed with its button: it is kept on the
+// device, where undoKnown can take it back, and the one before it is stored.
+export function confirmKnown(
+  level: number,
+  screen: readonly Card[],
+  unknown: ReadonlySet<string>,
+): Promise<void> {
+  const at = new Date().toISOString();
+  return inTurn(async (learner) => {
+    await storeScreen(learner);
+    await remember(learner, (memory) => ({
+      ...memory,
+      pending: {
+        level,
+        at,
+        known: screen
+          .filter((card) => !unknown.has(card.id))
+          .map(({ id, rank }) => ({ id, rank })),
+        unknown: screen.filter((c) => unknown.has(c.id)).map((c) => c.id),
+      },
+    }));
+  });
+}
+
+// For when the learner leaves "Words I know", or comes back to the app.
+export const storeKnown = () => inTurn(storeScreen);
+
+export const undoKnown = () =>
+  inTurn((learner) =>
+    remember(learner, (memory) => ({ ...memory, pending: null })),
+  );
+
+// What the device keeps of the words. Undefined until read.
+export function useWordsMemory(): WordsMemory | undefined {
+  const { words } = useView();
+  return words === undefined ? undefined : memoryOf(words);
+}
+
+// Whether to show the Ready card: 90 % of the level's words are mastered, it
+// was not closed, and the level above is still locked. `cards` are those of the
+// level and below.
+export function useReady(level: number, cards: readonly Card[]): boolean {
+  const items = useReviewItems("word");
+  const memory = useWordsMemory();
+  const highest = useProfile()?.highestUnlockedLevel ?? level;
+  return (
+    !!items &&
+    !!memory &&
+    highest <= level &&
+    !memory.dismissed.includes(level) &&
+    levelProgress(cards, level, items).ready
+  );
+}
+
+export const dismissReady = (level: number) =>
+  inTurn((learner) =>
+    remember(learner, (memory) => ({
+      ...memory,
+      dismissed: [...new Set([...memory.dismissed, level])],
+    })),
+  );
 
 async function save(
   kind: SavedKind,

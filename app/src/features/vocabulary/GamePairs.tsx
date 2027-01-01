@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import groups from "../../../../data/content/characters/groups.json";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import { chime } from "../../lib/chime";
-import { gameWords, rankWords, roundLine, startedKeys } from "../../lib/games";
+import { gameWords, rankWords, roundLine } from "../../lib/games";
 import {
   pairAnswered,
   pairBoards,
@@ -399,7 +399,7 @@ function Session({
     const ranked = rankWords(pool, {
       level,
       history: from.seen,
-      started: startedKeys(items),
+      items,
     });
     const boards = pairBoards(ranked, pairsStep(from, level), alikes);
     void prefetchClips(

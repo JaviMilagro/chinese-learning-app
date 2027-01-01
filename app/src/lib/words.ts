@@ -43,8 +43,12 @@ function load<T>(
   return file ? file[1]() : noWords(level);
 }
 
+// A later sense is the same word (站|zhàn@3 is 站|zhàn): the id without it.
+export const wordKey = (id: string): string => id.replace(/@.*/, "");
+
 // The cards of one level, in no promised order: `rank` gives the order of
 // introduction. A level without content is an error.
+
 export const wordsOfLevel = (level: number): Promise<readonly Card[]> =>
   level > CONTENT_MAX_LEVEL ? noWords(level) : load(CARDS, level);
 

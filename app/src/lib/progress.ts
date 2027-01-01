@@ -2,7 +2,7 @@
 // and the profile show. It comes from the rows as they are.
 
 import { isMastered, type SrsState } from "./srs";
-import type { Card } from "./words";
+import { wordKey, type Card } from "./words";
 
 // Each word counts once: a later sense is not a second word, and learning
 // either of them starts it.
@@ -16,7 +16,7 @@ export function progress(
   for (const { id } of cards) {
     const item = states.get(id);
     if (!item || item.startedAt === null) continue;
-    const word = id.replace(/@.*/, "");
+    const word = wordKey(id);
     started.set(word, started.get(word) === true || isMastered(item));
   }
   const mastered = [...started.values()].filter(Boolean).length;
@@ -24,5 +24,26 @@ export function progress(
     total: cards.filter((card) => card.sense === null).length,
     mastered,
     learning: started.size - mastered,
+  };
+}
+
+// docs/vocabulary.md 5.1: the Today card counts the words of the learner's level
+// alone, and Ready is at 90 % of them mastered, rounded up.
+export function levelProgress(
+  cards: readonly Card[],
+  level: number,
+  items: readonly (SrsState & { itemKey: string })[],
+) {
+  const own = cards.filter((card) => card.level === level && !card.sense);
+  const ids = new Set(own.map((card) => wordKey(card.id)));
+  const counted = progress(
+    cards.filter((card) => ids.has(wordKey(card.id))),
+    items,
+  );
+  const needed = Math.ceil((counted.total * 9) / 10);
+  return {
+    ...counted,
+    needed,
+    ready: needed > 0 && counted.mastered >= needed,
   };
 }

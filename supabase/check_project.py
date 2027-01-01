@@ -50,8 +50,9 @@ FILES = {
     "fourth": "0004_quiz_asked.sql",
     "fifth": "0005_talk.sql",
     "sixth": "0006_limits.sql",
+    "seventh": "0007_right_days.sql",
 }
-RUN_AGAIN = "run the six files of step 2 again in a new project, or report this"
+RUN_AGAIN = "run the seven files of step 2 again in a new project, or report this"
 LEFT_USERS = "delete the users whose email starts with check- in Authentication > Users"
 
 
@@ -90,7 +91,7 @@ def why(error: Exception) -> str:
         if status in (401, 403) and not code.startswith("42"):
             return "the project refused a key: copy both keys again (README, step 4)"
         if code in ("PGRST202", "PGRST205"):
-            return "the tables are not all there: run the six files of step 2"
+            return "the tables are not all there: run the seven files of step 2"
         code = code if re.fullmatch(r"[A-Za-z0-9_]{1,12}", code) else ""
         return f"the project answered {status} {code}".rstrip()
     return f"something unexpected went wrong ({type(error).__name__}): report this line"
@@ -154,9 +155,17 @@ class Check:
         missing, extra = set(RULES) - found, found - set(RULES)
         changed = missing | extra
         # What the project lacks, or has otherwise, before each file after the first has run: the second adds a
-        # function, the third replaces one, the fourth adds two constraints, the fifth four
-        # and three functions, and replaces one constraint, the sixth adds the app's usage and the limits of rows.
-        third = {line for line in changed if line.startswith("function put_reviews(")}
+        # function, the fourth adds two constraints, the fifth four and three functions, and replaces one constraint,
+        # the sixth adds the app's usage and the limits of rows, and the seventh the right days of words. The third only
+        # replaces put_reviews, which the seventh replaces again: whoever lacks the seventh needs no third.
+        right_days = (
+            'constraint on review_items "review_items_right_dates',
+            'constraint on review_items "review_items_mastered',
+            "function merged_days(",
+        )
+        seventh = {line for line in changed if line.startswith(right_days)}
+        if seventh & missing:
+            seventh |= {line for line in changed if line.startswith("function put_reviews(")}
         talk = (
             'constraint on talk_sessions "talk_sessions_call',
             "function add_talk_conversation(",
@@ -179,10 +188,10 @@ class Check:
         sixth = {line for line in changed if line.startswith(limits) or '"row_limit"' in line} | replaced
         lacking = {
             "second": {line for line in missing if line.startswith("function purge_job()")},
-            "third": third if third & missing else set(),
             "fourth": {line for line in missing if line.startswith('constraint on test_results "test_results_asked')},
             "fifth": fifth if fifth & missing else set(),
             "sixth": sixth if sixth & missing else set(),
+            "seventh": seventh if seventh & missing else set(),
         }
         behind = [number for number, lines in lacking.items() if lines]
         # Only when those files explain every difference.

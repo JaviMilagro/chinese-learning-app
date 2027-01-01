@@ -4,7 +4,6 @@ import type { MockRequest } from "../lib/api-types";
 import type { Answer, Send, Stored, Write } from "./outbox";
 import { outcomeOf } from "./outcome";
 import {
-  ITEM_COLUMNS,
   lostStates,
   PROFILE_COLUMNS,
   type Kind,
@@ -59,7 +58,9 @@ async function readItems(
   for (let from = 0; ; from += PAGE) {
     let query = client
       .from("review_items")
-      .select(ITEM_COLUMNS)
+      // All of them: a database without the right days has no name for them,
+      // and naming them would fail the whole read.
+      .select("*")
       .eq("user_id", userId);
     if (only) query = query.eq("kind", only.kind).in("item_key", only.keys);
     const { data, error } = await query

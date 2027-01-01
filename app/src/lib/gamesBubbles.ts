@@ -8,6 +8,7 @@ import {
   ROUND,
   type History,
   type SentenceState as StepState,
+  type WordItem,
 } from "./games";
 import {
   lookAlike,
@@ -201,14 +202,14 @@ export function bubbleRound<T extends BubbleWord>(
   {
     level,
     memory,
-    started,
+    items,
     alikeness,
     random = Math.random,
   }: {
     level: number;
     memory: BubblesMemory;
-    // The ids of the words that are started.
-    started: ReadonlySet<string>;
+    // The learner's rows of words.
+    items: readonly WordItem[];
     alikeness: Alikeness;
     random?: () => number;
   },
@@ -217,7 +218,7 @@ export function bubbleRound<T extends BubbleWord>(
   const ranked = rankWords(bubbleTargets(pool, alikeness), {
     level,
     history: memory.seen,
-    started,
+    items,
     random,
   });
   const targets: T[] = [];

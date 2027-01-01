@@ -358,7 +358,7 @@ def test_a_missing_function_means_step_2(project: Project, tmp_path: Path, capsy
     project.handle = handle  # type: ignore[method-assign]
     assert run(project, tmp_path) == 1
     out = output(capsys, project)
-    assert "run the six files of step 2" in out and "make two test users" not in out
+    assert "run the seven files of step 2" in out and "make two test users" not in out
 
 
 def test_only_the_second_file_missing(project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -372,36 +372,21 @@ def test_only_the_second_file_missing(project: Project, tmp_path: Path, capsys: 
     assert "run the five files" not in out and "FAILED: 1" in out
 
 
-def test_only_the_third_file_missing(project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    first = (check_project.HERE / "migrations/0001_init.sql").read_text(encoding="utf-8")
-    before = first[first.index("create function public.put_reviews(") :]
-    before = before[: before.index("end $$;") + 7].replace("create function", "create or replace function")
-    third = (check_project.HERE / "migrations/0003_review_overwrite.sql").read_text(encoding="utf-8")
-    project.admin(before)
-    try:
-        assert run(project, tmp_path) == 1
-    finally:
-        project.admin(third)
-    out = output(capsys, project)
-    assert "run only the third file of step 2" in out and "FAILED: 1" in out
-
-
-def test_the_second_and_third_files_missing(
+def test_the_third_file_is_not_named_where_the_seventh_is_missing(
     project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     first = (check_project.HERE / "migrations/0001_init.sql").read_text(encoding="utf-8")
-    before = first[first.index("create function public.put_reviews(") :]
-    before = before[: before.index("end $$;") + 7].replace("create function", "create or replace function")
-    third = (check_project.HERE / "migrations/0003_review_overwrite.sql").read_text(encoding="utf-8")
-    project.admin(before)
-    project.admin("alter function public.purge_job() rename to kept; alter function public.kept() set schema cron")
+    old = first[first.index("create function public.put_reviews(") :]
+    old = old[: old.index("end $$;") + 7].replace("create function", "create or replace function")
+    away, back = before(project, "seventh")
+    project.admin(away)
+    project.admin(old)
     try:
         assert run(project, tmp_path) == 1
     finally:
-        project.admin("alter function cron.kept() set schema public; alter function public.kept() rename to purge_job")
-        project.admin(third)
+        project.admin(back)
     out = output(capsys, project)
-    assert "run the second and third files of step 2" in out and "FAILED: 1" in out
+    assert "run only the seventh file of step 2" in out and "FAILED: 1" in out
 
 
 def test_only_the_fourth_file_missing(project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -464,19 +449,25 @@ def before(project: Project, number: str) -> tuple[str, str]:
         )
     if number == "sixth":
         return without_sixth(), sql
-    if number == "fourth":
-        return "alter table public.test_results drop column asked", sql
-    first = (check_project.HERE / "migrations/0001_init.sql").read_text(encoding="utf-8")
-    old = first[first.index("create function public.put_reviews(") :]
-    return old[: old.index("end $$;") + 7].replace("create function", "create or replace function"), sql
+    if number == "seventh":
+        columns = ("right_dates", "missed_date", "mastered_by", "mastered_on")
+        dates = ", ".join(f"drop column {column}" for column in columns)
+        return (
+            f"alter table public.review_items {dates}; drop function public.merged_days(date[], date[], date);"
+            f"{function_of('0003_review_overwrite.sql', 'put_reviews')}",
+            sql,
+        )
+    assert number == "fourth"
+    return "alter table public.test_results drop column asked", sql
 
 
 @pytest.mark.parametrize(
     "numbers, said",
     [
         ("second fourth", "run the second and fourth files of step 2"),
-        ("third fourth", "run the third and fourth files of step 2"),
-        ("second third fourth", "run the second, third and fourth files of step 2"),
+        ("seventh", "run only the seventh file of step 2"),
+        ("fourth seventh", "run the fourth and seventh files of step 2"),
+        ("second fourth seventh", "run the second, fourth and seventh files of step 2"),
         ("fifth", "run only the fifth file of step 2"),
         ("fourth fifth", "run the fourth and fifth files of step 2"),
         ("sixth", "run only the sixth file of step 2"),

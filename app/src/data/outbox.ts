@@ -34,6 +34,8 @@ export interface Saved {
   // What the games remember. The same.
   games?: object;
   heard?: object;
+  // What the device keeps of the words (lib/known). This device's alone.
+  words?: object;
 }
 
 // A talk whose finish the server has not answered yet. Nothing that was said.
@@ -555,7 +557,7 @@ export async function openOutbox(userId: string, send: Send) {
   // What the games or Listening remember, kept on this device alone. Read and
   // written in one transaction, so that two tabs lose neither's.
   async function changeOwn(
-    key: "games" | "heard",
+    key: "games" | "heard" | "words",
     change: (kept: unknown) => object,
   ) {
     const transaction = database.transaction("profile", "readwrite", {
@@ -666,6 +668,7 @@ export async function openOutbox(userId: string, send: Send) {
         talkPinyin,
         games,
         heard,
+        words,
       ] = await Promise.all([
         result(
           transaction.objectStore("queue").getAll() as IDBRequest<Queued[]>,
@@ -683,6 +686,7 @@ export async function openOutbox(userId: string, send: Send) {
         kept<string>("talkPinyin"),
         kept<object>("games"),
         kept<object>("heard"),
+        kept<object>("words"),
       ]);
       const { rows: newer = [], ...lists } = unkept ?? {};
       return {
@@ -697,6 +701,7 @@ export async function openOutbox(userId: string, send: Send) {
         talkPinyin,
         games,
         heard,
+        words,
         ...lists,
         // Of two rows of one item, the later one counts (rows.ts, viewOf).
         rows: [...rows, ...newer],

@@ -17,11 +17,11 @@ Menu names are Supabase's as of December 2026. If a screen looks different, stop
 
 ## 2. Set up the tables
 
-This runs our six database files on the project. It needs no password or token.
+This runs our seven database files on the project. It needs no password or token.
 
 1. In the project, open **SQL Editor** and start a new query.
 2. Open `supabase/migrations/0001_init.sql` in a text editor, select all, copy, paste into the query, and press **Run**. If it warns that the query changes or deletes things, confirm: the project is still empty.
-3. Do the same in a new query with `supabase/migrations/0002_purge_talks_hourly.sql`, then with `supabase/migrations/0003_review_overwrite.sql`, then with `supabase/migrations/0004_quiz_asked.sql`, then with `supabase/migrations/0005_talk.sql`, and then with `supabase/migrations/0006_limits.sql`. A project that already runs takes only the files it does not have yet, and takes the sixth before the new server is started: the server cannot reserve without it, and the one before it cannot after it.
+3. Do the same in a new query with `supabase/migrations/0002_purge_talks_hourly.sql`, then with `supabase/migrations/0003_review_overwrite.sql`, then with `supabase/migrations/0004_quiz_asked.sql`, then with `supabase/migrations/0005_talk.sql`, with `supabase/migrations/0006_limits.sql`, and then with `supabase/migrations/0007_right_days.sql`. A project that already runs takes only the files it does not have yet, and takes the sixth before the new server is started: the server cannot reserve without it, and the one before it cannot after it. It takes the seventh before the new app is used: without it words are not mastered by playing. The app of before goes on working with it.
 
 Each should end with "Success". If you see an error, stop and report its text. Run each file once: from now on a change arrives as a new file, and you run only that one.
 

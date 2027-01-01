@@ -4,6 +4,7 @@
 import { DAILY_WORDS } from "../../lib/config";
 import { plural } from "../../lib/format";
 import type { ReviewItem } from "../../data/functions";
+import { isMastered } from "../../lib/srs";
 import type { Card } from "../../lib/words";
 
 // "Daily Life", "Daily Life & Education" or "Daily Life to Workplace".
@@ -15,7 +16,8 @@ export function topicRange(words: readonly Card[]) {
 }
 
 // The goal is about the day: `done` counts every word started today, of any
-// level and from any source. `words` are the level's next ones by rank: what is
+// level and from any source, but not one that is mastered, or the words marked
+// as known would fill it. `words` are the level's next ones by rank: what is
 // left of the five, or five extra.
 export function dailyWords(
   cards: readonly Card[],
@@ -30,6 +32,7 @@ export function dailyWords(
   const done = items.filter(
     (item) =>
       item.startedAt !== null &&
+      !isMastered(item) &&
       new Date(item.startedAt).toDateString() === today,
   ).length;
   const words = cards

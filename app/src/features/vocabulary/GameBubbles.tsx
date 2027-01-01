@@ -13,7 +13,7 @@ import groups from "../../../../data/content/characters/groups.json";
 import type { ReviewItem } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import { toneList } from "../../lib/gameFiles";
-import { gameWords, roundLine, startedKeys } from "../../lib/games";
+import { gameWords, roundLine } from "../../lib/games";
 import {
   bubbleAnswered,
   bubbleClips,
@@ -462,7 +462,7 @@ async function prepare(
   const round = bubbleRound(pool, {
     level,
     memory,
-    started: startedKeys(items),
+    items,
     alikeness,
   });
   // With too few words on the device there is nothing to tell apart.

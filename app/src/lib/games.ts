@@ -1,8 +1,9 @@
 // What the Vocabulary games share: which items a round takes, the round itself,
-// the steps of difficulty and the pairs of tones a learner mixes up. A game
-// never moves a review date (docs/vocabulary.md 5.7).
+// the steps of difficulty and the pairs of tones a learner mixes up.
 
 import { shuffled } from "./shuffle";
+import { isMastered, localDate, rightDays, type SrsState } from "./srs";
+import { wordKey } from "./words";
 
 // What is remembered of an item that was played: when, and whether its first
 // answer was wrong.
@@ -68,37 +69,79 @@ export function gameWords<
   return [...once.values()];
 }
 
-// How long a word got right is left alone, though it is due or started.
-const RIGHT_FOR = 3 * 24 * 60 * 60 * 1000;
+// What is known of the rows of one word: a later sense is the same word.
+interface WordState {
+  started: boolean;
+  mastered: boolean;
+  missed: boolean;
+  days: readonly string[];
+  // When it was last answered right or reviewed, as far as its rows say.
+  at: number;
+}
 
-// The words of Bubbles and Pairs, the first to be played first: those due or
-// studied and not got right in the game these last days (missed last time, then
-// never shown, then longest ago); then those the game has not shown, the
-// learner's level first; then the rest, longest ago first.
+export type WordItem = SrsState & { itemKey: string };
+
+function wordStates(items: readonly WordItem[]) {
+  const states = new Map<string, WordState>();
+  for (const item of items) {
+    const days = rightDays(item);
+    for (const key of new Set([item.itemKey, wordKey(item.itemKey)])) {
+      const had = states.get(key);
+      states.set(key, {
+        started: had?.started === true || item.startedAt !== null,
+        mastered: had?.mastered === true || isMastered(item),
+        missed: had?.missed === true || !!item.missedDate,
+        days: had && had.days.length > days.length ? had.days : days,
+        at: Math.max(
+          had?.at ?? 0,
+          Date.parse(days.at(-1) ?? "") || 0,
+          Date.parse(item.lastReviewedAt ?? "") || 0,
+        ),
+      });
+    }
+  }
+  return states;
+}
+
+// docs/srs.md, Which words a round takes: the words of Bubbles, Pairs and the
+// Word quiz, the first to be played first. Words with 1 or 2 right days, the
+// last one before today (2 before 1, then the longest waiting); started ones
+// with none, the missed first; those the game has not shown, the learner's
+// level first; then those already right today and the mastered, the longest
+// ago first.
 export function rankWords<T extends { id: string; level: number }>(
   words: readonly T[],
   {
     level,
     history,
-    started,
-    now = Date.now(),
+    items,
+    now = new Date(),
     random = Math.random,
   }: {
     level: number;
     history: History;
-    // The ids of the words that are started.
-    started: ReadonlySet<string>;
-    now?: number;
+    // The learner's rows of words.
+    items: readonly WordItem[];
+    now?: Date;
     random?: () => number;
   },
 ): T[] {
+  const states = wordStates(items);
+  const today = localDate(now);
   const rank = (word: T) => {
+    const state = states.get(word.id);
     const seen = history[word.id];
-    const right = seen && !seen.missed && now - seen.at < RIGHT_FOR;
-    if (started.has(word.id) && !right)
-      return [0, seen?.missed ? 0 : 1, seen?.at ?? 0] as const;
-    if (!seen) return [1, word.level === level ? 0 : 1, 0] as const;
-    return [2, 0, seen.at] as const;
+    const last = state?.days.at(-1);
+    // Longest ago first: by what the game remembers, or else by the rows.
+    const later = [3, 0, seen?.at ?? state?.at ?? 0] as const;
+    if (state?.mastered) return later;
+    if (state && last !== undefined)
+      return last < today
+        ? ([0, -state.days.length, Date.parse(last)] as const)
+        : later;
+    if (state?.started) return [1, state.missed ? 0 : 1, 0] as const;
+    if (!seen) return [2, word.level === level ? 0 : 1, 0] as const;
+    return later;
   };
   return ordered(words, rank, random);
 }
@@ -275,15 +318,14 @@ export function pairTones(pairs: Pairs): number[] {
 }
 
 // The keys of the words that are started: among those not seen, a game takes
-// theirs first. A word that is due has been started. One started through a later
-// sense (`过去|guòqù@3`) is the same word to a game.
+// theirs first. A word that is due has been started.
 export const startedKeys = (
   items: readonly { itemKey: string; startedAt: string | null }[],
 ): ReadonlySet<string> =>
   new Set(
     items
       .filter((item) => item.startedAt !== null)
-      .flatMap(({ itemKey }) => [itemKey, itemKey.replace(/@\d+$/, "")]),
+      .flatMap(({ itemKey }) => [itemKey, wordKey(itemKey)]),
   );
 
 // One game's part of what the device keeps for all of them: read, and changed
