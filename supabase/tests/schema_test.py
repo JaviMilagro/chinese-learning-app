@@ -405,6 +405,13 @@ for days in (1, 2, 3):
 STATE = "select interval_days, mastered_by from review_items where item_key=%s"
 check("a clock that runs ahead masters nothing", u(STATE, ("速|sù",))[0], (0, None))
 # A miss dated far ahead blocks no more than today and tomorrow.
+put(item("知|zhī", mastered_by="known", mastered_on="2099-01-01", reps=1, interval_days=30, last_rating="good",
+         last_reviewed_at="2026-01-01T00:00Z"))  # fmt: skip
+check(
+    "a mastery dated ahead is tomorrow's",
+    u("select mastered_on::text from review_items where item_key='知|zhī'")[0][0],
+    TOMORROW,
+)
 put(item("误|wù", right_dates=["2026-01-01"], missed_date="2099-01-01"))
 check("a miss ahead of the date is tomorrow's", u(DATES, ("误|wù",))[0], ([], TOMORROW))
 put(item("限|xiàn", right_dates=["-infinity", "infinity", "2026-01-01"], missed_date="-infinity"))

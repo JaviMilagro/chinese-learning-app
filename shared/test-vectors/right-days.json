@@ -1120,7 +1120,7 @@
       }
     },
     {
-      "name": "a miss by a device that knew of the mastery leaves it mastered",
+      "name": "a miss loses a mastery by days, also by a device that knew of it",
       "anyOrder": false,
       "base": [
         {
@@ -1160,8 +1160,10 @@
         }
       ],
       "expect": {
-        "interval_days": 21,
-        "mastered_by": "days",
+        "interval_days": 1,
+        "reps": 0,
+        "last_rating": "again",
+        "mastered_by": null,
         "missed_date": "2026-01-09",
         "right_dates": [],
         "due_at": "2026-01-09T00:00:00Z"
@@ -1572,6 +1574,665 @@
         "interval_days": 0,
         "due_at": "2026-01-30T12:00:00Z",
         "mastered_by": null
+      }
+    },
+    {
+      "name": "a Hard review and a miss before a third day of the next day: the third day first",
+      "anyOrder": false,
+      "base": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-02"]
+        }
+      ],
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-04T12:00:00Z",
+          "due_at": "2026-01-25T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-04",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-04"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 1,
+          "last_rating": "hard",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-04T00:00:00Z"
+        },
+        {
+          "started_at": "1970-01-01T00:00:00Z",
+          "reps": 1,
+          "interval_days": 1,
+          "last_rating": "hard",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-04T00:00:00Z",
+          "missed_date": "2026-01-03",
+          "days_only": true
+        }
+      ],
+      "expect": {
+        "mastered_by": null,
+        "interval_days": 1,
+        "right_dates": ["2026-01-04"],
+        "missed_date": "2026-01-03",
+        "due_at": "2026-01-03T00:00:00Z"
+      }
+    },
+    {
+      "name": "a Hard review and a miss before a third day of the next day: the miss first",
+      "anyOrder": false,
+      "base": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-02"]
+        }
+      ],
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 1,
+          "last_rating": "hard",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-04T00:00:00Z"
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 1,
+          "last_rating": "hard",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-03T15:00:00Z",
+          "missed_date": "2026-01-03"
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-04T12:00:00Z",
+          "due_at": "2026-01-25T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-04",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-04"]
+        }
+      ],
+      "expect": {
+        "mastered_by": null,
+        "interval_days": 1,
+        "right_dates": ["2026-01-04"],
+        "missed_date": "2026-01-03",
+        "due_at": "2026-01-03T15:00:00Z"
+      }
+    },
+    {
+      "name": "a Hard review and a miss on the day of a third day: the third day first",
+      "anyOrder": false,
+      "base": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-02"]
+        }
+      ],
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T12:00:00Z",
+          "due_at": "2026-01-24T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-03",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-03"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 1,
+          "last_rating": "hard",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-04T00:00:00Z"
+        },
+        {
+          "started_at": "1970-01-01T00:00:00Z",
+          "reps": 1,
+          "interval_days": 1,
+          "last_rating": "hard",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-04T00:00:00Z",
+          "missed_date": "2026-01-03",
+          "days_only": true
+        }
+      ],
+      "expect": {
+        "mastered_by": null,
+        "interval_days": 1,
+        "right_dates": [],
+        "missed_date": "2026-01-03",
+        "due_at": "2026-01-03T00:00:00Z"
+      }
+    },
+    {
+      "name": "a Hard review and a miss on the day of a third day: the miss first",
+      "anyOrder": false,
+      "base": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-02"]
+        }
+      ],
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 1,
+          "last_rating": "hard",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-04T00:00:00Z"
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 1,
+          "last_rating": "hard",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-03T15:00:00Z",
+          "missed_date": "2026-01-03"
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T12:00:00Z",
+          "due_at": "2026-01-24T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-03",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-03"]
+        }
+      ],
+      "expect": {
+        "mastered_by": null,
+        "interval_days": 1,
+        "right_dates": [],
+        "missed_date": "2026-01-03",
+        "due_at": "2026-01-03T15:00:00Z"
+      }
+    },
+    {
+      "name": "Good and then Again, over a third day that did not know of them: the third day first",
+      "anyOrder": false,
+      "base": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-02"]
+        }
+      ],
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T12:00:00Z",
+          "due_at": "2026-01-24T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-03",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-03"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 2,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-05T00:00:00Z"
+        },
+        {
+          "started_at": "1970-01-01T00:00:00Z",
+          "reps": 0,
+          "interval_days": 1,
+          "last_rating": "again",
+          "last_reviewed_at": "2026-01-03T15:00:00Z",
+          "due_at": "2026-01-04T00:00:00Z",
+          "missed_date": "2026-01-03",
+          "days_only": true
+        }
+      ],
+      "expect": {
+        "mastered_by": null,
+        "interval_days": 1,
+        "reps": 0,
+        "last_rating": "again",
+        "right_dates": [],
+        "missed_date": "2026-01-03"
+      }
+    },
+    {
+      "name": "Good and then Again, over a third day that did not know of them: the reviews first",
+      "anyOrder": false,
+      "base": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-02"]
+        }
+      ],
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 2,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-05T00:00:00Z"
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 0,
+          "interval_days": 1,
+          "last_rating": "again",
+          "last_reviewed_at": "2026-01-03T15:00:00Z",
+          "due_at": "2026-01-04T00:00:00Z",
+          "missed_date": "2026-01-03"
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T12:00:00Z",
+          "due_at": "2026-01-24T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-03",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-03"]
+        }
+      ],
+      "expect": {
+        "mastered_by": null,
+        "interval_days": 1,
+        "reps": 0,
+        "last_rating": "again",
+        "right_dates": [],
+        "missed_date": "2026-01-03"
+      }
+    },
+    {
+      "name": "Hard and then Again two days on, over a third day that did not know of them: the third day first",
+      "anyOrder": false,
+      "base": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-02"]
+        }
+      ],
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-04T12:00:00Z",
+          "due_at": "2026-01-25T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-04",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-04"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 1,
+          "last_rating": "hard",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-04T00:00:00Z"
+        },
+        {
+          "started_at": "1970-01-01T00:00:00Z",
+          "reps": 0,
+          "interval_days": 1,
+          "last_rating": "again",
+          "last_reviewed_at": "2026-01-05T12:00:00Z",
+          "due_at": "2026-01-06T00:00:00Z",
+          "missed_date": "2026-01-05",
+          "days_only": true
+        }
+      ],
+      "expect": {
+        "mastered_by": null,
+        "interval_days": 1,
+        "reps": 0,
+        "last_rating": "again",
+        "right_dates": [],
+        "missed_date": "2026-01-05"
+      }
+    },
+    {
+      "name": "Hard and then Again two days on, over a third day that did not know of them: the reviews first",
+      "anyOrder": false,
+      "base": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-02"]
+        }
+      ],
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 1,
+          "last_rating": "hard",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-04T00:00:00Z"
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 0,
+          "interval_days": 1,
+          "last_rating": "again",
+          "last_reviewed_at": "2026-01-05T12:00:00Z",
+          "due_at": "2026-01-06T00:00:00Z",
+          "missed_date": "2026-01-05"
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-04T12:00:00Z",
+          "due_at": "2026-01-25T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-04",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-04"]
+        }
+      ],
+      "expect": {
+        "mastered_by": null,
+        "interval_days": 1,
+        "reps": 0,
+        "last_rating": "again",
+        "right_dates": [],
+        "missed_date": "2026-01-05"
+      }
+    },
+    {
+      "name": "both devices master and one then misses: the other first",
+      "anyOrder": false,
+      "base": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-02"]
+        }
+      ],
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-04T12:00:00Z",
+          "due_at": "2026-01-25T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-04",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-04"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T12:00:00Z",
+          "due_at": "2026-01-24T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-03",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-03"]
+        },
+        {
+          "started_at": "1970-01-01T00:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T12:00:00Z",
+          "due_at": "2026-01-24T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-03",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-03"],
+          "missed_date": "2026-01-03",
+          "days_only": true
+        }
+      ],
+      "expect": {
+        "mastered_by": null,
+        "interval_days": 1,
+        "due_at": "2026-01-03T00:00:00Z",
+        "right_dates": ["2026-01-04"],
+        "missed_date": "2026-01-03"
+      }
+    },
+    {
+      "name": "both devices master and one then misses: the miss first",
+      "anyOrder": false,
+      "base": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-02"]
+        }
+      ],
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T12:00:00Z",
+          "due_at": "2026-01-24T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-03",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-03"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T12:00:00Z",
+          "due_at": "2026-01-03T15:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-03",
+          "right_dates": [],
+          "missed_date": "2026-01-03"
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-04T12:00:00Z",
+          "due_at": "2026-01-25T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-04",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-04"]
+        }
+      ],
+      "expect": {
+        "mastered_by": null,
+        "interval_days": 1,
+        "due_at": "2026-01-03T00:00:00Z",
+        "right_dates": ["2026-01-04"],
+        "missed_date": "2026-01-03"
+      }
+    },
+    {
+      "name": "a write over the stored review keeps how the word was mastered",
+      "anyOrder": false,
+      "base": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-01"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "due_at": "2026-01-05T12:00:00Z",
+          "right_dates": ["2026-01-02"]
+        }
+      ],
+      "writes": [
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T12:00:00Z",
+          "due_at": "2026-01-24T00:00:00Z",
+          "mastered_by": "days",
+          "mastered_on": "2026-01-03",
+          "right_dates": ["2026-01-01", "2026-01-02", "2026-01-03"]
+        },
+        {
+          "started_at": "2026-01-01T12:00:00Z",
+          "reps": 1,
+          "interval_days": 21,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T12:00:00Z",
+          "olderApp": true,
+          "due_at": "2026-01-04T12:00:00Z"
+        }
+      ],
+      "expect": {
+        "mastered_by": "days",
+        "mastered_on": "2026-01-03",
+        "interval_days": 21,
+        "due_at": "2026-01-04T12:00:00Z",
+        "right_dates": ["2026-01-01", "2026-01-02", "2026-01-03"]
+      }
+    },
+    {
+      "name": "a miss on the day a word was marked known makes it due",
+      "anyOrder": false,
+      "writes": [
+        {
+          "started_at": "2026-01-03T09:00:00Z",
+          "reps": 1,
+          "interval_days": 30,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-02-02T00:00:00Z",
+          "mastered_by": "known",
+          "mastered_on": "2026-01-03"
+        },
+        {
+          "started_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-03T15:00:00Z",
+          "missed_date": "2026-01-03"
+        }
+      ],
+      "expect": {
+        "mastered_by": "known",
+        "mastered_on": "2026-01-03",
+        "interval_days": 30,
+        "due_at": "2026-01-03T00:00:00Z"
+      }
+    },
+    {
+      "name": "an old app's pull-forward and then a miss keep how a word was mastered",
+      "anyOrder": false,
+      "writes": [
+        {
+          "started_at": "2026-01-03T09:00:00Z",
+          "reps": 1,
+          "interval_days": 30,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-02-02T00:00:00Z",
+          "mastered_by": "known",
+          "mastered_on": "2026-01-03"
+        },
+        {
+          "started_at": "2026-01-03T09:00:00Z",
+          "reps": 1,
+          "interval_days": 30,
+          "last_rating": "good",
+          "last_reviewed_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-20T00:00:00Z",
+          "olderApp": true
+        },
+        {
+          "started_at": "2026-01-03T09:00:00Z",
+          "due_at": "2026-01-05T15:00:00Z",
+          "missed_date": "2026-01-05"
+        }
+      ],
+      "expect": {
+        "mastered_by": "known",
+        "mastered_on": "2026-01-03",
+        "interval_days": 30,
+        "due_at": "2026-01-05T00:00:00Z"
       }
     }
   ]

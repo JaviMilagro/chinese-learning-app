@@ -272,38 +272,35 @@ function missOf(update: UpdateRow): string | null | undefined {
     : undefined;
 }
 
-// Whether put_reviews takes the schedule of a write over a row there was. A new
-// mastery by days needs three days that no miss has taken, and a stored one
-// gives way to a miss that it did not know of.
-function takes(
-  update: UpdateRow,
-  old: ReviewRow,
-  missed: string | null | undefined,
-  days: number,
-): boolean {
-  const reviewed = !sameTime(
-    update.last_reviewed_at,
-    old.last_reviewed_at ?? null,
-  );
-  if (reviewed && update.mastered_by === "days" && days < 3) return false;
-  const undoes =
-    reviewed &&
-    old.mastered_by === "days" &&
-    update.mastered_by !== "days" &&
-    !!missed &&
-    (missed >= (old.mastered_on ?? "") ||
-      (old.right_dates?.length === 3 && days < 3));
-  return undoes || !isBehind(update, old);
-}
+// Whether put_reviews takes the schedule of a write over a row there was. A
+// mastery by days needs three days that no miss has taken, and a write whose
+// miss takes the days of a stored one is taken whichever review is the later.
+const takes = (update: UpdateRow, old: ReviewRow, days: number) =>
+  (days < 3 && old.mastered_by === "days") ||
+  (!(days < 3 && update.mastered_by === "days") && !isBehind(update, old));
 
-// A miss on or after the date of a mastery makes the word due that day.
-function dueAfterMiss(row: ReviewRow): ReviewRow {
+// What put_reviews settles once the dates are merged, whatever became of the
+// write: a mastery by days that no longer has three is lost, and the word is due
+// as after an Again. A word marked as known keeps its mastery, and is due from a
+// miss on or after it.
+function settled(row: ReviewRow): ReviewRow {
   const { mastered_by, mastered_on, missed_date: missed, due_at: due } = row;
-  if (!mastered_by || !missed || missed < (mastered_on ?? "")) return row;
-  const day = `${missed}T00:00:00.000Z`;
-  return due && Date.parse(due) <= Date.parse(day)
-    ? row
-    : { ...row, due_at: day };
+  const lost = mastered_by === "days" && (row.right_dates?.length ?? 0) < 3;
+  const known =
+    mastered_by === "known" && !!missed && missed >= (mastered_on ?? "");
+  if (!lost && !known) return row;
+  const day = missed ? `${missed}T00:00:00.000Z` : new Date().toISOString();
+  return {
+    ...row,
+    ...(lost && {
+      mastered_by: null,
+      mastered_on: null,
+      reps: 0,
+      interval_days: 1,
+      last_rating: "again",
+    }),
+    due_at: due && Date.parse(due) <= Date.parse(day) ? due : day,
+  };
 }
 
 // The row put_reviews leaves of one there was and a write: the dates of both,
@@ -326,9 +323,9 @@ export function mergedRow(
   };
   if (
     old &&
-    (update.days_only || !takes(update, old, own, dates.right_dates.length))
+    (update.days_only || !takes(update, old, dates.right_dates.length))
   )
-    return dueAfterMiss({ ...old, ...dates });
+    return settled({ ...old, ...dates });
   // A write that keeps the stored review keeps how the word was mastered.
   const kept =
     old &&
@@ -371,7 +368,7 @@ export function mergedRow(
     // A missed word waits in Review.
     row.due_at = (missed ? first : last) ?? null;
   }
-  return dueAfterMiss(row);
+  return settled(row);
 }
 
 // A state the server did not take, named by its item and review time.

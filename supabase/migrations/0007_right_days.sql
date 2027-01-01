@@ -27,9 +27,8 @@ revoke execute on function public.merged_days(date[], date[], date) from public,
 -- what is stored, and nothing ever empties them but a later miss. They are merged even where the schedule of the write
 -- is skipped, and days_only asks for nothing else. A date after tomorrow in UTC, which is nobody's local date yet, is
 -- taken as tomorrow's, so that a clock running ahead cannot store several days at once. What a past date is worth
--- cannot be told: a device that was offline brings them too. A new mastery by days is taken only where the two rows
--- hold three days after the later miss; one already stored gives way to the miss of a device that did not know of it.
--- A miss on or after the date of a mastery makes the word due that day.
+-- cannot be told: a device that was offline brings them too. A row is mastered by days only while it holds three, and
+-- a word marked as known is due from a miss on or after that date.
 create or replace function public.put_reviews(p_items jsonb) returns integer
 language plpgsql security definer set search_path = ''
 as $$
@@ -128,31 +127,39 @@ begin
        -- capped at now above, so what a device sent can be later than what was stored.
        and not (v_based_on ? (r.kind || ' ' || r.item_key) and r.last_reviewed_at is not null
                 and r.last_reviewed_at > (v_based_on ->> (r.kind || ' ' || r.item_key))::timestamptz)
-     -- A new mastery by days needs three days that no miss has taken.
+     -- A mastery by days needs three days that no miss has taken: refused, the schedule the row had stays.
      and not (excluded.mastered_by is not distinct from 'days'
-              and excluded.last_reviewed_at is distinct from r.last_reviewed_at
               and cardinality(public.merged_days(r.right_dates, excluded.right_dates,
                                                  greatest(r.missed_date, excluded.missed_date))) < 3))
-     -- And a stored one gives way to a miss that it did not know of, whichever review is the later: the write of that
-     -- miss brings the schedule the word had on its device.
-     or (r.mastered_by = 'days' and excluded.mastered_by is distinct from 'days'
-         and excluded.last_reviewed_at is distinct from r.last_reviewed_at and excluded.missed_date is not null
-         and (excluded.missed_date >= r.mastered_on
-              or (cardinality(r.right_dates) = 3
-                  and cardinality(public.merged_days(r.right_dates, excluded.right_dates,
-                                                     greatest(r.missed_date, excluded.missed_date))) < 3)));
+     -- A write whose miss takes the days of a stored one brings the schedule its device had, whichever review is the
+     -- later: so it does in either order.
+     or (r.mastered_by = 'days'
+         and cardinality(public.merged_days(r.right_dates, excluded.right_dates,
+                                            greatest(r.missed_date, excluded.missed_date))) < 3);
   get diagnostics v_count = row_count;
 
   -- After the rows are there, so that a write that was skipped above, or asked for nothing else, still counts its days.
+  -- Here alone is it settled, whatever became of the write: a mastery by days that no longer has three is lost, and the
+  -- word is due as after an Again. A word marked as known keeps its mastery, and is due from a miss on or after it.
   update public.review_items r
-     set right_dates = public.merged_days(r.right_dates, i.right_dates, greatest(r.missed_date, i.missed_date)),
-         missed_date = greatest(r.missed_date, i.missed_date),
-         due_at = case when r.mastered_by is not null and greatest(r.missed_date, i.missed_date) >= r.mastered_on
-                       then least(r.due_at, greatest(r.missed_date, i.missed_date)::timestamp at time zone 'utc')
+     set right_dates = m.days, missed_date = m.missed,
+         mastered_by = case when m.lost then null else r.mastered_by end,
+         mastered_on = case when m.lost then null else r.mastered_on end,
+         reps = case when m.lost then 0 else r.reps end,
+         interval_days = case when m.lost then 1 else r.interval_days end,
+         last_rating = case when m.lost then 'again' else r.last_rating end,
+         due_at = case when m.lost or (r.mastered_by = 'known' and m.missed >= r.mastered_on)
+                       then least(r.due_at, coalesce(m.missed::timestamp at time zone 'utc', now()))
                        else r.due_at end
-    from jsonb_to_recordset(v_items)
-      as i (kind text, item_key text, right_dates date[], missed_date date, mastered_by text)
-   where r.user_id = auth.uid() and r.kind = i.kind and r.item_key = i.item_key
-     and (i.right_dates <> '{}' or i.missed_date is not null or i.mastered_by is not null);
+    from (select o.kind, o.item_key, d.missed, d.days,
+                 o.mastered_by is not distinct from 'days' and cardinality(d.days) < 3 as lost
+            from jsonb_to_recordset(v_items)
+                   as i (kind text, item_key text, right_dates date[], missed_date date)
+            join public.review_items o on o.user_id = auth.uid() and o.kind = i.kind and o.item_key = i.item_key
+           cross join lateral (
+             select greatest(o.missed_date, i.missed_date) as missed,
+                    public.merged_days(o.right_dates, i.right_dates, greatest(o.missed_date, i.missed_date)) as days) d
+         ) m
+   where r.user_id = auth.uid() and r.kind = m.kind and r.item_key = m.item_key;
   return v_count;
 end $$;

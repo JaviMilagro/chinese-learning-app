@@ -362,6 +362,8 @@ describe("right days", () => {
         lastRating: "good",
         lastReviewedAt: noon(3).toISOString(),
         dueAt: dayOf(24),
+        masteredBy: "days",
+        masteredOn: date(3),
       });
       expect(isMastered(third)).toBe(true);
       // Good at the check gives a longer interval, not 2 days.
@@ -421,6 +423,8 @@ describe("right days", () => {
     const known = markKnown(NEW_STATE, 1, noon(1)) as SrsState;
     const missed = answerMiss(known, noon(2)) as SrsState;
     expect(isMastered(missed)).toBe(true);
+    // How and when it was mastered goes with every later write.
+    expect(missed).toMatchObject({ masteredBy: "known", masteredOn: date(1) });
     expect(missed.dueAt).toBe(noon(2).toISOString());
     // One already due keeps its date.
     expect(answerMiss(missed, noon(3))?.dueAt).toBe(missed.dueAt);
@@ -481,6 +485,8 @@ describe("words I know", () => {
       reps: 1,
       lastRating: "good",
       dueAt: dayOf(22),
+      masteredBy: "known",
+      masteredOn: date(1),
     });
     const perDay = new Map<number, number>();
     for (let rank = 1; rank <= 100; rank++) {
