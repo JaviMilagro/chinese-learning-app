@@ -5,6 +5,7 @@ output promises JSON but no form, and may come back blank, so the form is told i
 tool calls would hold a form, but only at a beta address, and a call can be forced only without thinking.
 """
 
+import asyncio
 import json
 import logging
 import time
@@ -18,10 +19,11 @@ from app.services.claude import LOOK_SECONDS, NEVER_SENT, ClaudeClient, ModelCli
 from app.settings import DeepSeekModel, Settings
 
 URL = "https://api.deepseek.com"
-# Silence that long is an answer that never came, as with Claude. A request DeepSeek has not begun is kept open with
-# empty lines for up to 10 minutes, so the whole wait has its own limit.
-SILENCE_SECONDS = 90
-TOTAL_SECONDS = 180
+# The longest a reply is waited for in all, from the first byte sent: 20 s under the shortest time the app waits for
+# its answer (a test ties the two), or a reply paid for would be lost. DeepSeek keeps a request it has not begun open
+# with empty lines for up to 10 minutes, so no limit on silence would do.
+TOTAL_SECONDS = 80
+CONNECT_SECONDS = 10
 # At peak hours, off-peak being half: https://api-docs.deepseek.com/quick_start/pricing
 PRICES: dict[DeepSeekModel, Price] = {
     "deepseek-flash": Price(input=0.3, cached=0.006, output=1.2),
@@ -59,13 +61,13 @@ class DeepSeekClient(ModelClient):
         api_key: str,
         model: DeepSeekModel = "deepseek-flash",
         marking_model: DeepSeekModel = "deepseek-flash",
-        transport: httpx2.BaseTransport | None = None,
+        transport: httpx2.MockTransport | None = None,
     ) -> None:
         super().__init__()
         self.models: dict[Use, DeepSeekModel] = {"feedback": model, "marking": marking_model}
-        self.client = httpx2.Client(
-            base_url=URL, headers={"authorization": f"Bearer {api_key}"}, timeout=SILENCE_SECONDS, transport=transport
-        )
+        self.headers = {"authorization": f"Bearer {api_key}"}
+        self.transport = transport
+        self.client = httpx2.Client(base_url=URL, headers=self.headers, transport=transport)
 
     def _look(self) -> bool:
         # Costs nothing: https://api-docs.deepseek.com/api/get-user-balance
@@ -95,9 +97,13 @@ class DeepSeekClient(ModelClient):
             "response_format": {"type": "json_object"},
             "thinking": {"type": "enabled"},
             "reasoning_effort": "high",
+            # The level DeepSeek asks for where the public is served: https://api-docs.deepseek.com/guides/safety
+            "safety_check": {"level": "high"},
         }
         try:
-            reply = self._post(body)
+            # A request's own thread has no event loop. Only one of these can be cut off at a set time, whatever it is
+            # doing.
+            reply = asyncio.run(asyncio.wait_for(self._post(body), TOTAL_SECONDS))
             if self.spent:
                 self.spent(_spent(reply["usage"]))
             choice = reply["choices"][0]
@@ -117,6 +123,9 @@ class DeepSeekClient(ModelClient):
         except NEVER_SENT as exc:
             log.error("model not reached %s", type(exc).__name__)
             raise ProviderError from None
+        except TimeoutError:
+            log.error("model reply too slow")
+            raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
         except httpx2.HTTPError as exc:
             log.error("model not reached %s", type(exc).__name__)
             raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
@@ -128,24 +137,20 @@ class DeepSeekClient(ModelClient):
             log.error("model reply not read %s", type(exc).__name__)
             raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
 
-    def _post(self, body: dict[str, Any]) -> Any:
+    async def _post(self, body: dict[str, Any]) -> Any:
         """The reply's JSON. ProviderError for an error status and for a page that is not DeepSeek's."""
-        deadline = time.monotonic() + TOTAL_SECONDS
-        with self.client.stream("POST", "/chat/completions", json=body) as response:
-            if not _own(response):
-                response.read()
-                log.error("model not reached %s", response.status_code)
-                if _closed(response):
-                    self.answered = float("-inf")
-                    raise NotAvailable
-                raise ProviderError
-            read = bytearray()
-            for part in response.iter_bytes():
-                read += part
-                if time.monotonic() > deadline:
-                    log.error("model reply too slow")
-                    raise ApiError(Code.PROVIDER_UNAVAILABLE)
-        return json.loads(read)
+        timeout = httpx2.Timeout(TOTAL_SECONDS, connect=CONNECT_SECONDS)
+        async with httpx2.AsyncClient(
+            base_url=URL, headers=self.headers, timeout=timeout, transport=self.transport
+        ) as client:
+            response = await client.post("/chat/completions", json=body)
+        if not _own(response):
+            log.error("model not reached %s", response.status_code)
+            if _closed(response):
+                self.answered = float("-inf")
+                raise NotAvailable
+            raise ProviderError
+        return response.json()
 
 
 def _spent(usage: dict[str, Any]) -> Spent:

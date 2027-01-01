@@ -167,17 +167,19 @@ def tasks_of(items: Mapping[str, Any], waiting: Mapping[str, str]) -> list[dict[
     ]
 
 
+def each_once(marks: Marks, tasks: Sequence[Mapping[str, Any]]) -> bool:
+    """Whether every task has its sentence, and nothing else has one."""
+    ids = [sentence.itemId for sentence in marks.sentences]
+    return sorted(ids) == sorted(task["itemId"] for task in tasks)
+
+
 def _ask(claude: ModelClient, level: int, tasks: Sequence[Mapping[str, Any]]) -> dict[str, Marked]:
     reply = claude.ask(SYSTEM.format(level=level, grammar=grammar_lines(level)), {"tasks": tasks}, Marks, use="marking")
     marks = Marks.model_validate(without_nul(reply.model_dump()))
     found = {sentence.itemId: sentence for sentence in marks.sentences}
     # A sentence left out, added or marked twice, or one with no corrected Chinese, breaks the schema as much as a
     # missing field: the call was paid for.
-    if (
-        found.keys() != {task["itemId"] for task in tasks}
-        or len(marks.sentences) != len(tasks)
-        or not all(chinese.has_hanzi(one.correctedText) for one in marks.sentences)
-    ):
+    if not each_once(marks, tasks) or not all(chinese.has_hanzi(one.correctedText) for one in marks.sentences):
         raise ApiError(Code.PROVIDER_UNAVAILABLE)
     return found
 

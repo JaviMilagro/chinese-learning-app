@@ -8,10 +8,11 @@ What it writes is in server/judge/out/, which Git ignores: one file for each mod
 """
 
 import json
+import time
 from pathlib import Path
 from typing import Any
 
-from app.errors import ApiError
+from app.errors import ApiError, Code
 from app.services import mock_marking
 from app.services.claude import ModelClient, Spent
 from app.services.deepseek import FORM, model_of
@@ -50,11 +51,16 @@ def _ask(model: ModelClient, group: dict[str, Any], left: float) -> dict[str, An
     billed: list[Spent] = []
     model.spent = billed.append
     result: dict[str, Any] = {"replies": {}}
+    asked = time.monotonic()
     try:
         marks = model.ask(system, {"tasks": tasks}, mock_marking.Marks, use="marking")
         result["replies"] = {one.itemId: one.model_dump() for one in marks.sentences}
+        # The app takes such a reply for none.
+        if not mock_marking.each_once(marks, tasks):
+            result["failed"] = "sentences left out or added"
     except ApiError as error:
         result["failed"] = error.code.value
+    result["seconds"] = round(time.monotonic() - asked)
     # A call that told no cost may have cost all it could.
     price = model.price("marking")
     worst = (sent * price.input + model.max_tokens * price.output) / 1_000_000
@@ -97,9 +103,10 @@ def run(model: ModelClient, out: Path = OUT, limit: float = LIMIT) -> float:
     path = out / f"{name}.json"
     done: dict[str, Any] = json.loads(path.read_text("utf-8")) if path.exists() else {}
     spent, most = 0.0, model.max_tokens
-    for number, group in enumerate(groups):
-        if done.get(str(number), {}).get("replies"):
-            continue
+    # Those never asked first, so that one that always fails holds none of them back.
+    waiting = [number for number in range(len(groups)) if done.get(str(number), {"failed": True}).get("failed")]
+    for number in sorted(waiting, key=lambda number: str(number) in done):
+        group = groups[number]
         model.max_tokens = most
         result = _ask(model, group, limit - spent)
         if result is None:
@@ -109,9 +116,11 @@ def run(model: ModelClient, out: Path = OUT, limit: float = LIMIT) -> float:
         done[str(number)] = result
         # After each call, so that what was paid for is kept.
         path.write_text(json.dumps(done, ensure_ascii=False, indent=1), "utf-8")
-        print(f"Group {number + 1} of {len(groups)}: {result.get('failed', 'marked')}, ${result['dollars']:.4f}")
-        # Closed, or failing: the next would do the same.
-        if "failed" in result:
+        outcome = result.get("failed", "marked")
+        cost = f"${result['dollars']:.4f}"
+        print(f"Group {number + 1} of {len(groups)}: {outcome}, {cost}, {result['seconds']} s")
+        # No balance or a refused key: the next would be refused too.
+        if outcome == Code.NOT_AVAILABLE:
             break
     runs = {file.stem: json.loads(file.read_text("utf-8")) for file in out.glob("*.json")}
     (out / "compare.md").write_text(_table(groups, runs), "utf-8")

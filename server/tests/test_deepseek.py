@@ -1,9 +1,12 @@
 """app/services/deepseek.py against the stand-in of tests/deepseek.py: docs/contracts/api.md, Which model."""
 
+import asyncio
 import json
 import logging
+import re
 import time
-from collections.abc import Iterator
+from collections.abc import AsyncIterator
+from pathlib import Path
 
 import anthropic
 import httpx2
@@ -60,6 +63,7 @@ def test_the_reply_comes_back_in_its_shape_and_the_text_goes_as_data() -> None:
     assert (sent["thinking"], sent["reasoning_effort"], sent["max_tokens"]) == ({"type": "enabled"}, "high", 16000)
     # Nothing that tells one learner from another.
     assert "user_id" not in sent
+    assert sent["safety_check"] == {"level": "high"}
 
 
 def test_marking_has_its_own_model() -> None:
@@ -160,20 +164,42 @@ def test_an_answer_that_never_came_keeps_the_unit_and_is_not_asked_again(
     assert len(sent) == 1
 
 
-class Waiting(httpx2.SyncByteStream):
-    """The empty lines of a request that waits for its turn, and never gets it."""
+class Waiting(httpx2.AsyncByteStream):
+    """The empty lines of a request that waits for its turn, and never gets it, or that then falls silent."""
 
-    def __iter__(self) -> Iterator[bytes]:
-        while True:
+    def __init__(self, lines: int | None) -> None:
+        self.lines = lines
+
+    async def __aiter__(self) -> AsyncIterator[bytes]:
+        sent = 0
+        while self.lines is None or sent < self.lines:
+            sent += 1
             yield b"\n"
+            await asyncio.sleep(0.01)
+        await asyncio.sleep(3600)
 
 
-def test_a_request_kept_waiting_with_empty_lines_is_given_up(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(deepseek, "TOTAL_SECONDS", 0)
-    held = httpx2.Response(200, stream=Waiting(), headers={"content-type": "application/json"})
+@pytest.mark.parametrize("lines", [None, 0, 3])
+def test_the_whole_wait_has_one_limit_silence_included(lines: int | None, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(deepseek, "TOTAL_SECONDS", 0.2)
+    held = httpx2.Response(200, stream=Waiting(lines), headers={"content-type": "application/json"})
+    began = time.monotonic()
     with pytest.raises(ApiError) as raised:
         ask(answering(httpx2.MockTransport(lambda request: held)))
+    assert time.monotonic() - began < 2
     assert raised.value.code is Code.PROVIDER_UNAVAILABLE and not isinstance(raised.value, ProviderError)
+
+
+# A reply that comes after the app has given up is paid for and lost. Changing either side's limit breaks this.
+def test_the_wait_ends_20_s_before_the_apps_shortest() -> None:
+    data = Path(__file__).parents[2] / "app/src/data"
+    found = [
+        re.search(rf"const {name} = ([0-9_]+);", (data / file).read_text("utf-8"))
+        for file, name in (("api.ts", "COACHING_MS"), ("functions.ts", "MARK_LIMIT_MS"))
+    ]
+    waits = [int(one[1]) for one in found if one]
+    assert len(waits) == 2
+    assert min(waits) / 1000 - 20 == deepseek.TOTAL_SECONDS
 
 
 @pytest.mark.parametrize("body", ["", "[]", "{}", '{"choices": []}', '{"choices": [null]}', '{"choices": [{}]}'])
