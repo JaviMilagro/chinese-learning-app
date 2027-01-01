@@ -373,11 +373,9 @@ test("the step kept is the step played", async () => {
 
 test("the next round is drawn afresh, with the step just won", async () => {
   // The words not mastered: ten missed, and ten new ones that hold a couple,
-  // which step 2 puts together.
-  const later = [
-    ...COUPLE,
-    ..."朋友 天气 学校 工作 喜欢 爸爸 衣服 椅子".split(" "),
-  ];
+  // which step 2 puts together. The couple's first word comes before the others
+  // in the order, so that it has room for its partner.
+  const later = [...COUPLE, ..."睡 玩 穿 喝 块 坐 晚 边".split(" ")];
   drawInOrder();
   await startWith(
     { seen: missedHere(TEN), levels: { 1: { step: 1, good: 1 } } },

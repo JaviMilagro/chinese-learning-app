@@ -96,28 +96,32 @@ test("at step 2 a shared character makes a couple too", () => {
   expect(ids(first)).toBe("学生 生日 一 二 三");
 });
 
-test("every board begins with the next word, and looks no further than 40", () => {
+test("a partner is found however far down the order it is", () => {
   const many = Array.from({ length: 45 }, (_, i) =>
     word(String.fromCodePoint(0x5200 + i), `thing${String(i)}`),
   );
-  const couple = [word("电话", "telephone"), word("电脑", "computer")];
+  const pool = [word("电话", "telephone"), ...many, word("电脑", "computer")];
   for (const step of [2, 3]) {
-    const near = [...many.slice(0, 20), ...couple, ...many.slice(20)];
-    const [first] = pairBoards(near, step, alikes, inOrder);
-    expect(first?.words.slice(0, 3).map((w) => w.id)).toEqual([
-      many[0]?.id,
-      "电话",
-      "电脑",
-    ]);
-    const far = [...many, ...couple];
-    const [other] = pairBoards(far, step, alikes, inOrder);
-    expect(ids(other)).toBe(
-      many
-        .slice(0, 5)
-        .map((w) => w.id)
-        .join(" "),
-    );
+    const [first] = pairBoards(pool, step, alikes, inOrder);
+    expect(first?.words.slice(0, 2).map((w) => w.id)).toEqual(["电话", "电脑"]);
   }
+});
+
+test("no partner of a lower level, and none that is mastered", () => {
+  const head = { ...word("电话", "telephone"), level: 2 };
+  const lower = { ...word("电脑", "computer"), level: 1 };
+  const later = { ...word("电视", "television"), level: 2 };
+  const pool = [head, ...PLAIN, lower, later];
+  const [first] = pairBoards(pool, 2, alikes, inOrder);
+  expect(ids(first)).toBe("电话 电视 一 二 三");
+  const [other] = pairBoards(
+    [head, ...PLAIN, later],
+    2,
+    alikes,
+    inOrder,
+    new Set(["电视"]),
+  );
+  expect(ids(other)).toBe("电话 一 二 三 四");
 });
 
 test("a couple never brings a word that clashes with one on the board", () => {
@@ -160,7 +164,7 @@ test("at step 2 one couple does, and no other word", () => {
     ...PLAIN.slice(2),
   ];
   const [first] = pairBoards(pool, 2, alikes, inOrder);
-  expect(ids(first)).toBe("一 电话 电脑 二 汽车");
+  expect(ids(first)).toBe("一 二 电话 电脑 汽车");
 });
 
 test("at step 2 with no couple, five unlike words", () => {
@@ -168,15 +172,20 @@ test("at step 2 with no couple, five unlike words", () => {
   expect(ids(first)).toBe("一 二 三 四 五");
 });
 
-test("at step 3 as many look alike as there are", () => {
+test("at step 3 two couples, and no more", () => {
   const pool = [
     word("电话", "telephone"),
+    word("汽车", "car"),
+    word("书店", "bookshop"),
     ...PLAIN,
     word("电脑", "computer"),
     word("电视", "television"),
+    word("汽水", "soda"),
+    word("书包", "satchel"),
   ];
   const [first] = pairBoards(pool, 3, alikes, inOrder);
-  expect(ids(first)).toBe("电话 电脑 电视 一 二");
+  // 书店 comes alone: its partner would be a third couple.
+  expect(ids(first)).toBe("电话 电脑 汽车 汽水 书店");
 });
 
 test("a list too short makes what it can", () => {
