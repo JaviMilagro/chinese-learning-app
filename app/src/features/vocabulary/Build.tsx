@@ -3,14 +3,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import type { ReviewItem } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import type {
   GameSentence as Sentence,
   SentenceRule as Rule,
 } from "../../lib/content-types";
 import { sentenceList } from "../../lib/gameFiles";
-import { startedKeys } from "../../lib/games";
 import { once } from "../../lib/once";
 import {
   blocksOf,
@@ -393,15 +391,22 @@ function make(
   sentences: readonly Sentence[],
   level: number,
   memory: BuildMemory,
-  items: readonly ReviewItem[],
 ) {
-  const round = sentenceRound(sentences, {
-    level,
-    memory,
-    started: startedKeys(items),
-  });
+  const round = sentenceRound(sentences, { level, memory });
   void prefetchClips(round.map((sentence) => sentence.audio));
   return round;
+}
+
+// What a round and the session that makes it both take.
+interface Played {
+  level: number;
+  sentences: readonly Sentence[];
+  rules: readonly Rule[];
+  // Each card's word, by its id.
+  words: ReadonlyMap<string, string>;
+  memory: BuildMemory;
+  onSave: (change: (memory: BuildMemory) => BuildMemory) => void;
+  onLeave: () => void;
 }
 
 function Round({
@@ -414,15 +419,7 @@ function Round({
   onLeave,
   onEnd,
   onAgain,
-}: {
-  level: number;
-  sentences: readonly Sentence[];
-  rules: readonly Rule[];
-  // Each card's word, by its id.
-  words: ReadonlyMap<string, string>;
-  memory: BuildMemory;
-  onSave: (change: (memory: BuildMemory) => BuildMemory) => void;
-  onLeave: () => void;
+}: Played & {
   // Makes the next round, so that its clips are fetched while this one's end
   // is read.
   onEnd: (memory: BuildMemory) => readonly Sentence[];
@@ -478,8 +475,7 @@ function Round({
         pinyin={level < 3}
         onAnswer={(missed) => {
           if (again) return;
-          const at = Date.now();
-          onSave((kept) => built(kept, item.id, missed, at));
+          onSave((kept) => built(kept, item.id, missed));
           if (missed) miss({ item });
         }}
         onNext={() => {
@@ -497,22 +493,12 @@ function Session({
   sentences,
   rules,
   words,
-  items,
   memory,
   onSave,
   onLeave,
-}: {
-  level: number;
-  sentences: readonly Sentence[];
-  rules: readonly Rule[];
-  words: ReadonlyMap<string, string>;
-  items: readonly ReviewItem[];
-  memory: BuildMemory;
-  onSave: (change: (memory: BuildMemory) => BuildMemory) => void;
-  onLeave: () => void;
-}) {
+}: Played) {
   const [round, again] = useRounds<readonly Sentence[]>(() =>
-    make(sentences, level, memory, items),
+    make(sentences, level, memory),
   );
   return (
     <Round
@@ -524,7 +510,7 @@ function Session({
       memory={memory}
       onSave={onSave}
       onLeave={onLeave}
-      onEnd={(after) => make(sentences, level, after, items)}
+      onEnd={(after) => make(sentences, level, after)}
       onAgain={again}
     />
   );
@@ -536,14 +522,13 @@ const there = (level: number) => sentenceList.there(level);
 export function Build() {
   return (
     <GameShell there={there} load={load}>
-      {({ level, cards, data, items, kept, onSave, onLeave }) => (
+      {({ level, cards, data, kept, onSave, onLeave }) => (
         <Session
           key={level}
           level={level}
           sentences={data.sentences}
           rules={data.rules}
           words={new Map(cards.map((card) => [card.id, card.word]))}
-          items={items}
           memory={readBuild(kept)}
           onSave={(next) => {
             onSave(withBuild(next));

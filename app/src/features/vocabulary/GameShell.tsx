@@ -9,8 +9,10 @@ import {
   useGames,
   useProfile,
   useReviewItems,
+  useWordsMemory,
   type ReviewItem,
 } from "../../data/functions";
+import { missedOnDevice } from "../../lib/games";
 import type { Card } from "../../lib/words";
 import { useScreenHeading } from "../../ui/focus";
 import { Loading } from "../../ui/Loading";
@@ -26,6 +28,8 @@ export interface Game<T> {
   data: T;
   items: readonly ReviewItem[];
   kept: unknown;
+  // The words the device remembers as missed.
+  missed: ReadonlySet<string>;
   onSave: (change: (kept: unknown) => object) => void;
   onLeave: () => void;
 }
@@ -44,6 +48,7 @@ export function GameShell<T>({
   const level = useProfile()?.hskLevel;
   const items = useReviewItems("word");
   const [kept, change] = useGames();
+  const words = useWordsMemory();
   const read = useCallback(() => load(level ?? 1), [load, level]);
   const data = useLoaded(read);
   const leave = useLeave("/vocabulary/games");
@@ -51,7 +56,7 @@ export function GameShell<T>({
   if (level && !there(level)) return <Navigate to="/vocabulary" replace />;
   return (
     <SectionBackground section="vocabulary">
-      {level && items && kept !== undefined ? (
+      {level && items && kept !== undefined && words !== undefined ? (
         <WithCards key={level} level={level}>
           {(cards) => (
             <WhenRead value={data} failure="The game could not be loaded.">
@@ -62,6 +67,7 @@ export function GameShell<T>({
                   data,
                   items,
                   kept,
+                  missed: missedOnDevice(kept, words),
                   onSave: (next) => void change(next),
                   onLeave: leave,
                 })

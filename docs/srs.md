@@ -76,7 +76,7 @@ An item is **mastered** once `intervalDays ≥ 21`. A mastered item rated Again 
 - **Vocabulary Learn:** "Already know" rates the new word Easy (4 days, `ease` 2.65). "Add to review" records no rating: the word stays unrated (`reps = 0`, `intervalDays = 0`, `ease` 2.5), gets its `startedAt`, and is first shown in Review tomorrow (`dueAt`).
 - **Vocabulary games** (`docs/vocabulary.md` §5.7): Bubbles, Pairs and the Word quiz record right days and misses (below), and no rating. Tones and Build the sentence record nothing about a word.
 - **Saved from Test Me or Talk To Me:** words go to Vocabulary's Saved list and characters to Writing's mistakes list, with no `startedAt` and no due date until the learner studies them there. Saving an item the learner already has marks it as saved and keeps its schedule. Missed grammar, sentence, reading and listening questions are not scheduled: they go to Test Me's Retest list (`docs/test-me.md` §5.4).
-- **Vocabulary Word quiz:** 10 questions at every level. It records right days and misses, like a game, and each answer is stored as it is given, so a round left half way keeps them. It only uses words the learner has already met, so an unseen word is never quizzed.
+- **Vocabulary Word quiz:** 10 questions at every level. It records right days and misses, like a game, and each answer is stored as it is given, so a round left half way keeps them. It asks any word the games play, met or not.
 
 ## Words mastered by playing
 
@@ -95,14 +95,18 @@ A rating in Review gives no right day, and Again takes them away. A row that hol
 
 **Words I know** marks words mastered without playing: the words of the learner's level that are not started, 10 on a screen, without the ones already tapped as not known. Each word taken as known is mastered and due on a day from 21 to 60 ahead, the next in turn by its rank; `intervalDays` is that number of days. The last screen stays on the device until the next one is confirmed or the learner leaves, so that it can be undone.
 
-**Which words a round takes**, first to last:
+**Which words a round takes.** A round of Bubbles, Pairs or the Word quiz is drawn at random from the whole pool (`docs/vocabulary.md` §5.7, Pairs), no word twice, each word with a chance in proportion to its weight. The first line that applies:
 
-1. words with 1 or 2 right days, the last one before today: 2 before 1, then the longest waiting;
-2. started words with none, the missed first;
-3. words the game has not shown, the learner's level first;
-4. words already right today and mastered words, the longest ago first: by when the game last showed them, or else by the last right date or review.
+| Word | Weight |
+|---|---|
+| Mastered, and not missed since | 0.05 |
+| Missed, and not right since | 3 |
+| Answered right today in any of the three | 0.25 |
+| Every other word, met or never met | 1 |
 
-The Word quiz takes the words already met in the same order, and keeps its share of the levels under the learner's.
+A word of a level under the learner's has its weight times 0.25. Right days give no weight: only a miss draws a word more often.
+
+A started word goes by its row, so a mastered word counts as missed when it was missed since it was mastered or last reviewed, has no right day after that miss, and is due. A word not started goes by what the device remembers: a miss in Bubbles or Pairs (a bubble that floated away among them), and the new words missed, which the quiz has no other memory of.
 
 **A mastery and a miss from two devices.** The result is the same in whichever order they arrive.
 

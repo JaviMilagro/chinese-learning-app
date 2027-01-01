@@ -1,8 +1,8 @@
 // The rounds of Bubbles (docs/vocabulary.md 5.7).
 
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import groups from "../../../data/content/characters/groups.json";
-import { gameWords } from "./games";
+import { gameWords, type WordItem } from "./games";
 import {
   bubbleAnswered,
   bubbleClips,
@@ -23,6 +23,15 @@ import {
   syllableCount,
   toneOnly,
 } from "./gamesSounds";
+import {
+  against,
+  inTurn,
+  NOW,
+  rowsOfKinds,
+  seeded,
+  weighed,
+  WORD_KINDS,
+} from "./testing";
 import { wordsOfLevel } from "./words";
 
 const word = (
@@ -138,6 +147,7 @@ test("step 2 takes a word that none is like only when there is no other", () => 
     level: 1,
     memory,
     items: [],
+    missed: new Set(),
     alikeness,
     random: inOrder,
   });
@@ -263,8 +273,8 @@ test("over the real words, step 3 never leaves a length alone", async () => {
 }, 30_000);
 
 test("the first answer is kept, and the step per level", () => {
-  const answered = bubbleAnswered(readBubbles(null), "买", false, 5);
-  expect(answered.seen).toEqual({ 买: { at: 5, missed: false } });
+  const answered = bubbleAnswered(readBubbles(null), "买", false);
+  expect(answered.seen).toEqual({ 买: { missed: false } });
   const once = bubblesDone(answered, 2, 10, 10);
   const twice = bubblesDone(once, 2, 10, 10);
   expect([bubbleStep(once, 2), bubbleStep(twice, 2)]).toEqual([1, 2]);
@@ -286,4 +296,39 @@ test("over the real words, every question is as its step says", async () => {
     if (step === 1)
       expect(bubbles.some((b) => soundAlike(target, b))).toBe(false);
   }
+});
+
+// docs/srs.md, Which words a round takes, in the rounds.
+async function hsk1Rounds() {
+  const { real } = await realWords();
+  const pool = bubblePool(gameWords(await wordsOfLevel(1), 1));
+  return {
+    ids: bubbleTargets(pool, real).map((card) => card.id),
+    round: (items: WordItem[], random: () => number) =>
+      bubbleRound(pool, {
+        level: 1,
+        memory: readBubbles(null),
+        items,
+        missed: new Set(),
+        alikeness: real,
+        random,
+      }).map(({ target }) => target.id),
+  };
+}
+
+test("the words of a round come by their weight", async () => {
+  const { ids, round } = await hsk1Rounds();
+  const kinds = inTurn(ids, WORD_KINDS);
+  const items = rowsOfKinds(kinds);
+  vi.setSystemTime(NOW);
+  weighed(against(1_500, kinds, (random) => round(items, random)));
+  vi.useRealTimers();
+}, 30_000);
+
+test("with every word mastered, a round is still ten words, none twice", async () => {
+  const { ids, round } = await hsk1Rounds();
+  const items = rowsOfKinds(new Map(ids.map((id) => [id, "mastered"])));
+  const random = seeded(4);
+  for (let i = 0; i < 20; i++)
+    expect(new Set(round(items, random)).size).toBe(10);
 });

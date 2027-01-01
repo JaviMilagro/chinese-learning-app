@@ -2,7 +2,7 @@
 
 import { describe, expect, test } from "vitest";
 import groups from "../../../data/content/characters/groups.json";
-import { gameWords, rankWords, senses } from "./games";
+import { drawWords, gameWords, senses, type WordItem } from "./games";
 import {
   NEW_PAIRS,
   pairAnswered,
@@ -15,6 +15,15 @@ import {
   type PairWord,
 } from "./gamesPairs";
 import { lookAlike, lookalikeChars } from "./gamesSounds";
+import {
+  against,
+  inTurn,
+  NOW,
+  rowsOfKinds,
+  seeded,
+  weighed,
+  WORD_KINDS,
+} from "./testing";
 import { synonymGroups, wordsOfLevel, type Card } from "./words";
 
 const word = (
@@ -226,8 +235,8 @@ describe("the missed words again", () => {
 });
 
 test("the first answer to a word is kept, and the step per level", () => {
-  const answered = pairAnswered(NEW_PAIRS, "一", true, 5);
-  expect(answered.seen).toEqual({ 一: { at: 5, missed: true } });
+  const answered = pairAnswered(NEW_PAIRS, "一", true);
+  expect(answered.seen).toEqual({ 一: { missed: true } });
   const once = pairsDone(answered, 2, 9, 10);
   expect(pairsStep(once, 2)).toBe(1);
   const twice = pairsDone(once, 2, 8, 10);
@@ -301,29 +310,61 @@ test("over the real words, those with one gloss share a meaning", async () => {
 });
 
 test.each([1, 3])(
-  "over many rounds of step 3 up to HSK %i, every word comes up in turn",
+  "over many rounds of step 3 up to HSK %i, every word comes up",
   async (level) => {
     const { cards, real, random } = await realWords(7);
     const pool = gameWords(cards, level);
-    const last = new Map<string, number>();
-    let history = {};
-    const rounds = Math.ceil((pool.length / 10) * 1.6);
-    for (let round = 1; round <= rounds; round++) {
-      const ranked = rankWords(pool, {
+    const seen = new Set<string>();
+    // Enough that a word left out is one that the draw never takes.
+    const rounds = pool.length * 4;
+    for (let round = 0; round < rounds; round++) {
+      const order = drawWords(pool, {
         level,
-        history,
         items: [],
+        missed: new Set(),
         random,
       });
-      const boards = pairBoards(ranked, 3, real, random);
-      for (const { id } of boards.flatMap((board) => board.words)) {
-        const before = last.get(id);
-        if (before !== undefined) expect(round - before, id).toBeGreaterThan(3);
-        last.set(id, round);
-        history = { ...history, [id]: { at: round, missed: false } };
-      }
+      for (const board of pairBoards(order, 3, real, random))
+        for (const { id } of board.words) seen.add(id);
     }
-    expect(pool.filter((card) => !last.has(card.id))).toEqual([]);
+    expect(pool.filter((card) => !seen.has(card.id))).toEqual([]);
   },
-  60_000,
+  180_000,
 );
+
+// docs/srs.md, Which words a round takes, on the boards.
+async function hsk1Boards() {
+  const { cards, real } = await realWords(3);
+  const pool = gameWords(cards, 1);
+  return (items: WordItem[], random: () => number) =>
+    pairBoards(
+      drawWords(pool, {
+        level: 1,
+        items,
+        missed: new Set(),
+        now: NOW,
+        random,
+      }),
+      1,
+      real,
+      random,
+    ).flatMap((board) => board.words.map((w) => w.id));
+}
+
+test("the words of the boards come by their weight", async () => {
+  const boards = await hsk1Boards();
+  const ids = gameWords(await wordsOfLevel(1), 1).map((card) => card.id);
+  const kinds = inTurn(ids, WORD_KINDS);
+  const items = rowsOfKinds(kinds);
+  weighed(against(1_500, kinds, (random) => boards(items, random)));
+}, 30_000);
+
+test("with every word mastered, a round is still ten words, none twice", async () => {
+  const boards = await hsk1Boards();
+  const items = rowsOfKinds(
+    new Map((await wordsOfLevel(1)).map((card) => [card.id, "mastered"])),
+  );
+  const random = seeded(4);
+  for (let round = 0; round < 50; round++)
+    expect(new Set(boards(items, random)).size).toBe(10);
+});

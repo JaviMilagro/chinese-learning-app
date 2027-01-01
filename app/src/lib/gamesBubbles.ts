@@ -4,7 +4,7 @@
 import {
   gameMemory,
   nextStep,
-  rankWords,
+  drawWords,
   ROUND,
   type History,
   type SentenceState as StepState,
@@ -67,10 +67,9 @@ export const bubbleAnswered = (
   memory: BubblesMemory,
   id: string,
   missed: boolean,
-  at: number,
 ): BubblesMemory => ({
   ...memory,
-  seen: { ...memory.seen, [id]: { at, missed } },
+  seen: { ...memory.seen, [id]: { missed } },
 });
 
 export const bubblesDone = (
@@ -195,7 +194,7 @@ export function question<T extends BubbleWord>(
   return { target, bubbles: shuffled(chosen, random) };
 }
 
-// A round: the first ten ranked targets, each among its wrong ones. Step 2 takes
+// A round: ten targets drawn by weight, each among its wrong ones. Step 2 takes
 // a word that none is like only when there is no other.
 export function bubbleRound<T extends BubbleWord>(
   pool: readonly T[],
@@ -203,6 +202,7 @@ export function bubbleRound<T extends BubbleWord>(
     level,
     memory,
     items,
+    missed,
     alikeness,
     random = Math.random,
   }: {
@@ -210,20 +210,22 @@ export function bubbleRound<T extends BubbleWord>(
     memory: BubblesMemory;
     // The learner's rows of words.
     items: readonly WordItem[];
+    // The words the device remembers as missed.
+    missed: ReadonlySet<string>;
     alikeness: Alikeness;
     random?: () => number;
   },
 ): Question<T>[] {
   const step = bubbleStep(memory, level);
-  const ranked = rankWords(bubbleTargets(pool, alikeness), {
+  const order = drawWords(bubbleTargets(pool, alikeness), {
     level,
-    history: memory.seen,
     items,
+    missed,
     random,
   });
   const targets: T[] = [];
   if (step === 2)
-    for (const word of ranked) {
+    for (const word of order) {
       if (targets.length === ROUND) break;
       if (
         pool.some(
@@ -233,7 +235,7 @@ export function bubbleRound<T extends BubbleWord>(
       )
         targets.push(word);
     }
-  for (const word of ranked) {
+  for (const word of order) {
     if (targets.length === ROUND) break;
     if (!targets.includes(word)) targets.push(word);
   }

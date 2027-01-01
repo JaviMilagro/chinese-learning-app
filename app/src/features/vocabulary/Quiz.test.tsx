@@ -2,14 +2,17 @@
 
 import { fireEvent, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import { answerWord } from "../../data/functions";
+import { currentView } from "../../data/learner";
 import { wordsOfLevel, type Card } from "../../lib/words";
 import { blank, click, open, shell } from "./testing";
 
 const DUE = "2030-01-01T00:00:00+00:00";
 
-// The first `count` words of HSK 1, met and not due for years.
-async function meet(count: number) {
-  const words = (await wordsOfLevel(1)).slice(0, count);
+// Every word of HSK 1 met and not due for years: whatever the quiz asks is one
+// of them.
+async function meet() {
+  const words = await wordsOfLevel(1);
   for (const word of words)
     shell.server.items(shell.me).set(`word ${word.id}`, {
       ...blank(word.id),
@@ -44,33 +47,49 @@ function answer(words: readonly Card[], right: boolean) {
   return word;
 }
 
-test("the hub offers no quiz under four met words", async () => {
-  await meet(3);
+test("a brand-new learner is offered the quiz, of 10 words", async () => {
+  const words = await wordsOfLevel(1);
   await open(1);
-  await screen.findByText("0 / 300 mastered");
-  expect(screen.queryByRole("link", { name: /Word quiz/ })).toBeNull();
+  fireEvent.click(
+    await screen.findByRole("link", { name: /Word quiz · 10 words/ }),
+  );
+  expect(await screen.findByText("HSK 1 WORD QUIZ")).toBeInTheDocument();
+  expect(screen.getByText("1 / 10")).toBeInTheDocument();
+  expect(words.map((w) => w.word)).toContain(prompt());
 });
 
-test("an address with too few met words goes to the hub", async () => {
-  await meet(3);
+// docs/srs.md, Right days: a miss on a word not started stores nothing, and
+// the device sees that it gets no day that date.
+test("a new word missed stays new, and gets no day that date", async () => {
+  const words = await wordsOfLevel(1);
   await open(1, "/vocabulary/quiz");
-  await screen.findByRole("tablist");
-  expect(location.pathname).toBe("/vocabulary");
+  await screen.findByText("HSK 1 WORD QUIZ");
+  const missed = answer(words, false);
+  await vi.waitFor(() => {
+    expect(currentView().words).toMatchObject({
+      missed: { ids: [missed.id] },
+    });
+  });
+  expect(stored(missed)).toBeUndefined();
+  await answerWord(missed, true, "quiz");
+  expect(stored(missed)).toBeUndefined();
 });
 
 test("a clean round stores a right day each and can be played again", async () => {
-  const words = await meet(4);
+  const words = await meet();
   await open(1);
   fireEvent.click(
-    await screen.findByRole("link", { name: /Word quiz · 4 words/ }),
+    await screen.findByRole("link", { name: /Word quiz · 10 words/ }),
   );
   expect(await screen.findByText("HSK 1 WORD QUIZ")).toBeInTheDocument();
-  for (let i = 1; i <= 4; i++) {
-    expect(screen.getByText(`${String(i)} / 4`)).toBeInTheDocument();
+  const asked: Card[] = [];
+  for (let i = 1; i <= 10; i++) {
+    expect(screen.getByText(`${String(i)} / 10`)).toBeInTheDocument();
     expect(answers()).toHaveLength(4);
-    answer(words, true);
-    click(i < 4 ? "Next" : "See results (4 / 4)");
+    asked.push(answer(words, true));
+    click(i < 10 ? "Next" : "See results (10 / 10)");
   }
+  expect(new Set(asked).size).toBe(10);
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
     "Clean sweep!",
   );
@@ -85,13 +104,13 @@ test("a clean round stores a right day each and can be played again", async () =
       within(screen.getByRole("list", { name: "Right answers" })).getAllByText(
         "1 of 3 days right",
       ),
-    ).toHaveLength(4);
+    ).toHaveLength(10);
   });
   await vi.waitFor(() => {
-    for (const word of words) expect(stored(word)?.right_dates).toHaveLength(1);
+    for (const word of asked) expect(stored(word)?.right_dates).toHaveLength(1);
   });
   // A right day moves no review.
-  for (const word of words)
+  for (const word of asked)
     expect(stored(word)).toMatchObject({ due_at: DUE, interval_days: 9 });
   const again = screen.getByRole("button", { name: "Play again" });
   const done = screen.getByRole("button", { name: "Done" });
@@ -104,7 +123,7 @@ test("a clean round stores a right day each and can be played again", async () =
     "Clean sweep!",
   );
   click("Play again");
-  expect(screen.getByText("1 / 4")).toBeInTheDocument();
+  expect(screen.getByText("1 / 10")).toBeInTheDocument();
 });
 
 // Opens the quiz from Today and misses its first word.
@@ -116,7 +135,7 @@ async function missFirst(words: readonly Card[]) {
 }
 
 test("a miss makes the word due as it is given", async () => {
-  const words = await meet(5);
+  const words = await meet();
   const missed = await missFirst(words);
   expect(screen.getByText("✗")).toBeInTheDocument();
   await vi.waitFor(() => {
@@ -124,16 +143,16 @@ test("a miss makes the word due as it is given", async () => {
   });
   expect(stored(missed)).toMatchObject({ reps: 2, interval_days: 9 });
   click("Next");
-  for (let i = 2; i <= 4; i++) {
+  for (let i = 2; i <= 9; i++) {
     answer(words, true);
     click("Next");
   }
   answer(words, true);
-  click("See results (4 / 5)");
+  click("See results (9 / 10)");
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
     "Nice work!",
   );
-  expect(screen.getByText("4 right · 1 missed")).toBeInTheDocument();
+  expect(screen.getByText("9 right · 1 missed")).toBeInTheDocument();
   expect(screen.getByText("Missed words are due today.")).toBeInTheDocument();
   const list = screen.getAllByRole("list")[0] as HTMLElement;
   expect(list).toHaveTextContent(missed.word);
@@ -148,7 +167,7 @@ test("a miss makes the word due as it is given", async () => {
 });
 
 test("the direction changes at the next question, and pinyin can hide", async () => {
-  const words = await meet(5);
+  const words = await meet();
   await open(1, "/vocabulary/quiz");
   await screen.findByText("HSK 1 WORD QUIZ");
   const first = prompt();
@@ -172,7 +191,7 @@ test("the direction changes at the next question, and pinyin can hide", async ()
   expect(prompt()).toBe(first);
   click("Next");
   expect(words.map((w) => w.gloss)).toContain(prompt());
-  for (let i = 2; i <= 4; i++) {
+  for (let i = 2; i <= 9; i++) {
     answer(words, false);
     click("Next");
   }
@@ -192,9 +211,9 @@ test("the direction changes at the next question, and pinyin can hide", async ()
   // The next round starts the new way.
   expect(words.map((w) => w.word)).toContain(prompt());
   click("English to Chinese");
-  for (let i = 1; i <= 5; i++) {
+  for (let i = 1; i <= 10; i++) {
     answer(words, false);
-    click(i < 5 ? "Next" : /See results/);
+    click(i < 10 ? "Next" : /See results/);
   }
   expect(screen.getByText("Missed words are due today.")).toBeInTheDocument();
   click("Play again");
@@ -202,21 +221,21 @@ test("the direction changes at the next question, and pinyin can hide", async ()
 });
 
 test.each([
-  [3, "Nice work!"],
-  [2, "Round complete"],
-])("%i right of 5 reads %s", async (right, title) => {
-  const words = await meet(5);
+  [6, "Nice work!"],
+  [5, "Round complete"],
+])("%i right of 10 reads %s", async (right, title) => {
+  const words = await meet();
   await open(1, "/vocabulary/quiz");
   await screen.findByText("HSK 1 WORD QUIZ");
-  for (let i = 1; i <= 5; i++) {
+  for (let i = 1; i <= 10; i++) {
     answer(words, i <= right);
-    click(i < 5 ? "Next" : /See results/);
+    click(i < 10 ? "Next" : /See results/);
   }
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(title);
 });
 
 test("leaving in the middle of a round keeps what was answered", async () => {
-  const words = await meet(5);
+  const words = await meet();
   const missed = await missFirst(words);
   click("Back to Vocabulary");
   await screen.findByRole("tablist");
@@ -228,20 +247,20 @@ test("leaving in the middle of a round keeps what was answered", async () => {
 });
 
 test("the results mark a mastered word, and Done goes to the hub", async () => {
-  const words = await meet(4);
+  const words = await meet();
   for (const word of words)
     Object.assign(stored(word) ?? {}, { interval_days: 30 });
   await open(1, "/vocabulary/quiz");
   await screen.findByText("HSK 1 WORD QUIZ");
-  for (let i = 1; i <= 4; i++) {
+  for (let i = 1; i <= 10; i++) {
     answer(words, true);
-    click(i < 4 ? "Next" : "See results (4 / 4)");
+    click(i < 10 ? "Next" : "See results (10 / 10)");
   }
   expect(
     within(screen.getByRole("list", { name: "Right answers" })).getAllByText(
       "Mastered",
     ),
-  ).toHaveLength(4);
+  ).toHaveLength(10);
   click("Done");
   expect(await screen.findByRole("tablist")).toBeInTheDocument();
 });

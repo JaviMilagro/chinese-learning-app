@@ -21,6 +21,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.spyOn(Math, "random").mockRestore();
 });
 
 const start = async (level = 2) => {
@@ -197,7 +198,7 @@ test("a whole round: two boards, the missed again, and its end", async () => {
     },
     { timeout: 10_000 },
   );
-  expect(screen.getByText("Next round: new words")).toBeInTheDocument();
+  expect(screen.getByText("Next round: a new mix")).toBeInTheDocument();
   expect(chime).toHaveBeenCalledTimes(1);
   await vi.waitFor(() => {
     expect(kept().levels[2]).toEqual({ step: 1, good: 1 });
@@ -245,7 +246,7 @@ test("leaving half way through a round keeps what was answered", async () => {
 });
 
 test("a second good round brings closer words", async () => {
-  await startWith({ levels: { 2: { step: 1, good: 1 } } });
+  await startWith({ levels: { 1: { step: 1, good: 1 } } });
   joinAll();
   click("Next five");
   joinAll();
@@ -270,27 +271,25 @@ test("above the levels with words there is no game", async () => {
   expect(location.pathname).toBe("/vocabulary");
 });
 
-// Ten words that none of the others can stand in for: no shared characters.
-const TEN = "书 猫 车 水 门 手 钱 鱼 茶 狗".split(" ");
-// What the device keeps: every word of HSK 2 and under seen, the listed ones
-// longest ago and in that order, so that they are the round.
-const seenInOrder = (first: readonly string[]) => {
-  const pool = gameWords(cards, 2);
-  return Object.fromEntries(
-    pool.map((card) => {
-      const at = first.indexOf(card.word);
-      return [card.id, { at: at < 0 ? 1000 : at + 1, missed: false }];
-    }),
-  );
-};
+// Ten words of HSK 1 that none of the others can stand in for: no shared
+// characters.
+const TEN = "书 猫 车 水 钱 茶 狗 米饭 医院 苹果".split(" ");
+const COUPLE = ["电话", "电脑"];
 const idOf = (written: string) =>
-  gameWords(cards, 2).find((card) => card.word === written)?.id ?? "";
+  gameWords(cards, 1).find((card) => card.word === written)?.id ?? "";
+// What the device keeps: these words were missed, which makes them the
+// heaviest of a learner with no rows.
+const missedHere = (words: readonly string[]) =>
+  Object.fromEntries(words.map((word) => [idOf(word), { missed: true }]));
+// With one number for every draw, the heaviest words come first, equals in the
+// order of the list.
+const drawInOrder = () => vi.spyOn(Math, "random").mockReturnValue(0.5);
 async function startWith(
   memory: Partial<ReturnType<typeof readPairs>>,
   before?: () => void,
 ) {
   before?.();
-  await open(2);
+  await open(1);
   await screen.findByRole("tablist");
   await act(async () => {
     const learner = await currentLearner();
@@ -307,92 +306,104 @@ const round = () => {
   joinAll();
   click("Next");
 };
-
-test("the words kept longest ago are the round's", async () => {
-  await startWith({ seen: seenInOrder(TEN) });
+const bothBoards = () => {
   const first = shown();
   joinAll();
   click("Next five");
-  expect([...first, ...shown()].sort()).toEqual([...TEN].sort());
+  return [...first, ...shown()].sort();
+};
+
+// docs/srs.md, Which words a round takes.
+test("the words the device remembers as missed are drawn first", async () => {
+  drawInOrder();
+  await startWith({ seen: missedHere(TEN) });
+  expect(bothBoards()).toEqual([...TEN].sort());
 });
 
-test("a started word comes before those seen longer ago", async () => {
-  const seen = {
-    ...seenInOrder(TEN),
-    [idOf("爸爸")]: { at: 5000, missed: true },
-  };
-  await startWith({ seen }, () => {
-    shell.server.items(shell.me).set(`word ${idOf("爸爸")}`, {
-      ...blank(idOf("爸爸")),
-      started_at: "2026-01-01T00:00:00+00:00",
-      reps: 1,
-      interval_days: 1,
-      due_at: "2126-01-01T00:00:00+00:00",
-    });
-  });
-  expect(shown()).toContain("爸爸");
+// Every word of HSK 1 mastered, but these.
+const masterAllBut = (words: readonly string[]) => () => {
+  for (const card of gameWords(cards, 1))
+    if (!words.includes(card.word))
+      shell.server.items(shell.me).set(`word ${card.id}`, {
+        ...blank(card.id),
+        started_at: "2026-01-01T00:00:00+00:00",
+        interval_days: 30,
+        due_at: "2126-01-01T00:00:00+00:00",
+      });
+};
+
+test("a mastered word gives way to every other", async () => {
+  drawInOrder();
+  await startWith({}, masterAllBut(TEN));
+  expect(bothBoards()).toEqual([...TEN].sort());
 });
 
 test("the step kept is the step played", async () => {
-  // At step 1 妈妈 cannot stand with 爸爸; at step 3 two alike do.
-  const couple = ["电话", "电脑"];
+  // At step 1 two that look alike never share a board; at step 3 they do.
+  drawInOrder();
   await startWith({
-    seen: seenInOrder([...couple, ...TEN]),
-    levels: { 2: { step: 3, good: 0 } },
+    seen: missedHere([...COUPLE, ...TEN.slice(0, 8)]),
+    levels: { 1: { step: 3, good: 0 } },
   });
   const board = shown();
   joinAll();
   click("Next five");
   const both = [...board, ...shown()];
-  expect(couple.filter((w) => both.includes(w))).toEqual(couple);
-  expect(couple.every((w) => board.includes(w))).toBe(
-    couple.some((w) => board.includes(w)),
+  expect(COUPLE.filter((w) => both.includes(w))).toEqual(COUPLE);
+  expect(COUPLE.every((w) => board.includes(w))).toBe(
+    COUPLE.some((w) => board.includes(w)),
   );
 });
 
-test("the next round is made with the step just won", async () => {
-  // The second ten hold a couple, which step 2 puts together.
-  const couple = ["电话", "电脑"];
-  const later = "米饭 朋友 天气 学校 医院 工作 喜欢 苹果".split(" ");
-  await startWith({
-    seen: seenInOrder([...TEN, ...couple, ...later]),
-    levels: { 2: { step: 1, good: 1 } },
-  });
-  round();
+test("the next round is drawn afresh, with the step just won", async () => {
+  // The words not mastered: ten missed, and ten new ones that hold a couple,
+  // which step 2 puts together.
+  const later = [
+    ...COUPLE,
+    ..."朋友 天气 学校 工作 喜欢 爸爸 衣服 椅子".split(" "),
+  ];
+  drawInOrder();
+  await startWith(
+    { seen: missedHere(TEN), levels: { 1: { step: 1, good: 1 } } },
+    masterAllBut([...TEN, ...later]),
+  );
+  joinAll();
+  click("Next five");
+  joinAll();
+  // Stored before the end, as they are by the time a learner taps on.
+  await vi.waitFor(
+    () => {
+      expect(shell.server.items(shell.me).size).toBe(
+        gameWords(cards, 1).length - later.length,
+      );
+    },
+    { timeout: 10_000 },
+  );
+  click("Next");
   click("Play again");
   const boards = [shown()];
   joinAll();
   click("Next five");
   boards.push(shown());
-  expect(boards.some((board) => couple.every((w) => board.includes(w)))).toBe(
+  // Right today, the first ten give way.
+  expect(boards.flat().filter((word) => TEN.includes(word))).toEqual([]);
+  expect(boards.some((board) => COUPLE.every((w) => board.includes(w)))).toBe(
     true,
   );
 });
 
-test.each([
-  ["all seen", () => seenInOrder(TEN)],
-  [
-    "all but the round's own",
-    () =>
-      Object.fromEntries(
-        gameWords(cards, 2)
-          .filter((card) => !TEN.includes(card.word))
-          .map((card) => [card.id, { at: 1000, missed: false }]),
-      ),
-  ],
-])("with %s, the end says words from a while back", async (_, seen) => {
-  await startWith({ seen: seen() });
+test("with every word seen, the end still says a new mix", async () => {
+  await startWith({
+    seen: Object.fromEntries(
+      gameWords(cards, 1).map((card) => [card.id, { missed: false }]),
+    ),
+  });
   round();
-  expect(
-    screen.getByText("Next round: words from a while back"),
-  ).toBeInTheDocument();
+  expect(screen.getByText("Next round: a new mix")).toBeInTheDocument();
 });
 
 test("a word missed twice counts once", async () => {
-  await startWith({
-    seen: seenInOrder(TEN),
-    levels: { 2: { step: 1, good: 0 } },
-  });
+  await startWith({ levels: { 1: { step: 1, good: 0 } } });
   const twice = () => {
     const [word] = left() as [HTMLElement];
     miss(word);
@@ -408,11 +419,12 @@ test("a word missed twice counts once", async () => {
   click("Next");
   // Eight of ten: a good round.
   await vi.waitFor(() => {
-    expect(kept().levels[2]).toEqual({ step: 1, good: 1 });
+    expect(kept().levels[1]).toEqual({ step: 1, good: 1 });
   });
 });
 
-test("a round's clips are asked for as it begins", async () => {
+// Records the clips asked for.
+function fetches() {
   const asked: string[] = [];
   const real = globalThis.fetch;
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
@@ -420,13 +432,36 @@ test("a round's clips are asked for as it begins", async () => {
     asked.push(url);
     return Promise.resolve(new Response("clip"));
   });
-  await startWith({ seen: seenInOrder(TEN) });
-  const clips = gameWords(cards, 2)
-    .filter((card) => TEN.includes(card.word))
-    .map((card) => `/audio/${card.audio.word ?? ""}`);
+  return asked;
+}
+const clipsOfShown = () =>
+  shown().map(
+    (word) => `/audio/${cards.find((c) => c.word === word)?.audio.word ?? ""}`,
+  );
+
+test("a round's clips are asked for as it begins", async () => {
+  const asked = fetches();
+  await startWith({});
   await vi.waitFor(() => {
-    expect(asked).toEqual(expect.arrayContaining(clips));
+    expect(asked).toEqual(expect.arrayContaining(clipsOfShown()));
   });
+});
+
+// Its clips are fetched as the round before ends, so it must be the one played.
+test("the round played next is the one whose clips were fetched", async () => {
+  const asked = fetches();
+  await startWith({});
+  round();
+  // Until no more are asked for.
+  let before: string[] = [];
+  await vi.waitFor(async () => {
+    const had = asked.length;
+    await new Promise((done) => setTimeout(done, 100));
+    expect(asked).toHaveLength(had);
+    before = [...asked];
+  });
+  click("Play again");
+  expect(before).toEqual(expect.arrayContaining(clipsOfShown()));
 });
 
 const failNext = () => {

@@ -18,6 +18,7 @@ import {
   type ToneMemory,
   type ToneWord,
 } from "./tones";
+import { against, inTurn, rowsOfKinds, seeded, weighed } from "./testing";
 import type { Card } from "./words";
 
 const word = (
@@ -46,7 +47,7 @@ const pool = [buy, sellLater, sell, tree, two];
 
 const memory = (more: Partial<ToneMemory>) => ({ ...NEW_TONES, ...more });
 const round = (more: Partial<ToneMemory>, from: ToneWord[] = pool) =>
-  toneRound(from, { level: 1, memory: memory(more), started: new Set() })
+  toneRound(from, { level: 1, memory: memory(more), items: [] })
     .map((w) => w.id)
     .sort();
 
@@ -109,13 +110,10 @@ test("each syllable picked wrong counts for its pair", () => {
 });
 
 test("the first answer is remembered, and whether it was missed", () => {
-  const after = answered(NEW_TONES, buy, [4], 7);
-  expect(after.seen).toEqual({ 买: { at: 7, missed: true } });
+  const after = answered(NEW_TONES, buy, [4]);
+  expect(after.seen).toEqual({ 买: { missed: true } });
   expect(after.pairs).toEqual([0, 0, 0, 0, 0, 1]);
-  expect(answered(after, buy, [3], 8).seen.买).toEqual({
-    at: 8,
-    missed: false,
-  });
+  expect(answered(after, buy, [3]).seen.买).toEqual({ missed: false });
 });
 
 test("the end of a round moves the step and fades the pairs not missed", () => {
@@ -143,4 +141,65 @@ test("its part of what the device keeps leaves the rest alone", () => {
   const kept = withTones((m) => ({ ...m, step: 3 }))({ other: 1 });
   expect(kept).toMatchObject({ other: 1, tones: { step: 3 } });
   expect(readTones(kept).step).toBe(3);
+});
+
+// docs/vocabulary.md 5.7: which of the step's words a round takes.
+const KINDS = [
+  "new",
+  "missed",
+  "right",
+  "mastered",
+  "mastered, missed",
+  "lower",
+] as const;
+const many = Array.from({ length: 600 }, (_, i) => `w${String(i)}`);
+const kinds = inTurn(many, KINDS);
+const words = many.map((id) =>
+  word(id, id, [1], 1, kinds.get(id) === "lower" ? 1 : 2),
+);
+const seen = Object.fromEntries(
+  many.flatMap((id) => {
+    const kind = kinds.get(id);
+    if (kind === "right") return [[id, { missed: false }]];
+    return kind?.includes("missed") ? [[id, { missed: true }]] : [];
+  }),
+);
+const mastered = rowsOfKinds(
+  new Map(
+    many
+      .filter((id) => kinds.get(id)?.startsWith("mastered"))
+      .map((id) => [id, "mastered"]),
+  ),
+);
+
+test("the words of a round come by their weight", () => {
+  const share = against(2_000, kinds, (random) =>
+    toneRound(words, {
+      level: 2,
+      memory: memory({ seen }),
+      items: mastered,
+      random,
+    }).map((w) => w.id),
+  );
+  weighed(share, {
+    missed: 3,
+    right: 0.25,
+    mastered: 0.05,
+    "mastered, missed": 3,
+    lower: 0.25,
+  });
+});
+
+test("with every word mastered, a round is still ten words, none twice", () => {
+  const items = rowsOfKinds(new Map(many.map((id) => [id, "mastered"])));
+  const random = seeded(4);
+  for (let i = 0; i < 20; i++) {
+    const taken = toneRound(words, {
+      level: 2,
+      memory: NEW_TONES,
+      items,
+      random,
+    });
+    expect(new Set(taken.map((w) => w.id)).size).toBe(10);
+  }
 });

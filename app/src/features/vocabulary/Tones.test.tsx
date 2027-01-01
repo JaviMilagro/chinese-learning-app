@@ -36,6 +36,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.spyOn(Math, "random").mockRestore();
 });
 
 // The word's clip starts a moment after its screen is there, and only then is
@@ -314,38 +315,37 @@ test("the second click of a double tap on Next does not skip", async () => {
   expect(on).toBeInTheDocument();
 });
 
-test("words under way are asked first", async () => {
-  const under = ["天|tiān", "吃|chī", "水|shuǐ", "去|qù", "车|chē"].concat([
+test("words missed last time are asked first", async () => {
+  const missed = ["天|tiān", "吃|chī", "水|shuǐ", "去|qù", "车|chē"].concat([
     "钱|qián",
     "坐|zuò",
     "做|zuò",
     "学|xué",
     "雪|xuě",
   ]);
-  for (const id of under)
-    shell.server.items(shell.me).set(`word ${id}`, {
-      ...blank(id),
-      started_at: "2026-01-01T00:00:00+00:00",
-      reps: 1,
-      interval_days: 1,
-      due_at: "2126-01-01T00:00:00+00:00",
-    });
-  await open(1, "/vocabulary/games/tones");
-  await screen.findByRole("button", { name: "Play" });
-  await sounding();
-  expect((await rightRound()).sort()).toEqual(under.sort());
+  // One number for every draw: the heaviest come first.
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+  await openWith(1, {
+    seen: Object.fromEntries(missed.map((id) => [id, { missed: true }])),
+  });
+  await toTones();
+  expect((await rightRound()).sort()).toEqual(missed.sort());
 });
 
 test("a round fetches the partners of its words too", async () => {
-  // 买 is the only word not seen, and 卖, its partner, the last one to be taken.
+  // 买 was missed, and 卖, its partner, is mastered: the last to be taken.
   const seen = Object.fromEntries(
     list
-      .filter(({ wordId }) => wordId !== "买|mǎi")
-      .map(({ wordId }) => [
-        wordId,
-        { at: wordId === "卖|mài" ? 100 : 1, missed: false },
-      ]),
+      .filter(({ wordId }) => wordId !== "卖|mài")
+      .map(({ wordId }) => [wordId, { missed: wordId === "买|mǎi" }]),
   );
+  shell.server.items(shell.me).set("word 卖|mài", {
+    ...blank("卖|mài"),
+    started_at: "2026-01-01T00:00:00+00:00",
+    interval_days: 30,
+    due_at: "2126-01-01T00:00:00+00:00",
+  });
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
   await openWith(2, { seen });
   const fetched = vi.spyOn(globalThis, "fetch");
   await toTones();

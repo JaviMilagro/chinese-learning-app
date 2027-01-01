@@ -21,7 +21,6 @@ import {
   bubbleRound,
   bubblesDone,
   bubbleStep,
-  bubbleTargets,
   PLAN,
   readBubbles,
   withBubbles,
@@ -456,6 +455,7 @@ async function prepare(
   level: number,
   memory: BubblesMemory,
   items: readonly ReviewItem[],
+  missed: ReadonlySet<string>,
   alikeness: Alikeness,
 ) {
   const all = bubblePool(gameWords(cards, level));
@@ -465,13 +465,13 @@ async function prepare(
     level,
     memory,
     items,
+    missed,
     alikeness,
   });
   // With too few words on the device there is nothing to tell apart.
   const playable = round.filter((asked) => asked.bubbles.length > 1);
   void prefetchClips(bubbleClips(playable));
-  const targets = bubbleTargets(pool, alikeness);
-  return { words: playable, targets, step: bubbleStep(memory, level) };
+  return { words: playable, step: bubbleStep(memory, level) };
 }
 
 type Asked = Question<Card>;
@@ -481,7 +481,6 @@ function Round({
   cards,
   items,
   words,
-  targets,
   step,
   memory,
   onSave,
@@ -493,8 +492,6 @@ function Round({
   cards: readonly Card[];
   items: readonly ReviewItem[];
   words: readonly Asked[];
-  // Every word that can be asked, to tell whether there are new ones left.
-  targets: readonly Card[];
   step: BubbleStep;
   memory: BubblesMemory;
   onSave: (change: (memory: BubblesMemory) => BubblesMemory) => void;
@@ -520,15 +517,10 @@ function Round({
       passed.size === 0 ? bubblesDone(from, level, right, words.length) : from;
     onSave(done);
     const after = done(memory);
-    const unseen = targets.some(
-      (card) =>
-        !after.seen[card.id] && !words.some(({ target }) => target === card),
-    );
     const line = roundLine(
       bubbleStep(memory, level),
       bubbleStep(after, level),
       "sounds",
-      unseen,
     );
     return { line, next: onEnd(after) };
   };
@@ -592,8 +584,7 @@ function Round({
           }
           // The game's own memory keeps both as it did: each comes back.
           const missed = outcome !== "right";
-          const at = Date.now();
-          onSave((from) => bubbleAnswered(from, item.target.id, missed, at));
+          onSave((from) => bubbleAnswered(from, item.target.id, missed));
           if (missed) round.miss({ item });
         }}
         onNext={() => {
@@ -623,21 +614,20 @@ const loadBubbles = async (): Promise<Alikeness> => ({
 export function Bubbles() {
   return (
     <GameShell there={cardsThere} load={loadBubbles}>
-      {({ level, cards, data, items, kept, onSave, onLeave }) => (
+      {({ level, cards, data, items, kept, missed, onSave, onLeave }) => (
         <HeardRounds
           title="Bubbles"
           memory={readBubbles(kept)}
-          prepare={(from) => prepare(cards, level, from, items, data)}
+          prepare={(from) => prepare(cards, level, from, items, missed, data)}
           onLeave={onLeave}
         >
-          {({ words, targets, step }, turns) => (
+          {({ words, step }, turns) => (
             <Round
               key={turns.n}
               level={level}
               cards={cards}
               items={items}
               words={words}
-              targets={targets}
               step={step}
               memory={readBubbles(kept)}
               onSave={(next) => {

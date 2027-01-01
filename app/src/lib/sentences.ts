@@ -6,7 +6,9 @@ import type {
   SentenceRule as Rule,
 } from "./content-types";
 import {
-  chooseRound,
+  drawnRound,
+  levelWeight,
+  WEIGHT,
   gameMemory,
   nextSentenceStep,
   sentenceRoundSize,
@@ -41,13 +43,10 @@ export function sentenceRound(
   {
     level,
     memory,
-    started,
     random,
   }: {
     level: number;
     memory: BuildMemory;
-    // The ids of the words that are started or due.
-    started: ReadonlySet<string>;
     random?: () => number;
   },
 ): Sentence[] {
@@ -56,19 +55,25 @@ export function sentenceRound(
   const away = (s: Sentence) =>
     Math.abs(s.step - step) * 2 + (s.step > step ? 1 : 0);
   const pool = sentences.filter((s) => s.level <= level);
+  // Order is what the game trains: its words' mastery does not matter.
+  const weight = (s: Sentence) => {
+    const seen = memory.seen[s.id];
+    const shown = seen?.missed
+      ? WEIGHT.missed
+      : seen
+        ? WEIGHT.mastered
+        : WEIGHT.other;
+    return shown * levelWeight(s, level);
+  };
   const taken: Sentence[] = [];
   for (const distance of [...new Set(pool.map(away))].sort((a, b) => a - b)) {
     if (taken.length >= size) break;
     taken.push(
-      ...chooseRound(
+      ...drawnRound(
         pool.filter((s) => away(s) === distance),
-        {
-          level,
-          size: size - taken.length,
-          history: memory.seen,
-          started: (s) => s.wordId !== null && started.has(s.wordId),
-          random,
-        },
+        size - taken.length,
+        weight,
+        random,
       ),
     );
   }
@@ -206,10 +211,9 @@ export const built = (
   memory: BuildMemory,
   id: string,
   missed: boolean,
-  at: number,
 ): BuildMemory => ({
   ...memory,
-  seen: { ...memory.seen, [id]: { at, missed } },
+  seen: { ...memory.seen, [id]: { missed } },
 });
 
 export const buildDone = (
@@ -229,5 +233,5 @@ export const buildDone = (
 export function buildLine(before: number, after: number): string {
   if (after > before) return "Next round: longer sentences";
   if (after < before) return "Next round: shorter sentences";
-  return "Next round: new sentences";
+  return "Next round: a new mix";
 }

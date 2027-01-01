@@ -48,10 +48,9 @@ export const pairAnswered = (
   memory: PairsMemory,
   id: string,
   missed: boolean,
-  at: number,
 ): PairsMemory => ({
   ...memory,
-  seen: { ...memory.seen, [id]: { at, missed } },
+  seen: { ...memory.seen, [id]: { missed } },
 });
 
 export const pairsDone = (

@@ -1,16 +1,19 @@
-// The word quiz: a round of up to 10 met words, four options each
+// The word quiz: a round of 10 words, four options each
 // (docs/vocabulary.md 5.5). Each answer is stored as it is given.
 
 import { useEffect, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import {
   answerWord,
+  useGames,
   useProfile,
   useReviewItems,
+  useWordsMemory,
   type ReviewItem,
 } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import { optionLetter } from "../../lib/format";
+import { missedOnDevice } from "../../lib/games";
 import { byId } from "../../lib/levels";
 import { statusTone, toneVariables } from "../../lib/theme";
 import { synonymGroups, type Card } from "../../lib/words";
@@ -23,7 +26,7 @@ import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { QuizOption } from "../../ui/QuizOption";
 import { SectionBackground } from "../../ui/SectionBackground";
-import { FEWEST, makeRound, type Question } from "./quizRound";
+import { makeRound, type Question } from "./quizRound";
 import styles from "./quiz.module.css";
 import { marksOf } from "./Marks";
 import { QuizResults } from "./QuizResults";
@@ -276,31 +279,34 @@ function Chosen({
   cards,
   groups,
   items,
+  missed,
   ...round
 }: {
   level: number;
   cards: readonly Card[];
   groups: readonly (readonly string[])[];
   items: readonly ReviewItem[];
+  // The words the device remembers as missed.
+  missed: ReadonlySet<string>;
   start: Direction;
   onLeave: () => void;
   onAgain: (direction: Direction) => void;
   onReview: (missed: readonly Card[]) => void;
 }) {
   const [{ questions }] = useState(() =>
-    makeRound(cards, level, items, groups),
+    makeRound(cards, level, items, groups, missed),
   );
   useEffect(() => {
     void prefetchClips(questions.map((q) => q.word.audio.word));
   }, [questions]);
-  // Too few met words for a quiz: the hub does not offer one either.
-  if (questions.length < FEWEST) return <Navigate to="/vocabulary" replace />;
   return <Round {...round} level={level} questions={questions} items={items} />;
 }
 
 export function Quiz() {
   const level = useProfile()?.hskLevel;
   const items = useReviewItems("word");
+  const [kept] = useGames();
+  const words = useWordsMemory();
   const groups = useLoaded(synonymGroups);
   const leave = useLeave("/vocabulary");
   const navigate = useNavigate();
@@ -312,7 +318,7 @@ export function Quiz() {
 
   return (
     <SectionBackground section="vocabulary">
-      {level && items ? (
+      {level && items && kept !== undefined && words !== undefined ? (
         <WithCards key={level} level={level}>
           {(cards) => (
             <WhenRead value={groups} failure={WORDS_FAILED}>
@@ -323,6 +329,7 @@ export function Quiz() {
                   cards={cards}
                   groups={groups}
                   items={items}
+                  missed={missedOnDevice(kept, words)}
                   start={round.start}
                   onLeave={leave}
                   onReview={(missed) => {

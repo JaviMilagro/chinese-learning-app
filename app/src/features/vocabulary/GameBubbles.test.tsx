@@ -357,6 +357,7 @@ test("a wrong one shows both and plays both", async () => {
 });
 
 test("a whole round, the missed word again and still", async () => {
+  vi.spyOn(globalThis, "fetch");
   await start();
   const missed = answer(false);
   await next();
@@ -384,16 +385,20 @@ test("a whole round, the missed word again and still", async () => {
     screen.getByText("Right on 3 different days = mastered."),
   ).toBeInTheDocument();
   expect(screen.getByText("0 / 197 mastered")).toBeInTheDocument();
-  expect(screen.getByText("Next round: new words")).toBeInTheDocument();
+  expect(screen.getByText("Next round: a new mix")).toBeInTheDocument();
   await vi.waitFor(() => {
     expect(kept().levels[2]).toEqual({ step: 1, good: 1 });
   });
+  const fetched = vi.mocked(globalThis.fetch).mock.calls;
+  const before = fetched.map(([url]) => url);
   await act(async () => {
     click("Play again");
     await Promise.resolve();
   });
   await sounding();
   expect(heading()).toBe("Bubbles, HSK 2: word 1 of 10");
+  // The round played is the one whose clips were fetched as the last one ended.
+  expect(before).toContain(`/audio/${String(asked().audio.word)}`);
 });
 
 // Every word of HSK 2 and under with these right days.
