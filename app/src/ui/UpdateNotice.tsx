@@ -26,7 +26,7 @@ export function UpdateNotice() {
   const { pathname } = useLocation();
   const quiet = SHOWN_ON.has(pathname.replace(/(?<=.)\/+$/, ""));
   // Loaded again only here: a learner who has moved on is left alone until they
-  // are back on a screen of the list.
+  // are back on a screen of the list (but for a screen that never came, lib/update).
   useEffect(() => {
     if (update === "taken" && quiet) location.reload();
   }, [update, quiet]);
