@@ -1,19 +1,27 @@
 // The word quiz's rules: docs/vocabulary.md 5.5 and 9.9 to 9.11, docs/srs.md.
 
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import lookalikes from "../../../../data/content/characters/groups.json";
 import type { ReviewItem } from "../../data/functions";
+import { drawWords, gameWords, ROUND } from "../../lib/games";
+import { bubblePool, bubbleRound, readBubbles } from "../../lib/gamesBubbles";
+import { pairBoards } from "../../lib/gamesPairs";
+import { lookalikeChars } from "../../lib/gamesSounds";
 import { NEW_STATE } from "../../lib/srs";
+import {
+  against,
+  inTurn,
+  NOW,
+  rowsOfKinds,
+  seeded,
+  weighed,
+  WORD_KINDS,
+} from "../../lib/testing";
 import { synonymGroups, wordsOfLevel, type Card } from "../../lib/words";
-import { makeRound, metWords, ROUND, wrongOptions } from "./quizRound";
+import { makeRound, wrongOptions } from "./quizRound";
 
 const cards = (await Promise.all([1, 2, 3].map(wordsOfLevel))).flat();
 const groups = await synonymGroups();
-
-// The same "random" numbers every run.
-function seeded(seed: number) {
-  let state = seed;
-  return () => (state = (state * 48271) % 2147483647) / 2147483647;
-}
 
 const item = (card: Card, more: Partial<ReviewItem> = {}): ReviewItem => ({
   ...NEW_STATE,
@@ -28,6 +36,8 @@ const item = (card: Card, more: Partial<ReviewItem> = {}): ReviewItem => ({
   dueAt: "2026-04-01T00:00:00+00:00",
   ...more,
 });
+
+const card = (id: string) => cards.find((c) => c.id === id) as Card;
 
 const synonymsOf = (id: string) =>
   new Set(groups.filter((group) => group.includes(id)).flat());
@@ -90,7 +100,6 @@ test.each([
   ["衬衫|chènshān", "上衣|shàngyī"],
   ["也|yě", "太|tài"],
 ])("%s and %s are never offered for each other", (a, b) => {
-  const card = (id: string) => cards.find((c) => c.id === id) as Card;
   for (const [word, other] of [
     [card(a), card(b)],
     [card(b), card(a)],
@@ -106,7 +115,7 @@ test.each([
 
 // docs/vocabulary.md 9.10: what is relaxed first.
 test("the part of speech gives way before the level does", () => {
-  const card = (id: string, level: number, pos: string): Card => ({
+  const of = (id: string, level: number, pos: string): Card => ({
     ...(cards[0] as Card),
     id,
     word: id,
@@ -115,15 +124,15 @@ test("the part of speech gives way before the level does", () => {
     level: level as Card["level"],
     pos,
   });
-  const word = card("answer", 2, "noun");
+  const word = of("answer", 2, "noun");
   const pick = (pool: Card[]) =>
     wrongOptions(word, pool, [], seeded(3))
       ?.map((c) => c.id)
       .sort();
-  const nouns = ["a", "b", "c"].map((id) => card(id, 2, "noun / verb"));
-  const verbs = ["d", "e", "f"].map((id) => card(id, 2, "verb"));
-  const under = ["g", "h", "i"].map((id) => card(id, 1, "noun"));
-  const above = card("z", 3, "noun");
+  const nouns = ["a", "b", "c"].map((id) => of(id, 2, "noun / verb"));
+  const verbs = ["d", "e", "f"].map((id) => of(id, 2, "verb"));
+  const under = ["g", "h", "i"].map((id) => of(id, 1, "noun"));
+  const above = of("z", 3, "noun");
   expect(pick([...nouns, ...verbs, ...under])).toEqual(["a", "b", "c"]);
   expect(pick([nouns[0] as Card, ...verbs.slice(1), ...under])).toEqual([
     "a",
@@ -135,98 +144,152 @@ test("the part of speech gives way before the level does", () => {
 });
 
 // docs/vocabulary.md 5.5: the word pool.
-test("only met words are asked, mostly the learner's level", () => {
-  const at = (level: number) => cards.filter((c) => c.level === level);
-  const met = [1, 2, 3].flatMap((level) => at(level).slice(0, 30));
-  const unstarted = item(at(3)[40] as Card, { startedAt: null });
-  const items = [...met.map((c) => item(c)), unstarted];
-  expect(metWords(cards, 3, items)).toHaveLength(90);
-  // Nothing above the level asked about, whatever cards are given.
-  expect(metWords(cards, 1, items)).toHaveLength(30);
-  const { questions } = makeRound(cards, 3, items, groups, seeded(5));
-  const asked = questions.map((q) => q.word.level);
-  expect(asked).toHaveLength(ROUND);
-  expect([1, 2, 3].map((l) => asked.filter((a) => a === l).length)).toEqual([
-    2, 2, 6,
+const NONE: ReadonlySet<string> = new Set();
+const NOTHING = { missed: NONE, right: NONE };
+const ofLevel = (level: number) =>
+  gameWords(cards, 3).filter((c) => c.level === level);
+const asked = (
+  level: number,
+  items: ReviewItem[],
+  random: () => number,
+  device = NOTHING,
+) =>
+  makeRound(cards, level, items, groups, device, random).questions.map(
+    (q) => q.word,
+  );
+
+test("any word of the level and below is asked, met or not", () => {
+  const random = seeded(5);
+  const words = asked(3, [], random);
+  expect(new Set(words.map((w) => w.id)).size).toBe(ROUND);
+  // Nothing above the level, whatever cards are given.
+  for (let i = 0; i < 20; i++)
+    expect(asked(1, [], random).every((w) => w.level === 1)).toBe(true);
+  for (const { word, options } of makeRound(
+    cards,
+    3,
+    [],
+    groups,
+    NOTHING,
+    random,
+  ).questions)
+    expect(options).toContain(word);
+});
+
+test("a word of a level under the learner's is asked a quarter as often", () => {
+  const lower = ofLevel(1);
+  const kinds = new Map([
+    ...ofLevel(2).map((c) => [c.id, "new"] as const),
+    ...lower.map((c) => [c.id, "lower"] as const),
   ]);
-  expect(new Set(questions.map((q) => q.word.id)).size).toBe(ROUND);
-  for (const { word, options } of questions) expect(options).toContain(word);
-  // At HSK 1, nothing above it.
-  expect(
-    makeRound(cards, 1, items, groups, seeded(5)).questions.every(
-      (q) => q.word.level === 1,
-    ),
-  ).toBe(true);
+  const share = against(1_000, kinds, (random) =>
+    asked(2, [], random).map((w) => w.id),
+  );
+  // For each word of the kind, not for the kind.
+  const each = (share("lower") * ofLevel(2).length) / lower.length;
+  expect(each).toBeGreaterThan(0.18);
+  expect(each).toBeLessThan(0.33);
 });
 
-// docs/srs.md, Which words a round takes: with no history of its own, the quiz
-// tells "longest ago" by the rows.
-test("among mastered words, those answered or reviewed longest ago are asked", () => {
-  const met = cards.filter((c) => c.level === 1).slice(0, 30);
-  const items = met.map((card, i) =>
-    item(card, {
-      intervalDays: 21,
-      ...(i % 2
-        ? { lastReviewedAt: new Date(Date.UTC(2026, 0, 1 + i)).toISOString() }
-        : {
-            rightDates: [
-              new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10),
-            ],
-          }),
-    }),
+test("the words of a round come by their weight", () => {
+  const ids = ofLevel(1).map((c) => c.id);
+  const kinds = inTurn(ids, WORD_KINDS);
+  const items = rowsOfKinds(kinds).map((row) => item(card(row.itemKey), row));
+  vi.setSystemTime(NOW);
+  weighed(
+    against(1_500, kinds, (random) => asked(1, items, random).map((w) => w.id)),
   );
-  const { questions } = makeRound(cards, 1, items, groups, seeded(5));
-  expect(questions.map((q) => q.word.id).sort()).toEqual(
-    met
-      .slice(0, ROUND)
-      .map((c) => c.id)
-      .sort(),
-  );
+  vi.useRealTimers();
+}, 30_000);
+
+test("with every word mastered, a round is still ten words, none twice", () => {
+  const items = ofLevel(1).map((c) => item(c, { intervalDays: 21 }));
+  const random = seeded(4);
+  for (let i = 0; i < 20; i++)
+    expect(new Set(asked(1, items, random).map((w) => w.id)).size).toBe(ROUND);
 });
 
-// docs/vocabulary.md 5.5 and 9.9: a short round.
-test("lower levels make up a round the learner's own cannot", () => {
-  const two = cards.filter((c) => c.level === 2).slice(0, 1);
-  const one = cards.filter((c) => c.level === 1).slice(0, 8);
-  const items = [...two, ...one].map((c) => item(c));
-  expect(makeRound(cards, 2, items, groups, seeded(2)).questions).toHaveLength(
-    9,
+test("with nine words in ten mastered, one at most is asked", () => {
+  const words = ofLevel(1);
+  const mastered = words.filter((_, i) => i % 10 !== 0);
+  const items = mastered.map((c) => item(c, { intervalDays: 21 }));
+  const random = seeded(6);
+  for (let i = 0; i < 100; i++) {
+    const taken = asked(1, items, random);
+    expect(taken).toHaveLength(ROUND);
+    expect(taken.filter((w) => mastered.includes(w)).length).toBeLessThan(2);
+  }
+});
+
+// docs/srs.md: a right answer in Bubbles that stored no day.
+test("a word right in Bubbles today is asked a quarter as often", () => {
+  const ids = ofLevel(1).map((c) => c.id);
+  const kinds = inTurn(ids, ["new", "right today"]);
+  const right = new Set(ids.filter((id) => kinds.get(id) === "right today"));
+  const share = against(1_000, kinds, (random) =>
+    asked(1, [], random, { missed: NONE, right }).map((w) => w.id),
   );
+  expect(share("right today")).toBeGreaterThan(0.18);
+  expect(share("right today")).toBeLessThan(0.33);
+});
+
+// The product owner, 1 January 2027: every game began with the same ten words.
+test("with ten words started, each game takes most of its round from the rest", () => {
+  const pool = gameWords(cards, 1);
+  const started = pool.slice(0, 10);
+  const items = started.map((c) => item(c));
+  const met = new Set(started.map((c) => c.id));
+  const alikeness = {
+    chars: lookalikeChars(lookalikes.lookalikes),
+    pitched: new Set<string>(),
+  };
+  const alikes = { synonyms: groups, chars: alikeness.chars };
+  for (let seed = 1; seed <= 20; seed++) {
+    const random = seeded(seed);
+    const pairs = pairBoards(
+      drawWords(pool, { level: 1, items, missed: NONE, random }),
+      1,
+      alikes,
+      random,
+    ).flatMap((board) => board.words.map((w) => w.id));
+    const bubbles = bubbleRound(bubblePool(pool), {
+      level: 1,
+      memory: readBubbles(null),
+      items,
+      missed: NONE,
+      alikeness,
+      random,
+    }).map(({ target }) => target.id);
+    const quiz = asked(1, items, random).map((w) => w.id);
+    const rounds = [pairs, bubbles, quiz];
+    for (const round of rounds) {
+      expect(round).toHaveLength(ROUND);
+      expect(round.filter((id) => !met.has(id)).length).toBeGreaterThan(6);
+    }
+    expect(new Set(rounds.map((r) => [...r].sort().join())).size).toBe(3);
+  }
 });
 
 // docs/vocabulary.md 9.10: such a word is skipped.
 test("a word without three wrong options is skipped and counted", () => {
   const few = cards.slice(0, 3);
-  const items = few.map((c) => item(c));
-  const round = makeRound(few, 3, items, [], seeded(2));
+  const round = makeRound(few, 3, [], [], NOTHING, seeded(2));
   expect(round.questions).toEqual([]);
   expect(round.skipped).toHaveLength(3);
 });
 
-// docs/vocabulary.md 5.5: the lower levels make up what the learner's cannot.
-test("with nothing met at the level, the lower ones are taken in turn", () => {
-  const at = (level: number) => cards.filter((c) => c.level === level);
-  const items = [...at(1), ...at(2)].map((c) => item(c));
-  const { questions } = makeRound(cards, 3, items, groups, seeded(4));
-  const asked = (level: number) =>
-    questions.filter((q) => q.word.level === level).length;
-  expect([asked(1), asked(2)].sort((a, b) => a - b)).toEqual([5, 5]);
-});
-
-// docs/vocabulary.md 5.5: a round draws from all the met words.
+// docs/vocabulary.md 5.5: a round draws from all the words.
 test("another round asks other words", () => {
-  const items = cards.slice(0, 40).map((c) => item(c));
-  const asked = (seed: number) =>
-    makeRound(cards, 1, items, groups, seeded(seed))
-      .questions.map((q) => q.word.id)
+  const ids = (seed: number) =>
+    asked(1, [], seeded(seed))
+      .map((w) => w.id)
       .sort();
-  expect(asked(1)).not.toEqual(asked(2));
+  expect(ids(1)).not.toEqual(ids(2));
 });
 
 // docs/vocabulary.md 5.5: the right answer is in no fixed place.
 test("the right answer moves among the four places", () => {
-  const items = cards.slice(0, 15).map((c) => item(c));
-  const round = makeRound(cards, 1, items, groups, seeded(9));
+  const round = makeRound(cards, 1, [], groups, NOTHING, seeded(9));
   const places = round.questions.map((q) => q.options.indexOf(q.word));
   expect(new Set(places).size).toBe(4);
 });

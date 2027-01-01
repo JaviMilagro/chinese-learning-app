@@ -16,6 +16,7 @@ import styles from "./quiz.module.css";
 export function QuizResults({
   total,
   missed,
+  due,
   words,
   onAgain,
   onDone,
@@ -23,6 +24,8 @@ export function QuizResults({
 }: {
   total: number;
   missed: readonly Card[];
+  // Those of them that are started, and so due today. A new word stays new.
+  due: readonly Card[];
   // Every word of the round with its mark now.
   words: readonly (Mark & { id: string; word: string })[];
   onAgain: () => void;
@@ -52,7 +55,13 @@ export function QuizResults({
             </p>
           </div>
         </div>
-        {!clean && <p className={styles.srs}>Missed words are due today.</p>}
+        {due.length > 0 && (
+          <p className={styles.srs}>
+            {due.length === missed.length
+              ? "Missed words are due today."
+              : "Missed words you have started are due today."}
+          </p>
+        )}
       </section>
       {clean ? (
         <EmptyState title="No missed words">
@@ -94,10 +103,12 @@ export function QuizResults({
         />
       )}
       <Dock long>
-        {!clean && <Button onClick={once(onReview)}>Review these</Button>}
+        {due.length > 0 && (
+          <Button onClick={once(onReview)}>Review these</Button>
+        )}
         <div className={styles.pair}>
           <Button
-            variant={clean ? "primary" : "tinted"}
+            variant={due.length > 0 ? "tinted" : "primary"}
             onClick={once(onAgain)}
           >
             Play again

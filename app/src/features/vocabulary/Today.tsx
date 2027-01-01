@@ -6,6 +6,7 @@ import {
   type ReviewItem,
 } from "../../data/functions";
 import { DAILY_WORDS } from "../../lib/config";
+import { ROUND } from "../../lib/games";
 import { byId } from "../../lib/levels";
 import { wordsToAsk } from "../../lib/known";
 import { levelProgress } from "../../lib/progress";
@@ -20,7 +21,6 @@ import { ReadyCard } from "./ReadyCard";
 import { dailyWords, learnLabel, topicRange } from "./daily";
 import { listedGames } from "./gameList";
 import { Chevron, GamesIcon, QuizIcon } from "./icons";
-import { FEWEST, metWords, ROUND } from "./quizRound";
 import {
   nextDue,
   reviewWords,
@@ -111,7 +111,6 @@ export function Today({
     : false;
   const first = !items.some((item) => item.startedAt !== null);
   const games = listedGames(level);
-  const quiz = Math.min(ROUND, metWords(cards, level, items).length);
   const queue = reviewWords(items, level, cards, now);
   const waiting = queue.length > 0;
   const review = (
@@ -185,14 +184,12 @@ export function Today({
         )}
       </section>
       {!reviewFirst && review}
-      {quiz >= FEWEST && (
-        <CardLink
-          to="/vocabulary/quiz"
-          icon={<QuizIcon />}
-          title={`Word quiz · ${String(quiz)} words`}
-          text="Multiple choice · Chinese ↔ English"
-        />
-      )}
+      <CardLink
+        to="/vocabulary/quiz"
+        icon={<QuizIcon />}
+        title={`Word quiz · ${String(ROUND)} words`}
+        text="Multiple choice · Chinese ↔ English"
+      />
       {games.length > 0 && (
         <CardLink
           to="/vocabulary/games"

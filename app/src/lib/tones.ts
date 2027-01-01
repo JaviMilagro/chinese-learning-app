@@ -2,10 +2,14 @@
 // the same in another tone, its rounds and what it remembers.
 
 import {
-  chooseRound,
   decayedPairs,
+  drawn,
+  levelWeight,
+  WEIGHT,
+  masteredKeys,
   missedPair,
   NO_PAIRS,
+  oneMastered,
   nextToneStep,
   pairIndex,
   pairTones,
@@ -14,9 +18,11 @@ import {
   type Pairs,
   type ToneStep,
   gameMemory,
+  type WordItem,
 } from "./games";
 import type { ToneWord as Entry } from "./content-types";
 import { toneless } from "./pinyin";
+import { shuffled } from "./shuffle";
 import type { Card } from "./words";
 
 export const TONES = [
@@ -130,13 +136,13 @@ export function toneRound(
   {
     level,
     memory,
-    started,
-    random,
+    items,
+    random = Math.random,
   }: {
     level: number;
     memory: ToneMemory;
-    // The ids of the words that are started.
-    started: ReadonlySet<string>;
+    // The learner's rows of words.
+    items: readonly WordItem[];
     random?: () => number;
   },
 ): ToneWord[] {
@@ -148,14 +154,24 @@ export function toneRound(
       : memory.step === 2 && mixed.length > 0
         ? one.filter((word) => mixed.includes(word.tones[0] as number))
         : one;
+  const mastered = masteredKeys(items);
+  const weight = (word: ToneWord) => {
+    const seen = memory.seen[word.id];
+    if (seen?.missed) return WEIGHT.missed;
+    if (mastered.has(word.id)) return WEIGHT.mastered;
+    return seen ? WEIGHT.right : WEIGHT.other;
+  };
   // Offline, the step's own words may have no recording here: any that have.
-  return chooseRound(wanted.length > 0 ? wanted : pool, {
-    level,
-    size: ROUND,
-    history: memory.seen,
-    started: (word) => started.has(word.id),
+  const order = drawn(
+    wanted.length > 0 ? wanted : pool,
+    (word) => weight(word) * levelWeight(word, level),
     random,
-  });
+  );
+  // A word missed here last time counts as missed, not as mastered.
+  const asMastered = new Set(
+    [...mastered].filter((id) => !memory.seen[id]?.missed),
+  );
+  return shuffled(oneMastered(order, asMastered).slice(0, ROUND), random);
 }
 
 // The pairs one answer mixed up: each syllable picked wrong.
@@ -173,13 +189,12 @@ export function answered(
   memory: ToneMemory,
   word: ToneWord,
   picks: readonly number[],
-  at: number,
 ): ToneMemory {
   const missed = pairsMissed(word.tones, picks);
   return {
     ...memory,
     pairs: missed.reduce(missedPair, memory.pairs),
-    seen: { ...memory.seen, [word.id]: { at, missed: missed.length > 0 } },
+    seen: { ...memory.seen, [word.id]: { missed: missed.length > 0 } },
   };
 }
 

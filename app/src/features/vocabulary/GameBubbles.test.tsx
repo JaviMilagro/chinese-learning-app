@@ -7,6 +7,7 @@ import { bubblePool, readBubbles, withBubbles } from "../../lib/gamesBubbles";
 import { localDate } from "../../lib/srs";
 import { fakeMedia } from "../../lib/test-media";
 import { wordsOfLevel, type Card } from "../../lib/words";
+import { answerWord } from "../../data/functions";
 import { currentLearner, currentView } from "../../data/learner";
 import { blank, click, heading, lastHeard, open, shell } from "./testing";
 
@@ -106,6 +107,13 @@ const clipOver = () => {
 const animated = (element: HTMLElement) => {
   fireEvent(element, new Event("webkitAnimationEnd", { bubbles: true }));
 };
+// From the hub to a round. The tabs are drawn before the cards are read, and
+// the Games link with them, so each link is waited for.
+async function fromHub() {
+  fireEvent.click(await screen.findByRole("link", { name: /Games/ }));
+  fireEvent.click(await screen.findByRole("link", { name: /^Bubbles/ }));
+  await screen.findByRole("group", { name: "Words" });
+}
 // Opens the game for a learner who stands at `step`.
 async function openAt(step: number, good = 0) {
   await open(2);
@@ -116,9 +124,7 @@ async function openAt(step: number, good = 0) {
       withBubbles((from) => ({ ...from, levels: { 2: { step, good } } })),
     );
   });
-  fireEvent.click(await screen.findByRole("link", { name: /Games/ }));
-  fireEvent.click(await screen.findByRole("link", { name: /^Bubbles/ }));
-  await screen.findByRole("group", { name: "Words" });
+  await fromHub();
 }
 // The clip is refused as `name` says, this once or for good.
 const refusal = (name: string) => () =>
@@ -357,6 +363,7 @@ test("a wrong one shows both and plays both", async () => {
 });
 
 test("a whole round, the missed word again and still", async () => {
+  vi.spyOn(globalThis, "fetch");
   await start();
   const missed = answer(false);
   await next();
@@ -384,16 +391,20 @@ test("a whole round, the missed word again and still", async () => {
     screen.getByText("Right on 3 different days = mastered."),
   ).toBeInTheDocument();
   expect(screen.getByText("0 / 197 mastered")).toBeInTheDocument();
-  expect(screen.getByText("Next round: new words")).toBeInTheDocument();
+  expect(screen.getByText("Next round: a new mix")).toBeInTheDocument();
   await vi.waitFor(() => {
     expect(kept().levels[2]).toEqual({ step: 1, good: 1 });
   });
+  const fetched = vi.mocked(globalThis.fetch).mock.calls;
+  const before = fetched.map(([url]) => url);
   await act(async () => {
     click("Play again");
     await Promise.resolve();
   });
   await sounding();
   expect(heading()).toBe("Bubbles, HSK 2: word 1 of 10");
+  // The round played is the one whose clips were fetched as the last one ended.
+  expect(before).toContain(`/audio/${String(asked().audio.word)}`);
 });
 
 // Every word of HSK 2 and under with these right days.
@@ -557,4 +568,24 @@ test("offline with nothing to tell a word from, there is nothing to play", async
   expect(
     await screen.findByText("Connect once to get the sounds."),
   ).toBeInTheDocument();
+});
+
+// docs/srs.md, Which words a round takes: the device is the only memory of a
+// miss on a new word.
+test("a new word the device remembers as missed is drawn first", async () => {
+  const pool = bubblePool(gameWords(await wordsOfLevel(1), 1));
+  const late = pool[50] as Card;
+  // One number for every draw: the heaviest first, equals in the pool's order.
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+  await open(1);
+  await screen.findByRole("tablist");
+  await act(() => answerWord(late, false, "quiz"));
+  await fromHub();
+  const heard: string[] = [];
+  for (let i = 1; i <= 10; i++) {
+    await sounding();
+    heard.push(answer(true).word);
+    if (i < 10) await next();
+  }
+  expect(heard).toContain(late.word);
 });

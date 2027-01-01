@@ -144,7 +144,7 @@ test("a whole round: a miss comes back once, then the end", async () => {
   expect(
     screen.getByRole("list", { name: "This round" }).children,
   ).toHaveLength(10);
-  expect(screen.getByText("Next round: new sentences")).toBeInTheDocument();
+  expect(screen.getByText("Next round: a new mix")).toBeInTheDocument();
   click("Play again");
   expect(screen.getByRole("group", { name: "Words" })).toBeInTheDocument();
   expect(heading()).toBe("Build the sentence, HSK 2: sentence 1 of 10");

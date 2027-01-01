@@ -5,7 +5,13 @@ import { useEffect, useState } from "react";
 import groups from "../../../../data/content/characters/groups.json";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import { chime } from "../../lib/chime";
-import { gameWords, rankWords, roundLine } from "../../lib/games";
+import {
+  drawWords,
+  gameWords,
+  masteredOnes,
+  roundLine,
+  type Remembered,
+} from "../../lib/games";
 import {
   pairAnswered,
   pairBoards,
@@ -263,7 +269,6 @@ function Words({
 
 interface Made {
   boards: readonly Board<Card>[];
-  pool: readonly Card[];
 }
 
 function Round({
@@ -306,15 +311,10 @@ function Round({
     const right = total - missed.length;
     onSave((kept) => pairsDone(kept, level, right, total));
     const after = pairsDone(memory, level, right, total);
-    const played = new Set(words.map((word) => word.id));
-    const unseen = made.pool.some(
-      (word) => !after.seen[word.id] && !played.has(word.id),
-    );
     const line = roundLine(
       pairsStep(memory, level),
       pairsStep(after, level),
       "words",
-      unseen,
     );
     chime();
     setEnd({ line, next: onEnd(after) });
@@ -325,7 +325,10 @@ function Round({
     if (index + 1 < boards.length) setIndex(index + 1);
     else if (!again && missed.length > 0) {
       const joined = words.filter((word) => !missed.includes(word));
-      setBoards([...boards, retryBoard(missed, joined, made.pool, alikes)]);
+      setBoards([
+        ...boards,
+        retryBoard(missed, joined, gameWords(cards, level), alikes),
+      ]);
       setIndex(index + 1);
     } else finish();
   };
@@ -379,8 +382,7 @@ function Round({
           if (again || missed.includes(word)) return;
           setMissed([...missed, word]);
           answered(word, false);
-          const at = Date.now();
-          onSave((kept) => pairAnswered(kept, word.id, true, at));
+          onSave((kept) => pairAnswered(kept, word.id, true));
         }}
         onJoin={(word) => {
           if (again) return;
@@ -388,8 +390,7 @@ function Round({
           // A second wrong join shows the pair in the tap that missed it.
           if (missed.includes(word)) return;
           answered(word, true);
-          const at = Date.now();
-          onSave((kept) => pairAnswered(kept, word.id, false, at));
+          onSave((kept) => pairAnswered(kept, word.id, false));
         }}
         onNext={next}
       />
@@ -403,6 +404,7 @@ function Session({
   level,
   cards,
   items,
+  device,
   alikes,
   memory,
   onSave,
@@ -411,6 +413,8 @@ function Session({
   level: number;
   cards: readonly Card[];
   items: readonly ReviewItem[];
+  // What the device remembers of words.
+  device: Remembered;
   alikes: Alikes;
   memory: PairsMemory;
   onSave: (change: (memory: PairsMemory) => PairsMemory) => void;
@@ -418,16 +422,18 @@ function Session({
 }) {
   const make = (from: PairsMemory): Made => {
     const pool = gameWords(cards, level);
-    const ranked = rankWords(pool, {
-      level,
-      history: from.seen,
-      items,
-    });
-    const boards = pairBoards(ranked, pairsStep(from, level), alikes);
+    const order = drawWords(pool, { level, items, ...device });
+    const boards = pairBoards(
+      order,
+      pairsStep(from, level),
+      alikes,
+      Math.random,
+      masteredOnes(items),
+    );
     void prefetchClips(
       boards.flatMap((board) => board.words.map((word) => word.audio.word)),
     );
-    return { boards, pool };
+    return { boards };
   };
   const [round, setNext] = useRounds(() => make(memory));
   return (
@@ -454,11 +460,12 @@ const loadPairs = async (): Promise<Alikes> => ({
 export function Pairs() {
   return (
     <GameShell there={cardsThere} load={loadPairs}>
-      {({ level, cards, data, items, kept, onSave, onLeave }) => (
+      {({ level, cards, data, items, kept, device, onSave, onLeave }) => (
         <Session
           level={level}
           cards={cards}
           items={items}
+          device={device}
           alikes={data}
           memory={readPairs(kept)}
           onSave={(next) => {

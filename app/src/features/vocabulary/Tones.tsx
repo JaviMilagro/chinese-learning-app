@@ -7,7 +7,6 @@ import type { ReviewItem } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import type { ToneWord as Entry } from "../../lib/content-types";
 import { toneList } from "../../lib/gameFiles";
-import { startedKeys } from "../../lib/games";
 import { clipsKept } from "../../lib/media";
 import {
   answered,
@@ -65,8 +64,7 @@ async function prepare(
     ? null
     : await clipsKept(all.map((word) => word.audio));
   const pool = kept ? all.filter((word) => kept.has(word.audio)) : all;
-  const started = startedKeys(items);
-  const words = toneRound(pool, { level, memory, started });
+  const words = toneRound(pool, { level, memory, items });
   void prefetchClips(clipsOf(words, pool));
   return { words, pool };
 }
@@ -400,8 +398,7 @@ function Round({
         onAnswer={(picks) => {
           heardAnswer();
           if (again) return;
-          const at = Date.now();
-          onSave((kept) => answered(kept, item, picks, at));
+          onSave((kept) => answered(kept, item, picks));
           if (pairsMissed(item.tones, picks).length > 0) miss({ item, picks });
         }}
         onNext={() => {

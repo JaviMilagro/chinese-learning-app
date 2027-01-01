@@ -2,68 +2,49 @@
 
 import { describe, expect, test } from "vitest";
 import {
-  chooseRound,
   decayedPairs,
+  drawn,
+  drawnRound,
   missedPair,
   NO_PAIRS,
   nextSentenceStep,
   sentenceRoundSize,
   sentenceStep,
-  startedKeys,
+  masteredKeys,
   nextToneStep,
   pairIndex,
   pairTones,
   turnOf,
-  type History,
   type WordItem,
+  drawWords,
   gameWords,
-  rankWords,
+  remembered,
   roundLine,
   senses,
 } from "./games";
 import { NEW_STATE } from "./srs";
+import { rates, seeded } from "./testing";
 
-const item = (id: string, level = 2) => ({ id, level });
-// Which items a round of `size` takes, whatever its order.
-const taken = (
-  pool: ReturnType<typeof item>[],
-  size: number,
-  history: History = {},
-  started: string[] = [],
-) =>
-  chooseRound(pool, {
-    level: 2,
-    size,
-    history,
-    started: ({ id }) => started.includes(id),
-    random: () => 0.5,
-  })
-    .map(({ id }) => id)
-    .sort()
-    .join("");
-
-test("first what was not seen, then what was missed, then what is oldest", () => {
-  const pool = ["a", "b", "c", "d"].map((id) => item(id));
-  const history = {
-    a: { at: 1, missed: false },
-    b: { at: 9, missed: true },
-    c: { at: 5, missed: false },
-  };
-  expect(taken(pool, 1, history)).toBe("d");
-  expect(taken(pool, 2, history)).toBe("bd");
-  expect(taken(pool, 3, history)).toBe("abd");
-  // A round never says "nothing left".
-  expect(taken(pool, 9, history)).toBe("abcd");
+test("each item comes first with a chance in proportion to its weight", () => {
+  const weights: Record<string, number> = { a: 0.05, b: 0.25, c: 1, d: 3 };
+  const first = rates(40_000, (random) =>
+    drawn(Object.keys(weights), (id) => weights[id] ?? 0, random).slice(0, 1),
+  );
+  for (const [id, weight] of Object.entries(weights))
+    expect(Math.abs(first(id) - weight / 4.3), id).toBeLessThan(0.015);
 });
 
-test("among equals, the learner's own level first, then what is started", () => {
-  const pool = [item("a", 1), item("b"), item("c"), item("d", 1)];
-  expect(taken(pool, 2)).toBe("bc");
-  expect(taken(pool, 1, {}, ["c"])).toBe("c");
-  expect(taken(pool, 3, {}, ["d"])).toBe("bcd");
-  // Started counts only among those not seen: of two seen, the older one.
-  const seen = { b: { at: 2, missed: false }, c: { at: 1, missed: false } };
-  expect(taken([item("b"), item("c")], 1, seen, ["b"])).toBe("c");
+test("a draw is the whole list, and a round is full however light it is", () => {
+  const pool = Array.from({ length: 30 }, (_, i) => String(i));
+  // 0.0125: a mastered word of a lower level, whose key would run down to 0.
+  const light = () => 0.0125;
+  expect(new Set(drawn(pool, light, seeded(2))).size).toBe(30);
+  expect(new Set(drawnRound(pool, 10, light, seeded(3))).size).toBe(10);
+  expect(drawnRound(pool.slice(0, 4), 10, light, seeded(3))).toHaveLength(4);
+  const first = rates(2_000, (random) =>
+    drawn(pool, light, random).slice(0, 1),
+  );
+  expect(Math.max(...pool.map(first))).toBeLessThan(0.07);
 });
 
 test("a missed item comes back once, and the count stays at the round's size", () => {
@@ -153,15 +134,20 @@ test("sentences: a level begins at its lowest step", () => {
   expect(sentenceStep(9, 4)).toBe(1);
 });
 
-test("the words started", () => {
+test("the words mastered", () => {
+  const row = (itemKey: string, intervalDays: number) => ({
+    ...NEW_STATE,
+    itemKey,
+    intervalDays,
+  });
   expect(
-    startedKeys([
-      { itemKey: "started", startedAt: "2026-12-01" },
-      { itemKey: "saved", startedAt: null },
+    masteredKeys([
+      row("mastered", 21),
+      row("started", 4),
       // A later sense is the same word.
-      { itemKey: "过去|guòqù@3", startedAt: "2026-12-01" },
+      row("过去|guòqù@3", 30),
     ]),
-  ).toEqual(new Set(["started", "过去|guòqù@3", "过去|guòqù"]));
+  ).toEqual(new Set(["mastered", "过去|guòqù@3", "过去|guòqù"]));
 });
 
 describe("the words of Bubbles and Pairs", () => {
@@ -190,115 +176,178 @@ describe("the words of Bubbles and Pairs", () => {
 
   // docs/srs.md, Which words a round takes.
   const now = new Date(2026, 2, 10, 12);
+  const PAST = "2026-03-02T00:00:00.000Z";
+  const FUTURE = "2026-04-01T00:00:00.000Z";
   const row = (itemKey: string, more: Partial<WordItem> = {}): WordItem => ({
     ...NEW_STATE,
-    startedAt: "2026-03-01T00:00:00Z",
+    startedAt: PAST,
+    dueAt: FUTURE,
     itemKey,
     ...more,
   });
   const dated = (...days: number[]) => ({
     rightDates: days.map((day) => `2026-03-${String(day).padStart(2, "0")}`),
   });
-  // In the order given, so that only the ranks can change it.
-  const order = (
-    ids: string[],
+  const mastered = { intervalDays: 21, lastReviewedAt: PAST };
+
+  // How often the word `id` is drawn before a word never met, of its level
+  // unless said: its weight over its weight and 1.
+  const against = (
     items: WordItem[],
-    history: History = {},
-    level = 2,
+    {
+      id = "w",
+      level = 2,
+      missed = [] as string[],
+      right = [] as string[],
+    } = {},
   ) =>
-    rankWords(
-      ids.map((id) => word(id, id.endsWith("lower") ? 1 : 2)),
-      { level, items, history, now, random: () => 0.999 },
-    ).map((w) => w.id);
+    rates(20_000, (random) =>
+      drawWords([word(id), word("plain")], {
+        level,
+        items,
+        missed: new Set(missed),
+        right: new Set(right),
+        now,
+        random,
+      })
+        .slice(0, 1)
+        .map((w) => w.id),
+    )(id);
+  const share = (weight: number) => weight / (weight + 1);
 
-  test("a word with two senses counts the row with more days", () => {
-    // "two" has two days under one sense and one under the other.
-    for (const [one, other] of [
-      ["two", "two@2"],
-      ["two@2", "two"],
-    ] as const) {
-      const items = [
-        row(one, dated(8, 9)),
-        row(other, dated(2)),
-        row("one-waiting", dated(3)),
-      ];
-      expect(order(["one-waiting", "two"], items)).toEqual([
-        "two",
-        "one-waiting",
-      ]);
-    }
+  // docs/srs.md: Bubbles cannot give the third right day.
+  test("right in Bubbles today counts, though no day was stored", () => {
+    const items = [row("w", dated(4, 9))];
+    expect(
+      Math.abs(against(items, { right: ["w"] }) - share(0.25)),
+    ).toBeLessThan(0.02);
   });
 
-  test("days under way, then started, then new, then the rest", () => {
-    const ids = [
-      "mastered",
-      "today",
-      "new-lower",
-      "new-own",
-      "started",
-      "missed",
-      "one-recent",
-      "one-waiting",
-      "two",
-    ];
-    const items = [
-      row("mastered", { intervalDays: 21 }),
-      row("today", dated(10)),
-      row("started"),
-      row("missed", { missedDate: "2026-03-09" }),
-      row("one-recent", dated(9)),
-      row("one-waiting", dated(3)),
-      row("two", dated(4, 9)),
-    ];
-    const history = {
-      today: { at: 2, missed: false },
-      mastered: { at: 1, missed: false },
-    };
-    expect(order(ids, items, history)).toEqual([
-      "two",
-      "one-waiting",
-      "one-recent",
-      "missed",
-      "started",
-      "new-own",
-      "new-lower",
-      "mastered",
-      "today",
-    ]);
+  test.each<[string, number, WordItem[], string[]?]>([
+    ["never met", 1, []],
+    ["started, no day", 1, [row("w")]],
+    ["saved, not started", 1, [row("w", { startedAt: null })]],
+    ["one right day, before today", 1, [row("w", dated(9))]],
+    ["two right days, before today", 1, [row("w", dated(4, 9))]],
+    ["right today", 0.25, [row("w", dated(10))]],
+    ["two days, the last today", 0.25, [row("w", dated(4, 10))]],
+    ["missed", 3, [row("w", { missedDate: "2026-03-10" })]],
+    [
+      "missed, days before it only",
+      3,
+      [row("w", { ...dated(5), missedDate: "2026-03-08" })],
+    ],
+    [
+      "right since the miss",
+      1,
+      [row("w", { ...dated(9), missedDate: "2026-03-08" })],
+    ],
+    ["a new word the device missed", 3, [], ["w"]],
+    ["a started word goes by its row", 1, [row("w")], ["w"]],
+    ["missed, only a later sense started", 3, [row("w@3")], ["w"]],
+    ["mastered", 0.05, [row("w", mastered)]],
+    ["mastered, right today", 0.05, [row("w", { ...mastered, ...dated(10) })]],
+    [
+      "mastered, missed and due",
+      3,
+      [row("w", { ...mastered, missedDate: "2026-03-09", dueAt: PAST })],
+    ],
+    [
+      "mastered, missed and not due",
+      0.05,
+      [row("w", { ...mastered, missedDate: "2026-03-09" })],
+    ],
+    [
+      "mastered, missed, then right again",
+      0.05,
+      [
+        row("w", {
+          ...mastered,
+          ...dated(10),
+          missedDate: "2026-03-09",
+          dueAt: PAST,
+        }),
+      ],
+    ],
+    [
+      "mastered in Review after its miss, and due for its check",
+      0.05,
+      [
+        row("w", {
+          intervalDays: 30,
+          lastReviewedAt: "2026-02-01T00:00:00.000Z",
+          missedDate: "2026-01-01",
+          dueAt: PAST,
+        }),
+      ],
+    ],
+    ["mastered through a later sense", 0.05, [row("w@3", mastered)]],
+    [
+      "missed in one sense, right since in another",
+      1,
+      [row("w", { missedDate: "2026-03-08" }), row("w@2", dated(9))],
+    ],
+  ])("%s weighs %s", (_, weight, items, missed = []) => {
+    expect(Math.abs(against(items, { missed }) - share(weight))).toBeLessThan(
+      0.02,
+    );
   });
 
-  test("a day before a miss does not count, nor does a shown new word", () => {
-    const items = [row("missed", { ...dated(5, 6), missedDate: "2026-03-08" })];
-    const history = { shown: { at: 1, missed: true } };
-    expect(order(["shown", "unseen", "missed"], items, history)).toEqual([
-      "missed",
-      "unseen",
-      "shown",
-    ]);
+  // Being close to mastered draws no word more often.
+  test("a word with days under way comes as often as one with none", () => {
+    for (const days of [dated(9), dated(3, 9)])
+      expect(Math.abs(against([row("w", days)]) - 0.5)).toBeLessThan(0.02);
   });
 
-  test("a word started or mastered through a later sense is that word", () => {
-    const items = [
-      row("known@3", { intervalDays: 30 }),
-      row("begun@2", { startedAt: "2026-03-01T00:00:00Z" }),
-    ];
-    expect(order(["known", "unseen", "begun"], items)).toEqual([
-      "begun",
-      "unseen",
-      "known",
-    ]);
-  });
-
-  test("words that rank alike come in any order", () => {
-    const words = [word("a"), word("b")];
-    const first = (random: number) =>
-      rankWords(words, {
+  test("a word of a level under the learner's weighs a quarter", () => {
+    expect(Math.abs(against([], { id: "lower", level: 2 }) - 0.5)).toBeLessThan(
+      0.02,
+    );
+    const lower = rates(20_000, (random) =>
+      drawWords([word("lower", 1), word("own")], {
         level: 2,
-        history: {},
         items: [],
-        random: () => random,
-      })[0]?.id;
-    expect([first(0), first(0.999)]).toEqual(["b", "a"]);
+        missed: new Set(),
+        random,
+      })
+        .slice(0, 1)
+        .map((w) => w.id),
+    )("lower");
+    expect(Math.abs(lower - share(0.25))).toBeLessThan(0.02);
+  });
+
+  test("the device remembers misses, and what Bubbles had right today", () => {
+    const seen = (id: string, missed: boolean) => ({
+      seen: { [id]: { missed } },
+    });
+    const bubbles = {
+      seen: {
+        a: { missed: true, on: "2026-03-10" },
+        today: { missed: false, on: "2026-03-10" },
+        before: { missed: false, on: "2026-03-09" },
+        undated: { missed: false },
+      },
+    };
+    const known = remembered(
+      {
+        bubbles,
+        pairs: { seen: { b: { missed: true }, c: { missed: false } } },
+        tones: seen("tones", true),
+      },
+      {
+        asked: [],
+        pending: null,
+        dismissed: [],
+        missed: { date: "2026-03-01", ids: ["d"] },
+      },
+      "2026-03-10",
+    );
+    expect(known.missed).toEqual(new Set(["a", "b", "d"]));
+    expect(known.right).toEqual(new Set(["today"]));
+    expect(remembered(null, null, "2026-03-10")).toEqual({
+      missed: new Set(),
+      right: new Set(),
+    });
   });
 
   test("what two cards can be answered with", () => {
@@ -311,11 +360,10 @@ describe("the words of Bubbles and Pairs", () => {
   });
 
   test.each([
-    [1, 2, true, "Next round: closer words"],
-    [2, 1, true, "Next round: easier words"],
-    [2, 2, true, "Next round: new words"],
-    [2, 2, false, "Next round: words from a while back"],
-  ])("from step %i to %i", (before, after, unseen, line) => {
-    expect(roundLine(before, after, "words", unseen)).toBe(line);
+    [1, 2, "Next round: closer words"],
+    [2, 1, "Next round: easier words"],
+    [2, 2, "Next round: a new mix"],
+  ])("from step %i to %i", (before, after, line) => {
+    expect(roundLine(before, after, "words")).toBe(line);
   });
 });

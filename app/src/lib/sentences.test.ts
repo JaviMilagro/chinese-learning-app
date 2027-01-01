@@ -23,6 +23,7 @@ import {
   withBuild,
 } from "./sentences";
 import type { GameSentence as Sentence } from "./content-types";
+import { against, inTurn, seeded, weighed } from "./testing";
 
 const tile = (
   hanzi: string,
@@ -57,7 +58,6 @@ test("a round takes the sentences of the learner's step", () => {
   const round = sentenceRound([...some(1, 12), ...some(2, 12)], {
     level: 1,
     memory: NEW_BUILD,
-    started: new Set(),
   });
   expect(round).toHaveLength(10);
   expect(round.every((s) => s.step === 1)).toBe(true);
@@ -66,7 +66,7 @@ test("a round takes the sentences of the learner's step", () => {
 test("the nearest steps fill a short one, the shorter first", () => {
   const round = sentenceRound(
     [...some(2, 4, 2), ...some(3, 9, 2), ...some(1, 5, 2), ...some(2, 5, 3)],
-    { level: 2, memory: NEW_BUILD, started: new Set() },
+    { level: 2, memory: NEW_BUILD },
   );
   expect(round.map((s) => s.step).sort()).toEqual([
     1, 1, 1, 1, 1, 2, 2, 2, 2, 3,
@@ -74,15 +74,46 @@ test("the nearest steps fill a short one, the shorter first", () => {
   expect(round.every((s) => s.level === 2)).toBe(true);
 });
 
-test("among those not seen, the words under way come first", () => {
-  const list = some(1, 11).map((s, i) => ({ ...s, wordId: `w${String(i)}` }));
-  const round = sentenceRound(list, {
-    level: 1,
-    memory: built(NEW_BUILD, "1-1-0", false, 1),
-    started: new Set(["w10"]),
-  });
-  expect(round.map((s) => s.id)).toContain("1-1-10");
-  expect(round.map((s) => s.id)).not.toContain("1-1-0");
+test("the sentences of a round come by their weight, mastered words or not", () => {
+  const pool = [...some(1, 300, 2), ...some(1, 100, 1)].map((s, i) => ({
+    ...s,
+    id: `s${String(i)}`,
+  }));
+  const ids = pool.filter((s) => s.level === 2).map((s) => s.id);
+  const kinds = new Map([
+    ...inTurn(ids, ["new", "missed", "right"]),
+    ...pool.filter((s) => s.level === 1).map((s) => [s.id, "lower"] as const),
+  ]);
+  const seen = Object.fromEntries(
+    ids.flatMap((id) => {
+      const kind = kinds.get(id);
+      return kind === "new" ? [] : [[id, { missed: kind === "missed" }]];
+    }),
+  );
+  const share = against(2_000, kinds, (random) =>
+    sentenceRound(pool, {
+      level: 2,
+      memory: { levels: { 2: { step: 1, good: 0 } }, seen },
+      random,
+    }).map((s) => s.id),
+  );
+  // Step 1 of the level's own and the lower ones: HSK 2 begins at step 2, which
+  // these do not have.
+  weighed(share, { missed: 3, right: 0.05, lower: 0.25 });
+});
+
+test("with every sentence built right, a round is still full, none twice", () => {
+  const pool = some(1, 30);
+  const seen = Object.fromEntries(pool.map((s) => [s.id, { missed: false }]));
+  const random = seeded(4);
+  for (let i = 0; i < 20; i++) {
+    const round = sentenceRound(pool, {
+      level: 1,
+      memory: { levels: {}, seen },
+      random,
+    });
+    expect(new Set(round.map((s) => s.id)).size).toBe(10);
+  }
 });
 
 test("the tiles are not offered in a right order, if another is found", () => {
@@ -148,8 +179,8 @@ test("a stamp says the card's word, or else the verb", () => {
 });
 
 test("what is kept: each level's step, and what was seen", () => {
-  const seen = built(NEW_BUILD, "s", true, 5);
-  expect(seen.seen.s).toEqual({ at: 5, missed: true });
+  const seen = built(NEW_BUILD, "s", true);
+  expect(seen.seen.s).toEqual({ missed: true });
   const once = buildDone(seen, 2, 10, 10);
   const up = buildDone(once, 2, 8, 10);
   expect(stepOf(once, 2)).toBe(2);
@@ -160,7 +191,7 @@ test("what is kept: each level's step, and what was seen", () => {
 test("this game's part is kept beside the others'", () => {
   expect(readBuild(null)).toBe(NEW_BUILD);
   expect(readBuild({ tones: {} })).toBe(NEW_BUILD);
-  const kept = withBuild((m) => built(m, "s", false, 1))({ tones: "as is" });
+  const kept = withBuild((m) => built(m, "s", false))({ tones: "as is" });
   expect(kept).toHaveProperty("tones", "as is");
   expect(readBuild(kept).seen).toHaveProperty("s");
 });
@@ -168,7 +199,7 @@ test("this game's part is kept beside the others'", () => {
 test("the end names what comes", () => {
   expect(buildLine(1, 2)).toBe("Next round: longer sentences");
   expect(buildLine(2, 1)).toBe("Next round: shorter sentences");
-  expect(buildLine(2, 2)).toBe("Next round: new sentences");
+  expect(buildLine(2, 2)).toBe("Next round: a new mix");
 });
 
 test("a spoken order is neither right nor a miss, and never offered", () => {
@@ -204,24 +235,8 @@ test("a round keeps to the step, not to the shorter ones below it", () => {
   const round = sentenceRound(pool, {
     level: 2,
     memory: { levels: { 2: { step: 3, good: 0 } }, seen: {} },
-    started: new Set(),
   });
   expect(round.map((s) => s.step)).toEqual(Array(10).fill(3));
-});
-
-test("of the unseen sentences, those with a started word come first", () => {
-  const pool = Array.from({ length: 30 }, (_, i) =>
-    sentence(String(i), { wordId: `w${String(i)}` }),
-  );
-  const started = new Set(pool.slice(20).map((s) => s.wordId ?? ""));
-  let n = 0;
-  const round = sentenceRound(pool, {
-    level: 1,
-    memory: NEW_BUILD,
-    started,
-    random: () => ((n += 1) * 0.37) % 1,
-  });
-  expect(round.map((s) => s.wordId).sort()).toEqual([...started].sort());
 });
 
 test("a rule of both clauses is said once", () => {
@@ -238,10 +253,10 @@ test("a rule of both clauses is said once", () => {
 });
 
 test("an answer is kept beside those seen before", () => {
-  const one = built(NEW_BUILD, "a", true, 1);
-  expect(built(one, "b", false, 2).seen).toEqual({
-    a: { at: 1, missed: true },
-    b: { at: 2, missed: false },
+  const one = built(NEW_BUILD, "a", true);
+  expect(built(one, "b", false).seen).toEqual({
+    a: { missed: true },
+    b: { missed: false },
   });
 });
 
