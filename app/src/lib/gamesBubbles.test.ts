@@ -273,8 +273,8 @@ test("over the real words, step 3 never leaves a length alone", async () => {
 }, 30_000);
 
 test("the first answer is kept, and the step per level", () => {
-  const answered = bubbleAnswered(readBubbles(null), "买", false);
-  expect(answered.seen).toEqual({ 买: { missed: false } });
+  const answered = bubbleAnswered(readBubbles(null), "买", false, "2026-03-10");
+  expect(answered.seen).toEqual({ 买: { missed: false, on: "2026-03-10" } });
   const once = bubblesDone(answered, 2, 10, 10);
   const twice = bubblesDone(once, 2, 10, 10);
   expect([bubbleStep(once, 2), bubbleStep(twice, 2)]).toEqual([1, 2]);

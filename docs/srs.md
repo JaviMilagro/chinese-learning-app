@@ -106,7 +106,11 @@ A rating in Review gives no right day, and Again takes them away. A row that hol
 
 A word of a level under the learner's has its weight times 0.25. Right days give no weight: only a miss draws a word more often.
 
-A started word goes by its row, so a mastered word counts as missed when it was missed since it was mastered or last reviewed, has no right day after that miss, and is due. A word not started goes by what the device remembers: a miss in Bubbles or Pairs (a bubble that floated away among them), and the new words missed, which the quiz has no other memory of.
+**One mastered word.** A round has at most one mastered word while words that are not mastered can fill it: in the drawn order the first mastered word keeps its place, and every other goes behind all that are not mastered. A mastered word that was missed and is due counts as missed, not as mastered. In Pairs this holds over both boards, the words alike of steps 2 and 3 among them. Where the never-together rules leave a round short, mastered words fill it.
+
+**Right today** is a right day of today on the row, or a right answer in Bubbles today, which stores no day for a word that awaits its third.
+
+A started word goes by its row, so a mastered word counts as missed when it was missed since it was mastered or last reviewed, has no right day after that miss, and is due: a miss leaves its due date on the date of the miss or before, and a review puts it later. A word not started goes by what the device remembers: a miss in Bubbles or Pairs (a bubble that floated away among them), and the new words missed, which the quiz has no other memory of. So does a word of which only a later sense is started.
 
 **A mastery and a miss from two devices.** The result is the same in whichever order they arrive.
 

@@ -264,7 +264,7 @@ def build(text: str) -> tuple[Catalog, Refs]:
                 raise SystemExit(f"no card for {key[0]} (HSK {key[1]})")
             card = card_from(found, lv, sep, review, hand=key in hand)
             if key in quizzed and card["status"] in (None, "new"):
-                card["status"] = "learning"  # the quiz only asks words the learner has met
+                card["status"] = "learning"  # a word the sample quiz asks is shown as met
             card.setdefault("alsoInLevels", w.get("alsoInLevels", []))
             cards.append(card)
         mastered, learning = STATUS_TARGETS[lv]

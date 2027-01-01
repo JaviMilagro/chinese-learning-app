@@ -7,9 +7,10 @@ import { isDue, isMastered, localDate, rightDays, type SrsState } from "./srs";
 import { wordKey } from "./words";
 
 // What is remembered of an item that was played: whether its first answer was
-// wrong.
+// wrong, and in Bubbles on which local date.
 interface Seen {
   missed: boolean;
+  on?: string;
 }
 
 export type History = Readonly<Record<string, Seen>>;
@@ -66,6 +67,8 @@ export function gameWords<
 // What is known of the rows of one word: a later sense is the same word.
 interface WordState {
   started: boolean;
+  // It has a started row itself, not only through a later sense.
+  own: boolean;
   mastered: boolean;
   // Mastered, then missed, and due for it.
   lapsed: boolean;
@@ -77,14 +80,15 @@ interface WordState {
 export type WordItem = SrsState & { itemKey: string };
 
 // Whether the row of a mastered word was missed since it was mastered or last
-// reviewed, has not been right since, and is due.
+// reviewed, has not been right since, and is due. A miss leaves the word due on
+// its date or before, and a review puts it a day or more later: this tells the
+// two apart where both fell on one date.
 const lapsedRow = (item: WordItem, now: Date) =>
   isMastered(item) &&
   !!item.missedDate &&
   rightDays(item).length === 0 &&
   isDue(item.dueAt, now) &&
-  (!item.lastReviewedAt ||
-    item.missedDate >= localDate(new Date(item.lastReviewedAt)));
+  localDate(new Date(item.dueAt as string)) <= item.missedDate;
 
 const later = (a: string, b: string) => (a > b ? a : b);
 
@@ -96,6 +100,9 @@ function wordStates(items: readonly WordItem[], now: Date) {
       const had = states.get(key);
       states.set(key, {
         started: had?.started === true || item.startedAt !== null,
+        own:
+          had?.own === true ||
+          (key === item.itemKey && item.startedAt !== null),
         mastered: had?.mastered === true || isMastered(item),
         lapsed: had?.lapsed === true || lapsedRow(item, now),
         missedOn: later(had?.missedOn ?? "", item.missedDate ?? ""),
@@ -106,63 +113,118 @@ function wordStates(items: readonly WordItem[], now: Date) {
   return states;
 }
 
-// The words the device remembers as missed, the only memory of a new word: those
-// of Bubbles and Pairs, and the new words missed in any of the three.
-export function missedOnDevice(
+// What the device remembers of words beside their rows.
+export interface Remembered {
+  // Missed in Bubbles or Pairs, and the new words missed in any of the three:
+  // the only memory of a miss on a word with no row.
+  missed: ReadonlySet<string>;
+  // Answered right in Bubbles today, which does not always store a day.
+  right: ReadonlySet<string>;
+}
+
+export function remembered(
   kept: unknown,
   words: WordsMemory | null | undefined,
-): ReadonlySet<string> {
-  const played = ["bubbles", "pairs"].flatMap((game) =>
+  today: string,
+): Remembered {
+  const seen = (game: string) =>
     Object.entries(
       gameMemory<{ seen: History }>(game, { seen: {} }).read(kept).seen,
-    ).flatMap(([id, seen]) => (seen.missed ? [id] : [])),
+    );
+  return {
+    missed: new Set([
+      ...[...seen("bubbles"), ...seen("pairs")].flatMap(([id, { missed }]) =>
+        missed ? [id] : [],
+      ),
+      ...(words?.missed?.ids ?? []),
+    ]),
+    right: new Set(
+      seen("bubbles").flatMap(([id, { missed, on }]) =>
+        !missed && on === today ? [id] : [],
+      ),
+    ),
+  };
+}
+
+// The words that count as mastered: a mastered word missed and due does not.
+export function masteredOnes(
+  items: readonly WordItem[],
+  now: Date = new Date(),
+): ReadonlySet<string> {
+  return new Set(
+    [...wordStates(items, now)].flatMap(([key, state]) =>
+      state.mastered && !state.lapsed ? [key] : [],
+    ),
   );
-  return new Set([...played, ...(words?.missed?.ids ?? [])]);
+}
+
+// docs/srs.md, Which words a round takes: of a drawn order, the first mastered
+// item keeps its place and every other goes behind all that are not mastered.
+export function oneMastered<T extends { id: string }>(
+  order: readonly T[],
+  mastered: ReadonlySet<string>,
+): T[] {
+  const first = order.findIndex(({ id }) => mastered.has(id));
+  const waits = (item: T, at: number) => at !== first && mastered.has(item.id);
+  return [
+    ...order.filter((item, at) => !waits(item, at)),
+    ...order.filter(waits),
+  ];
 }
 
 // The first line that fits (docs/srs.md, Which words a round takes).
 function wordWeight(
   state: WordState | undefined,
-  missedNew: boolean,
+  missedOnDevice: boolean,
+  rightOnDevice: boolean,
   today: string,
 ) {
   if (state?.mastered && !state.lapsed) return WEIGHT.mastered;
-  const missed = state?.started
-    ? state.missedOn !== "" && state.rightOn <= state.missedOn
-    : missedNew;
-  if (missed) return WEIGHT.missed;
-  return state?.rightOn === today ? WEIGHT.right : WEIGHT.other;
+  const byRow =
+    !!state?.started &&
+    state.missedOn !== "" &&
+    state.rightOn <= state.missedOn;
+  if (byRow || (!state?.own && missedOnDevice)) return WEIGHT.missed;
+  return rightOnDevice || state?.rightOn === today
+    ? WEIGHT.right
+    : WEIGHT.other;
 }
 
 // The words of Bubbles, Pairs and the Word quiz, drawn by weight: the whole
-// pool, the first to be played first.
+// pool, the first to be played first, with one mastered word before all that
+// are not.
 export function drawWords<T extends { id: string; level: number }>(
   words: readonly T[],
   {
     level,
     items,
     missed,
+    right = new Set(),
     now = new Date(),
     random = Math.random,
   }: {
     level: number;
     // The learner's rows of words.
     items: readonly WordItem[];
-    // The words the device remembers as missed (missedOnDevice).
-    missed: ReadonlySet<string>;
     now?: Date;
     random?: () => number;
-  },
+  } & Pick<Remembered, "missed"> &
+    Partial<Pick<Remembered, "right">>,
 ): T[] {
   const states = wordStates(items, now);
   const today = localDate(now);
-  return drawn(
+  const order = drawn(
     words,
     (word) =>
-      wordWeight(states.get(word.id), missed.has(word.id), today) *
-      levelWeight(word, level),
+      wordWeight(
+        states.get(word.id),
+        missed.has(word.id),
+        right.has(word.id),
+        today,
+      ) * levelWeight(word, level),
     random,
   );
+  return oneMastered(order, masteredOnes(items, now));
 }
 
 // The parts of speech of a card.

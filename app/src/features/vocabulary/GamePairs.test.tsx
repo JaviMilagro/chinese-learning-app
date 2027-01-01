@@ -338,6 +338,22 @@ test("a mastered word gives way to every other", async () => {
   expect(bothBoards()).toEqual([...TEN].sort());
 });
 
+// At step 3 the words that look alike are taken from far down the order, where
+// the mastered ones wait.
+test("the boards of step 3 take no second mastered word", async () => {
+  drawInOrder();
+  // Ten not mastered, and one of a couple's; the other is mastered, as is all
+  // the rest.
+  const open_ = [...TEN, "电话"];
+  await startWith(
+    { seen: missedHere(["电话"]), levels: { 1: { step: 3, good: 0 } } },
+    masterAllBut(open_),
+  );
+  expect(
+    bothBoards().filter((word) => !open_.includes(word)).length,
+  ).toBeLessThanOrEqual(1);
+});
+
 test("the step kept is the step played", async () => {
   // At step 1 two that look alike never share a board; at step 3 they do.
   drawInOrder();

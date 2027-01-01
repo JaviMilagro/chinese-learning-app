@@ -5,6 +5,7 @@ import {
   gameMemory,
   nextStep,
   drawWords,
+  masteredOnes,
   ROUND,
   type History,
   type SentenceState as StepState,
@@ -67,9 +68,11 @@ export const bubbleAnswered = (
   memory: BubblesMemory,
   id: string,
   missed: boolean,
+  // The local date.
+  on: string,
 ): BubblesMemory => ({
   ...memory,
-  seen: { ...memory.seen, [id]: { missed } },
+  seen: { ...memory.seen, [id]: { missed, on } },
 });
 
 export const bubblesDone = (
@@ -194,8 +197,9 @@ export function question<T extends BubbleWord>(
   return { target, bubbles: shuffled(chosen, random) };
 }
 
-// A round: ten targets drawn by weight, each among its wrong ones. Step 2 takes
-// a word that none is like only when there is no other.
+// A round: ten targets drawn by weight, each among its wrong ones, one of them
+// mastered at most while there are others. Step 2 takes a word that none is
+// like only when there is no other.
 export function bubbleRound<T extends BubbleWord>(
   pool: readonly T[],
   {
@@ -203,6 +207,7 @@ export function bubbleRound<T extends BubbleWord>(
     memory,
     items,
     missed,
+    right,
     alikeness,
     random = Math.random,
   }: {
@@ -210,8 +215,9 @@ export function bubbleRound<T extends BubbleWord>(
     memory: BubblesMemory;
     // The learner's rows of words.
     items: readonly WordItem[];
-    // The words the device remembers as missed.
+    // What the device remembers of words (remembered).
     missed: ReadonlySet<string>;
+    right?: ReadonlySet<string>;
     alikeness: Alikeness;
     random?: () => number;
   },
@@ -221,24 +227,33 @@ export function bubbleRound<T extends BubbleWord>(
     level,
     items,
     missed,
+    right,
     random,
   });
+  const mastered = masteredOnes(items);
   const targets: T[] = [];
+  const take = (from: readonly T[], capped: boolean) => {
+    for (const word of from) {
+      if (targets.length === ROUND) return;
+      const second =
+        capped &&
+        mastered.has(word.id) &&
+        targets.some((other) => mastered.has(other.id));
+      if (!second && !targets.includes(word)) targets.push(word);
+    }
+  };
   if (step === 2)
-    for (const word of order) {
-      if (targets.length === ROUND) break;
-      if (
+    take(
+      order.filter((word) =>
         pool.some(
           (other) =>
             together(word, other, alikeness) && alike(word, other, alikeness),
-        )
-      )
-        targets.push(word);
-    }
-  for (const word of order) {
-    if (targets.length === ROUND) break;
-    if (!targets.includes(word)) targets.push(word);
-  }
+        ),
+      ),
+      true,
+    );
+  take(order, true);
+  take(order, false);
   return shuffled(targets, random).map((target) =>
     question(target, pool, step, alikeness, random),
   );

@@ -18,7 +18,7 @@ import {
   type WordItem,
   drawWords,
   gameWords,
-  missedOnDevice,
+  remembered,
   roundLine,
   senses,
 } from "./games";
@@ -194,13 +194,19 @@ describe("the words of Bubbles and Pairs", () => {
   // unless said: its weight over its weight and 1.
   const against = (
     items: WordItem[],
-    { id = "w", level = 2, missed = [] as string[] } = {},
+    {
+      id = "w",
+      level = 2,
+      missed = [] as string[],
+      right = [] as string[],
+    } = {},
   ) =>
     rates(20_000, (random) =>
       drawWords([word(id), word("plain")], {
         level,
         items,
         missed: new Set(missed),
+        right: new Set(right),
         now,
         random,
       })
@@ -208,6 +214,14 @@ describe("the words of Bubbles and Pairs", () => {
         .map((w) => w.id),
     )(id);
   const share = (weight: number) => weight / (weight + 1);
+
+  // docs/srs.md: Bubbles cannot give the third right day.
+  test("right in Bubbles today counts, though no day was stored", () => {
+    const items = [row("w", dated(4, 9))];
+    expect(
+      Math.abs(against(items, { right: ["w"] }) - share(0.25)),
+    ).toBeLessThan(0.02);
+  });
 
   test.each<[string, number, WordItem[], string[]?]>([
     ["never met", 1, []],
@@ -230,6 +244,7 @@ describe("the words of Bubbles and Pairs", () => {
     ],
     ["a new word the device missed", 3, [], ["w"]],
     ["a started word goes by its row", 1, [row("w")], ["w"]],
+    ["missed, only a later sense started", 3, [row("w@3")], ["w"]],
     ["mastered", 0.05, [row("w", mastered)]],
     ["mastered, right today", 0.05, [row("w", { ...mastered, ...dated(10) })]],
     [
@@ -301,26 +316,38 @@ describe("the words of Bubbles and Pairs", () => {
     expect(Math.abs(lower - share(0.25))).toBeLessThan(0.02);
   });
 
-  test("the device remembers a miss of Bubbles, Pairs or a new word", () => {
+  test("the device remembers misses, and what Bubbles had right today", () => {
     const seen = (id: string, missed: boolean) => ({
       seen: { [id]: { missed } },
     });
-    expect(
-      missedOnDevice(
-        {
-          bubbles: seen("a", true),
-          pairs: { seen: { b: { missed: true }, c: { missed: false } } },
-          tones: seen("tones", true),
-        },
-        {
-          asked: [],
-          pending: null,
-          dismissed: [],
-          missed: { date: "2026-03-01", ids: ["d"] },
-        },
-      ),
-    ).toEqual(new Set(["a", "b", "d"]));
-    expect(missedOnDevice(null, null)).toEqual(new Set());
+    const bubbles = {
+      seen: {
+        a: { missed: true, on: "2026-03-10" },
+        today: { missed: false, on: "2026-03-10" },
+        before: { missed: false, on: "2026-03-09" },
+        undated: { missed: false },
+      },
+    };
+    const known = remembered(
+      {
+        bubbles,
+        pairs: { seen: { b: { missed: true }, c: { missed: false } } },
+        tones: seen("tones", true),
+      },
+      {
+        asked: [],
+        pending: null,
+        dismissed: [],
+        missed: { date: "2026-03-01", ids: ["d"] },
+      },
+      "2026-03-10",
+    );
+    expect(known.missed).toEqual(new Set(["a", "b", "d"]));
+    expect(known.right).toEqual(new Set(["today"]));
+    expect(remembered(null, null, "2026-03-10")).toEqual({
+      missed: new Set(),
+      right: new Set(),
+    });
   });
 
   test("what two cards can be answered with", () => {

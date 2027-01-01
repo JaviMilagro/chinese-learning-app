@@ -145,15 +145,16 @@ test("the part of speech gives way before the level does", () => {
 
 // docs/vocabulary.md 5.5: the word pool.
 const NONE: ReadonlySet<string> = new Set();
+const NOTHING = { missed: NONE, right: NONE };
 const ofLevel = (level: number) =>
   gameWords(cards, 3).filter((c) => c.level === level);
 const asked = (
   level: number,
   items: ReviewItem[],
   random: () => number,
-  missed = NONE,
+  device = NOTHING,
 ) =>
-  makeRound(cards, level, items, groups, missed, random).questions.map(
+  makeRound(cards, level, items, groups, device, random).questions.map(
     (q) => q.word,
   );
 
@@ -164,8 +165,14 @@ test("any word of the level and below is asked, met or not", () => {
   // Nothing above the level, whatever cards are given.
   for (let i = 0; i < 20; i++)
     expect(asked(1, [], random).every((w) => w.level === 1)).toBe(true);
-  for (const { word, options } of makeRound(cards, 3, [], groups, NONE, random)
-    .questions)
+  for (const { word, options } of makeRound(
+    cards,
+    3,
+    [],
+    groups,
+    NOTHING,
+    random,
+  ).questions)
     expect(options).toContain(word);
 });
 
@@ -200,6 +207,30 @@ test("with every word mastered, a round is still ten words, none twice", () => {
   const random = seeded(4);
   for (let i = 0; i < 20; i++)
     expect(new Set(asked(1, items, random).map((w) => w.id)).size).toBe(ROUND);
+});
+
+test("with nine words in ten mastered, one at most is asked", () => {
+  const words = ofLevel(1);
+  const mastered = words.filter((_, i) => i % 10 !== 0);
+  const items = mastered.map((c) => item(c, { intervalDays: 21 }));
+  const random = seeded(6);
+  for (let i = 0; i < 100; i++) {
+    const taken = asked(1, items, random);
+    expect(taken).toHaveLength(ROUND);
+    expect(taken.filter((w) => mastered.includes(w)).length).toBeLessThan(2);
+  }
+});
+
+// docs/srs.md: a right answer in Bubbles that stored no day.
+test("a word right in Bubbles today is asked a quarter as often", () => {
+  const ids = ofLevel(1).map((c) => c.id);
+  const kinds = inTurn(ids, ["new", "right today"]);
+  const right = new Set(ids.filter((id) => kinds.get(id) === "right today"));
+  const share = against(1_000, kinds, (random) =>
+    asked(1, [], random, { missed: NONE, right }).map((w) => w.id),
+  );
+  expect(share("right today")).toBeGreaterThan(0.18);
+  expect(share("right today")).toBeLessThan(0.33);
 });
 
 // The product owner, 1 January 2027: every game began with the same ten words.
@@ -242,7 +273,7 @@ test("with ten words started, each game takes most of its round from the rest", 
 // docs/vocabulary.md 9.10: such a word is skipped.
 test("a word without three wrong options is skipped and counted", () => {
   const few = cards.slice(0, 3);
-  const round = makeRound(few, 3, [], [], NONE, seeded(2));
+  const round = makeRound(few, 3, [], [], NOTHING, seeded(2));
   expect(round.questions).toEqual([]);
   expect(round.skipped).toHaveLength(3);
 });
@@ -258,7 +289,7 @@ test("another round asks other words", () => {
 
 // docs/vocabulary.md 5.5: the right answer is in no fixed place.
 test("the right answer moves among the four places", () => {
-  const round = makeRound(cards, 1, [], groups, NONE, seeded(9));
+  const round = makeRound(cards, 1, [], groups, NOTHING, seeded(9));
   const places = round.questions.map((q) => q.options.indexOf(q.word));
   expect(new Set(places).size).toBe(4);
 });

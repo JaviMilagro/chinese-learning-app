@@ -2,7 +2,14 @@
 // (docs/vocabulary.md 5.5 and 9.9 to 9.11).
 
 import type { ReviewItem } from "../../data/functions";
-import { drawWords, gameWords, parts, ROUND, senses } from "../../lib/games";
+import {
+  drawWords,
+  gameWords,
+  parts,
+  ROUND,
+  senses,
+  type Remembered,
+} from "../../lib/games";
 import { shuffled } from "../../lib/shuffle";
 import type { Card } from "../../lib/words";
 
@@ -62,14 +69,14 @@ export function makeRound(
   level: number,
   items: readonly ReviewItem[],
   groups: readonly (readonly string[])[],
-  // The words the device remembers as missed.
-  missed: ReadonlySet<string>,
+  // What the device remembers of words.
+  device: Remembered,
   random: () => number = Math.random,
 ) {
   const order = drawWords(gameWords(cards, level), {
     level,
     items,
-    missed,
+    ...device,
     random,
   });
   const questions: Question[] = [];

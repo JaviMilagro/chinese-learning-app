@@ -59,6 +59,27 @@ test("a brand-new learner is offered the quiz, of 10 words", async () => {
   expect(words.map((w) => w.word)).toContain(prompt());
 });
 
+// docs/srs.md, Which words a round takes: the device is the only memory of a
+// miss on a new word.
+test("a new word the device remembers as missed is drawn first", async () => {
+  const pool = gameWords(await wordsOfLevel(1), 1);
+  const late = pool[50] as Card;
+  // One number for every draw: the heaviest first, equals in the pool's order.
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+  await open(1);
+  await screen.findByRole("link", { name: /Word quiz/ });
+  await answerWord(late, false, "quiz");
+  fireEvent.click(screen.getByRole("link", { name: /Word quiz/ }));
+  await screen.findByText("HSK 1 WORD QUIZ");
+  const asked: Card[] = [];
+  for (let i = 1; i <= 10; i++) {
+    asked.push(answer(pool, true));
+    click(i < 10 ? "Next" : /See results/);
+  }
+  vi.spyOn(Math, "random").mockRestore();
+  expect(asked.map((w) => w.word)).toContain(late.word);
+});
+
 // docs/srs.md, Right days: a miss on a word not started stores nothing, and
 // the device sees that it gets no day that date.
 test("a new word missed stays new, and gets no day that date", async () => {
@@ -154,7 +175,7 @@ test("with no missed word started, nothing is due and none to review", async () 
   expect(screen.queryByText(DUE_LINE)).toBeNull();
   expect(screen.queryByRole("button", { name: "Review these" })).toBeNull();
   // Play again is the main button.
-  expect(variantOf("Play again")).not.toBe(variantOf("Done"));
+  expect(variantOf("Play again")).toContain("primary");
 });
 
 test("with some missed words new, only the started ones are due", async () => {

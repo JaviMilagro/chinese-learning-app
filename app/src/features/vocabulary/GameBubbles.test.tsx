@@ -7,6 +7,7 @@ import { bubblePool, readBubbles, withBubbles } from "../../lib/gamesBubbles";
 import { localDate } from "../../lib/srs";
 import { fakeMedia } from "../../lib/test-media";
 import { wordsOfLevel, type Card } from "../../lib/words";
+import { answerWord } from "../../data/functions";
 import { currentLearner, currentView } from "../../data/learner";
 import { blank, click, heading, lastHeard, open, shell } from "./testing";
 
@@ -562,4 +563,26 @@ test("offline with nothing to tell a word from, there is nothing to play", async
   expect(
     await screen.findByText("Connect once to get the sounds."),
   ).toBeInTheDocument();
+});
+
+// docs/srs.md, Which words a round takes: the device is the only memory of a
+// miss on a new word.
+test("a new word the device remembers as missed is drawn first", async () => {
+  const pool = bubblePool(gameWords(await wordsOfLevel(1), 1));
+  const late = pool[50] as Card;
+  // One number for every draw: the heaviest first, equals in the pool's order.
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+  await open(1);
+  await screen.findByRole("tablist");
+  await act(() => answerWord(late, false, "quiz"));
+  fireEvent.click(screen.getByRole("link", { name: /Games/ }));
+  fireEvent.click(await screen.findByRole("link", { name: /^Bubbles/ }));
+  await screen.findByRole("group", { name: "Words" });
+  const heard: string[] = [];
+  for (let i = 1; i <= 10; i++) {
+    await sounding();
+    heard.push(answer(true).word);
+    if (i < 10) await next();
+  }
+  expect(heard).toContain(late.word);
 });

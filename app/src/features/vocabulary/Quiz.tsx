@@ -13,7 +13,8 @@ import {
 } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import { optionLetter } from "../../lib/format";
-import { missedOnDevice } from "../../lib/games";
+import { remembered, type Remembered } from "../../lib/games";
+import { localDate } from "../../lib/srs";
 import { byId } from "../../lib/levels";
 import { statusTone, toneVariables } from "../../lib/theme";
 import { synonymGroups, type Card } from "../../lib/words";
@@ -285,22 +286,22 @@ function Chosen({
   cards,
   groups,
   items,
-  missed,
+  device,
   ...round
 }: {
   level: number;
   cards: readonly Card[];
   groups: readonly (readonly string[])[];
   items: readonly ReviewItem[];
-  // The words the device remembers as missed.
-  missed: ReadonlySet<string>;
+  // What the device remembers of words.
+  device: Remembered;
   start: Direction;
   onLeave: () => void;
   onAgain: (direction: Direction) => void;
   onReview: (missed: readonly Card[]) => void;
 }) {
   const [{ questions }] = useState(() =>
-    makeRound(cards, level, items, groups, missed),
+    makeRound(cards, level, items, groups, device),
   );
   useEffect(() => {
     void prefetchClips(questions.map((q) => q.word.audio.word));
@@ -335,7 +336,7 @@ export function Quiz() {
                   cards={cards}
                   groups={groups}
                   items={items}
-                  missed={missedOnDevice(kept, words)}
+                  device={remembered(kept, words, localDate(new Date()))}
                   start={round.start}
                   onLeave={leave}
                   onReview={(missed) => {

@@ -14,6 +14,8 @@ import { answerWord, type ReviewItem } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import { toneList } from "../../lib/gameFiles";
 import { gameWords, roundLine } from "../../lib/games";
+import type { Remembered } from "../../lib/games";
+import { localDate } from "../../lib/srs";
 import {
   bubbleAnswered,
   bubbleClips,
@@ -455,7 +457,7 @@ async function prepare(
   level: number,
   memory: BubblesMemory,
   items: readonly ReviewItem[],
-  missed: ReadonlySet<string>,
+  device: Remembered,
   alikeness: Alikeness,
 ) {
   const all = bubblePool(gameWords(cards, level));
@@ -465,7 +467,7 @@ async function prepare(
     level,
     memory,
     items,
-    missed,
+    ...device,
     alikeness,
   });
   // With too few words on the device there is nothing to tell apart.
@@ -584,7 +586,9 @@ function Round({
           }
           // The game's own memory keeps both as it did: each comes back.
           const missed = outcome !== "right";
-          onSave((from) => bubbleAnswered(from, item.target.id, missed));
+          onSave((from) =>
+            bubbleAnswered(from, item.target.id, missed, localDate(new Date())),
+          );
           if (missed) round.miss({ item });
         }}
         onNext={() => {
@@ -614,11 +618,11 @@ const loadBubbles = async (): Promise<Alikeness> => ({
 export function Bubbles() {
   return (
     <GameShell there={cardsThere} load={loadBubbles}>
-      {({ level, cards, data, items, kept, missed, onSave, onLeave }) => (
+      {({ level, cards, data, items, kept, device, onSave, onLeave }) => (
         <HeardRounds
           title="Bubbles"
           memory={readBubbles(kept)}
-          prepare={(from) => prepare(cards, level, from, items, missed, data)}
+          prepare={(from) => prepare(cards, level, from, items, device, data)}
           onLeave={onLeave}
         >
           {({ words, step }, turns) => (

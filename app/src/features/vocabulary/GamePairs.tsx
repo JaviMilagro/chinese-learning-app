@@ -5,7 +5,13 @@ import { useEffect, useState } from "react";
 import groups from "../../../../data/content/characters/groups.json";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import { chime } from "../../lib/chime";
-import { drawWords, gameWords, roundLine } from "../../lib/games";
+import {
+  drawWords,
+  gameWords,
+  masteredOnes,
+  roundLine,
+  type Remembered,
+} from "../../lib/games";
 import {
   pairAnswered,
   pairBoards,
@@ -398,7 +404,7 @@ function Session({
   level,
   cards,
   items,
-  missed,
+  device,
   alikes,
   memory,
   onSave,
@@ -407,8 +413,8 @@ function Session({
   level: number;
   cards: readonly Card[];
   items: readonly ReviewItem[];
-  // The words the device remembers as missed.
-  missed: ReadonlySet<string>;
+  // What the device remembers of words.
+  device: Remembered;
   alikes: Alikes;
   memory: PairsMemory;
   onSave: (change: (memory: PairsMemory) => PairsMemory) => void;
@@ -416,8 +422,14 @@ function Session({
 }) {
   const make = (from: PairsMemory): Made => {
     const pool = gameWords(cards, level);
-    const order = drawWords(pool, { level, items, missed });
-    const boards = pairBoards(order, pairsStep(from, level), alikes);
+    const order = drawWords(pool, { level, items, ...device });
+    const boards = pairBoards(
+      order,
+      pairsStep(from, level),
+      alikes,
+      Math.random,
+      masteredOnes(items),
+    );
     void prefetchClips(
       boards.flatMap((board) => board.words.map((word) => word.audio.word)),
     );
@@ -448,12 +460,12 @@ const loadPairs = async (): Promise<Alikes> => ({
 export function Pairs() {
   return (
     <GameShell there={cardsThere} load={loadPairs}>
-      {({ level, cards, data, items, kept, missed, onSave, onLeave }) => (
+      {({ level, cards, data, items, kept, device, onSave, onLeave }) => (
         <Session
           level={level}
           cards={cards}
           items={items}
-          missed={missed}
+          device={device}
           alikes={data}
           memory={readPairs(kept)}
           onSave={(next) => {

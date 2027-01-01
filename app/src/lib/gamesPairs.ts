@@ -104,18 +104,27 @@ const NEAR = 40;
 // Five words for a board. It begins with the next in the order, and takes the
 // rest as the step lets them stand together: at step 1 no two share a character
 // or look alike, at step 2 one couple does, at step 3 as many look alike as
-// there are. `before` holds the words of the round's other board.
+// there are. `before` holds the words of the round's other board. A round takes a
+// second mastered word only for a board the other words cannot fill.
 function boardOf(
   ranked: readonly PairWord[],
   step: number,
   alikes: Alikes,
   before: readonly PairWord[],
+  mastered: ReadonlySet<string>,
 ): PairWord[] {
   const looks = (a: PairWord, b: PairWord) => lookAlike(a, b, alikes.chars);
   const near = ranked.slice(0, NEAR);
   const board: PairWord[] = [];
-  const joins = (word: PairWord, also: readonly PairWord[] = []) =>
-    fits(word, [...before, ...board, ...also], alikes);
+  let capped = true;
+  const joins = (word: PairWord, also: readonly PairWord[] = []) => {
+    const round = [...before, ...board, ...also];
+    const second =
+      capped &&
+      mastered.has(word.id) &&
+      round.some((other) => mastered.has(other.id));
+    return !second && fits(word, round, alikes);
+  };
   const add = (
     from: readonly PairWord[],
     also: (word: PairWord) => boolean = () => true,
@@ -142,22 +151,34 @@ function boardOf(
     return false;
   };
 
-  add(ranked);
+  // With none, no word that is not mastered can be on this board.
+  if (!add(ranked)) {
+    capped = false;
+    add(ranked);
+  }
   const [head] = board;
   if (!head) return board;
-  // With no partner for the first word near it, no word that may join is alike
-  // to it, so neither of another couple is.
-  if (step === 2 && !add(near, (word) => related(head, word, alikes)))
-    couple((a, b) => related(a, b, alikes));
-  while (board.length < ON_A_BOARD) {
-    const added =
-      step === 3
-        ? add(near, (word) => board.some((other) => looks(word, other))) ||
-          couple(looks) ||
-          add(ranked)
-        : add(ranked, apart);
-    if (!added) break;
-  }
+  const coupled = () =>
+    board.some((a, i) => board.slice(i + 1).some((b) => related(a, b, alikes)));
+  const complete = () => {
+    // With no partner for the first word near it, no word that may join is
+    // alike to it, so neither of another couple is.
+    if (step === 2 && board.length < ON_A_BOARD && !coupled())
+      if (!add(near, (word) => related(head, word, alikes)))
+        couple((a, b) => related(a, b, alikes));
+    while (board.length < ON_A_BOARD) {
+      const added =
+        step === 3
+          ? add(near, (word) => board.some((other) => looks(word, other))) ||
+            couple(looks) ||
+            add(ranked)
+          : add(ranked, apart);
+      if (!added) break;
+    }
+  };
+  complete();
+  capped = false;
+  complete();
   return board;
 }
 
@@ -188,13 +209,16 @@ export function pairBoards<T extends PairWord>(
   step: number,
   alikes: Alikes,
   random: () => number = Math.random,
+  // The words that count as mastered (masteredOnes).
+  mastered: ReadonlySet<string> = new Set(),
 ): Board<T>[] {
-  const first = boardOf(ranked, step, alikes, []) as T[];
+  const first = boardOf(ranked, step, alikes, [], mastered) as T[];
   const second = boardOf(
     ranked.filter((word) => !first.includes(word)),
     step,
     alikes,
     first,
+    mastered,
   ) as T[];
   const rest = ranked.filter(
     (word) => !first.includes(word) && !second.includes(word),

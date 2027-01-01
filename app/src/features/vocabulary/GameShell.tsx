@@ -12,7 +12,8 @@ import {
   useWordsMemory,
   type ReviewItem,
 } from "../../data/functions";
-import { missedOnDevice } from "../../lib/games";
+import { remembered, type Remembered } from "../../lib/games";
+import { localDate } from "../../lib/srs";
 import type { Card } from "../../lib/words";
 import { useScreenHeading } from "../../ui/focus";
 import { Loading } from "../../ui/Loading";
@@ -28,8 +29,8 @@ export interface Game<T> {
   data: T;
   items: readonly ReviewItem[];
   kept: unknown;
-  // The words the device remembers as missed.
-  missed: ReadonlySet<string>;
+  // What the device remembers of words.
+  device: Remembered;
   onSave: (change: (kept: unknown) => object) => void;
   onLeave: () => void;
 }
@@ -67,7 +68,7 @@ export function GameShell<T>({
                   data,
                   items,
                   kept,
-                  missed: missedOnDevice(kept, words),
+                  device: remembered(kept, words, localDate(new Date())),
                   onSave: (next) => void change(next),
                   onLeave: leave,
                 })

@@ -3,12 +3,13 @@
 
 import {
   decayedPairs,
-  drawnRound,
+  drawn,
   levelWeight,
   WEIGHT,
   masteredKeys,
   missedPair,
   NO_PAIRS,
+  oneMastered,
   nextToneStep,
   pairIndex,
   pairTones,
@@ -21,6 +22,7 @@ import {
 } from "./games";
 import type { ToneWord as Entry } from "./content-types";
 import { toneless } from "./pinyin";
+import { shuffled } from "./shuffle";
 import type { Card } from "./words";
 
 export const TONES = [
@@ -135,7 +137,7 @@ export function toneRound(
     level,
     memory,
     items,
-    random,
+    random = Math.random,
   }: {
     level: number;
     memory: ToneMemory;
@@ -160,12 +162,16 @@ export function toneRound(
     return seen ? WEIGHT.right : WEIGHT.other;
   };
   // Offline, the step's own words may have no recording here: any that have.
-  return drawnRound(
+  const order = drawn(
     wanted.length > 0 ? wanted : pool,
-    ROUND,
     (word) => weight(word) * levelWeight(word, level),
     random,
   );
+  // A word missed here last time counts as missed, not as mastered.
+  const asMastered = new Set(
+    [...mastered].filter((id) => !memory.seen[id]?.missed),
+  );
+  return shuffled(oneMastered(order, asMastered).slice(0, ROUND), random);
 }
 
 // The pairs one answer mixed up: each syllable picked wrong.
