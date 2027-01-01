@@ -107,6 +107,13 @@ const clipOver = () => {
 const animated = (element: HTMLElement) => {
   fireEvent(element, new Event("webkitAnimationEnd", { bubbles: true }));
 };
+// From the hub to a round. The tabs are drawn before the cards are read, and
+// the Games link with them, so each link is waited for.
+async function fromHub() {
+  fireEvent.click(await screen.findByRole("link", { name: /Games/ }));
+  fireEvent.click(await screen.findByRole("link", { name: /^Bubbles/ }));
+  await screen.findByRole("group", { name: "Words" });
+}
 // Opens the game for a learner who stands at `step`.
 async function openAt(step: number, good = 0) {
   await open(2);
@@ -117,9 +124,7 @@ async function openAt(step: number, good = 0) {
       withBubbles((from) => ({ ...from, levels: { 2: { step, good } } })),
     );
   });
-  fireEvent.click(await screen.findByRole("link", { name: /Games/ }));
-  fireEvent.click(await screen.findByRole("link", { name: /^Bubbles/ }));
-  await screen.findByRole("group", { name: "Words" });
+  await fromHub();
 }
 // The clip is refused as `name` says, this once or for good.
 const refusal = (name: string) => () =>
@@ -575,9 +580,7 @@ test("a new word the device remembers as missed is drawn first", async () => {
   await open(1);
   await screen.findByRole("tablist");
   await act(() => answerWord(late, false, "quiz"));
-  fireEvent.click(screen.getByRole("link", { name: /Games/ }));
-  fireEvent.click(await screen.findByRole("link", { name: /^Bubbles/ }));
-  await screen.findByRole("group", { name: "Words" });
+  await fromHub();
   const heard: string[] = [];
   for (let i = 1; i <= 10; i++) {
     await sounding();

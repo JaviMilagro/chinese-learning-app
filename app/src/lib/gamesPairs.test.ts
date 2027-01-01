@@ -141,6 +141,39 @@ test("at step 3 a first word with one partner gets it", () => {
   expect(ids(first)).toContain("电话 电脑");
 });
 
+test("at step 3 a shared character alone is no couple", () => {
+  const pool = [word("学生", "student"), ...PLAIN, word("生日", "birthday")];
+  const [first] = pairBoards(pool, 3, alikes, inOrder);
+  expect(ids(first)).toBe("学生 一 二 三 四");
+});
+
+test("a partner shares nothing with the board's other words", () => {
+  // 电书 looks like 电话 and comes first, but has the 书 of 图书馆.
+  const pool = [
+    word("图书馆", "library"),
+    word("电话", "telephone"),
+    ...PLAIN,
+    word("电书", "e-book"),
+    word("电脑", "computer"),
+  ];
+  const [first] = pairBoards(pool, 3, alikes, inOrder);
+  expect(ids(first)).toBe("图书馆 电话 电脑 一 二");
+});
+
+test("with every word mastered a board still gets its couple", () => {
+  // The first mastered word is the only one taken until no other can fill the
+  // board: then the next may bring its partner.
+  const pool = [
+    PLAIN[0] as PairWord,
+    word("电话", "telephone"),
+    word("电脑", "computer"),
+    ...PLAIN.slice(1),
+  ];
+  const all = new Set(pool.map((each) => each.id));
+  const [first] = pairBoards(pool, 2, alikes, inOrder, all);
+  expect(ids(first)).toBe("一 电话 电脑 二 三");
+});
+
 test("the ten words of a round never clash, over both boards", () => {
   const pool = [
     word("学", "to study"),
