@@ -515,7 +515,6 @@ test("the privacy sheet says the approved words, all five parts", async () => {
     "AI services: When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Anthropic keeps requests to its AI model for 30 days, or up to 2 years if its safety checks flag them. ElevenLabs, which provides the voice, also keeps a copy for a while.",
     "This device: A copy of your progress is kept on this device and removed when you sign out.",
     "Delete: Delete account in your profile permanently removes your account and learning data from our database. AI services delete their copies on their own schedule.",
-    "Hosting: Cloudflare serves the app and Render runs its server, so what you send to that server passes through them.",
   ]);
   fireEvent.click(within(sheet).getByRole("button", { name: "Done" }));
   expect(screen.queryByRole("dialog")).toBeNull();

@@ -96,9 +96,6 @@ test("the privacy sheet says what is kept with a password", () => {
     "keeps your email address and a scrambled copy of your password.",
   );
   expect(sheet).not.toHaveTextContent(/Google|email links/);
-  expect(sheet).toHaveTextContent(
-    "Hosting: Cloudflare serves the app and Render runs its server, so what you send to that server passes through them.",
-  );
 });
 
 test.each([
@@ -223,14 +220,14 @@ test.each([
   ["", "Anthropic keeps requests", "delete their copies on their own schedule"],
   [
     "deepseek",
-    "DeepSeek stores what it receives in China",
+    "What it receives goes to China. DeepSeek may keep it",
     "under their own rules",
   ],
 ])("VITE_AI_PROVIDER %j", (provider, processing, deletion) => {
   vi.stubEnv("VITE_AI_PROVIDER", provider);
   passwordAlone();
   const agreed =
-    "By signing in you agree that what you say or write in the AI features is sent to DeepSeek, which keeps it in China.";
+    "By signing in you agree that what you say or write in the AI features is sent to DeepSeek in China, which may keep it.";
   expect(document.body.textContent.includes(agreed)).toBe(
     provider === "deepseek",
   );
@@ -238,6 +235,10 @@ test.each([
   const sheet = screen.getByRole("dialog", { name: "What we store" });
   expect(sheet).toHaveTextContent(processing);
   expect(sheet).toHaveTextContent(deletion);
+  // Who carries the data is said of the published build alone.
+  const hosting =
+    "Hosting: Cloudflare serves the app and Render runs its server, so what you send to that server passes through them.";
+  expect(sheet.textContent.includes(hosting)).toBe(provider === "deepseek");
   if (provider === "deepseek")
     expect(document.body.textContent).not.toMatch(/Anthropic|Claude/);
 });

@@ -35,14 +35,17 @@ const AI_SERVICES = {
   },
   deepseek: {
     processing:
-      "When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Our AI feedback is written by DeepSeek's AI and can be wrong. DeepSeek stores what it receives in China, sets no fixed time for deleting it and may use it to train its models. ElevenLabs, which provides the voice and the conversation in Talk To Me, also keeps a copy for a while.",
+      "When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Our AI feedback is written by DeepSeek's AI and can be wrong. What it receives goes to China. DeepSeek may keep it, with no fixed time for deleting it, and may use it to train its models. ElevenLabs, which provides the voice and the conversation in Talk To Me, also keeps a copy for a while.",
     deletion: "AI services keep their copies under their own rules.",
   },
 };
 
+// The published build, for invited people, is the one with DeepSeek: only it
+// says who carries the data, and says that under its AI services.
 function whatWeStore() {
-  const ai = AI_SERVICES[deepSeek() ? "deepseek" : "anthropic"];
-  return [
+  const published = deepSeek();
+  const ai = AI_SERVICES[published ? "deepseek" : "anthropic"];
+  const facts = [
     ["Account", account()],
     [
       "Voice",
@@ -57,11 +60,13 @@ function whatWeStore() {
       "Delete",
       `Delete account in your profile permanently removes your account and learning data from our database. ${ai.deletion}`,
     ],
-    [
+  ];
+  if (published)
+    facts.push([
       "Hosting",
       "Cloudflare serves the app and Render runs its server, so what you send to that server passes through them.",
-    ],
-  ] as const;
+    ]);
+  return facts;
 }
 
 // The whole of it, for the sign-in screen and the profile.
@@ -111,7 +116,7 @@ export function Privacy({
         much you use the AI features.{" "}
         {/* Agreed to by signing in, so it is read before. */}
         {deepSeek() &&
-          "By signing in you agree that what you say or write in the AI features is sent to DeepSeek, which keeps it in China. "}
+          "By signing in you agree that what you say or write in the AI features is sent to DeepSeek in China, which may keep it. "}
         <button
           type="button"
           className={styles.link}
