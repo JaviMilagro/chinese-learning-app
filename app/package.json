@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "pages": "node scripts/pages.mjs",
     "icons": "node scripts/icons.mjs",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.sw.json",
@@ -19,7 +20,8 @@
     "knip": "knip",
     "jscpd": "jscpd",
     "types": "node scripts/types.mjs",
-    "types:check": "node scripts/types.mjs --check"
+    "types:check": "node scripts/types.mjs --check",
+    "host:check": "node scripts/host-limits.mjs"
   },
   "dependencies": {
     "@elevenlabs/client": "1.45.0",

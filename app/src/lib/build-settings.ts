@@ -4,6 +4,7 @@
 const ALLOWED = {
   VITE_SIGN_IN: ["google", "email", "password"],
   VITE_AI_PROVIDER: ["anthropic", "deepseek"],
+  VITE_SERVER_SLEEPS: ["true"],
 };
 
 const known = (name: keyof typeof ALLOWED, word: string) =>
@@ -20,4 +21,7 @@ export function checkBuildSettings(env: Record<string, string | undefined>) {
     throw new Error(
       'VITE_AI_PROVIDER may only be "anthropic" or "deepseek", or be empty.',
     );
+  const sleeps = env.VITE_SERVER_SLEEPS ?? "";
+  if (sleeps !== "" && !known("VITE_SERVER_SLEEPS", sleeps))
+    throw new Error('VITE_SERVER_SLEEPS may only be "true", or be empty.');
 }

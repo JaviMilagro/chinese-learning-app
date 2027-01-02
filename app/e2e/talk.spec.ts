@@ -3,6 +3,7 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
+import { saysWaking, WAKING } from "./sleeping";
 import { settle } from "./settle";
 import { doubleText } from "./text";
 
@@ -70,36 +71,37 @@ test("closed, the screen says it is coming soon", async ({ page, context }) => {
   await fits(page);
 });
 
-test("while the server is not heard from, the screen waits, then says so and tries again", async ({
+// docs/contracts/app.md, A server that sleeps. The first try is lost, as on a
+// server that wakes; with no connection the screen says that instead
+// (data/open.test.tsx).
+test("a server that sleeps is waited for and said, and the screen goes on by itself", async ({
   page,
   context,
 }) => {
   await signedIn(context);
-  let answer: ((open: boolean) => void) | undefined;
+  let asked = 0;
+  let awake: () => void = () => undefined;
+  const woken = new Promise<void>((done) => {
+    awake = done;
+  });
   await context.route("https://api.test/health", async (route) => {
-    const open = await new Promise<boolean>((done) => {
-      answer = done;
+    asked += 1;
+    if (asked === 1) return route.abort();
+    await woken;
+    return route.fulfill({
+      json: { ok: true, open: ["talk"] },
+      headers: { "access-control-allow-origin": "*" },
     });
-    if (!open) await route.abort();
-    else
-      await route.fulfill({
-        json: { ok: true, open: ["talk"] },
-        headers: { "access-control-allow-origin": "*" },
-      });
   });
   await page.goto("/talk");
-  // Asked by the screen, so it is up.
-  await expect.poll(() => answer).toBeDefined();
+  await expect(page.getByText(WAKING)).toBeVisible();
   await expect(button(page, "Conversation settings")).toBeVisible();
-  await expect(page.getByText("Loading")).toBeVisible();
   await expect(page.getByText("coming soon")).toBeHidden();
-  answer?.(false);
-  await expect(page.getByText("Talk To Me needs a connection.")).toBeVisible();
-  answer = undefined;
-  await button(page, "Try again").click();
-  await expect.poll(() => answer).toBeDefined();
-  (answer as unknown as (open: boolean) => void)(true);
+  await expect(page.getByText("needs a connection")).toBeHidden();
+  await saysWaking(page, "talk-start");
+  awake();
   await expect(button(page, "Start talking")).toBeVisible();
+  await expect(page.getByText(WAKING)).toBeHidden();
 });
 
 test("a reload keeps the screen and the English help, and Back leaves it", async ({

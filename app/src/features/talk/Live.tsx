@@ -12,6 +12,7 @@ import {
 } from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { useProfile, useTalkHelp, useTalkPinyin } from "../../data/functions";
+import { useWaking, WAKING } from "../../data/open";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { duration } from "../../lib/format";
 import { MIC_SAID, type MicTrouble } from "../../lib/microphone";
@@ -126,6 +127,7 @@ function Talk({
     pickStarter,
   } = useTalk(start);
   const [kept, keep] = useTalkPinyin();
+  const waking = useWaking();
   // Picked in this talk, and so held even where the device refuses to keep it.
   const [picked, setPicked] = useState<"on" | "off">();
   // Where the starters' order stands.
@@ -270,7 +272,9 @@ function Talk({
                 ? resetsAt
                   ? `${SAYS.full} ${opensAgain(resetsAt)}`
                   : HELD
-                : SAYS[phase]}
+                : waking && (phase === "connecting" || phase === "asking")
+                  ? WAKING
+                  : SAYS[phase]}
           </span>
           {/* Read once: it is apart from who speaks, which changes. */}
           <span aria-live="polite">

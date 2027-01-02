@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { api } from "../../data/api";
 import { useProfile } from "../../data/functions";
+import { useWaking, WAKING } from "../../data/open";
 import { prefetchClips } from "../../lib/audio";
 import { COMING_LATER } from "../../lib/format";
 import { byId } from "../../lib/levels";
@@ -30,19 +31,26 @@ export function SpeakingTab({
   later: ReactNode;
 }) {
   const navigate = useNavigate();
+  const waking = useWaking(hasSet(level));
   if (!hasSet(level)) return later;
   return (
     <section className={styles.card}>
       <p className={styles.quiet}>
         Repeat sentences, describe pictures and answer questions aloud.
       </p>
-      <Button
-        onClick={once(() => {
-          void navigate("/test/speaking");
-        })}
-      >
-        Practise speaking
-      </Button>
+      {waking ? (
+        <p role="status" className={styles.quiet}>
+          {WAKING}
+        </p>
+      ) : (
+        <Button
+          onClick={once(() => {
+            void navigate("/test/speaking");
+          })}
+        >
+          Practise speaking
+        </Button>
+      )}
     </section>
   );
 }

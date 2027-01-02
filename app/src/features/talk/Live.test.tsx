@@ -16,6 +16,7 @@ import { signIn } from "../../data/fake-supabase";
 import { openTalks, setTalk } from "../../data/functions";
 import { currentLearner } from "../../data/learner";
 import { onboarded, setUpShell } from "../../data/test-shell";
+import { sleepingServer } from "../../data/test-sleeping";
 import { loadSdk, startCall, type CallEvents } from "./agent";
 import { clockTime } from "../../lib/format";
 import { englishHelp } from "./englishHelp";
@@ -2641,4 +2642,35 @@ test("her English stands under the pinyin, and is not sent for it", async () => 
     );
   });
   expect(screen.getByText(opener.hanzi)).toBeDefined();
+});
+
+// docs/contracts/app.md, A server that sleeps.
+test("a talk that waited begins only with the app in front", async () => {
+  const shown = vi.spyOn(document, "visibilityState", "get");
+  shown.mockReturnValue("visible");
+  await learner();
+  const wakeUp = sleepingServer();
+  show();
+  // Once the talk has set out, and is waiting.
+  await vi.waitFor(() => {
+    expect(loadSdk).toHaveBeenCalled();
+  });
+  await settled();
+  expect(api.startTalk).not.toHaveBeenCalled();
+  shown.mockReturnValue("hidden");
+  wakeUp();
+  // Longer than the talk waits for those left open (useTalk.ts), so that it
+  // would have begun, were it to.
+  await act(() => new Promise((done) => setTimeout(done, 4_000)));
+  expect(api.startTalk).not.toHaveBeenCalled();
+  shown.mockReturnValue("visible");
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await vi.waitFor(
+    () => {
+      expect(api.startTalk).toHaveBeenCalled();
+    },
+    { timeout: 10_000 },
+  );
 });

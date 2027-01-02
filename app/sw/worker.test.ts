@@ -15,7 +15,10 @@ import {
   UPDATE_MESSAGE,
 } from "../src/lib/config";
 
-const SOURCE = readFileSync(new URL("./worker.js", import.meta.url), "utf8");
+const SOURCE = ["./range.js", "./worker.js"]
+  .map((name) => readFileSync(new URL(name, import.meta.url), "utf8"))
+  .join("")
+  .replaceAll(/^export /gm, "");
 const ORIGIN = "https://app.test";
 const ENTRY = "/assets/index-a.js";
 const FILES = ["/", ENTRY, "/licenses/font.txt"];
@@ -167,6 +170,22 @@ test.each([
   if (answered)
     expect(matched).toEqual([{ cacheName: "app-v1-a", ignoreVary: true }]);
 });
+
+// Cloudflare Pages sends /licenses/packages.html on to the address without.
+test.each(["/licenses/packages.html", "/licenses/packages"])(
+  "%s is the notices' stored page, not the app's",
+  async (path) => {
+    const { send, answer } = worker({
+      files: [...FILES, "/licenses/packages.html"],
+    });
+    await send("install");
+    const url = `${ORIGIN}${path}`;
+    await send("fetch", { request: { method: "GET", mode: "navigate", url } });
+    expect((await answer()).headers.get("content-type")).toBe(
+      "text/javascript",
+    );
+  },
+);
 
 test("an install stores every file, unhashed ones asked anew", async () => {
   const asked: string[] = [];

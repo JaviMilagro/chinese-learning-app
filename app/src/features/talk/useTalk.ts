@@ -2,8 +2,9 @@
 // To Me). Leaving the screen hangs up and finishes it.
 
 import { useEffect, useRef, useState } from "react";
-import { api, ApiError } from "../../data/api";
+import { api, ApiError, NoAnswer } from "../../data/api";
 import { setTalk } from "../../data/functions";
+import { awake, ready } from "../../data/wake";
 import type { Routes } from "../../lib/api-types";
 import { refusal, type MicTrouble } from "../../lib/microphone";
 import { loadSdk, startCall, type Help, type Tip, type Turn } from "./agent";
@@ -40,6 +41,18 @@ const MIC_GONE = ["NotAllowedError", "NotFoundError", "NotReadableError"];
 
 // An answer about the microphone that takes longer is being asked of the learner.
 const AT_ONCE_MS = 500;
+
+// Resolves once the page is in view.
+const inView = () =>
+  new Promise<void>((done) => {
+    const look = () => {
+      if (document.visibilityState === "hidden") return;
+      document.removeEventListener("visibilitychange", look);
+      done();
+    };
+    document.addEventListener("visibilitychange", look);
+    look();
+  });
 
 // How long before the end of its time a talk says so.
 const ENDING_MS = 30_000;
@@ -241,6 +254,12 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     const start = async () => {
       // Before the start: a file that cannot be fetched books no talking time.
       await loadSdk();
+      // A server that sleeps is waited for first: the screen says so, nothing
+      // is booked yet, and the talk does not begin behind the learner's back.
+      if (!ready()) {
+        if (!(await awake())) throw new NoAnswer();
+        await inView();
+      }
       // Also before it: the talks left open are finished. One that is slow
       // holds nothing up.
       if (!gone())

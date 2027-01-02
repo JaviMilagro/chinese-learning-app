@@ -5,6 +5,7 @@
 import { Unsaved } from "../lib/unsaved";
 import { keepMarked, type ResultRow, type SubmissionRow } from "./results";
 import { inTurn, withoutLost, type UpdateRow } from "./rows";
+import { onWake } from "./wake";
 
 export interface Write {
   // A database function and its arguments.
@@ -527,6 +528,9 @@ export async function openOutbox(userId: string, send: Send) {
 
   // Released by the abort in close().
   addEventListener("online", online, { signal: stopper.signal });
+  // A server that slept, a handed-in mock's among others, has answered: what
+  // waits for it goes now.
+  onWake(online, stopper.signal);
   // Another tab changed the lists. This one queues for the lock too, so it
   // takes over if that tab closes with a write unsent.
   channel.onmessage = ({ data }: MessageEvent<Stored | null>) => {

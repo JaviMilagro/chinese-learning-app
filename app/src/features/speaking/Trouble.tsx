@@ -2,6 +2,7 @@
 // or sent, and what can then be done. Every state of trouble has a way on.
 
 import { useEffect, useState } from "react";
+import { useWaking, WAKING } from "../../data/open";
 import { clockTime } from "../../lib/format";
 import { MIC_SAID } from "../../lib/microphone";
 import { once } from "../../lib/once";
@@ -31,6 +32,8 @@ const SLOW_SEND_MS = 15_000;
 
 export function SlowSending({ onCancel }: { onCancel: () => void }) {
   const [slow, setSlow] = useState(false);
+  // A server that sleeps is said at once: the answer is sent when it wakes.
+  const waking = useWaking();
   useEffect(() => {
     const timer = setTimeout(() => {
       setSlow(true);
@@ -39,10 +42,12 @@ export function SlowSending({ onCancel }: { onCancel: () => void }) {
       clearTimeout(timer);
     };
   }, []);
-  if (!slow) return null;
+  if (!slow && !waking) return null;
   return (
     <>
-      <Notice className={styles.notice}>This is taking a while.</Notice>
+      <Notice className={styles.notice}>
+        {waking ? WAKING : "This is taking a while."}
+      </Notice>
       <Button variant="tinted" onClick={once(onCancel)}>
         Cancel
       </Button>

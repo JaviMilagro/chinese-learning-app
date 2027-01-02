@@ -10,6 +10,8 @@ import * as data from "../../data/functions";
 import { button, tap } from "../../lib/test-media";
 import { Feedback, type Finished } from "./Feedback";
 import { opensAgain } from "./opens";
+import { WAKING } from "../../data/open";
+import { sleepingServer } from "../../data/test-sleeping";
 
 const MADE: NonNullable<Finished["feedback"]> = {
   sessionId: "2b6f0cc9-0c4f-4b8e-9f0e-6a3f5d1b7c11",
@@ -195,4 +197,13 @@ test.each([
 ])("%s, New talk is docked", async (_, answer) => {
   await open(answers(answer));
   expect(button("New talk").closest("[data-long]")).toBeTruthy();
+});
+
+// docs/contracts/app.md, A server that sleeps.
+test("the wait for the feedback says that the server wakes", async () => {
+  sleepingServer();
+  await open(() => new Promise(() => {}));
+  expect(
+    await screen.findByText(new RegExp(WAKING), undefined, { timeout: 5000 }),
+  ).toBeDefined();
 });

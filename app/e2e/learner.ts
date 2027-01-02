@@ -24,6 +24,14 @@ export async function signedIn(
   await context.addInitScript((session) => {
     localStorage.setItem("chinese-learning-app.auth", session);
   }, SESSION);
+  // The app wakes its server at the start (data/wake.ts). A spec that needs an
+  // open section, or a server that sleeps, routes this again.
+  await context.route("https://api.test/health", (route) =>
+    route.fulfill({
+      json: { ok: true, open: [] },
+      headers: { "access-control-allow-origin": "*" },
+    }),
+  );
   await context.route("https://supabase.test/**", (route) =>
     route.fulfill({
       json: route.request().url().includes("/profiles")

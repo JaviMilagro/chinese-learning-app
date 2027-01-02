@@ -1,6 +1,6 @@
 {
-  // The service workers run in neither a page nor Node, so they are checked
-  // with a worker's types only.
+  // The service workers, and the Functions of Cloudflare Pages, run in neither a
+  // page nor Node, so they are checked with a worker's types only.
   "compilerOptions": {
     "target": "ES2023",
     "lib": ["ES2023", "WebWorker"],
@@ -16,5 +16,5 @@
     "noUnusedParameters": true,
     "noEmit": true
   },
-  "include": ["sw/*.js", "sw/globals.d.ts"]
+  "include": ["sw/*.js", "sw/globals.d.ts", "functions/**/*.js"]
 }

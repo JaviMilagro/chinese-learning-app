@@ -11,6 +11,7 @@ import {
   SECTIONS,
   verdictOf,
 } from "../../../lib/format";
+import { WAKING } from "../../../data/open";
 import { byId, levelState, next } from "../../../lib/levels";
 import { scoreTone, toneVariables, verdictTone } from "../../../lib/theme";
 import { Button } from "../../../ui/Button";
@@ -58,7 +59,9 @@ function news(
   marking: At,
   online: boolean,
   resetsAt: string | undefined,
+  waking: boolean,
 ) {
+  if (result === "waiting" && waking) return `Saved on this phone. ${WAKING}`;
   if (result === "waiting")
     return online
       ? "Saved on this phone. Your answers are sent as soon as we can reach the server."
@@ -66,6 +69,7 @@ function news(
   if (!result) return "";
   if (result.total !== null) return "";
   if (!online) return "Writing can be marked when you're back online.";
+  if (waking && (marking === "asked" || marking === "marking")) return WAKING;
   if (marking === "asked" || marking === "marking")
     return "Writing is being marked…";
   if (marking === "failed") return "Writing could not be marked yet.";
@@ -160,7 +164,10 @@ export function Report({
   onWriting,
   onDone,
   timeUp = false,
+  waking = false,
 }: {
+  // The server is being woken (data/open).
+  waking?: boolean;
   // The clock handed the mock in, which is said above the score.
   timeUp?: boolean;
   // As useMockResult answers: undefined while read, null when there is none,
@@ -240,7 +247,7 @@ export function Report({
             : `${String(styles.news)} ${stuck ? String(styles.silent) : ""}`
         }
       >
-        {news(result, marking, online, resetsAt)}
+        {news(result, marking, online, resetsAt, waking)}
       </p>
       {found && (
         <>
