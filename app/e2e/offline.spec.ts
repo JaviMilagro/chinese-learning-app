@@ -38,7 +38,7 @@ import { builtApp } from "./built";
 import { settle } from "./settle";
 import { keptMock, signedIn } from "./learner";
 import { write } from "./pen";
-import { keepReviews } from "./reviews";
+import { countUnsent, keepReviews } from "./reviews";
 import { listen, playRound } from "./toneGame";
 
 // An install on a loaded machine can take longer than a poll waits.
@@ -1105,6 +1105,41 @@ const DUE_ROWS = (
     due_at: "2026-03-05T00:00:00+00:00",
   }));
 
+// A review is on its way to the device as the next screen shows, and the app can
+// be closed or loaded again at once. It must not wait for the page to be stored.
+test("a review is stored while the page is too busy to help", async () => {
+  const context = await open(profile());
+  const server = await keepReviews(context);
+  const page = await context.newPage();
+  await page.goto("/");
+  await home(page);
+  await stored(page);
+  server.offline = true;
+  await page.goto("/vocabulary/learn");
+  const known = page.getByRole("button", { name: /^Already know/ });
+  await expect(known).toBeVisible();
+  const [worker] = context.serviceWorkers();
+  if (!worker) throw new Error("no service worker");
+  // The tap, and then a page that does nothing else for a while.
+  await known.evaluate((button: HTMLElement) => {
+    button.click();
+    setTimeout(() => {
+      const free = Date.now() + 3_000;
+      while (Date.now() < free);
+      document.body.dataset.freedAt = String(Date.now());
+    });
+  });
+  const count = await worker.evaluate(countUnsent);
+  const countedAt = Date.now();
+  expect(count).toBe(1);
+  const body = page.locator("body");
+  await expect(body).toHaveAttribute("data-freed-at", /\d/);
+  expect(countedAt).toBeLessThan(
+    Number(await body.getAttribute("data-freed-at")),
+  );
+  await context.close();
+});
+
 // The same, with something to lose: a mock under way and reviews not yet sent.
 test("a mock under way and unsent reviews pass to a newer version", async () => {
   const context = await open(profile());
@@ -1121,6 +1156,9 @@ test("a mock under way and unsent reviews pass to a newer version", async () => 
   await expect(
     tab.getByRole("heading", { name: "New words learned" }),
   ).toBeVisible();
+  // The summary shows before the device has stored the last review, and leaving
+  // the page then could drop it.
+  await expect.poll(() => tab.evaluate(countUnsent)).toBe(5);
   await tab.goto("/test/mock/mini");
   await tab.getByRole("button", { name: "Begin Listening" }).click(SLOW);
   const clock = tab.getByText(/^第 \d+ \/ \d+ 题$/);

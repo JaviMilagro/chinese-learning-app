@@ -224,13 +224,15 @@ export async function openOutbox(userId: string, send: Send) {
       };
     });
 
-  const all = <T>(store: "queue" | "refused", count?: number) =>
-    result(
-      database
-        .transaction(store)
-        .objectStore(store)
-        .getAll(null, count) as IDBRequest<T[]>,
-    );
+  // Committed at once, here and in `add`: left to itself a transaction waits for
+  // the page to hear its answer, and one closed or loaded again at that moment
+  // would drop a write behind it.
+  const all = <T>(store: "queue" | "refused", count?: number) => {
+    const transaction = database.transaction(store);
+    const read = transaction.objectStore(store).getAll(null, count);
+    transaction.commit();
+    return result(read as IDBRequest<T[]>);
+  };
 
   // Raised by every profile kept outside the lock, in any tab: what was read
   // before is older than that profile, and must not be put over it.
@@ -599,6 +601,7 @@ export async function openOutbox(userId: string, send: Send) {
       durability: "strict",
     });
     transaction.objectStore("queue").add(write);
+    transaction.commit();
     await committed(transaction);
     changed();
     void pump();
