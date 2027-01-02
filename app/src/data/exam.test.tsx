@@ -150,16 +150,16 @@ test("a read of everything that ends late does not bring an older mock back", as
   let release: () => void = () => {};
   const gate = new Promise<void>((done) => (release = done));
   let held = false;
-  const real = Reflect.get(
+  const real = Reflect.get<IDBObjectStore, "getAll">(
     IDBObjectStore.prototype,
     "getAll",
-  ) as IDBObjectStore["getAll"];
+  );
   vi.spyOn(IDBObjectStore.prototype, "getAll").mockImplementation(function (
     this: IDBObjectStore,
     query,
     count,
   ) {
-    const request = real.call(this, query, count);
+    const request: IDBRequest<unknown[]> = real.call(this, query, count);
     if (this.name !== "refused" || held) return request;
     held = true;
     return {
