@@ -9,6 +9,8 @@ on 27 and 28 December 2026: what that showed is under [The first real test](#the
   usage-based billing, never add credits (a "top up") and leave **Auto Top Up** off. When the credits run out, talks
   stop until the plan renews.
 - **Anthropic: about 5 dollars, paid ahead, once.** Automatic reload off, so nothing more is charged.
+- **DeepSeek, in the published version instead of Anthropic: a small balance, paid ahead.** When it is used up,
+  feedback and marking stop with "This is not available now."
 - The app's own limits (`docs/contracts/api.md`, Caps) give each learner 5 minutes of talk, 3 call tokens and 3
   feedbacks a day. The agent takes at most **50 calls a day and 3 at once**, each of 5 minutes at most, so never more
   than 250 minutes a day.
@@ -46,6 +48,35 @@ uv run python -m talk_agent.create_agent --voice <voice id>
 It reads the key from the environment or `server/.env`, makes the two tools and the agent, and writes
 `ELEVENLABS_AGENT_ID` and `ELEVENLABS_VOICE_ID` in `server/.env`. It does nothing when an agent is set already. A 401
 or 403 means the key may not use ElevenLabs Agents. Run it only after the owner has said yes.
+
+### The DeepSeek agent
+
+For the version that uses DeepSeek (`docs/contracts/api.md`, Which model) there is a second agent: `agent.json` with
+what `agent.deepseek.json` changes, which is its name and its model, for the talk and for ElevenLabs' analysis,
+`deepseek-v41-flash` ("DeepSeek Flash 4.1"). Audio saving off, one day kept, no fallback, the tools and the limits are
+the same. It has not been created. Once the owner says yes:
+
+```bash
+uv run python -m talk_agent.create_agent --deepseek
+```
+
+It makes its own copy of the two tools, uses the voice of `ELEVENLABS_VOICE_ID` and writes
+`ELEVENLABS_DEEPSEEK_AGENT_ID` in `server/.env`, leaving the first agent as it is.
+
+ElevenLabs' documentation leaves these open, so look at them in the dashboard before a learner uses it:
+
+1. **Who hosts the model.** The [models page](https://elevenlabs.io/docs/eleven-agents/customization/llm) lists it as
+   hosted by ElevenLabs, in the United States. See that the agent's model list says the same.
+2. **Its price** a minute or a token: none is documented. The dashboard shows it beside the model, and again after a
+   test call.
+3. **Reasoning.** The documentation does not say whether this model takes `reasoning_effort`. The file asks for `low`,
+   as the first agent does. If creating it is refused for that, or she is slow or thinks aloud, change it there.
+4. **Tool calls.** Not documented for this model: in the first test call, see that tips and "I'm stuck" appear.
+5. **The version.** The API also knows `deepseek-v41-flash-1214`, which the analysis model does not take. See which
+   one `deepseek-v41-flash` stands for.
+
+The prompt is the same: nothing in it is written for Claude. The lengths of her lines were measured on Claude
+(below) and need measuring again.
 
 ### The first real test
 

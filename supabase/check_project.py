@@ -141,15 +141,18 @@ class Check:
 
     # What the project is set to.
 
-    def sign_in_settings(self, settings: dict[str, Any]) -> None:
+    def sign_in_settings(self, settings: dict[str, Any]) -> str:
         ways = settings["external"]
         expect(ways["email"], "switch the Email sign-in on")
         expect(not settings["mailer_autoconfirm"], "switch Confirm email on")
-        expect(not settings["disable_signup"], "allow new users to sign up")
         # Google joins email when it ships.
         others = sorted(name for name, on in ways.items() if on and name != "email")
         others += ["saml"] if settings.get("saml_enabled") else []
         expect(not others, f"switch these sign-ins off: {', '.join(others)}")
+        # Either is right: on while you set up, off once the app is published (docs/account.md §2.1).
+        if settings["disable_signup"]:
+            return "sign-ups are off: only people you add can sign in"
+        return "sign-ups are on: anyone can make an account"
 
     def access_rules(self, found: set[str]) -> None:
         missing, extra = set(RULES) - found, found - set(RULES)

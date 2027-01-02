@@ -58,6 +58,9 @@ const TYPES: Record<string, string> = {
   ".html": "text/html",
   ".mp4": "video/mp4",
   ".webp": "image/webp",
+  // The home screen's files (public/).
+  ".png": "image/png",
+  ".webmanifest": "application/manifest+json",
 };
 
 const work = mkdtempSync(join(tmpdir(), "offline-"));

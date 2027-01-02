@@ -23,6 +23,12 @@ test("the list holds the app and its strokes, without clips, pictures, later lev
     "audio/r11/a.mp4": "",
     "images/a.webp": "",
     "assets/strokes-a.js": "",
+    // The home screen's files (public/) are stored with the app, but for the
+    // two large icons.
+    "manifest.webmanifest": "",
+    "icons/icon-192.png": "",
+    "icons/icon-512.png": "",
+    "icons/maskable-512.png": "",
   };
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(out, path)), { recursive: true });
@@ -39,7 +45,9 @@ test("the list holds the app and its strokes, without clips, pictures, later lev
     "/assets/hsk3-a.js",
     "/assets/index-a.js",
     "/assets/strokes-a.js",
+    "/icons/icon-192.png",
     "/",
+    "/manifest.webmanifest",
   ]);
 });
 

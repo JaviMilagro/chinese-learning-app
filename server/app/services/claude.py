@@ -1,5 +1,7 @@
-"""Claude, the one client of the AI model: a service asks it for a reply of a given shape.
+"""The one door to the AI model: a service asks for a reply of a given shape, and does not know who answers.
 
+What every answerer shares is ModelClient. Claude's is here; DeepSeek's is in deepseek.py, and model_of() there picks
+the one the server uses (AI_PROVIDER). There is no fallback from one to the other.
 https://platform.claude.com/docs/en/build-with-claude/structured-outputs
 """
 
@@ -7,7 +9,10 @@ import json
 import logging
 import re
 import time
-from typing import Annotated
+from abc import ABC, abstractmethod
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Annotated, Literal
 
 import anthropic
 import httpx2
@@ -17,6 +22,8 @@ from pydantic import BaseModel, ValidationError
 from app.errors import ApiError, Code, NotAvailable, ProviderError
 
 MODEL = "claude-opus-5-6"
+# The most one reply may take, thinking included.
+MAX_TOKENS = 16000
 # A failure to connect: the request never left, so the model did nothing with it.
 NEVER_SENT = (httpx2.ConnectError, httpx2.ConnectTimeout, httpx2.PoolTimeout)
 
@@ -30,6 +37,85 @@ SURE_SECONDS = 300
 # book its seconds. A look that could not tell is not made again for a minute.
 LOOK_SECONDS = 5
 UNSURE_SECONDS = 60
+
+
+# What a reply is for: a provider may answer marking, which decides a score, with another model than the feedback.
+Use = Literal["feedback", "marking"]
+
+
+@dataclass(frozen=True)
+class Price:
+    """US dollars for a million tokens: read anew, read from the provider's cache, and written."""
+
+    input: float
+    cached: float
+    output: float
+
+
+@dataclass(frozen=True)
+class Spent:
+    """The tokens one call was billed for."""
+
+    input: int
+    cached: int
+    output: int
+
+    def dollars(self, price: Price) -> float:
+        return (self.input * price.input + self.cached * price.cached + self.output * price.output) / 1_000_000
+
+
+# https://platform.claude.com/docs/en/about-claude/pricing
+PRICE = Price(input=4.0, cached=0.2, output=20.0)
+
+
+class ModelClient(ABC):
+    def __init__(self) -> None:
+        self.answered = self.unsure = float("-inf")
+        self.max_tokens = MAX_TOKENS
+        # Told what each reply was billed, for the script that compares the models (server/judge/).
+        self.spent: Callable[[Spent], None] | None = None
+
+    def check(self) -> None:
+        """NotAvailable when the budget is used up or the key is refused, found by a look that costs next to nothing,
+        at most once in five minutes while it answers. Any other fault says nothing of either, and passes.
+        """
+        now = time.monotonic()
+        if now - self.answered < SURE_SECONDS or now - self.unsure < UNSURE_SECONDS:
+            return
+        try:
+            there = self._look()
+        except NotAvailable:
+            raise
+        except Exception:
+            there = False
+        if there:
+            self.answered = time.monotonic()
+        else:
+            self.unsure = time.monotonic()
+
+    @abstractmethod
+    def _look(self) -> bool:
+        """True when the model is there, False when the look could not tell, NotAvailable when it is closed."""
+
+    @abstractmethod
+    def model_for(self, use: Use) -> str: ...
+
+    @abstractmethod
+    def price(self, use: Use) -> Price: ...
+
+    @abstractmethod
+    def added(self, shape: type[BaseModel]) -> str:
+        """What goes with a prompt to say the reply's shape: it is read, and billed, as the prompt is."""
+
+    @abstractmethod
+    def ask[Shape: BaseModel](self, system: str, data: object, shape: type[Shape], use: Use = "feedback") -> Shape:
+        """`data` goes to the model as quoted JSON, so learner text in it is data, never instructions.
+
+        ProviderError when the model surely did no work, so a reservation is given back. A refusal, a cut-off reply,
+        one that is blank, cannot be read or is out of its shape, and a request whose answer never came may have been
+        paid for: that is provider_unavailable too, but not a ProviderError. Nothing is tried again, the learner does
+        that. Nothing of what was sent or answered is logged.
+        """
 
 
 def _closed(error: anthropic.APIStatusError) -> bool:
@@ -46,21 +132,16 @@ def _closed(error: anthropic.APIStatusError) -> bool:
     return error.status_code in (401, 402, 403) or bool(spent)
 
 
-class ClaudeClient:
+class ClaudeClient(ModelClient):
     def __init__(self, api_key: str, transport: httpx2.BaseTransport | None = None) -> None:
+        super().__init__()
         http = httpx2.Client(transport=transport) if transport else None
         self.client = anthropic.Anthropic(api_key=api_key, timeout=90, max_retries=0, http_client=http)
         # At DEBUG the library logs what is sent, which is what the learner said or wrote.
         logging.getLogger("anthropic").setLevel(logging.WARNING)
-        self.answered = self.unsure = float("-inf")
 
-    def check(self) -> None:
-        """NotAvailable when the budget is used up or the key is refused, found by the smallest request there is, at
-        most once in five minutes while it answers. Any other fault says nothing of either, and passes.
-        """
-        now = time.monotonic()
-        if now - self.answered < SURE_SECONDS or now - self.unsure < UNSURE_SECONDS:
-            return
+    def _look(self) -> bool:
+        # The smallest request there is.
         try:
             self.client.messages.create(
                 model=MODEL, max_tokens=1, messages=[{"role": "user", "content": "OK"}], timeout=LOOK_SECONDS
@@ -69,23 +150,22 @@ class ClaudeClient:
             if _closed(exc):
                 log.error("model not available %s %s", type(exc).__name__, exc.status_code)
                 raise NotAvailable from None
-        except Exception:
-            pass
-        else:
-            self.answered = time.monotonic()
-            return
-        self.unsure = time.monotonic()
+            return False
+        return True
 
-    def ask[Shape: BaseModel](self, system: str, data: object, shape: type[Shape]) -> Shape:
-        """`data` goes to the model as quoted JSON, so learner text in it is data, never instructions.
+    def model_for(self, use: Use) -> str:
+        return MODEL
 
-        ProviderError when the model surely did no work, so a reservation is given back. A refusal, a cut-off reply,
-        one that cannot be read or is out of its shape, and a request whose answer never came may have been paid for:
-        that is provider_unavailable too, but not a ProviderError. Nothing is tried again, the learner does that.
-        Nothing of what was sent or answered is logged.
+    def price(self, use: Use) -> Price:
+        return PRICE
 
-        `shape` holds no dict: the schema would be an object without properties, which only {} fits. A limit on a
-        number or a length is not enforced by the model, only checked here, so a breach is a paid failure.
+    def added(self, shape: type[BaseModel]) -> str:
+        return json.dumps(anthropic.transform_schema(shape))
+
+    def ask[Shape: BaseModel](self, system: str, data: object, shape: type[Shape], use: Use = "feedback") -> Shape:
+        """ModelClient.ask. `shape` holds no dict: the schema would be an object without properties, which only {}
+        fits. A limit on a number or a length is not enforced by the model, only checked here, so a breach is a paid
+        failure.
         """
         # Built before the try: a fault in them is ours, not a reply that cannot be read.
         said = json.dumps(data, ensure_ascii=False)
@@ -93,7 +173,7 @@ class ClaudeClient:
         try:
             response = self.client.messages.create(
                 model=MODEL,
-                max_tokens=16000,
+                max_tokens=self.max_tokens,
                 system=system,
                 messages=[{"role": "user", "content": said}],
                 output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema}},
@@ -102,6 +182,9 @@ class ClaudeClient:
             if isinstance(response, str):
                 log.error("model not reached, the answer is not its own")
                 raise ProviderError from None
+            if self.spent:
+                used = response.usage
+                self.spent(Spent(used.input_tokens, used.cache_read_input_tokens or 0, used.output_tokens))
             if response.stop_reason != "end_turn":
                 log.error("model gave no reply %s", response.stop_reason)
                 raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
@@ -129,10 +212,10 @@ class ClaudeClient:
             raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
 
 
-def get_claude(request: Request) -> ClaudeClient | None:
-    client: ClaudeClient | None = request.app.state.claude
+def get_model(request: Request) -> ModelClient | None:
+    client: ModelClient | None = request.app.state.model
     return client
 
 
 # None without a key: what needs the model is then not available.
-Claude = Annotated[ClaudeClient | None, Depends(get_claude)]
+Model = Annotated[ModelClient | None, Depends(get_model)]

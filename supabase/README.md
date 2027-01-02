@@ -28,7 +28,7 @@ Each should end with "Success". If you see an error, stop and report its text. R
 ## 3. Sign-in
 
 1. **Authentication > Sign In / Providers**:
-   - **Allow new users to sign up**: on.
+   - **Allow new users to sign up**: on while you set up, and off once the app is published: then only the people you add can sign in ([docs/account.md §2.1](../docs/account.md#21-ways-of-signing-in-and-invitation)). The check in step 5 takes either and says which it found.
    - **Email**: on, with **Confirm email** on.
    - **Anonymous sign-ins**: off.
    - **Phone** and every other provider: off. Google is added before release.

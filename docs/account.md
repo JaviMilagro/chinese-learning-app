@@ -4,7 +4,7 @@
 
 The **Account** flow owns everything around identity, starting level, level progression, and EU-compliant privacy controls:
 
-1. **Sign-in (`SignIn.dc.html`)** — Passwordless entry via **Google** (primary) or **email magic link** (fallback) using Supabase Auth (one account for both methods on the same verified email), paired with a plain-language EU privacy note.
+1. **Sign-in (`SignIn.dc.html`)** — Entry by **Google**, an **email magic link** or an **email and password**, as the build says (§2.1), using Supabase Auth (Google and email link on the same verified email are one account), paired with a plain-language EU privacy note. The published app takes an email and password, by invitation.
 2. **Onboarding (`Onboarding.dc.html`, `OnboardingLevel.dc.html`)** — First-time setup: confirm or edit the display name from Google, then pick an **HSK 3.0 (2025 syllabus)** starting level with concrete word samples before landing on Home (`Main.dc.html`). In v1 HSK 1–3 can be picked and HSK 4 and above show **Coming later**. The prototype's **placement test** banner and suggestion are not built in v1 (§5).
 3. **Profile (`Profile.dc.html`, `ProfileLevels.dc.html`, `ProfilePreview.dc.html`)** — Opened from Home's Profile button. Shows the learner's name, current HSK level, last estimated mock score against the pass line and **Take HSK N mock** CTA (with per-section scores, vocabulary familiarity and next-level unlock rule tucked behind **View breakdown**), a read-only **Preview HSK N+1** word browser, level-switching rules (switching freely to any level up to `highest_unlocked_level`; going above requires passing a full mock), privacy summary (7-day transcript deletion), sign out, and permanent account deletion.
 
@@ -48,6 +48,42 @@ Main.dc.html (Profile button — wired by coordinator)
 
 > **Coordinator wiring note for `Main.dc.html`:** When wiring Home to Account, (1) connect the top-right Profile button on `Main.dc.html` to `Profile.dc.html`, and (2) personalise Home's top-left greeting from `你好 · nǐ hǎo` to `你好，{display_name} · nǐ hǎo` (falling back to `你好 · nǐ hǎo` if `display_name` is somehow blank).
 
+### 2.1 Ways of signing in, and invitation
+
+The build setting `VITE_SIGN_IN` names what sign-in shows: `google`, `email` (a link) and `password`, with commas between. Empty or not set: Google and the email link. A build with any other word in it, or with a `VITE_AI_PROVIDER` other than `anthropic` or `deepseek`, fails and says so. What is not shown is not mentioned.
+
+The published app is built with `password`. Supabase's built-in sender writes only to members of the project's organization, so no link would arrive, and Google cannot be reached from every country. The screen has the email address, the password with **Show**, **Sign in**, and *"Forgot it? Ask the person who invited you."* The two boxes are named `username` and `current-password`, so that a phone offers to save them.
+
+**Only people the owner adds get an account.** These are the owner's steps in the Supabase dashboard. They follow Supabase's documentation and the source of Supabase Auth as they were on 2 Jan 2027; they were not run on the hosted project, so try them with one made-up person before sending the link.
+
+1. **Authentication > Sign In / Providers**: **Allow new users to sign up** off; **Email** on (a password is part of it: off, nobody can sign in); **Anonymous sign-ins** off; a minimum password length of 8 or more. Sign-ups off stop new accounts only: the password of an added person is taken as ever. Look through **Authentication > Users** for accounts made while sign-ups were on.
+2. **Authentication > Users > Add user > Create new user**: the email address, a long password of its own, **Auto Confirm User** ticked. No email is sent. Send the link, the address and the password to the person in private.
+3. **Levels 1 to 3 for a reviewer:** on *"Where are you starting?"* they choose **HSK 3**, which opens all three. If they chose lower, run this in the **SQL Editor**, and they find the levels under **Change level** the next time they open the app:
+
+   ```sql
+   update public.profiles set highest_unlocked_level = 3
+    where onboarded and highest_unlocked_level < 3
+      and id = (select id from auth.users where email = lower('<their email>'));
+   ```
+
+4. **A password for an account that has none** (the owner's own, made by email link), or a forgotten one. The dashboard can only send a recovery email, so set it in the **SQL Editor**. The account stays the same one, with its progress. Do not delete it and add it again: deleting erases the progress. Do not save the query, and delete it from the editor's history.
+
+   ```sql
+   update auth.users
+      set encrypted_password = extensions.crypt('<new password>', extensions.gen_salt('bf', 10)), updated_at = now()
+    where email = lower('<their email>');
+   ```
+
+Where Google or the email link is shown and sign-ups are off, someone not added comes back to *"This app is by invitation for now. Ask the person who sent you the link."*
+
+A password cannot be changed in the app.
+
+### 2.2 The home screen
+
+`app/public/` holds what a phone is given: `manifest.webmanifest` (name **Learn Chinese**, **Chinese** under the icon, standalone) and the icons, which `npm run icons` draws from the white tilted card of the Vocabulary screens with 中. The top bar takes the page's colour. The build copies the folder as it is, and the service worker stores it with the app, but for the two 512 pixel icons: the phone takes its own copy when the app is installed.
+
+An app opened from an iPhone's home screen keeps its own storage, apart from Safari's: the learner signs in there once more. With a password this needs no other app or page.
+
 ---
 
 ## 3. Data Requirements (Mapped to `docs/architecture.md`)
@@ -58,6 +94,7 @@ All reads and writes go through Supabase Auth and Supabase Postgres with Row-Lev
 - **Writes / Auth calls:**
   - `supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })`
   - `supabase.auth.signInWithOtp({ email, options: { emailRedirectTo } })`
+  - `supabase.auth.signInWithPassword({ email, password })`, given up after 15 seconds
 - **Reads on callback:**
   - `auth.users` session (`id`, `user_metadata.full_name` / `given_name`, and the access token's `amr`)
   - `profiles` row (`onboarded`, `display_name`, `hsk_level`) to route to `Main.dc.html` (`onboarded = true`) or `Onboarding.dc.html` (`onboarded = false` or row missing).
@@ -78,7 +115,7 @@ All reads and writes go through Supabase Auth and Supabase Postgres with Row-Lev
 ### 3.4 `Profile.dc.html`
 - **Reads:**
   - `profiles`: `display_name`, `hsk_level` (`1..7`), `highest_unlocked_level` (`1..7`), `created_at`.
-  - How this session signed in, `google` or `email` (`useAuthUser()`: `google` when the access token's `amr` holds `oauth`; `app_metadata.provider` names the account's first provider and is not used), for the subtle *"Signed in with Google"* / *"Signed in with email link"* caption (no unnecessary PII displayed).
+  - How this session signed in, `google`, `password` or `email` (`useAuthUser()`: read from the access token's `amr`, where Google is `oauth`; `app_metadata.provider` names the account's first provider and is not used), for the subtle *"Signed in with Google"* / *"Signed in with password"* / *"Signed in with email link"* caption (no unnecessary PII displayed).
   - `test_results`: the newest mock at any level (`useLatestResult("mock")`), with per-section estimated scores (`listening`, `reading`, `writing`, plus `translation` & `speaking` at HSK 7–9, each `0–100` computed as `round(100 × correct / items in section)` per `docs/hsk-exam-format.md` §12.3 rule 7), total (`/200` at HSK 1, `/300` at HSK 2–6, or band at HSK 7–9), `passed`, and `created_at`. The headline score and pass-line bar appear on the Level card, labelled **"Estimated"** once next to the score (no `"CTI"` jargon in learner UI). Section scores use `theme.scoreTone(pct, passPct)` and the gap label uses `theme.resultTone(exam, total)` on the exact total, the same as Test Me: at or above the line green `#1F7A55`, below it orange `#A8451B`, neutral when the level has no pass line (HSK 7–9). The per-section boxes, vocabulary count, and next-level unlock box sit inside the collapsed **View breakdown** disclosure (`aria-expanded`).
   - `review_items` aggregate: count of words started (`kind = 'word'`, `level <= profiles.hsk_level`, `started_at` set), the same `mastered + learning` count as Vocabulary's progress bar, out of the number of word cards up to `hsk_level` (300 / 497 / 993), shown inside **View breakdown**.
 - **Writes:**
@@ -192,7 +229,9 @@ Mock progress and unlock thresholds follow `docs/hsk-exam-format.md` §8.1 and �
 
 | Edge Case | Handling |
 | :--- | :--- |
-| **Google sign-in cancelled or fails** | User closes the Google OAuth sheet or denies consent → return cleanly to `SignIn.dc.html` with a calm, non-alarming inline banner (*"Google sign-in was cancelled. Try again or use an email sign-in link."*). No partial `profiles` row is created. |
+| **Google sign-in cancelled or fails** | User closes the Google OAuth sheet or denies consent → return cleanly to `SignIn.dc.html` with a calm, non-alarming inline banner (*"Google sign-in was cancelled. Try again or use an email sign-in link."*; where Google is not shown: *"Sign-in did not work. Try again."*). No partial `profiles` row is created. |
+| **A password that does not sign in** | A wrong pair, or an address with no account: *"That email and password do not match."*, never which of the two. Too many tries: *"Too many tries. Wait a few minutes and try again."* No answer from the server: *"The server could not be reached. Check your connection and try again."* A right pair of an address that is not confirmed: *"This account cannot sign in. Ask the person who invited you."* A banned account reads as a wrong pair, since Supabase answers that before it looks at the password. An error of the server itself (500): *"Sign-in did not work. Try again."* |
+| **Not invited** | §2.1: no account and no profile are made, and another account or address may be tried at once. |
 | **Returning user** | After Google OAuth or email magic-link verification, if `profiles.onboarded = true`, skip `Onboarding` completely and land directly on `Main.dc.html` greeting them by `display_name`. If `profiles.onboarded = false` (e.g. closed the app mid-onboarding), resume at Step 1 (`Onboarding.dc.html`) if `display_name` is empty, or Step 2 (`OnboardingLevel.dc.html`) if `display_name` is already saved. |
 | **User with no Google name (or email magic-link user)** | When `user_metadata.given_name` and `full_name` are absent (always true for fresh email magic-link accounts, and possible for minimal Google profiles), `Onboarding.dc.html` opens with an empty input (`placeholder="Your first name"`), badge changed from `From Google` to `Required`, and in the app no subtitle of its own: the sentence under the name (decision 8) says what the name is used for. Continue stays disabled until at least 1 non-whitespace character is entered. |
 | **Very long or non-Latin display name** | The input takes any length and `validateDisplayName` holds the 40 characters, counted as the database counts them: a longer name is kept in the box, not saved, and says *"Enter 1–40 characters for your display name."* A tab or line break in a pasted name counts as a space. On `Main.dc.html` and `Profile.dc.html`, display name uses `text-overflow: ellipsis` so long names never break the header layout. Unicode/Chinese/accented names are supported cleanly; avatar circle renders the first grapheme uppercased. |
@@ -225,3 +264,9 @@ Decided by the product owner; the rest of this spec follows them.
      - **AI services:** When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Anthropic keeps requests to its AI model for 30 days, or up to 2 years if its safety checks flag them. ElevenLabs, which provides the voice, also keeps a copy for a while.
      - **This device:** A copy of your progress is kept on this device and removed when you sign out.
      - **Delete:** Delete account in your profile permanently removes your account and learning data from our database. AI services delete their copies on their own schedule.
+     - **Hosting** (in the published build only, the one with `VITE_AI_PROVIDER=deepseek`; added on 2 Jan 2027, waiting for the owner's approval): Cloudflare serves the app and Render runs its server, so what you send to that server passes through them.
+   - **In the sign-in card, just above Sign in** (above the buttons where no password is shown), in a build with `VITE_AI_PROVIDER=deepseek` only, one more sentence (waiting for the owner's approval), with no tick box: *"By signing in you agree that what you say or write in the AI features is sent to DeepSeek in China, which may keep it."*
+   - The **Account** entry says what the ways of §2.1 leave with Supabase (waiting for the owner's approval): with a password, *"keeps your email address and a scrambled copy of your password"*; Google's name and picture only where Google is shown, and the sentence about one account only where Google and the email link both are.
+9. **A build whose server uses DeepSeek** (the version for invited people, because Claude may not be used in some countries; `VITE_AI_PROVIDER=deepseek`; to be approved by the owner before anything is published) has these two entries instead, and its screens name neither Anthropic nor Claude:
+   - **AI services:** When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Our AI feedback is written by DeepSeek's AI and can be wrong. What it receives goes to China. DeepSeek may keep it, with no fixed time for deleting it, and may use it to train its models. ElevenLabs, which provides the voice and the conversation in Talk To Me, also keeps a copy for a while.
+   - **Delete:** Delete account in your profile permanently removes your account and learning data from our database. AI services keep their copies under their own rules.

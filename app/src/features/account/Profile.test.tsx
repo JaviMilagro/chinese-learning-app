@@ -108,6 +108,12 @@ test("a Google learner is told so", async () => {
   expect(screen.getByText("Signed in with Google")).toBeInTheDocument();
 });
 
+test("a learner who came with a password is told so", async () => {
+  account.method = "password";
+  await open();
+  expect(screen.getByText("Signed in with password")).toBeInTheDocument();
+});
+
 // docs/account.md §3.4: the mock is spoken of only where there is a paper.
 test("with no paper of the level there is no mock line, bar or pass mark", async () => {
   papers.levels = [1, 2];

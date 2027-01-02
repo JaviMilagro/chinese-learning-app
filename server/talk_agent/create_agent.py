@@ -2,10 +2,13 @@
 
 Run from server/: uv run python -m talk_agent.create_agent --voice <voice id>
 
+With --deepseek it creates the second agent, for the version that uses DeepSeek: the same settings with what
+agent.deepseek.json changes, its id written as ELEVENLABS_DEEPSEEK_AGENT_ID.
+
 The key is read from the environment or server/.env and never printed. Written from ElevenLabs' API reference:
 https://elevenlabs.io/docs/eleven-agents/api-reference/tools/create
 https://elevenlabs.io/docs/eleven-agents/api-reference/agents/create
-Run against the real service on 27 Dec 2026.
+Run against the real service on 27 Dec 2026, without --deepseek: that one has not been run.
 """
 
 import argparse
@@ -48,18 +51,33 @@ def _write(env: Path, values: dict[str, str]) -> None:
     env.write_bytes(text.encode("utf-8"))
 
 
-def create(voice: str | None, env: Path = ENV, transport: httpx2.BaseTransport | None = None) -> str:
+def _merged(base: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
+    return base | {
+        name: _merged(base[name], value) if isinstance(value, dict) else value for name, value in changes.items()
+    }
+
+
+def settings_of(deepseek: bool) -> dict[str, Any]:
+    """The settings of one of the two agents."""
+    agent: dict[str, Any] = json.loads((HERE / "agent.json").read_text("utf-8"))
+    return _merged(agent, json.loads((HERE / "agent.deepseek.json").read_text("utf-8"))) if deepseek else agent
+
+
+def create(
+    voice: str | None, env: Path = ENV, transport: httpx2.BaseTransport | None = None, deepseek: bool = False
+) -> str:
     """The id of the new agent."""
     settings = Settings(_env_file=env)
     key = settings.elevenlabs_api_key.get_secret_value()
     voice = voice or settings.elevenlabs_voice_id
-    if settings.elevenlabs_agent_id:
-        raise Refused("ELEVENLABS_AGENT_ID is set already: there is an agent. Nothing was made.")
+    name = "ELEVENLABS_DEEPSEEK_AGENT_ID" if deepseek else "ELEVENLABS_AGENT_ID"
+    if settings.elevenlabs_deepseek_agent_id if deepseek else settings.elevenlabs_agent_id:
+        raise Refused(f"{name} is set already: there is an agent. Nothing was made.")
     if not key:
         raise Refused("ELEVENLABS_API_KEY is not set.")
     if not voice:
         raise Refused("No voice: give --voice, or set ELEVENLABS_VOICE_ID.")
-    agent = json.loads((HERE / "agent.json").read_text("utf-8"))
+    agent = settings_of(deepseek)
     tools = json.loads((HERE / "tools.json").read_text("utf-8"))
     agent["conversation_config"]["tts"]["voice_id"] = voice
     made: list[str] = []
@@ -84,15 +102,19 @@ def create(voice: str | None, env: Path = ENV, transport: httpx2.BaseTransport |
             ) from None
     # Said first: it must not be lost if the file cannot be written.
     print(f"Agent made: {found}")
-    _write(env, {"ELEVENLABS_AGENT_ID": found, "ELEVENLABS_VOICE_ID": voice})
+    # The second agent leaves the first one's voice as it is.
+    keep_voice = deepseek and settings.elevenlabs_voice_id
+    _write(env, {name: found} | ({} if keep_voice else {"ELEVENLABS_VOICE_ID": voice}))
     return found
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Creates the Talk To Me voice agent, once.")
+    parser = argparse.ArgumentParser(description="Creates a Talk To Me voice agent, once.")
     parser.add_argument("--voice", help="the id of the voice (else ELEVENLABS_VOICE_ID)")
+    parser.add_argument("--deepseek", action="store_true", help="the agent whose model is DeepSeek")
+    asked = parser.parse_args()
     try:
-        create(parser.parse_args().voice)
+        create(asked.voice, deepseek=asked.deepseek)
     except Refused as why:
         raise SystemExit(str(why)) from None
 

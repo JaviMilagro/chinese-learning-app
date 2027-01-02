@@ -3,6 +3,7 @@
 import {
   useEffect,
   useState,
+  useRef,
   type ReactNode,
   type Ref,
   type SubmitEvent,
@@ -13,7 +14,9 @@ import {
   codeFailed,
   sendSignInLink,
   signInProblem,
+  signInWays,
   signInWithGoogle,
+  signInWithPassword,
 } from "../../data/account";
 import { useUserId } from "../../data/functions";
 import {
@@ -28,12 +31,17 @@ import { Button } from "../../ui/Button";
 import { useMessage, useScreenHeading } from "../../ui/focus";
 import { SectionBackground } from "../../ui/SectionBackground";
 import styles from "./account.module.css";
-import { Privacy } from "./Privacy";
+import { Consent, Privacy } from "./Privacy";
 import { Settled } from "./Settled";
 import { useOnline } from "../../ui/useOnline";
 
+// docs/account.md §8: sign-ups are off, and this account was not added.
+const UNINVITED =
+  "This app is by invitation for now. Ask the person who sent you the link.";
+
 // docs/account.md, edge cases.
 const PROBLEMS = {
+  uninvited: UNINVITED,
   expired: "That sign-in link has expired — enter your email for a fresh one.",
   cancelled:
     "Google sign-in was cancelled. Try again or use an email sign-in link.",
@@ -41,13 +49,34 @@ const PROBLEMS = {
 };
 // The same, for a learner who is signed in already: there is nothing to retry.
 const SIGNED_IN_PROBLEMS: typeof PROBLEMS = {
+  uninvited: "That account is not invited. You are already signed in.",
   expired: "That sign-in link has expired. You are already signed in.",
   cancelled: "Google sign-in was cancelled. You are already signed in.",
   failed: "That sign-in did not work. You are already signed in.",
 };
 const CODE_FAILED =
   "That link did not work here. Open it in the browser you asked from, or enter your email for a fresh one.";
+// Where Google is not offered, nothing names it.
+const unnamed = (said: typeof PROBLEMS): typeof PROBLEMS =>
+  signInWays().google ? said : { ...said, cancelled: said.failed };
+// Where no email link is offered, nothing mentions one.
+const NO_LINK: typeof PROBLEMS = {
+  uninvited: UNINVITED,
+  expired: PROBLEMS.failed,
+  cancelled: "Google sign-in was cancelled. Try again.",
+  failed: PROBLEMS.failed,
+};
+// Never which of the two was wrong.
+const NOT_IN = {
+  wrong: "That email and password do not match.",
+  closed: "This account cannot sign in. Ask the person who invited you.",
+  "too-many": "Too many tries. Wait a few minutes and try again.",
+  unreachable:
+    "The server could not be reached. Check your connection and try again.",
+  failed: PROBLEMS.failed,
+};
 const NOT_SENT = {
+  "not-invited": UNINVITED,
   "too-many": "Too many links have been asked for. Wait a while and try again.",
   "bad-address": "That email address was not accepted. Check it and try again.",
   failed:
@@ -266,7 +295,11 @@ function Form({
   onSent: () => void;
 }) {
   const online = useOnline();
+  const ways = signInWays();
   const [leaving, setLeaving] = useState(false);
+  const [password, setPassword] = useState("");
+  const [shown, setShown] = useState(false);
+  const address = useRef<HTMLInputElement>(null);
   const busy = leaving || sending;
   // A link asked for before this form came up, and still on its way.
   const [earlier, setEarlier] = useState(sending);
@@ -275,7 +308,7 @@ function Form({
 
   useEffect(() => {
     void codeFailed(location.href).then((failed) => {
-      if (failed) say(CODE_FAILED);
+      if (failed) say(signInWays().email ? CODE_FAILED : PROBLEMS.failed);
     });
   }, [say]);
 
@@ -290,8 +323,16 @@ function Form({
     setLeaving(false);
   }
 
-  async function send(event: SubmitEvent) {
-    event.preventDefault();
+  async function enter() {
+    say(null);
+    setLeaving(true);
+    const outcome = await signInWithPassword(email.trim(), password);
+    // Signed in: the screen goes.
+    if (outcome !== "in") say(NOT_IN[outcome]);
+    setLeaving(false);
+  }
+
+  async function send() {
     // The link for this address is still on its way.
     if (tooSoon(asked, email)) {
       onSent();
@@ -304,42 +345,115 @@ function Form({
     else say(NOT_SENT[outcome]);
   }
 
+  function submit(event: SubmitEvent) {
+    event.preventDefault();
+    void (ways.password ? enter() : send());
+  }
+
+  const off = busy || !online;
   return (
     <Entry titleRef={heading} swapped={asked !== null} sheet={sheet}>
       {farewell && <p role="status">{FAREWELLS[farewell]}</p>}
       {!online && <Offline />}
       {message}
       {earlier && sending && <p role="status">Still sending the last link…</p>}
-      <Button disabled={busy || !online} onClick={() => void google()}>
-        <span className={styles.withIcon}>
-          <GoogleMark />
-          Continue with Google
-        </span>
-      </Button>
-      <p className={styles.or}>or sign in with email</p>
-      <form className={styles.stack} onSubmit={(event) => void send(event)}>
-        <label className={styles.field}>
-          Email address
-          <input
-            type="email"
-            required
-            autoComplete="email"
-            placeholder="you@example.com"
-            className={styles.input}
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-            }}
-          />
-        </label>
-        <Button type="submit" variant="tinted" disabled={busy || !online}>
-          Email me a sign-in link
+      {/* With a password it stands just above "Sign in". */}
+      {!ways.password && <Consent />}
+      {ways.google && (
+        <Button disabled={off} onClick={() => void google()}>
+          <span className={styles.withIcon}>
+            <GoogleMark />
+            Continue with Google
+          </span>
         </Button>
-        <p className={styles.note}>
-          No password needed — Google and email sign-in with the same verified
-          email share one account.
-        </p>
-      </form>
+      )}
+      {ways.google && (ways.email || ways.password) && (
+        <p className={styles.or}>or sign in with email</p>
+      )}
+      {(ways.email || ways.password) && (
+        <form className={styles.stack} onSubmit={submit}>
+          <label className={styles.field}>
+            Email address
+            {/* The names by which a phone saves a password. */}
+            <input
+              ref={address}
+              type="email"
+              name="email"
+              required
+              autoComplete={ways.password ? "username" : "email"}
+              placeholder="you@example.com"
+              className={styles.input}
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+              }}
+            />
+          </label>
+          {ways.password && (
+            <>
+              <div className={styles.field}>
+                <label htmlFor="password">Password</label>
+                <div className={styles.nameField}>
+                  <input
+                    id="password"
+                    type={shown ? "text" : "password"}
+                    name="password"
+                    required
+                    autoComplete="current-password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    className={styles.input}
+                    value={password}
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className={styles.show}
+                    aria-controls="password"
+                    onClick={() => {
+                      setShown(!shown);
+                    }}
+                  >
+                    {shown ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </div>
+              <Consent />
+              <Button type="submit" disabled={off}>
+                Sign in
+              </Button>
+              <p className={styles.note}>
+                Forgot it? Ask the person who invited you.
+              </p>
+            </>
+          )}
+          {ways.email &&
+            (ways.password ? (
+              <Button
+                variant="tinted"
+                disabled={off}
+                onClick={() => {
+                  if (address.current?.reportValidity()) void send();
+                }}
+              >
+                Email me a sign-in link
+              </Button>
+            ) : (
+              <Button type="submit" variant="tinted" disabled={off}>
+                Email me a sign-in link
+              </Button>
+            ))}
+          {ways.google && ways.email && !ways.password && (
+            <p className={styles.note}>
+              No password needed — Google and email sign-in with the same
+              verified email share one account.
+            </p>
+          )}
+        </form>
+      )}
     </Entry>
   );
 }
@@ -400,7 +514,7 @@ export function SignIn() {
 
   if (userId !== null)
     return found ? (
-      <BadLink problem={SIGNED_IN_PROBLEMS[found]} />
+      <BadLink problem={unnamed(SIGNED_IN_PROBLEMS)[found]} />
     ) : (
       <Navigate to="/" replace />
     );
@@ -418,7 +532,7 @@ export function SignIn() {
     );
   return (
     <Form
-      problem={found && PROBLEMS[found]}
+      problem={found && unnamed(signInWays().email ? PROBLEMS : NO_LINK)[found]}
       farewell={farewell}
       email={email}
       setEmail={setEmail}

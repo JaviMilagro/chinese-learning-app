@@ -15,7 +15,7 @@ from app.errors import ApiError, Code, NotAvailable, ProviderError
 from app.services import audio as recordings
 from app.services import speaking_feedback
 from app.services.caps import Feature, check_app_room, reserved
-from app.services.claude import Claude
+from app.services.claude import Model
 from app.services.elevenlabs import Scribe
 from app.services.speaking import uncertain
 from app.services.supabase import Database
@@ -87,15 +87,15 @@ def transcribe(
     db: Database,
     settings: AppSettings,
     scribe: Scribe,
-    claude: Claude,
+    model: Model,
     afterwards: BackgroundTasks,
 ) -> Transcription:
     if scribe is None:
         raise ProviderError
     # An answer is worth paying for only if its feedback can be made, today and at all.
     check_app_room(db, settings, Feature.SPEAKING_FEEDBACK)
-    if claude is not None:
-        claude.check()
+    if model is not None:
+        model.check()
     with reserved(db, settings, user, Feature.SPEAKING_TRANSCRIPTS, 1):
         heard = scribe.transcribe(audio)
     # After the reply, so that the learner does not wait for it.
@@ -113,6 +113,6 @@ class SpeakingAttempt(BaseModel):
 
 @router.post("/speaking/feedback")
 def speaking_feedback_of(
-    body: SpeakingAttempt, user: UserId, db: Database, settings: AppSettings, claude: Claude
+    body: SpeakingAttempt, user: UserId, db: Database, settings: AppSettings, model: Model
 ) -> speaking_feedback.SpeakingFeedback:
-    return speaking_feedback.of_practice(db, settings, claude, user, body.level, body.setId, body.answers)
+    return speaking_feedback.of_practice(db, settings, model, user, body.level, body.setId, body.answers)
