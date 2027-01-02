@@ -167,19 +167,21 @@ def tasks_of(items: Mapping[str, Any], waiting: Mapping[str, str]) -> list[dict[
     ]
 
 
-def each_once(marks: Marks, tasks: Sequence[Mapping[str, Any]]) -> bool:
-    """Whether every task has its sentence, and nothing else has one."""
-    ids = [sentence.itemId for sentence in marks.sentences]
-    return sorted(ids) == sorted(task["itemId"] for task in tasks)
+def prompt_of(level: int) -> str:
+    return SYSTEM.format(level=level, grammar=grammar_lines(level))
 
 
-def _ask(claude: ModelClient, level: int, tasks: Sequence[Mapping[str, Any]]) -> dict[str, Marked]:
-    reply = claude.ask(SYSTEM.format(level=level, grammar=grammar_lines(level)), {"tasks": tasks}, Marks, use="marking")
+def ask_marks(claude: ModelClient, level: int, tasks: Sequence[Mapping[str, Any]]) -> dict[str, Marked]:
+    """The marks of these sentences by itemId: one call, and a reply that is checked."""
+    reply = claude.ask(prompt_of(level), {"tasks": tasks}, Marks, use="marking")
     marks = Marks.model_validate(without_nul(reply.model_dump()))
     found = {sentence.itemId: sentence for sentence in marks.sentences}
     # A sentence left out, added or marked twice, or one with no corrected Chinese, breaks the schema as much as a
     # missing field: the call was paid for.
-    if not each_once(marks, tasks) or not all(chinese.has_hanzi(one.correctedText) for one in marks.sentences):
+    ids = sorted(sentence.itemId for sentence in marks.sentences)
+    if ids != sorted(task["itemId"] for task in tasks) or not all(
+        chinese.has_hanzi(one.correctedText) for one in marks.sentences
+    ):
         raise ApiError(Code.PROVIDER_UNAVAILABLE)
     return found
 
@@ -222,7 +224,7 @@ def mark(
             hidden, restored = disguise(display_name(db, user), list(waiting.values()))
             tasks = tasks_of(items, {item: hidden(answer) for item, answer in waiting.items()})
             with reserved(db, settings, user, Feature.MOCK_MARKING, 1):
-                marked = _ask(claude, row["level"], tasks)
+                marked = ask_marks(claude, row["level"], tasks)
             rows = [
                 {
                     "test_result_id": result,

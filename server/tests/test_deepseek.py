@@ -15,9 +15,9 @@ from pydantic import BaseModel
 
 from app.errors import ApiError, Code, NotAvailable, ProviderError
 from app.main import create_app
-from app.services import deepseek
-from app.services.claude import ClaudeClient, Spent
-from app.services.deepseek import DeepSeekClient
+from app.services import deepseek, mock_marking
+from app.services.claude import ClaudeClient, Price, Spent
+from app.services.deepseek import DeepSeekClient, model_of
 from app.settings import Settings
 from tests.conftest import KEY, URL
 from tests.deepseek import DeepSeek
@@ -272,3 +272,53 @@ def test_deepseek_without_its_own_key_or_agent_takes_neither_of_the_others() -> 
 def test_a_setting_that_names_something_else_stops_the_server(wrong: dict[str, str]) -> None:
     with pytest.raises(ValueError):
         settings(**wrong)
+
+
+@pytest.mark.parametrize(
+    ("given", "asked"),
+    [
+        ({}, ["deepseek-flash", "deepseek-flash"]),
+        ({"deepseek_model": "deepseek-v4-pro"}, ["deepseek-v4-pro", "deepseek-flash"]),
+        ({"deepseek_marking_model": "deepseek-v4-pro"}, ["deepseek-flash", "deepseek-v4-pro"]),
+    ],
+)
+def test_the_models_in_the_settings_are_the_ones_asked(given: dict[str, str], asked: list[str]) -> None:
+    stand = DeepSeek('{"note": "good"}')
+    model = model_of(settings(ai_provider="deepseek", deepseek_api_key="ds-key", **given))
+    assert isinstance(model, DeepSeekClient)
+    model.transport = httpx2.MockTransport(stand.handle)
+    ask(model)
+    stand.reply = '{"sentences": []}'
+    mock_marking.ask_marks(model, 3, [])
+    assert [sent["model"] for sent in stand.sent] == asked
+
+
+def test_a_balance_that_ran_out_is_seen_by_the_next_look() -> None:
+    stand = DeepSeek('{"note": "good"}')
+    model = client(stand)
+    # It has just answered, so no look would be made.
+    ask(model)
+    stand.status = 402
+    with pytest.raises(NotAvailable):
+        ask(model)
+    with pytest.raises(NotAvailable):
+        model.check()
+
+
+# https://api-docs.deepseek.com/quick_start/pricing, at peak hours.
+def test_the_prices() -> None:
+    assert {
+        "deepseek-flash": Price(input=0.3, cached=0.006, output=1.2),
+        "deepseek-v4-pro": Price(input=1.32, cached=0.044, output=3.96),
+    } == deepseek.PRICES
+
+
+def test_the_client_has_a_time_limit() -> None:
+    limits: list[object] = []
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        limits.append(request.extensions["timeout"])
+        return DeepSeek('{"note": "good"}').handle(request)
+
+    ask(answering(httpx2.MockTransport(handle)))
+    assert limits == [{"connect": 10, "read": 80, "write": 80, "pool": 80}]

@@ -104,6 +104,10 @@ class ModelClient(ABC):
     def price(self, use: Use) -> Price: ...
 
     @abstractmethod
+    def added(self, shape: type[BaseModel]) -> str:
+        """What goes with a prompt to say the reply's shape: it is read, and billed, as the prompt is."""
+
+    @abstractmethod
     def ask[Shape: BaseModel](self, system: str, data: object, shape: type[Shape], use: Use = "feedback") -> Shape:
         """`data` goes to the model as quoted JSON, so learner text in it is data, never instructions.
 
@@ -154,6 +158,9 @@ class ClaudeClient(ModelClient):
 
     def price(self, use: Use) -> Price:
         return PRICE
+
+    def added(self, shape: type[BaseModel]) -> str:
+        return json.dumps(anthropic.transform_schema(shape))
 
     def ask[Shape: BaseModel](self, system: str, data: object, shape: type[Shape], use: Use = "feedback") -> Shape:
         """ModelClient.ask. `shape` holds no dict: the schema would be an object without properties, which only {}

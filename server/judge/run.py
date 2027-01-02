@@ -12,11 +12,10 @@ import time
 from pathlib import Path
 from typing import Any
 
-from app.errors import ApiError, Code
+from app.errors import ApiError, Code, ProviderError
 from app.services import mock_marking
 from app.services.claude import ModelClient, Spent
-from app.services.deepseek import FORM, model_of
-from app.services.replies import grammar_lines
+from app.services.deepseek import PRICES, model_of
 from app.settings import Settings
 
 HERE = Path(__file__).parent
@@ -40,10 +39,11 @@ def _room(model: ModelClient, sent: int, left: float) -> int:
 def _ask(model: ModelClient, group: dict[str, Any], left: float) -> dict[str, Any] | None:
     """One call for a group of answers: its replies and cost, or None when it no longer fits in what is left."""
     level = group["level"]
-    system = mock_marking.SYSTEM.format(level=level, grammar=grammar_lines(level))
-    tasks = mock_marking.tasks_of(_items(group), {one["id"]: one["answer"] for one in group["answers"]})
-    form = FORM + json.dumps(mock_marking.Marks.model_json_schema())
-    sent = len(system) + len(form) + len(json.dumps({"tasks": tasks}, ensure_ascii=False))
+    # A blank answer scores 0 in the app without going to the model.
+    waiting = {one["id"]: one["answer"] for one in group["answers"] if one["answer"].strip()}
+    tasks = mock_marking.tasks_of(_items(group), waiting)
+    sent = len(mock_marking.prompt_of(level)) + len(model.added(mock_marking.Marks))
+    sent += len(json.dumps({"tasks": tasks}, ensure_ascii=False))
     room = _room(model, sent, left)
     if room < LEAST_TOKENS:
         return None
@@ -52,24 +52,28 @@ def _ask(model: ModelClient, group: dict[str, Any], left: float) -> dict[str, An
     model.spent = billed.append
     result: dict[str, Any] = {"replies": {}}
     asked = time.monotonic()
+    surely_free = False
     try:
-        marks = model.ask(system, {"tasks": tasks}, mock_marking.Marks, use="marking")
-        result["replies"] = {one.itemId: one.model_dump() for one in marks.sentences}
-        # The app takes such a reply for none.
-        if not mock_marking.each_once(marks, tasks):
-            result["failed"] = "sentences left out or added"
+        # The app's own step, so that what the app would reject is rejected here too.
+        marked = mock_marking.ask_marks(model, level, tasks)
+        result["replies"] = {item: one.model_dump() for item, one in marked.items()}
+    except ProviderError as error:
+        result["failed"] = error.code.value
+        surely_free = True
     except ApiError as error:
         result["failed"] = error.code.value
     result["seconds"] = round(time.monotonic() - asked)
-    # A call that told no cost may have cost all it could.
+    # What counts against the limit: a call that told no cost may have cost all it could.
     price = model.price("marking")
-    worst = (sent * price.input + model.max_tokens * price.output) / 1_000_000
+    worst = 0.0 if surely_free else (sent * price.input + model.max_tokens * price.output) / 1_000_000
     result["dollars"] = billed[0].dollars(price) if billed else worst
     return result
 
 
 def _shown(items: dict[str, Any], one: dict[str, Any], reply: dict[str, Any] | None) -> str:
     """What the learner would be shown for one answer, on one line of the table."""
+    if not one["answer"].strip():
+        return "**0**, blank, not sent"
     if reply is None:
         return "no reply"
     checked = mock_marking.feedback(items[one["id"]], one["answer"], mock_marking.Marked.model_validate(reply))
@@ -81,10 +85,13 @@ def _shown(items: dict[str, Any], one: dict[str, Any], reply: dict[str, Any] | N
 
 def _table(groups: list[dict[str, Any]], runs: dict[str, dict[str, Any]]) -> str:
     models = sorted(runs)
-    lines = ["# Marking, side by side", "", "Costs are at DeepSeek's peak price; off-peak is half.", ""]
+    lines = ["# Marking, side by side", ""]
+    if any(model in PRICES for model in models):
+        lines += ["DeepSeek's costs are at its peak price; off-peak is half.", ""]
     for model in models:
-        total = sum(group["dollars"] for group in runs[model].values())
-        lines.append(f"- {model}: ${total:.4f} for {len(runs[model])} of {len(groups)} groups")
+        marked = [group for group in runs[model].values() if "failed" not in group]
+        total = sum(group["dollars"] for group in marked)
+        lines.append(f"- {model}: {len(marked)} of {len(groups)} groups marked, ${total:.4f} for them")
     lines += ["", "| answer | " + " | ".join(models) + " |", "|---" * (len(models) + 1) + "|"]
     for number, group in enumerate(groups):
         items = _items(group)

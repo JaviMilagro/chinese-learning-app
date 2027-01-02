@@ -84,9 +84,12 @@ class DeepSeekClient(ModelClient):
     def price(self, use: Use) -> Price:
         return PRICES[self.models[use]]
 
+    def added(self, shape: type[BaseModel]) -> str:
+        return FORM + json.dumps(shape.model_json_schema(), ensure_ascii=False)
+
     def ask[Shape: BaseModel](self, system: str, data: object, shape: type[Shape], use: Use = "feedback") -> Shape:
         # Built before the try: a fault in them is ours, not a reply that cannot be read.
-        form = FORM + json.dumps(shape.model_json_schema(), ensure_ascii=False)
+        form = self.added(shape)
         body = {
             "model": self.models[use],
             "max_tokens": self.max_tokens,

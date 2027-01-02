@@ -25,6 +25,7 @@ def reply(group: int) -> str:
             "suggestedVocab": [],
         }
         for one in GROUPS[group]["answers"]
+        if one["answer"].strip()
     ]
     return json.dumps({"sentences": sentences})
 
@@ -92,10 +93,59 @@ def test_no_call_can_pass_the_limit(tmp_path: Path) -> None:
 
 def test_calls_that_told_no_cost_count_all_they_could(tmp_path: Path) -> None:
     stand = DeepSeek()
-    stand.status = 500
-    model = DeepSeekClient("ds-key", transport=httpx2.MockTransport(stand.handle))
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        stand.handle(request)
+        raise httpx2.ReadError("cut", request=request)
+
+    model = DeepSeekClient("ds-key", transport=httpx2.MockTransport(handle))
     assert 0 < judge.run(model, tmp_path) <= judge.LIMIT
     assert len(stand.sent) == len(GROUPS)
+    # None of them is a group marked, or has a cost to compare.
+    assert "0 of 4 groups marked, $0.0000" in (tmp_path / "compare.md").read_text("utf-8")
+
+
+def test_a_call_that_surely_did_nothing_costs_nothing(tmp_path: Path) -> None:
+    stand = DeepSeek()
+    stand.status = 500
+    assert judge.run(DeepSeekClient("ds-key", transport=httpx2.MockTransport(stand.handle)), tmp_path) == 0
+
+
+def test_a_blank_answer_is_not_sent(tmp_path: Path) -> None:
+    model, stand = answering(*map(reply, range(len(GROUPS))))
+    judge.run(model, tmp_path)
+    sent = [task for one in stand.sent for task in json.loads(one["messages"][1]["content"])["tasks"]]
+    assert len(sent) == 19 and all(task["submission"].strip() for task in sent)
+    assert "**0**, blank, not sent" in (tmp_path / "compare.md").read_text("utf-8")
+
+
+def test_a_reply_the_app_would_reject_is_rejected(tmp_path: Path) -> None:
+    model, _ = answering(
+        *(reply(number).replace(json.dumps("他在喝水。"), json.dumps("He drinks.")) for number in range(len(GROUPS)))
+    )
+    judge.run(model, tmp_path)
+    saved = json.loads((tmp_path / "deepseek-flash.json").read_text("utf-8"))
+    assert all("failed" in group and not group["replies"] for group in saved.values())
+
+
+def test_what_is_left_of_the_limit_bounds_the_next_call(tmp_path: Path) -> None:
+    # Every reply takes all the room it is given, on the dearer model.
+    stand = DeepSeek()
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        stand.reply = reply(min(len(stand.sent), len(GROUPS) - 1))
+        response = stand.handle(request)
+        said = response.json()
+        said["usage"] = {
+            "prompt_cache_miss_tokens": 1000,
+            "prompt_cache_hit_tokens": 0,
+            "completion_tokens": stand.sent[-1]["max_tokens"],
+        }
+        return httpx2.Response(200, json=said)
+
+    model = DeepSeekClient("ds-key", marking_model="deepseek-v4-pro", transport=httpx2.MockTransport(handle))
+    # The number itself: a run may cost at most 20 cents.
+    assert 0 < judge.run(model, tmp_path) <= 0.20
 
 
 def test_no_balance_ends_the_run_at_the_first_call(tmp_path: Path) -> None:
