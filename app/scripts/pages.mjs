@@ -119,15 +119,24 @@ const listening = (server, port) =>
 // Serves the build of `folder` as Pages would, its Function for /audio/ too.
 export function servePages(folder, port = 0) {
   const rules = headerRules(folder);
-  const assets = {
-    fetch: (request) => Promise.resolve(asset(folder, rules, request.url)),
-  };
+  const served = (applied) => ({
+    fetch: (request) => Promise.resolve(asset(folder, applied, request.url)),
+  });
+  const assets = served(rules);
+  const unruled = served([]);
   const answer = async ({ method, url, headers }) => {
     if (method !== "GET" && method !== "HEAD")
       return new Response(null, { status: 405 });
-    const request = new Request(`http://localhost${url}`, { headers });
-    return new URL(request.url).pathname.startsWith("/audio/")
-      ? onRequestGet({ request, env: { ASSETS: assets } })
+    let request, path;
+    try {
+      request = new Request(`http://localhost${url}`, { headers });
+      path = decodeURIComponent(new URL(request.url).pathname);
+    } catch {
+      return new Response(null, { status: 400 });
+    }
+    // _headers does not reach what a Function answers.
+    return path.startsWith("/audio/")
+      ? onRequestGet({ request, env: { ASSETS: unruled } })
       : assets.fetch(request);
   };
   const server = createServer((incoming, outgoing) => {
@@ -213,6 +222,7 @@ async function main() {
         VITE_SUPABASE_PUBLISHABLE_KEY:
           env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_test",
         VITE_API_URL: api,
+        VITE_SERVER_SLEEPS: "true",
       },
     });
   }

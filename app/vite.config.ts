@@ -317,7 +317,8 @@ export default defineConfig(({ mode }) => {
         "scripts/**/*.test.mjs",
       ],
       // A zone with clock changes, so that date arithmetic is tested across one.
-      env: { TZ: "Europe/Madrid" },
+      // The published build's server sleeps (data/wake.ts).
+      env: { TZ: "Europe/Madrid", VITE_SERVER_SLEEPS: "true" },
       setupFiles: "./src/test-setup.ts",
       // A test waits for a state, not for a time. A screen with a thousand
       // words takes seconds to draw in jsdom on a busy computer.

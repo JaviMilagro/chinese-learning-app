@@ -207,6 +207,8 @@ function storedPath(request) {
   if (url.searchParams.has("code") || url.searchParams.has("error"))
     return null;
   if (known.has(url.pathname)) return url.pathname;
+  // Cloudflare Pages sends a .html address on to the one without.
+  if (known.has(`${url.pathname}.html`)) return `${url.pathname}.html`;
   // Clips and pictures are files of their own, not pages of the app.
   return KEPT.some(({ folder }) => url.pathname.startsWith(folder))
     ? null

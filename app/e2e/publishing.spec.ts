@@ -55,6 +55,8 @@ test("headers, routes, missing files and parts of a clip", async ({
       ...(headers && { headers }),
     });
 
+  // A broken address is refused, and the next one still answered.
+  expect((await get("/%E0%A4%A")).status()).toBe(400);
   const page = await get("/vocabulary/saved");
   expect(page.status()).toBe(200);
   expect(await page.text()).toContain('<div id="root">');
@@ -104,6 +106,13 @@ test("headers, routes, missing files and parts of a clip", async ({
   expect(whole.headers()["content-type"]).toBe("video/mp4");
   const part = await get(clip, { range: "bytes=0-1" });
   expect(part.status()).toBe(206);
+  // The Function's answers carry the headers themselves.
+  for (const answer of [whole, part, await get("/audio/gone.mp4")])
+    expect(answer.headers()).toMatchObject({
+      "x-robots-tag": "noindex, nofollow",
+      "referrer-policy": "no-referrer",
+      "x-frame-options": "DENY",
+    });
   expect(part.headers()["content-range"]).toBe(
     `bytes 0-1/${String((await whole.body()).byteLength)}`,
   );
@@ -141,6 +150,16 @@ test("the policy lets the app, its workers and a talk's connections run, and not
     expect([path, await stopped(page)]).toEqual([path, []]);
   }
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+
+  // The host sends the notices' address on to the one without .html, and the
+  // worker answers both with the notices, not with Home.
+  for (const path of ["/licenses/packages.html", "/licenses/packages"]) {
+    await page.goto(`${address}${path}`);
+    await expect(
+      page.getByRole("heading", { name: "Software licences" }),
+    ).toBeVisible();
+  }
+  await page.goto(`${address}/`);
 
   // As the ElevenLabs SDK does for a voice connection.
   const done = await page.evaluate(async () => {

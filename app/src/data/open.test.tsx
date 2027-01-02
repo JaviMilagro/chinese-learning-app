@@ -31,6 +31,7 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
   vi.useRealTimers();
+  vi.unstubAllEnvs();
 });
 
 // With no connection there is nothing to wait for.
@@ -240,4 +241,49 @@ test("the waiting ends, and nothing kept then needs a connection", async () => {
   const tries = asked.length;
   await act(() => vi.advanceTimersByTimeAsync(GIVE_UP_MS));
   expect(asked).toHaveLength(tries);
+});
+
+test("a server that does not sleep is tried once, and down it is said at once", async () => {
+  vi.stubEnv("VITE_SERVER_SLEEPS", "");
+  answer = () => Promise.reject(new TypeError("Failed to fetch"));
+  const seen = renderHook(() => ({
+    sections: useKnownSections(),
+    noAnswer: useNoAnswer(),
+    waking: useWaking(),
+  })).result;
+  await settle();
+  expect(seen.current).toEqual({
+    sections: [],
+    noAnswer: true,
+    waking: false,
+  });
+  expect(asked).toHaveLength(1);
+});
+
+// A locked phone: the time to give up went by without it.
+test("the app coming back after a long gap asks once more before giving up", async () => {
+  vi.useFakeTimers();
+  plugged();
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+  // The try under way as the phone is locked fails only once it is back.
+  let fail: () => void = () => undefined;
+  answer = () =>
+    new Promise((_, refused) => {
+      fail = () => {
+        refused(new TypeError("Failed to fetch"));
+      };
+    });
+  const seen = open();
+  await act(() => vi.advanceTimersByTimeAsync(0));
+  vi.setSystemTime(Date.now() + GIVE_UP_MS * 2);
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  says("talk");
+  await act(async () => {
+    fail();
+    await vi.advanceTimersByTimeAsync(PAUSE_MS);
+  });
+  expect(asked).toHaveLength(2);
+  expect(seen.current).toEqual(["talk"]);
 });

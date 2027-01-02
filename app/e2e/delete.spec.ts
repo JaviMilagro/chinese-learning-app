@@ -3,7 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
-import { asleep } from "./sleeping";
+import { asleep, saysWaking } from "./sleeping";
 import { settle } from "./settle";
 import { scaleText } from "./text";
 
@@ -181,7 +181,7 @@ test("a deletion waits for a server that sleeps, and is sent once", async ({
   await dialog.getByRole("textbox").fill("delete");
   await settle(page);
   await dialog.getByRole("button", { name: "Delete forever" }).click();
-  await page.waitForTimeout(2000);
+  await saysWaking(page, "delete-account");
   expect(deletions).toBe(0);
   wake();
   await expect(

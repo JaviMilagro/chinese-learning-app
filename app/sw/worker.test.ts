@@ -171,6 +171,22 @@ test.each([
     expect(matched).toEqual([{ cacheName: "app-v1-a", ignoreVary: true }]);
 });
 
+// Cloudflare Pages sends /licenses/packages.html on to the address without.
+test.each(["/licenses/packages.html", "/licenses/packages"])(
+  "%s is the notices' stored page, not the app's",
+  async (path) => {
+    const { send, answer } = worker({
+      files: [...FILES, "/licenses/packages.html"],
+    });
+    await send("install");
+    const url = `${ORIGIN}${path}`;
+    await send("fetch", { request: { method: "GET", mode: "navigate", url } });
+    expect((await answer()).headers.get("content-type")).toBe(
+      "text/javascript",
+    );
+  },
+);
+
 test("an install stores every file, unhashed ones asked anew", async () => {
   const asked: string[] = [];
   const { send, stores } = worker({}, { asked });

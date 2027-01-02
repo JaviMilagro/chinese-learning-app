@@ -1,7 +1,8 @@
-// The server sleeps when nobody has asked it anything for 15 minutes, and takes
-// about a minute to wake (docs/contracts/app.md, A server that sleeps). It is
-// woken with GET /health, which costs nothing and is public, so that no call
-// that costs has to be sent to find out.
+// The server may sleep when nobody has asked it anything for 15 minutes, and
+// take about a minute to wake (docs/contracts/app.md, A server that sleeps). It
+// is woken with GET /health, which costs nothing and is public, so that no call
+// that costs has to be sent to find out. A build for a server that is always
+// awake waits for none of this: one that is down fails at once.
 
 import type { Health } from "../lib/api-types";
 
@@ -17,6 +18,11 @@ export const TRY_MS = 100_000;
 export const PAUSE_MS = 3_000;
 // Then the waiting is over, until something asks again.
 export const GIVE_UP_MS = 180_000;
+// The one try a server that does not sleep is given.
+const ONCE_MS = 15_000;
+
+// Set by the build of the published app, whose host puts its server to sleep.
+const sleeps = () => import.meta.env.VITE_SERVER_SLEEPS === "true";
 
 interface Server {
   base: string;
@@ -30,6 +36,8 @@ interface Server {
   silent: boolean;
   // Ends the pause between two tries.
   poke?: (() => void) | undefined;
+  // The app came back to the front while asking.
+  returned?: boolean;
 }
 
 let server: Server | undefined;
@@ -60,7 +68,7 @@ const fresh = (at: Server) =>
 async function health(base: string) {
   try {
     const response = await fetch(`${base}/health`, {
-      signal: AbortSignal.timeout(TRY_MS),
+      signal: AbortSignal.timeout(sleeps() ? TRY_MS : ONCE_MS),
       redirect: "error",
       cache: "no-store",
     });
@@ -85,10 +93,13 @@ async function ask(at: Server) {
   at.silent = false;
   tell();
   const since = Date.now();
-  const late = setTimeout(() => {
-    at.slow = true;
-    tell();
-  }, SAY_AFTER_MS);
+  at.returned = false;
+  const late = sleeps()
+    ? setTimeout(() => {
+        at.slow = true;
+        tell();
+      }, SAY_AFTER_MS)
+    : undefined;
   try {
     for (;;) {
       const open = await health(at.base);
@@ -102,13 +113,19 @@ async function ask(at: Server) {
         } catch {
           // A full device keeps the list it had.
         }
+        woke.forEach((listener) => {
+          listener();
+        });
         return true;
       }
-      // With no connection there is nothing to wait for.
-      if (!navigator.onLine || Date.now() - since >= GIVE_UP_MS) {
+      const over = Date.now() - since >= GIVE_UP_MS;
+      // With no connection there is nothing to wait for. A phone that was
+      // locked meanwhile asks once more: the time went by without it.
+      if (!sleeps() || !navigator.onLine || (over && !at.returned)) {
         at.silent = true;
         return false;
       }
+      if (over) at.returned = false;
       at.slow = true;
       tell();
       await pause(at);
@@ -121,6 +138,14 @@ async function ask(at: Server) {
   }
 }
 
+// Told each time the server answers an asking, so that what waits to be sent
+// goes then.
+const woke = new Set<() => void>();
+export function onWake(listener: () => void, signal: AbortSignal) {
+  woke.add(listener);
+  signal.addEventListener("abort", () => woke.delete(listener));
+}
+
 // A connection that returns, or an app back in front after a while, asks again.
 let listening = false;
 function listen() {
@@ -129,11 +154,14 @@ function listen() {
   const again = () => {
     if (!server) return;
     if (server.asking) server.poke?.();
-    else if (!fresh(server)) void wake(server.base);
+    else if (sleeps() ? !fresh(server) : !server.answered)
+      void wake(server.base);
   };
   window.addEventListener("online", again);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") again();
+    if (document.visibilityState !== "visible") return;
+    if (server?.asking) server.returned = true;
+    again();
   });
 }
 
@@ -146,17 +174,24 @@ export function wake(base: string): Promise<boolean> {
   return at.asking;
 }
 
+// The app's start: a server that sleeps is woken quietly.
+export function wakeAtStart(base: string) {
+  if (sleeps()) void wake(base);
+}
+
 // False only once the app has set out to wake the server and it may be asleep.
-export const ready = () => !server || fresh(server);
+export const ready = () => !sleeps() || !server || fresh(server);
 
 // Resolves with true once the server can be asked, with false where it cannot
 // be woken.
 export const awake = () =>
-  !server || fresh(server) ? Promise.resolve(true) : wake(server.base);
+  !sleeps() || !server || fresh(server)
+    ? Promise.resolve(true)
+    : wake(server.base);
 
 // Wakes the server unless it was just heard from.
 export function wakeIfStale(base: string) {
-  if (!fresh(serverAt(base))) void wake(base);
+  if (sleeps() && !fresh(serverAt(base))) void wake(base);
 }
 
 // What the calls to the server found: it answered, or it did not.

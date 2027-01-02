@@ -543,3 +543,13 @@ test("a server that cannot be woken is no answer, and nothing is sent", async ()
   await expect(api.deleteAccount()).rejects.toBeInstanceOf(NoAnswer);
   expect(asked.map(({ method }) => method)).not.toContain("DELETE");
 });
+
+test("a server that does not sleep is asked at once, and down it fails at once", async () => {
+  vi.stubEnv("VITE_SERVER_SLEEPS", "");
+  const asked = await server(() => Promise.reject(new TypeError("refused")));
+  noted(false);
+  await expect(api.deleteAccount()).rejects.toMatchObject({
+    code: "provider_unavailable",
+  });
+  expect(asked.map(({ method }) => method)).toEqual(["DELETE"]);
+});

@@ -78,6 +78,7 @@ export function pagesFiles(env: Record<string, string>): Plugin {
         "VITE_SUPABASE_URL",
         "VITE_SUPABASE_PUBLISHABLE_KEY",
         "VITE_API_URL",
+        "VITE_SERVER_SLEEPS",
       ].filter((name) => !env[name]);
       if (process.env.CF_PAGES && missing.length > 0)
         throw new Error(`Set ${missing.join(", ")} in the Pages project.`);

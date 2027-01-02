@@ -2,6 +2,7 @@
 // (docs/account.md §8, Deleting an account).
 
 import { useEffect, useState } from "react";
+import { useWaking, WAKING } from "../../data/open";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { useMessage } from "../../ui/focus";
 import {
@@ -22,6 +23,7 @@ export function DeleteDialog({ onClose }: { onClose: () => void }) {
   const attempt = useDeletion();
   const busy = attempt !== null && attempt.failed === null;
   const failed = attempt?.failed ?? null;
+  const waking = useWaking(busy);
   const [message, say] = useMessage();
   useEffect(watchDeletion, []);
   useEffect(() => {
@@ -65,6 +67,7 @@ export function DeleteDialog({ onClose }: { onClose: () => void }) {
             Connect to the internet to permanently delete your account.
           </p>
         )}
+        {busy && waking && <p role="status">{WAKING}</p>}
         {message}
         <label className={styles.field}>
           <span>
