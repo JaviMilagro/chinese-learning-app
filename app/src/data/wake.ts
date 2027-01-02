@@ -22,7 +22,10 @@ export const GIVE_UP_MS = 180_000;
 const ONCE_MS = 15_000;
 
 // Set by the build of the published app, whose host puts its server to sleep.
-const sleeps = () => import.meta.env.VITE_SERVER_SLEEPS === "true";
+const sleeps = () =>
+  (import.meta.env.VITE_SERVER_SLEEPS as string | undefined)
+    ?.trim()
+    .toLowerCase() === "true";
 
 interface Server {
   base: string;
@@ -36,7 +39,10 @@ interface Server {
   silent: boolean;
   // Ends the pause between two tries.
   poke?: (() => void) | undefined;
-  // The app came back to the front while asking.
+  // When the asking began, and when the app last left the front.
+  since?: number;
+  leftAt?: number;
+  // The time to give up ran out while the app was away.
   returned?: boolean;
 }
 
@@ -92,7 +98,7 @@ const pause = (at: Server) =>
 async function ask(at: Server) {
   at.silent = false;
   tell();
-  const since = Date.now();
+  const since = (at.since = Date.now());
   const late = sleeps()
     ? setTimeout(() => {
         at.slow = true;
@@ -159,8 +165,15 @@ function listen() {
   };
   window.addEventListener("online", again);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState !== "visible") return;
-    if (server?.asking) server.returned = true;
+    if (document.visibilityState !== "visible") {
+      if (server) server.leftAt = Date.now();
+      return;
+    }
+    if (server?.asking) {
+      const end = (server.since ?? 0) + GIVE_UP_MS;
+      if ((server.leftAt ?? end) < end && Date.now() >= end)
+        server.returned = true;
+    }
     again();
   });
 }

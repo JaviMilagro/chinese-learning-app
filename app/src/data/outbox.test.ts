@@ -1176,14 +1176,15 @@ test("what waits is sent as soon as the server has woken", async () => {
   );
   vi.stubGlobal("localStorage", { setItem: () => undefined });
   answers = { a: "retry" };
+  // The outbox's own next try never comes.
+  fakeTimers();
   const box = await outbox();
   await box.add(write("a"));
   await until(() => log.length > 0);
+  await idle();
   answers = {};
-  // Well before the outbox's own next try.
   await wake("https://outbox.test");
-  await vi.waitFor(async () => {
-    expect(await box.unsent()).toEqual([]);
-  });
+  await idle();
+  expect(await box.unsent()).toEqual([]);
   vi.unstubAllEnvs();
 });

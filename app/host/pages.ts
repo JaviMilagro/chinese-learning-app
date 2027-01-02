@@ -74,12 +74,15 @@ export function pagesFiles(env: Record<string, string>): Plugin {
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);
       // Cloudflare sets CF_PAGES. A build there without them would publish an
-      // app that cannot sign anyone in, or reach no server.
+      // app that cannot sign anyone in or reach its server, or that names the
+      // wrong company and asks no agreement.
       const missing = [
         "VITE_SUPABASE_URL",
         "VITE_SUPABASE_PUBLISHABLE_KEY",
         "VITE_API_URL",
         "VITE_SERVER_SLEEPS",
+        "VITE_AI_PROVIDER",
+        "VITE_SIGN_IN",
       ].filter((name) => !env[name]);
       if (process.env.CF_PAGES && missing.length > 0)
         throw new Error(`Set ${missing.join(", ")} in the Pages project.`);

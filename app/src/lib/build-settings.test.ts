@@ -13,6 +13,7 @@ test.each([
   { VITE_SIGN_IN: "password", VITE_AI_PROVIDER: "deepseek" },
   { VITE_SIGN_IN: " Google , EMAIL ", VITE_AI_PROVIDER: " DeepSeek " },
   { VITE_AI_PROVIDER: "anthropic" },
+  { VITE_SERVER_SLEEPS: " True " },
 ])("%j builds", (env) => {
   expect(() => {
     checkBuildSettings(env);
@@ -26,13 +27,15 @@ test.each([
   ["VITE_SIGN_IN", " "],
   ["VITE_AI_PROVIDER", "deep seek"],
   ["VITE_AI_PROVIDER", "openai"],
+  ["VITE_SERVER_SLEEPS", "yes"],
+  ["VITE_SERVER_SLEEPS", "false"],
 ])("%s=%j stops the build and says which", (name, value) => {
   expect(() => {
     checkBuildSettings({ [name]: value });
   }).toThrow(`${name} may only`);
 });
 
-test.each(["VITE_SIGN_IN", "VITE_AI_PROVIDER"])(
+test.each(["VITE_SIGN_IN", "VITE_AI_PROVIDER", "VITE_SERVER_SLEEPS"])(
   "vite.config.ts refuses a bad %s",
   (name) => {
     vi.stubEnv(name, "mistyped");

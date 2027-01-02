@@ -133,6 +133,11 @@ test("headers, routes, missing files and parts of a clip", async ({
     `bytes 0-1/${String((await whole.body()).byteLength)}`,
   );
   expect((await part.body()).byteLength).toBe(2);
+  // HEAD does not reach the Function, which alone cuts parts.
+  const head = await request.head(`${address}${clip}`, {
+    headers: { range: "bytes=0-1" },
+  });
+  expect(head.status()).toBe(200);
 });
 
 // What the policy stopped, as "directive address".

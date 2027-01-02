@@ -14,6 +14,8 @@ const SETTINGS = {
   VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
   VITE_API_URL: "https://server.test",
   VITE_SERVER_SLEEPS: "true",
+  VITE_AI_PROVIDER: "deepseek",
+  VITE_SIGN_IN: "password",
 };
 
 let folder = "";

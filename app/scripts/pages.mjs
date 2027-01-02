@@ -137,7 +137,8 @@ export function servePages(folder, port = 0) {
       return new Response(null, { status: 400 });
     }
     // _headers does not reach what a Function answers.
-    return path.startsWith("/audio/")
+    // Pages runs a Function that exports onRequestGet for GET alone.
+    return method === "GET" && path.startsWith("/audio/")
       ? onRequestGet({ request, env: { ASSETS: unruled } })
       : assets.fetch(request);
   };

@@ -260,11 +260,31 @@ test("a server that does not sleep is tried once, and down it is said at once", 
   expect(asked).toHaveLength(1);
 });
 
+const look = (state: DocumentVisibilityState) => {
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue(state);
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+};
+
+test("an app away only a while gets no longer to wait", async () => {
+  vi.useFakeTimers();
+  plugged();
+  answer = () => Promise.reject(new TypeError("Failed to fetch"));
+  const seen = renderHook(() => useNoAnswer()).result;
+  open();
+  await act(() => vi.advanceTimersByTimeAsync(9_000));
+  look("hidden");
+  await act(() => vi.advanceTimersByTimeAsync(1_000));
+  look("visible");
+  await act(() => vi.advanceTimersByTimeAsync(GIVE_UP_MS + PAUSE_MS - 10_000));
+  expect(seen.current).toBe(true);
+});
+
 // A locked phone: the time to give up went by without it.
 test("the app coming back after a long gap asks once more before giving up", async () => {
   vi.useFakeTimers();
   plugged();
-  vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
   // The try under way as the phone is locked fails only once it is back.
   let fail: () => void = () => undefined;
   answer = () =>
@@ -275,10 +295,9 @@ test("the app coming back after a long gap asks once more before giving up", asy
     });
   const seen = open();
   await act(() => vi.advanceTimersByTimeAsync(0));
+  look("hidden");
   vi.setSystemTime(Date.now() + GIVE_UP_MS * 2);
-  act(() => {
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
+  look("visible");
   says("talk");
   await act(async () => {
     fail();
