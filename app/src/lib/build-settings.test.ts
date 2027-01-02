@@ -1,5 +1,11 @@
-import { expect, test } from "vitest";
+// @vitest-environment node
+import { afterEach, expect, test, vi } from "vitest";
+import config from "../../vite.config";
 import { checkBuildSettings } from "./build-settings";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 test.each([
   {},
@@ -25,3 +31,14 @@ test.each([
     checkBuildSettings({ [name]: value });
   }).toThrow(`${name} may only`);
 });
+
+test.each(["VITE_SIGN_IN", "VITE_AI_PROVIDER"])(
+  "vite.config.ts refuses a bad %s",
+  (name) => {
+    vi.stubEnv(name, "mistyped");
+    const load = config as (env: { mode: string; command: string }) => unknown;
+    expect(() => load({ mode: "production", command: "build" })).toThrow(
+      `${name} may only`,
+    );
+  },
+);

@@ -303,6 +303,34 @@ test("a code that did not sign in names no link where none is offered", async ()
   expect(document.body.textContent).not.toMatch(/link/);
 });
 
+test.each(["google", "email"])(
+  "with %s, a DeepSeek build shows the agreement too",
+  (way) => {
+    vi.stubEnv("VITE_SIGN_IN", way);
+    vi.stubEnv("VITE_AI_PROVIDER", "deepseek");
+    open();
+    screen.getByText(/^By signing in you agree .* DeepSeek in China/);
+  },
+);
+
+test("the provider is read without its spaces and capitals", () => {
+  vi.stubEnv("VITE_AI_PROVIDER", " DeepSeek ");
+  passwordAlone();
+  screen.getByText(/^By signing in you agree .* DeepSeek in China/);
+  click("Privacy details");
+  expect(screen.getByRole("dialog")).toHaveTextContent(
+    "Our AI feedback is written by DeepSeek's AI",
+  );
+});
+
+test("signed in, without Google, a refusal does not name it", async () => {
+  await signIn(shell.client, shell.me);
+  history.replaceState(null, "", "/sign-in#error=access_denied");
+  passwordAlone();
+  await says("That sign-in did not work. You are already signed in.");
+  expect(document.body.textContent).not.toMatch(/Google/);
+});
+
 // docs/account.md §9, decisions 8 and 9: whose AI is named, in either build.
 test.each([
   ["", "Anthropic keeps requests", "delete their copies on their own schedule"],
