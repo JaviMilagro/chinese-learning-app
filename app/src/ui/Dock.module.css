@@ -76,19 +76,16 @@
 /* In a window wider than the column the drawing behind the page runs on past
    it. The fill is then the page's own gradient, still over the window as the
    page's is (ui/SectionBackground), so that it shows only where it covers
-   something. It reaches past the column and fades out at its sides, and goes
-   down to the end of the page, so that no straight edge cuts the drawing.
+   something. It reaches past the column and fades out at its sides, and under
+   the last thing on a page it goes down to the page's end, so that no straight
+   edge cuts the drawing. Not further under anything else: it would paint over
+   what follows.
    Not on iPhone or iPad, which cannot hold a gradient still. */
 @media (min-width: 431px) and (min-height: 37.5em) {
   @supports not (-webkit-touch-callout: none) {
     .dock::before {
-      inset: -16px -64px -20px;
-      background: linear-gradient(
-          var(--gradient-angle),
-          var(--gradient-from),
-          var(--gradient-to)
-        )
-        fixed;
+      inset: -16px -64px 0;
+      background: var(--page-gradient) fixed;
       mask-image:
         linear-gradient(
           to right,
@@ -99,6 +96,10 @@
         ),
         linear-gradient(transparent, var(--card) 16px);
       mask-composite: intersect;
+    }
+
+    .dock:last-child::before {
+      bottom: -20px;
     }
   }
 }

@@ -351,6 +351,34 @@ test("review mistakes: the way on stays in view over a long list", async ({
   await expect(start).toBeInViewport({ ratio: 1 });
 });
 
+// What keeps the fill under the buttons from showing (ui/Dock).
+test("review mistakes: on a wide window the fill matches the page", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await context.route("https://supabase.test/**/review_items*", (route) =>
+    route.fulfill({ json: [MISSED] }),
+  );
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/writing/review");
+  const styles = await page
+    .getByRole("button", { name: "Practise 1 mistake" })
+    .evaluate((button) => {
+      const dock = button.parentElement as Element;
+      const fill = getComputedStyle(dock, "::before");
+      const pageStyle = getComputedStyle(
+        dock.closest("[class*=_page]") as Element,
+      );
+      return {
+        page: pageStyle.backgroundAttachment,
+        fill: fill.backgroundAttachment,
+        reach: fill.bottom,
+      };
+    });
+  expect(styles).toEqual({ page: "fixed", fill: "fixed", reach: "-20px" });
+});
+
 test("choose characters: a tile with the focus stays above the buttons", async ({
   context,
   page,
