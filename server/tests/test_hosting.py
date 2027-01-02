@@ -7,7 +7,7 @@ from uuid import uuid4
 import anyio
 import httpx2
 import pytest
-from fastapi import FastAPI
+from fastapi import BackgroundTasks, FastAPI
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
@@ -125,7 +125,12 @@ def test_one_learner_is_answered_only_so_often_at_once(app: FastAPI, slow: anyio
             await ask()
         return statuses
 
-    statuses = anyio.run(run)
+    async def in_time() -> list[int]:
+        # Without the limit the last one waits for ever: it fails instead.
+        with anyio.fail_after(30):
+            return await run()
+
+    statuses = anyio.run(in_time)
     assert statuses == [503] + [200] * (AT_ONCE + 1)
     assert not app.state.in_flight
 
@@ -134,3 +139,17 @@ def test_a_request_that_fails_gives_its_place_back(app: FastAPI, api: TestClient
     for _ in range(AT_ONCE + 1):
         refused(api.post("/mock/results", json={}))
     assert not app.state.in_flight
+
+
+def test_a_place_is_given_back_before_the_work_behind_the_answer(app: FastAPI, api: TestClient) -> None:
+    held: list[int] = []
+
+    def answer(tasks: BackgroundTasks) -> None:
+        tasks.add_task(lambda: held.append(app.state.in_flight[USER]))
+
+    app.add_api_route("/behind", answer)
+    try:
+        assert api.get("/behind").status_code == 200
+    finally:
+        app.router.routes = [r for r in app.router.routes if not (isinstance(r, APIRoute) and r.path == "/behind")]
+    assert held == [0]

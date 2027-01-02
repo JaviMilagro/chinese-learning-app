@@ -287,3 +287,27 @@ test("the app coming back after a long gap asks once more before giving up", asy
   expect(asked).toHaveLength(2);
   expect(seen.current).toEqual(["talk"]);
 });
+
+// docs/contracts/app.md, A server that sleeps.
+test("the app coming back to the front asks again, past any cache", async () => {
+  unplugged();
+  const seen = open();
+  await settle();
+  expect(seen.current).toEqual([]);
+  plugged();
+  says("talk");
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+  const cached: (RequestCache | undefined)[] = [];
+  const stand = fetch;
+  vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) => {
+    cached.push(init?.cache);
+    return stand(input, init);
+  });
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await waitFor(() => {
+    expect(seen.current).toEqual(["talk"]);
+  });
+  expect(cached).toEqual(["no-store"]);
+});

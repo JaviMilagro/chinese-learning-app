@@ -17,6 +17,8 @@ import { lookAtMarking, markMock, submitMock } from "../../../data/functions";
 import { onboarded, setUpShell, shownStored } from "../../../data/test-shell";
 import { useMarking } from "./marking";
 import { mockResultRoutes } from "./routes";
+import { WAKING } from "../../../data/open";
+import { sleepingServer } from "../../../data/test-sleeping";
 
 // Spied on, each still doing what it does until a test says otherwise.
 vi.mock("../../../data/functions", { spy: true });
@@ -534,4 +536,31 @@ test("a closed marking is forgotten with its report, and asked for again", async
   await act(() => router.navigate(`/test/mock/results/${id}`));
   await said("Passed");
   expect(marks()).toHaveLength(2);
+});
+
+// docs/contracts/app.md, A server that sleeps.
+test("a mock not yet sent says that the server wakes", async () => {
+  shell.server.state.offline = true;
+  sleepingServer();
+  shell.server.profiles.set(shell.me, onboarded());
+  shell.server.state.offline = false;
+  await act(() => signIn(shell.client, shell.me));
+  shell.server.state.offline = true;
+  const id = crypto.randomUUID();
+  await act(() =>
+    submitMock({
+      id,
+      level: 2,
+      length: "full",
+      delivery: "paper",
+      formId: "hsk2-full-1",
+      answers: [],
+    }),
+  );
+  open(id);
+  expect(
+    await screen.findByText(`Saved on this phone. ${WAKING}`, undefined, {
+      timeout: 5000,
+    }),
+  ).toBeDefined();
 });

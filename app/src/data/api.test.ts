@@ -553,3 +553,44 @@ test("a server that does not sleep is asked at once, and down it fails at once",
   });
   expect(asked.map(({ method }) => method)).toEqual(["DELETE"]);
 });
+
+test("after a call that got no answer, the next one asks first", async () => {
+  const asked = await server(() => {
+    const url = asked.at(-1)?.url ?? "";
+    if (url.endsWith("/health")) return Response.json({ ok: true, open: [] });
+    return asked.length === 2
+      ? Promise.reject(new TypeError("lost"))
+      : nothing();
+  });
+  await wake("https://api.test");
+  await expect(api.deleteAccount()).rejects.toBeInstanceOf(ApiError);
+  await api.deleteAccount();
+  expect(asked.map(({ method }) => method)).toEqual([
+    "GET",
+    "DELETE",
+    "GET",
+    "DELETE",
+  ]);
+});
+
+test("an answer that is an error is an answer: the server is awake", async () => {
+  const asked = await server(() =>
+    asked.at(-1)?.url.endsWith("/health")
+      ? Response.json({ ok: true, open: [] })
+      : failed("not_available", 503)(),
+  );
+  const now = Date.now();
+  const time = vi.spyOn(Date, "now").mockReturnValue(now);
+  await wake("https://api.test");
+  // Each call is within the 14 minutes of the last, and the third is not of the
+  // asking.
+  for (const minutes of [10, 20]) {
+    time.mockReturnValue(now + minutes * 60_000);
+    await expect(api.deleteAccount()).rejects.toBeInstanceOf(ApiError);
+  }
+  expect(asked.map(({ method }) => method)).toEqual([
+    "GET",
+    "DELETE",
+    "DELETE",
+  ]);
+});

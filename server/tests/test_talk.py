@@ -19,6 +19,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.auth import signed_in
+from app.limits import AT_ONCE
 from app.main import create_app
 from app.services import feedback as coaching
 from app.services import talk
@@ -1183,3 +1184,16 @@ def test_a_talk_its_finish_and_its_feedback_survive_a_restart(
     assert again == finished
     assert used(address, user) == 45
     assert usage(address, user)[("talk_feedback", today())] == 1
+
+
+# docs/contracts/api.md, Upload limits: the pinyin of a talk's turns has its own limit.
+def test_pinyin_is_not_counted_among_a_learners_requests(api: TestClient, user: UUID) -> None:
+    assert isinstance(api.app, FastAPI)
+    session = uuid4()
+    assert start(api, session).status_code == 200
+    api.app.state.in_flight[user] = AT_ONCE
+    try:
+        assert api.post(f"/talk/sessions/{session}/pinyin", json={"text": "你好"}).status_code == 200
+        assert start(api, uuid4()).status_code == 503
+    finally:
+        del api.app.state.in_flight[user]
