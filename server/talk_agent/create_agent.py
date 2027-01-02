@@ -8,7 +8,7 @@ agent.deepseek.json changes, its id written as ELEVENLABS_DEEPSEEK_AGENT_ID.
 The key is read from the environment or server/.env and never printed. Written from ElevenLabs' API reference:
 https://elevenlabs.io/docs/eleven-agents/api-reference/tools/create
 https://elevenlabs.io/docs/eleven-agents/api-reference/agents/create
-Run against the real service on 27 Dec 2026, without --deepseek: that one has not been run.
+Run against the real service on 27 Dec 2026, and with --deepseek on 2 Jan 2027.
 """
 
 import argparse
