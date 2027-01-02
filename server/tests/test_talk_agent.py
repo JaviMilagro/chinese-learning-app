@@ -7,6 +7,7 @@ from typing import Any
 
 from app.services.talk import _variables
 from app.settings import Settings
+from talk_agent.create_agent import settings_of
 
 AGENT: dict[str, Any] = json.loads((Path(__file__).parents[1] / "talk_agent/agent.json").read_text("utf-8"))
 
@@ -85,3 +86,15 @@ def test_the_prompt_knows_what_the_app_sends_for_the_learner() -> None:
     assert len(messages) == 2
     for message in messages:
         assert message in prompt
+
+
+def test_the_deepseek_agent_differs_only_in_its_model() -> None:
+    other = settings_of(deepseek=True)
+    prompt, platform = other["conversation_config"]["agent"]["prompt"], other["platform_settings"]
+    assert prompt["llm"] == platform["analysis_llm"] == "deepseek-v41-flash"
+    # Everything else, what keeps no audio and stops a fallback to another company's model included, is the first's.
+    assert prompt["backup_llm_config"] == {"preference": "disabled"}
+    prompt["llm"] = AGENT["conversation_config"]["agent"]["prompt"]["llm"]
+    platform["analysis_llm"] = AGENT["platform_settings"]["analysis_llm"]
+    other["name"] = AGENT["name"]
+    assert other == AGENT == settings_of(deepseek=False)

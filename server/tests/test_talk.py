@@ -118,7 +118,7 @@ def install(app: FastAPI, address: str, voice: Voice, user: UUID, day: int = 600
     app.state.supabase = Supabase(URL, KEY, data_api(address))
     app.state.elevenlabs = ElevenLabs("el-key", "agent_1", httpx2.MockTransport(voice.handle))
     claude = claude or Claude(json.dumps(DRAFT))
-    app.state.claude = ClaudeClient("an-key", httpx2.MockTransport(claude.handle))
+    app.state.model = ClaudeClient("an-key", httpx2.MockTransport(claude.handle))
     app.dependency_overrides[signed_in] = lambda: user
 
 

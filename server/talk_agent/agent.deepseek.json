@@ -1,0 +1,5 @@
+{
+  "name": "Xiaoya, Talk To Me (DeepSeek)",
+  "conversation_config": { "agent": { "prompt": { "llm": "deepseek-v41-flash" } } },
+  "platform_settings": { "analysis_llm": "deepseek-v41-flash" }
+}

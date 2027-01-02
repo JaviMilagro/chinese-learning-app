@@ -6,6 +6,8 @@ For the coordinator. The app is on Cloudflare Pages, the server on Render, both 
 
 Button names were read in each host's documentation on 2 January 2027 and not tried with an account. What could not be checked is listed at the end.
 
+**Before `release` is made, pull requests 256 (DeepSeek) and 258 (sign-in by invitation) must both be on `main`.**
+
 ## How a version gets out
 
 Both hosts follow the branch `release`, never `main`: a merge publishes nothing. `release` does not exist until the first publishing.
@@ -21,21 +23,34 @@ Never force-push it. Pages builds and publishes the app, Render builds and start
 
 ## First time
 
-The app needs the server's address and the server needs the app's, so the order is: branch, Render, Pages, then Render's `APP_ORIGINS`.
+The app needs the server's address and the server needs the app's, so the order is: sign-ups off in Supabase, branch, Render, Pages, then Render's `APP_ORIGINS`.
 
-1. Push `release` as above.
+### Supabase: close sign-ups, before the app is opened
+
+The publishable key can be read out of the published app. While sign-ups are on, anybody with it can make an account and spend the balance. The steps are those of [docs/account.md §2.1](account.md#21-ways-of-signing-in-and-invitation):
+
+1. **Owner:** In **Authentication > Sign In / Providers**, turn **Allow new users to sign up** off.
+2. **Owner:** On the same page, keep **Email** on.
+3. **Owner:** On the same page, turn **Anonymous sign-ins** off.
+4. **Owner:** On the same page, set a minimum password length of 8 or more.
+5. **Owner:** In **Authentication > Users**, look for accounts made while sign-ups were on.
+6. **Owner:** Add each person with **Add user > Create new user**, **Auto Confirm User** ticked.
+
+### The branch
+
+7. Push `release` as above.
 
 ### Render: the server
 
 `render.yaml` at the repository's root holds the settings: Python 3.12, `uv` with the locked dependencies, Frankfurt, the free plan, one process (some limits are counted in memory), health check `/health`, previews off.
 
-2. **Owner:** Sign up or sign in at render.com.
-3. **Owner:** Click **New > Blueprint**.
-4. **Owner:** Click **Connect** next to this repository.
-5. **Owner:** Choose the branch `release` ([Blueprints](https://render.com/docs/infrastructure-as-code)).
-6. **Owner:** Type each value Render asks for (the table below). Leave `APP_ORIGINS` empty for now.
-7. **Owner:** Click **Deploy Blueprint**.
-8. Note the service's address. `https://<address>/health` answers `{"ok":true,"open":[...]}`.
+8. **Owner:** Sign up or sign in at render.com.
+9. **Owner:** Click **New > Blueprint**.
+10. **Owner:** Click **Connect** next to this repository.
+11. **Owner:** Choose the branch `release` ([Blueprints](https://render.com/docs/infrastructure-as-code)).
+12. **Owner:** Type each value Render asks for (the table below). Leave `APP_ORIGINS` empty for now.
+13. **Owner:** Click **Deploy Blueprint**.
+14. Note the service's address. `https://<address>/health` answers `{"ok":true,"open":[...]}`.
 
 | Variable | Value |
 |---|---|
@@ -53,20 +68,20 @@ The app needs the server's address and the server needs the app's, so the order 
 
 The documentation points new projects to Workers Builds; this app is made for Pages ([Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/)).
 
-9. **Owner:** Sign up or sign in at dash.cloudflare.com.
-10. **Owner:** Click **Workers & Pages**.
-11. **Owner:** Click **Create application**.
-12. **Owner:** At the bottom, click **Get started** next to **Continue to Pages**.
-13. **Owner:** Click **Import an existing Git repository**.
-14. **Owner:** Authorize GitHub for this repository only.
-15. **Owner:** Select the repository and click **Begin setup**.
-16. **Owner:** Set **Production branch** to `release`.
-17. **Owner:** Leave **Framework preset** as none.
-18. **Owner:** Set **Build command** to `npm run build`.
-19. **Owner:** Set **Build output directory** to `dist`.
-20. **Owner:** Under **Root directory (advanced)**, set **Path** to `app`.
-21. **Owner:** Under **Environment variables (optional)**, add each line of the table below.
-22. **Owner:** Click **Save and Deploy**.
+15. **Owner:** Sign up or sign in at dash.cloudflare.com.
+16. **Owner:** Click **Workers & Pages**.
+17. **Owner:** Click **Create application**.
+18. **Owner:** At the bottom, click **Get started** next to **Continue to Pages**.
+19. **Owner:** Click **Import an existing Git repository**.
+20. **Owner:** Authorize GitHub for this repository only.
+21. **Owner:** Select the repository and click **Begin setup**.
+22. **Owner:** Set **Production branch** to `release`.
+23. **Owner:** Leave **Framework preset** as none.
+24. **Owner:** Set **Build command** to `npm run build`.
+25. **Owner:** Set **Build output directory** to `dist`.
+26. **Owner:** Under **Root directory (advanced)**, set **Path** to `app`.
+27. **Owner:** Under **Environment variables (optional)**, add each line of the table below.
+28. **Owner:** Click **Save and Deploy**.
 
 | Build variable | Value |
 |---|---|
@@ -75,17 +90,26 @@ The documentation points new projects to Workers Builds; this app is made for Pa
 | `VITE_API_URL` | the server's address from Render, no slash at the end |
 | `VITE_AI_PROVIDER` | `deepseek` (chooses the privacy text) |
 | `VITE_SIGN_IN` | `password` |
+| `VITE_SERVER_SLEEPS` | `true`: the app then waits for the server to wake |
 
-The build fails on Pages if one of the first three is missing. Node's version comes from `app/.nvmrc`. A changed variable applies at the next build.
+The build fails on Pages if `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_API_URL` or `VITE_SERVER_SLEEPS` is missing. Node's version comes from `app/.nvmrc`. A changed variable applies at the next build.
 
 Then:
 
-23. **Owner:** In the project, open **Settings > Build > Branch control**.
-24. **Owner:** Under preview branches choose **None** ([Branch control](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)). No other branch is ever published.
-25. **Owner:** Open **Settings > Runtime > Fail open / closed** and choose **Fail open**. The one Function serves parts of clips and is counted against 100,000 free requests a day ([pricing](https://developers.cloudflare.com/pages/functions/pricing/)): past that, the files are still served.
-26. **Owner:** In Render, set `APP_ORIGINS` to the app's address and save.
+29. **Owner:** In the project, open **Settings > Build > Branch control**.
+30. **Owner:** Under preview branches choose **None** ([Branch control](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)). No other branch is ever published.
+31. **Owner:** Open **Settings > Runtime > Fail open / closed** and choose **Fail open**. The one Function serves parts of clips and is counted against 100,000 free requests a day ([pricing](https://developers.cloudflare.com/pages/functions/pricing/)): past that, the files are still served.
+32. **Owner:** In Render, open the service's **Environment** page.
+33. **Owner:** Set `APP_ORIGINS` to the app's address.
+34. **Owner:** Click **Save and deploy** ([environment variables](https://render.com/docs/configure-environment-variables)).
 
-Accounts are made by the owner in Supabase, with an email and a password (`docs/account.md`). There is no Google sign-in.
+There is no Google sign-in: only the people the owner added can sign in, with their email and password.
+
+### Look at on the first publication
+
+- The Pages build log: the build finds `data/`, `assets/` and `shared/` beside `app/`.
+- The headers of a clip under `/audio/`, whole and in part (`curl -sI`, then with `-H 'Range: bytes=0-1'`): Pages does not put `_headers` on what a Function answers, so the Function sets them itself. Look for `x-robots-tag` and, on the part, status 206.
+- Play a clip on an iPhone.
 
 ## The hard stop
 
@@ -137,7 +161,7 @@ Builds the app, serves it on `http://localhost:8788` with the headers, routes, r
 ## Not checked
 
 - Anything on a real host: no account was made. The headers, 404s and clip parts were tried only against `app/scripts/pages.mjs`.
-- That a Pages build with **Path** `app` can read `data/` and `assets/` beside it. If it cannot, the build fails and says which file.
+- That a Pages build with **Path** `app` can read `data/`, `assets/` and `shared/` beside it. If it cannot, the build fails and says which file.
 - That Pages offers the Node version of `app/.nvmrc`.
 - The label of the branch field when making a Render Blueprint.
 - The labels for suspending or deleting a Render service, and for removing a Blueprint.

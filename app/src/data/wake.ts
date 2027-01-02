@@ -93,7 +93,6 @@ async function ask(at: Server) {
   at.silent = false;
   tell();
   const since = Date.now();
-  at.returned = false;
   const late = sleeps()
     ? setTimeout(() => {
         at.slow = true;
@@ -133,6 +132,7 @@ async function ask(at: Server) {
   } finally {
     clearTimeout(late);
     at.slow = false;
+    at.returned = false;
     at.asking = undefined;
     tell();
   }
