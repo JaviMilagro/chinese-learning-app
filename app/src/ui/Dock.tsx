@@ -12,7 +12,7 @@ export const Dock = ({
   long?: boolean;
   children: ReactNode;
 }) => (
-  <div className={styles.dock} data-long={long || undefined}>
+  <div className={styles.dock} data-dock data-long={long || undefined}>
     {children}
   </div>
 );

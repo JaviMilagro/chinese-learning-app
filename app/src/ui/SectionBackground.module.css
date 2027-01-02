@@ -1,17 +1,25 @@
 .page {
   min-height: 100dvh;
-  background: linear-gradient(
-    var(--gradient-angle),
-    var(--gradient-from),
-    var(--gradient-to)
-  );
+  background: var(--page-gradient);
+  /* What is drawn behind runs on past the column and is cut only here, where
+     the window ends it. Not hidden, which keeps a row inside from sticking. */
+  overflow: clip;
+}
+
+/* Under docked buttons in a window wider than the column, the gradient stays
+   with the window, so that their fill can match it (ui/Dock). Only there: text
+   that scrolls down such a page comes onto the gradient's darker end. */
+@media (min-width: 431px) and (min-height: 37.5em) {
+  @supports not (-webkit-touch-callout: none) {
+    .page:has([data-dock]) {
+      background-attachment: fixed;
+    }
+  }
 }
 
 .column {
   position: relative;
   isolation: isolate;
-  /* Not hidden, which keeps a row inside from sticking. */
-  overflow: clip;
   display: flex;
   flex-direction: column;
   gap: 12px;

@@ -288,6 +288,40 @@ for (const [state, finished, says] of AFTER)
     });
   });
 
+// Without scroll-state, as in Firefox and Safari, the fill under the docked
+// button is drawn also when it is not stuck, over what is near it (ui/Dock).
+test("the way back after the docked button can be pressed at its top", async ({
+  page,
+  context,
+}) => {
+  await page.route("**/*.css", async (route) => {
+    const response = await route.fetch();
+    const css = await response.text();
+    await route.fulfill({
+      response,
+      body: css.replaceAll("scroll-state", "scroll-off"),
+    });
+  });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await standIns(context);
+  await start(page);
+  await expect(page.getByRole("listitem")).toHaveCount(2);
+  await button(page, "End").click();
+  await expect(page.getByText("Chat was too short")).toBeVisible();
+  const back = button(page, "Back to Talk To Me").last();
+  await back.scrollIntoViewIfNeeded();
+  const hit = await back.evaluate((b) => {
+    const { x, y, width } = b.getBoundingClientRect();
+    return document.elementFromPoint(x + width / 2, y + 2) === b;
+  });
+  expect(hit).toBe(true);
+  // The fill ends in the gap above it.
+  const reach = await button(page, "New talk").evaluate(
+    (b) => getComputedStyle(b.parentElement as Element, "::before").bottom,
+  );
+  expect(reach).toBe("-12px");
+});
+
 test("a lost call ends in its feedback, which says so", async ({
   page,
   context,

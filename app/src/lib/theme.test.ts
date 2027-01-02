@@ -131,6 +131,8 @@ test("a section has its own accent, action and gradient", () => {
     "--gradient-angle": "200deg",
     "--gradient-from": "#EAF6FF",
     "--gradient-to": "#CFE6FA",
+    "--page-gradient":
+      "linear-gradient(var(--gradient-angle), var(--gradient-from), var(--gradient-to))",
   });
 });
 

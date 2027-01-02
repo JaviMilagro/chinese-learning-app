@@ -1039,6 +1039,19 @@ test("summary: Tab to a button in view moves nothing", async ({ page }) => {
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
+test("summary: on a wide window the fill fades out at its sides", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await summary(page);
+  const button = page.getByRole("button", { name: /^Learn/ }).last();
+  expect(
+    await button.evaluate(
+      (b) => getComputedStyle(b.parentElement as Element, "::before").maskImage,
+    ),
+  ).toContain("to right");
+});
+
 // Every iPhone: no scroll-state, so the fill goes by the length of the list.
 for (const [words, painted] of [
   [1, false],

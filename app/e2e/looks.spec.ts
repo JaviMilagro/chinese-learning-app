@@ -486,6 +486,33 @@ test("each backdrop stands where it is drawn, and forced colours hide it", async
   }
 });
 
+test("the drawing behind is cut by the window, not by the column", async ({
+  page,
+}) => {
+  await open(page, "?looks=writing");
+  const glyph = page.locator("span[lang=zh-CN][aria-hidden=true]");
+  // Narrower than the drawing reaches, and wider.
+  for (const width of [450, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await glyph.scrollIntoViewIfNeeded();
+    // What is clipped away is not hit: 5 px past the column's right side.
+    const hit = await glyph.evaluate((drawn) => {
+      const column = drawn.parentElement?.getBoundingClientRect();
+      const { top, height } = drawn.getBoundingClientRect();
+      const x = (column?.right ?? 0) + 5;
+      return document.elementFromPoint(x, top + height / 2) === drawn;
+    });
+    expect(hit, String(width)).toBe(true);
+    // And nothing to scroll to sideways.
+    expect(
+      await page.evaluate(() => {
+        scrollTo(1000, scrollY);
+        return scrollX;
+      }),
+    ).toBe(0);
+  }
+});
+
 test("Test Me's target holds light, and the hub marks its middle", async ({
   page,
 }) => {
