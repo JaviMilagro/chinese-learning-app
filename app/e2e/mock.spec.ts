@@ -129,6 +129,78 @@ test("only the tab that opened the mock last has it", async ({
   await expect(moved(second)).toBeVisible();
 });
 
+// A tab hears of another's writes a moment after the device has them. Here that
+// moment lasts until the test ends it: `holdNews` and `tellNews` on the window.
+const lateNews = (tab: Page) =>
+  tab.addInitScript(() => {
+    let holding = false;
+    window.BroadcastChannel = class extends BroadcastChannel {
+      override set onmessage(hear: (event: MessageEvent) => void) {
+        this.addEventListener("message", (event) => {
+          if (!holding) hear(event);
+        });
+      }
+    };
+    Object.assign(window, {
+      holdNews: () => {
+        holding = true;
+      },
+    });
+  });
+const holdNews = (tab: Page) =>
+  tab.evaluate(() => {
+    (window as unknown as { holdNews: () => void }).holdNews();
+  });
+
+for (const late of ["first", "second"] as const)
+  test(`no answer is lost when the ${late} tab hears late of the other`, async ({
+    page,
+    context,
+  }) => {
+    await signedIn(context);
+    await lateNews(page);
+    await page.goto("/test/mock/full");
+    await button(page, "Begin without saving").click();
+    await button(page, "Picture B").click();
+
+    const second = await context.newPage();
+    await lateNews(second);
+    await second.goto("/test/mock/full");
+    await arrived(button(second, "Picture B"));
+    const moved = (tab: Page) =>
+      tab.getByRole("heading", { name: "Open in another tab" });
+    await expect(moved(page)).toBeVisible();
+
+    if (late === "first") {
+      // The first tab takes the mock back before it has heard of the answer.
+      await holdNews(page);
+      await button(second, "Picture C").click();
+      await expect.poll(() => keptMock(page)).toContain('/L1/1":"C"');
+      await button(page, "Continue here").click();
+      await expect(button(page, "Picture C")).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await expect(moved(second)).toBeVisible();
+    } else {
+      // The second answers before it has heard that the first has the mock.
+      await holdNews(second);
+      await button(page, "Continue here").click();
+      await button(page, "Picture A").click();
+      await expect.poll(() => keptMock(page)).toContain('/L1/1":"A"');
+      // It finds out as its answer is not taken.
+      await button(second, "Picture C").click();
+      await expect(moved(second)).toBeVisible();
+      await expect(button(page, "Picture A")).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+    }
+    expect(await keptMock(page)).toContain(
+      late === "first" ? '/L1/1":"C"' : '/L1/1":"A"',
+    );
+  });
+
 // The letter in a picture's corner stays small when the text is large.
 async function uncovered(page: Page, group: string | RegExp) {
   await doubleText(page);

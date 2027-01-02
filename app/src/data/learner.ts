@@ -171,6 +171,19 @@ async function start(client: Client, id: string) {
   const add = (write: Write) => saving(addOrSend(write), "change");
   // A mock under way is stored at every answer: it is said once.
   let examLost = false;
+  const keptExam = async (write: () => Promise<void>, answers: boolean) => {
+    try {
+      await write();
+    } catch (error) {
+      // One that will not go is no change the learner loses.
+      if (answers && !examLost) tell("mock");
+      examLost = answers;
+      throw error;
+    }
+    examLost = false;
+    if (unsaved === "mock") tell(null);
+    await shown();
+  };
   // Closing the outbox makes a reload that is under way fail; nothing is lost.
   const quietly = (work: Promise<void>) => void work.catch(() => undefined);
   const reread = () =>
@@ -258,19 +271,11 @@ async function start(client: Client, id: string) {
       quietly(reread());
     },
     // Shown before this resolves, so that the next screen reads it.
-    async setExam(exam: string | null) {
-      try {
-        await outbox.setExam(exam);
-      } catch (error) {
-        // One that will not go is no change the learner loses.
-        if (exam !== null && !examLost) tell("mock");
-        examLost = exam !== null;
-        throw error;
-      }
-      examLost = false;
-      if (unsaved === "mock") tell(null);
-      await shown();
-    },
+    setExam: (exam: string | null) =>
+      keptExam(() => outbox.setExam(exam), exam !== null),
+    // The same, worked out from what the device holds at that moment.
+    changeExam: (change: (kept?: string) => string | undefined) =>
+      keptExam(() => outbox.changeExam(change), true),
     async setTalkHelp(help: string) {
       await saving(outbox.setTalkHelp(help), "setting");
       await shown();

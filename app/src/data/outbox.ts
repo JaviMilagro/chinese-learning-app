@@ -561,6 +561,22 @@ export async function openOutbox(userId: string, send: Send) {
     changed();
   }
 
+  // Changes the mock under way from what the device holds, in one transaction, so
+  // that no other tab writes in between. Nothing given back leaves it as it is.
+  async function changeExam(change: (kept?: string) => string | undefined) {
+    const transaction = database.transaction("profile", "readwrite", {
+      durability: "strict",
+    });
+    const store = transaction.objectStore("profile");
+    const next = change(
+      await result(store.get("exam") as IDBRequest<string | undefined>),
+    );
+    if (next !== undefined) store.put(next, "exam");
+    transaction.commit();
+    await committed(transaction);
+    if (next !== undefined) changed();
+  }
+
   // What the games or Listening remember, kept on this device alone. Read and
   // written in one transaction, so that two tabs lose neither's.
   async function changeOwn(
@@ -808,6 +824,7 @@ export async function openOutbox(userId: string, send: Send) {
     },
     // Null takes it away.
     setExam: (exam: string | null) => own("exam", exam),
+    changeExam,
     setTalkHelp: (help: string) => own("talkHelp", help),
     setTalkPinyin: (shown: "on" | "off") => own("talkPinyin", shown),
     changeOwn,

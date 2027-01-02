@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router";
 import {
+  takeExam,
   useExamSession,
   useMockResult,
   useProfile,
@@ -28,17 +29,22 @@ import { Section } from "./Section";
 import { begin, catchUp, restore, type Session } from "./session";
 
 const HUB = "/test?tab=mock";
-// The session kept, stamped with the tab that has it.
-type Save = (session: (Session & { tab: string }) | null) => Promise<void>;
+// The session kept, stamped with the tab that has it. `held`: the tab has had
+// it, so the save is dropped if another has taken it since.
+type Save = (
+  session: (Session & { tab: string }) | null,
+  held?: boolean,
+) => Promise<void>;
 
 // One running mock for each device. The tab that opened it last has it: an
 // older one stops, and writes no more.
-function useOwnership(kept: unknown) {
-  const [tab] = useState(() => crypto.randomUUID());
+// `taken`: the id the device's copy was stamped with as this screen opened.
+function useOwnership(kept: unknown, taken: string | undefined) {
+  const [tab] = useState(() => taken ?? crypto.randomUUID());
   const owner = (kept as { tab?: unknown } | null | undefined)?.tab;
-  const [had, setHad] = useState(false);
+  const [had, setHad] = useState(taken !== undefined);
   if (!had && owner === tab) setHad(true);
-  return { tab, lost: had && owner !== tab };
+  return { tab, had, lost: had && owner !== tab };
 }
 
 export function Running({
@@ -46,6 +52,7 @@ export function Running({
   initial,
   kept,
   save,
+  taken,
   onTake,
 }: {
   paper: Paper;
@@ -53,6 +60,7 @@ export function Running({
   // What the device holds now.
   kept: unknown;
   save: Save;
+  taken?: string | undefined;
   // Opens here what another tab has.
   onTake: () => void;
 }) {
@@ -62,7 +70,7 @@ export function Running({
     catchUp(paper, initial, Date.now()),
   );
   const [leaving, setLeaving] = useState(false);
-  const { tab, lost } = useOwnership(kept);
+  const { tab, had, lost } = useOwnership(kept, taken);
   // Set by leaving or handing in, which empties the device's copy.
   const [gone, setGone] = useState(false);
   // The same function at each drawing: the hand-in starts again with another.
@@ -71,8 +79,8 @@ export function Running({
     return save(null);
   }, [save]);
   useEffect(() => {
-    if (!lost && !gone) void save({ ...session, tab });
-  }, [session, tab, lost, gone, save]);
+    if (!lost && !gone) void save({ ...session, tab }, had);
+  }, [session, tab, had, lost, gone, save]);
   const { stage } = session;
   const exit = () => {
     setLeaving(true);
@@ -151,12 +159,14 @@ function Loader({
   length,
   kept,
   save,
+  taken,
   onTake,
 }: {
   level: number;
   length: "full" | "mini";
   kept: unknown;
   save: Save;
+  taken: string | undefined;
   onTake: () => void;
 }) {
   const leave = useLeave(HUB);
@@ -195,6 +205,8 @@ function Loader({
               initial={session}
               kept={kept}
               save={save}
+              // A mock begun here was not there to be taken.
+              taken={"session" in found ? taken : undefined}
               onTake={onTake}
             />
           );
@@ -223,21 +235,39 @@ export function Mock() {
   const [level, setLevel] = useState(profileLevel);
   if (!level && profileLevel) setLevel(profileLevel);
   const [kept, save] = useExamSession();
-  // Counts the times this tab took the mock back, each reading it afresh.
-  const [taken, setTaken] = useState(0);
+  // Counts the times this tab took the mock back.
+  const [takes, setTakes] = useState(0);
+  // Each time, and as the screen opens, the mock is taken before it is read: what
+  // this tab has in memory may be older than what the device holds.
+  const [tab] = useState(() => crypto.randomUUID());
+  const [took, setTook] = useState<{ takes: number; tab?: string }>();
+  useEffect(() => {
+    let left = false;
+    const done = (had: boolean) => {
+      if (!left) setTook(had ? { takes, tab } : { takes });
+    };
+    // A device that will not write still shows what it has.
+    takeExam(tab).then(done, () => {
+      done(false);
+    });
+    return () => {
+      left = true;
+    };
+  }, [takes, tab]);
   if (length !== "full" && length !== "mini")
     return <Navigate to={HUB} replace />;
   return (
     <SectionBackground section="testme">
-      {level && kept !== undefined ? (
+      {level && kept !== undefined && took?.takes === takes ? (
         <Loader
-          key={`${length}/${String(taken)}`}
+          key={`${length}/${String(takes)}`}
           level={level}
           length={length}
           kept={kept}
           save={save}
+          taken={took.tab}
           onTake={() => {
-            setTaken(taken + 1);
+            setTakes(takes + 1);
           }}
         />
       ) : (

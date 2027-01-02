@@ -2,9 +2,9 @@
 // docs/contracts/app.md).
 
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { signIn } from "./fake-supabase";
-import { useExamSession } from "./functions";
+import { takeExam, useExamSession } from "./functions";
 import { currentLearner, forgetLearner } from "./learner";
 import { openOutbox } from "./outbox";
 import { onboarded, setUpShell, stored } from "./test-shell";
@@ -71,6 +71,61 @@ test("a mock saved in another tab is shown in this one", async () => {
     expect(result.current[0]).toEqual(session);
   });
   other.close();
+});
+
+// As a screen takes it, with what follows drawn.
+const take = (tab: string) => act(() => takeExam(tab));
+
+// As another tab keeps it, without this one having heard.
+async function unheard(session: object) {
+  const other = await openOutbox(shell.me, () =>
+    Promise.resolve({ outcome: "retry" }),
+  );
+  vi.spyOn(BroadcastChannel.prototype, "postMessage").mockImplementationOnce(
+    () => {},
+  );
+  await other.setExam(JSON.stringify(session));
+  other.close();
+}
+
+// Tab "one" has it, then "two" takes it and answers.
+async function takenOver() {
+  const result = await open();
+  await act(() => result.current[1]({ ...session, tab: "one" }));
+  await unheard({ ...session, tab: "two", answers: { a: "C" } });
+  return result;
+}
+
+test("taking it gives what the device holds, not what was last heard", async () => {
+  const result = await takenOver();
+  expect(result.current[0]).toMatchObject({ answers: { a: "B" } });
+  await expect(take("one")).resolves.toBe(true);
+  expect(result.current[0]).toEqual({
+    ...session,
+    tab: "one",
+    answers: { a: "C" },
+  });
+});
+
+test("where there is none there is none to take", async () => {
+  const result = await open();
+  await expect(take("one")).resolves.toBe(false);
+  expect(result.current[0]).toBeNull();
+});
+
+test("a tab that had it writes no more once another has it", async () => {
+  const result = await takenOver();
+  await act(() => result.current[1]({ ...session, tab: "one" }, true));
+  await waitFor(() => {
+    expect(result.current[0]).toMatchObject({ tab: "two" });
+  });
+  expect(result.current[0]).toMatchObject({ answers: { a: "C" } });
+});
+
+test("nor does it bring back one that another has dropped", async () => {
+  const result = await open();
+  await act(() => result.current[1]({ ...session, tab: "one" }, true));
+  expect(result.current[0]).toBeNull();
 });
 
 test("a save under way as the learner is closed does not fail", async () => {

@@ -48,6 +48,8 @@ vi.mock("../../data/functions", () => {
   return {
     useProfile: () => ({ hskLevel: use(() => held.state.level) }),
     useExamSession: () => [use(() => held.state.kept), save],
+    // Taking it is the data layer's (data/exam.test.tsx).
+    takeExam: () => Promise.resolve(false),
     useSatForms: () => use(() => held.state.sat),
     // Handing in has its own tests (HandIn.test.tsx).
     submitMock: () => new Promise(() => {}),

@@ -60,10 +60,37 @@ export type {
 export type { Missed, QuizResult, RetestItem, TestResult } from "./results";
 export type { MockRequest, OpenTalk };
 
-const saveExam = async (session: unknown) => {
+// The tab a kept mock is stamped with.
+const tabOf = (session: unknown) =>
+  (session as { tab?: unknown } | null | undefined)?.tab;
+
+// `held`: the tab saving has had the mock, and writes only while it still does.
+// It may not have heard yet that another took it.
+const saveExam = async (session: unknown, held = false) => {
   const learner = await currentLearner();
-  await learner.setExam(session === null ? null : JSON.stringify(session));
+  if (session === null) return learner.setExam(null);
+  const text = JSON.stringify(session);
+  if (!held) return learner.setExam(text);
+  await learner.changeExam((kept) =>
+    kept !== undefined && tabOf(JSON.parse(kept)) === tabOf(session)
+      ? text
+      : undefined,
+  );
 };
+
+// Takes the mock under way for a tab, if there is one, and says whether there
+// was. Once this resolves `useExamSession` has what the device held, and the tab
+// that had it writes no more.
+export async function takeExam(tab: string): Promise<boolean> {
+  const learner = await currentLearner();
+  let taken = false;
+  await learner.changeExam((kept) => {
+    if (kept === undefined) return undefined;
+    taken = true;
+    return JSON.stringify({ ...(JSON.parse(kept) as object), tab });
+  });
+  return taken;
+}
 
 // The learner's one mock under way, kept on this device alone, so that signing
 // out wipes it (docs/contracts/app.md). It is plain JSON data. Undefined until
