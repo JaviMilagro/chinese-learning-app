@@ -113,7 +113,7 @@ The first agent's settings were the same before and after.
 
 **What is wrong.**
 
-- **Every tip's note was in Chinese** (22 of 22), as 书用“本”这个量词，不说“个”. A learner at HSK 1 or 2 cannot read that.
+- **Every tip's note was in Chinese** (22 of 22), as 书用“本”这个量词，不说“个”. Mended since: see below.
 - In one of three "When stuck" talks (HSK 1), after a question in English she kept adding English in brackets to the
   next four lines.
 - Most `grammarId`s she gave were of another point. The app does not read them.
@@ -139,14 +139,23 @@ The first agent's settings were the same before and after.
 5-minute call is about 2,450 credits, against 2,233 measured for the first agent. A typed turn cost 16 credits for the
 message and about 27 for the model; a turn with a tip makes the model run twice.
 
-**Judgement.** As good as the first agent in level, Chinese and wait, and dearer. Good enough for invited people once
-the tip notes are in English. No setting was changed: none of the faults looks like one a setting would mend.
+**Judgement.** As good as the first agent in level, Chinese and wait, and dearer. Good enough for invited people, now
+that the notes on her tips are in English.
 
-**Proposed, not made or tried:**
+**The notes, mended.** `tools.json` now asks for `emit_inline_tip`'s `note` as "One line of plain explanation, in
+English.", and this agent's own copy of the tool was changed to the same on 2 Jan 2027; the first agent's tools were
+left as they were. Tried with 10 typed turns, each with a mistake, at HSK 1 (Guided), 2 and 3 (When stuck): **535
+credits** (2,990 with the test above).
 
-- in `tools.json`, `emit_inline_tip`'s `note`: "One line of plain explanation, in English." Her tools are her own
-  copies, so this can be changed for her alone.
-- in the prompt, under "stuck": "After answering in English, go back to Mandarin alone, with nothing in brackets."
+- All 10 got a tip, and all 10 notes were one short line of English (6 to 15 words) that was right, as "For clothes, use
+  the measure word 件 (jiàn), not 个."
+- Nine corrections were right. The tenth is doubtful: for 虽然天气很冷，所以我没出去 she gave 虽然天气很冷，但是我没出去,
+  where the sense asks for 因为……所以. The sentence tried was itself an odd one.
+- Her spoken lines stayed Mandarin, with the English in brackets in Guided alone. Two are doubtful: 没关系，今天看吧 (to
+  someone who watched no television yesterday) and 你的房间收拾得真干净 (she has seen no room).
+
+**Proposed, not made or tried:** in the prompt, which both agents use, under "stuck": "After answering in English, go
+back to Mandarin alone, with nothing in brackets."
 
 ### The first real test
 
