@@ -1151,7 +1151,12 @@ for (const [taps, name] of [
                 tapped();
                 setTimeout(busy);
               }
-            } else if (again && writes === 1 && names.length === 3) {
+            } else if (
+              again &&
+              writes === 1 &&
+              Array.isArray(names) &&
+              names.length === 3
+            ) {
               // The screen reads after a write: the only one of three stores.
               again = false;
               queueMicrotask(() => {

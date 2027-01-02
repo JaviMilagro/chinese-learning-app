@@ -225,9 +225,9 @@ export async function openOutbox(userId: string, send: Send) {
       };
     });
 
-  // Committed at once, here and wherever nothing waits to be read first: left to itself a transaction waits for
-  // the page to hear its answer, and one closed or loaded again at that moment
-  // would drop a write behind it.
+  // Committed at once, here and below: left to itself a transaction waits for the
+  // page to hear its answer, and one closed or loaded again at that moment would
+  // drop a write behind it.
   const all = <T>(store: "queue" | "refused", count?: number) => {
     const transaction = database.transaction(store);
     const read = transaction.objectStore(store).getAll(null, count);
