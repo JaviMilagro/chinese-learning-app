@@ -1,7 +1,8 @@
 # Setting up Talk To Me
 
 `agent.json` and `tools.json` hold the settings of the voice agent, 小雅. The agent was made from them and first used
-on 27 and 28 December 2026: what that showed is under [The first real test](#the-first-real-test).
+on 27 and 28 December 2026: what that showed is under [The first real test](#the-first-real-test). One difference since:
+its tip `note` does not say "in English", as `tools.json` now does.
 
 ## Money
 
@@ -53,8 +54,12 @@ or 403 means the key may not use ElevenLabs Agents. Run it only after the owner 
 
 For the version that uses DeepSeek (`docs/contracts/api.md`, Which model) there is a second agent: `agent.json` with
 what `agent.deepseek.json` changes, which is its name and its model, for the talk and for ElevenLabs' analysis,
-`deepseek-v41-flash` ("DeepSeek Flash 4.1"). Audio saving off, one day kept, no fallback, the tools and the limits are
-the same. It was made on 2 Jan 2027, once, with:
+`deepseek-v41-flash` ("DeepSeek Flash 4.1"). Audio saving off, one day kept, no fallback and the limits are the same,
+and so are the tools but for one thing: the first agent's tip `note` has no "in English".
+
+The command below has been run: the agent was made with it on 2 Jan 2027. Running it again on a computer whose
+`server/.env` lacks `ELEVENLABS_DEEPSEEK_AGENT_ID` makes a second DeepSeek agent, so look at the agents in ElevenLabs
+first.
 
 ```bash
 uv run python -m talk_agent.create_agent --deepseek
@@ -97,7 +102,7 @@ The first agent's settings were the same before and after.
 |---|---|---|---|---|---|
 | HSK 1 (12) | 18 | 9 | 16 | 16 | about 9 in 10 |
 | HSK 2 (16) | 15 | 11 | 17 | 14 | 87% Guided, 69% not |
-| HSK 3 (30) | 18 | 19 | 34 | 17 | all, and 93% |
+| HSK 3 (30) | 18 | 19 | 34 | 17 | all with Guided, 93% without |
 
 **The rest.**
 
