@@ -1,10 +1,4 @@
 .page {
-  /* Also the fill under docked buttons (ui/Dock). */
-  --page-gradient: linear-gradient(
-    var(--gradient-angle),
-    var(--gradient-from),
-    var(--gradient-to)
-  );
   min-height: 100dvh;
   background: var(--page-gradient);
   /* What is drawn behind runs on past the column and is cut only here, where

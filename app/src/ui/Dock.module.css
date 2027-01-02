@@ -76,15 +76,16 @@
 /* In a window wider than the column the drawing behind the page runs on past
    it. The fill is then the page's own gradient, still over the window as the
    page's is (ui/SectionBackground), so that it shows only where it covers
-   something. It reaches past the column and fades out at its sides, and under
-   the last thing on a page it goes down to the page's end, so that no straight
-   edge cuts the drawing. Not further under anything else: it would paint over
-   what follows.
+   something. It reaches past the column and fades out at its sides, and no
+   straight edge cuts the drawing below it either: under the last thing on a
+   page it goes down to the page's end, and above anything else it fades out in
+   the gap before it, never over it. That strip is off the screen while the
+   buttons are stuck, so nothing shows through it then.
    Not on iPhone or iPad, which cannot hold a gradient still. */
 @media (min-width: 431px) and (min-height: 37.5em) {
   @supports not (-webkit-touch-callout: none) {
     .dock::before {
-      inset: -16px -64px 0;
+      inset: -16px -64px calc(-1 * var(--foot, 0px));
       background: var(--page-gradient) fixed;
       mask-image:
         linear-gradient(
@@ -94,8 +95,17 @@
           var(--card) calc(100% - 64px),
           transparent
         ),
-        linear-gradient(transparent, var(--card) 16px);
+        linear-gradient(
+          transparent,
+          var(--card) 16px,
+          var(--card) calc(100% - var(--foot, 0px)),
+          transparent
+        );
       mask-composite: intersect;
+    }
+
+    .dock:not(:last-child)::before {
+      --foot: 12px;
     }
 
     .dock:last-child::before {

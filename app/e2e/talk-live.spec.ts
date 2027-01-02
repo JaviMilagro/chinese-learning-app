@@ -315,6 +315,11 @@ test("the way back after the docked button can be pressed at its top", async ({
     return document.elementFromPoint(x + width / 2, y + 2) === b;
   });
   expect(hit).toBe(true);
+  // The fill ends in the gap above it.
+  const reach = await button(page, "New talk").evaluate(
+    (b) => getComputedStyle(b.parentElement as Element, "::before").bottom,
+  );
+  expect(reach).toBe("-12px");
 });
 
 test("a lost call ends in its feedback, which says so", async ({

@@ -128,6 +128,9 @@ export function sectionVariables(section: Section): Record<string, string> {
     "--gradient-angle": angle,
     "--gradient-from": gradient[0],
     "--gradient-to": gradient[1],
+    // The page's, and of the fill under docked buttons (ui/Dock).
+    "--page-gradient":
+      "linear-gradient(var(--gradient-angle), var(--gradient-from), var(--gradient-to))",
   };
 }
 
