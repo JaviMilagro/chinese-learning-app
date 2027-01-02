@@ -1,5 +1,8 @@
 // What the build writes above the worker's code (sw/build.ts).
 declare const VERSION: string;
+// And sw/range.js, which it puts there too.
+declare const span: typeof import("./range.js").span;
+declare const part: typeof import("./range.js").part;
 declare const CLIPS: string;
 declare const IMAGES: string;
 declare const ENTRY: string;

@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { api } from "../../data/api";
 import { saveSuggestedWords } from "../../data/functions";
+import { useWaking, WAKING } from "../../data/open";
 import { useSignInAgain } from "../../data/useSignInAgain";
 import { byId } from "../../lib/levels";
 import { once } from "../../lib/once";
@@ -36,6 +37,7 @@ export function Feedback({
     return api.speakingFeedback({ level, setId, answers }, signal);
   });
   const signInAgain = useSignInAgain();
+  const waking = useWaking(asked.status === "waiting");
   const leave = useLeave("/test?tab=speaking");
   const { label, exam } = byId(sent.level);
 
@@ -58,7 +60,7 @@ export function Feedback({
         {ended}
         <FeedbackPending
           failure={asked.status === "failed" ? asked : undefined}
-          waiting="Getting your feedback. This can take a minute. If you leave now, it is lost."
+          waiting={`${waking ? WAKING : "Getting your feedback. This can take a minute."} If you leave now, it is lost.`}
           kept="Your answers are"
           capped={(opens) =>
             `Today's limit for speaking feedback is used up, so these answers will not be reviewed. Feedback opens again ${opens}.`

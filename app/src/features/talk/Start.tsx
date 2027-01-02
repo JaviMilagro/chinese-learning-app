@@ -4,7 +4,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { setLevel, useProfile, useTalkHelp } from "../../data/functions";
-import { askAgain, useKnownSections, useNoAnswer } from "../../data/open";
+import {
+  askAgain,
+  useKnownSections,
+  useNoAnswer,
+  useWaking,
+  WAKING,
+} from "../../data/open";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { lockHint } from "../../lib/format";
 import { byId } from "../../lib/levels";
@@ -134,15 +140,20 @@ function Ways({
 }) {
   const sections = useKnownSections();
   const noAnswer = useNoAnswer();
+  const waking = useWaking();
   // Stays from one answer to the next, so that each is read out, and takes the
   // focus from "Try again" as it goes.
   const line = useRef<HTMLParagraphElement>(null);
   // The guard sends away anyone without a level.
-  const waiting = !noAnswer && (!level || !sections);
+  // A server that sleeps is waited for, unless it was closed the last time.
+  const asleep = waking && (sections?.includes("talk") ?? true);
+  const waiting = !noAnswer && (!level || !sections || asleep);
   const open = !noAnswer && !waiting && sections?.includes("talk");
   const said = noAnswer
     ? "Talk To Me needs a connection."
-    : !waiting && !open && "Talk To Me is coming soon.";
+    : asleep
+      ? WAKING
+      : !waiting && !open && "Talk To Me is coming soon.";
   const status = (
     <p ref={line} role="status" tabIndex={-1} className={styles.soon}>
       {said}

@@ -3,10 +3,12 @@
 // text is kept here, in memory only.
 
 import { useState, type ReactNode } from "react";
+import { useWaking, WAKING } from "../../data/open";
 import type { SpeakingSet } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
 import { Button } from "../../ui/Button";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
+import { Loading } from "../../ui/Loading";
 import { Notice } from "../../ui/focus";
 import { useLeave } from "../../ui/useLeave";
 import { Frame } from "./Frame";
@@ -47,6 +49,8 @@ export function Session({
   const [ended, setEnded] = useState<{ capped: Early }>();
   // Said before the learner begins, not after the first answer.
   const [able] = useState(canRecord);
+  // Before the learner begins, a server that sleeps is waited for.
+  const waking = useWaking(part === 0);
   const leave = useLeave(HUB);
   const leaving = useAskBeforeLeaving(part > 0 && !ended, HUB);
   const { label, exam } = byId(set.level);
@@ -101,14 +105,23 @@ export function Session({
             <p className={styles.quiet}>
               Reloading the page loses this practice.
             </p>
-            <Button
-              onClick={once(() => {
-                leaving.enter();
-                setPart(1);
-              })}
-            >
-              Start
-            </Button>
+            {waking ? (
+              <>
+                <p role="status" className={styles.notice}>
+                  {WAKING}
+                </p>
+                <Loading />
+              </>
+            ) : (
+              <Button
+                onClick={once(() => {
+                  leaving.enter();
+                  setPart(1);
+                })}
+              >
+                Start
+              </Button>
+            )}
           </>
         )}
       </Frame>

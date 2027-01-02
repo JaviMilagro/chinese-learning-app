@@ -34,6 +34,7 @@ export default defineConfig({
       VITE_SUPABASE_URL: "https://supabase.test",
       VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
       VITE_API_URL: "https://api.test",
+      VITE_SERVER_SLEEPS: "true",
       // The made-up papers and speaking sets. Not set for the whole process: knip reads
       // this file and then vite.config.ts, which would refuse it.
       EXAMS_DIR: PAPERS,

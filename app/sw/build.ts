@@ -26,7 +26,7 @@ const LATER = [1, 2, 3, 4, 5, 6, 7].filter(
   (level) => level > CONTENT_MAX_LEVEL,
 );
 const NOT_STORED = new RegExp(
-  `^(sw\\.js$|audio/|images/|icons/(icon|maskable)-512\\.png$|assets/elevenLabsSdk-|assets/hsk(${LATER.join("|")})-)`,
+  `^(sw\\.js$|_headers$|robots\\.txt$|audio/|images/|icons/(icon|maskable)-512\\.png$|assets/elevenLabsSdk-|assets/hsk(${LATER.join("|")})-)|(^|/)404\\.html$`,
 );
 
 const versionOf = (outDir: string, paths: string[], seed = "") => {
@@ -65,7 +65,11 @@ export function writeServiceWorker(outDir: string): void {
   const files = all.filter((path) => !NOT_STORED.test(path));
   const clips = all.filter((path) => path.startsWith("audio/"));
   const images = all.filter((path) => path.startsWith("images/"));
-  const worker = readFileSync(new URL("./worker.js", import.meta.url), "utf8");
+  // range.js goes first, as plain functions: a worker's script has no exports.
+  const worker = ["./range.js", "./worker.js"]
+    .map((name) => readFileSync(new URL(name, import.meta.url), "utf8"))
+    .join("")
+    .replaceAll(/^export /gm, "");
   const page = readFileSync(join(outDir, "index.html"), "utf8");
   const entry = /<script type="module"[^>]* src="([^"]+)"/.exec(page)?.[1];
   if (!entry) throw new Error("index.html names no entry script");

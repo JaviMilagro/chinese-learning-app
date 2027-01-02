@@ -1,0 +1,43 @@
+# The server on Render (docs/publishing.md). It follows the branch `release`, so
+# that no merge into main publishes anything.
+previews:
+  generation: "off"
+
+services:
+  - type: web
+    name: chinese-learning-app-server
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: release
+    autoDeployTrigger: commit
+    # No rootDir: the server reads data/, and a change there must deploy it too.
+    buildCommand: pip install uv==0.14.0 && uv sync --project server --locked --no-dev
+    # One process: some limits are counted in memory (docs/contracts/api.md).
+    startCommand: >-
+      server/.venv/bin/uvicorn app.main:create_app --factory --app-dir server
+      --host 0.0.0.0 --port $PORT --workers 1 --no-server-header
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      # The owner types each of these in Render: none is in the repository.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: APP_ORIGINS
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: ELEVENLABS_DEEPSEEK_AGENT_ID
+        sync: false
+      - key: ELEVENLABS_VOICE_ID
+        sync: false
+      # The model that marks and gives feedback.
+      - key: AI_PROVIDER
+        value: deepseek
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: SPEAKING_OPEN
+        value: "true"

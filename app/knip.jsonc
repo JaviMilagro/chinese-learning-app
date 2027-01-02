@@ -5,6 +5,8 @@
     "src/showcase/main.tsx",
     "sw/worker.js",
     "sw/off.js",
+    // Cloudflare Pages finds it by its folder.
+    "functions/**/*.js",
   ],
   // Imported by url() in src/ui/base.css, which knip does not read.
   "ignoreDependencies": ["@fontsource/ma-shan-zheng"],

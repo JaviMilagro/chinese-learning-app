@@ -12,6 +12,7 @@ import {
   type Write,
 } from "./outbox";
 import type { ResultRow } from "./results";
+import { wake } from "./wake";
 
 const network = new EventTarget();
 let user = 0;
@@ -1163,4 +1164,27 @@ test("the outbox listens for a wipe before it first reads", async () => {
   await outbox();
   await idle();
   expect(listening).toBe(true);
+});
+
+// docs/contracts/app.md, A server that sleeps: a mock handed in meanwhile.
+test("what waits is sent as soon as the server has woken", async () => {
+  vi.stubEnv("VITE_SERVER_SLEEPS", "true");
+  vi.stubGlobal("window", new EventTarget());
+  vi.stubGlobal("document", new EventTarget());
+  vi.stubGlobal("fetch", () =>
+    Promise.resolve(Response.json({ ok: true, open: [] })),
+  );
+  vi.stubGlobal("localStorage", { setItem: () => undefined });
+  answers = { a: "retry" };
+  // The outbox's own next try never comes.
+  fakeTimers();
+  const box = await outbox();
+  await box.add(write("a"));
+  await until(() => log.length > 0);
+  await idle();
+  answers = {};
+  await wake("https://outbox.test");
+  await idle();
+  expect(await box.unsent()).toEqual([]);
+  vi.unstubAllEnvs();
 });

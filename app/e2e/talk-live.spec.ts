@@ -14,6 +14,7 @@ import { boxes } from "./boxes";
 import { builtApp } from "./built";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
+import { asleep, saysWaking } from "./sleeping";
 import { settle } from "./settle";
 import { doubleText } from "./text";
 
@@ -743,4 +744,28 @@ test.describe("in the build", () => {
     expect(gone).toBeGreaterThan(0);
     expect(asked).toBe(0);
   });
+});
+
+// The start screen was left open long enough for the server to sleep again.
+test("a talk waits for a server that has gone to sleep, and says so", async ({
+  page,
+  context,
+}) => {
+  await standIns(context);
+  await page.clock.install();
+  await page.goto("/talk");
+  await expect(button(page, "Start talking")).toBeVisible();
+  const wake = await asleep(context, ["talk"]);
+  let booked = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/talk/sessions")) booked += 1;
+  });
+  await page.clock.fastForward("16:00");
+  await button(page, "Start talking").click();
+  await page.clock.runFor(2000);
+  await saysWaking(page, "talk-live");
+  expect(booked).toBe(0);
+  wake();
+  await expect(page.getByRole("status")).toHaveText("Listening to you");
+  expect(booked).toBe(1);
 });

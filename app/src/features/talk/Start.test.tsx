@@ -210,6 +210,8 @@ test("the level's own English help follows the level", async () => {
 
 test("with no answer it says so aloud, and keeps the focus over Try again", async () => {
   vi.stubEnv("VITE_API_URL", "https://silent.test/");
+  // With no connection there is no server to wait for.
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
   const real = fetch;
   let asked = 0;
   vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) => {
