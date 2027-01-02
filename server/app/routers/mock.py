@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from app.auth import UserId
 from app.errors import ApiError, Code
 from app.services import mock_marking
-from app.services.claude import Claude
+from app.services.claude import Model
 from app.services.levels import require_level
 from app.services.mock_forms import ContentDir, pass_score, read_form
 from app.services.mock_scoring import SENTENCE_MAX, Scored, score, section_scores, sentences_of, total_of
@@ -101,10 +101,10 @@ def find(db: Supabase, result: UUID) -> dict[str, Any] | None:
 
 @router.post("/mock/results/{id}/mark")
 def mark_result(
-    id: UUID, user: UserId, db: Database, settings: AppSettings, claude: Claude, content: ContentDir
+    id: UUID, user: UserId, db: Database, settings: AppSettings, model: Model, content: ContentDir
 ) -> MockResult:
     """The row once nothing is left to mark, or as it is while another request marks it."""
-    return MockResult.model_validate(mock_marking.mark(db, settings, claude, content, user, own(db, user, id)))
+    return MockResult.model_validate(mock_marking.mark(db, settings, model, content, user, own(db, user, id)))
 
 
 @router.get("/mock/results/{id}/mark")

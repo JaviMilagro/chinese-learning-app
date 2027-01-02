@@ -1,4 +1,4 @@
-"""The feedback on a practice of HSK Speaking (docs/test-me-speaking.md §2): asks Claude about the answers' text and
+"""The feedback on a practice of HSK Speaking (docs/test-me-speaking.md §2): asks the model about the answers' text and
 checks the reply. Nothing is stored or logged.
 
 The blocks, their checks and the care for the learner's name are those of the feedback on a talk (feedback.py).
@@ -13,7 +13,7 @@ from app.errors import ApiError, Code, ProviderError
 from app.services import chinese
 from app.services import feedback as coaching
 from app.services.caps import Feature, reserved
-from app.services.claude import ClaudeClient
+from app.services.claude import ModelClient
 from app.services.content import read_data
 from app.services.levels import require_level
 from app.services.profiles import display_name
@@ -127,7 +127,7 @@ def _marked(turn: dict[str, Any]) -> dict[str, Any]:
 def of_practice(
     db: Supabase,
     settings: Settings,
-    claude: ClaudeClient | None,
+    model: ModelClient | None,
     user: UUID,
     level: int,
     set_id: str,
@@ -153,7 +153,7 @@ def of_practice(
             words=[],
             partChecks=[PartCheck(part=part, state="not_yet", note=NOTHING_IN_PART) for part in counts],
         )
-    if claude is None:
+    if model is None:
         raise ProviderError
     turns: list[dict[str, Any]] = []
     for part, items in PARTS.items():
@@ -166,7 +166,7 @@ def of_practice(
     hidden, restored = coaching.disguise(display_name(db, user), [turn["zh"] for turn in turns if "zh" in turn])
     turns = [turn if "picture" in turn else _marked(hidden(turn)) for turn in turns]
     with reserved(db, settings, user, Feature.SPEAKING_FEEDBACK, 1):
-        draft = coaching.drafted(claude, SYSTEM, level, {"turns": turns}, Draft)
+        draft = coaching.drafted(model, SYSTEM, level, {"turns": turns}, Draft)
     # Nothing here tells of English help or of pauses, and a word was misheard only if one was sent as unsure.
     misheard = any(turn.get("unsure") for turn in turns)
     again = [one for one in draft.practicePhrases if misheard and one.reasonTag == "asr_uncertain"]

@@ -134,7 +134,7 @@ def test_a_recording_that_could_not_be_reviewed_is_not_paid_for(
     app.state.settings = app.state.settings.model_copy(update={"app_cap_speaking_feedback": 1})
     claude = Claude()
     claude.status = status
-    app.state.claude = ClaudeClient("an-key", httpx2.MockTransport(claude.handle))
+    app.state.model = ClaudeClient("an-key", httpx2.MockTransport(claude.handle))
     with psycopg.connect(address) as admin:
         admin.execute("delete from public.ai_usage_app")
         admin.execute(

@@ -199,6 +199,18 @@ const REFUSED =
 const INVITATION =
   "This app is by invitation for now. Ask the person who sent you the link.";
 
+// Asks for a link that Supabase refuses with this code, as for a stranger.
+async function askForRefusedLink(code: string) {
+  vi.spyOn(shell.client.auth, "signInWithOtp").mockResolvedValue({
+    data: { user: null, session: null },
+    error: { status: 422, code },
+  } as never);
+  open();
+  type("Email address", "nobody@example.com");
+  click("Email me a sign-in link");
+  await says(INVITATION);
+}
+
 test("a refusal for want of an invitation is not a cancellation", () => {
   const at = "https://app.test/sign-in";
   expect(signInProblem(`${at}?${REFUSED}#${REFUSED}&sb=`)).toBe("uninvited");
@@ -213,14 +225,7 @@ test("someone not invited who tries Google is told so", async () => {
 });
 
 test("an email address that is not invited is told so", async () => {
-  vi.spyOn(shell.client.auth, "signInWithOtp").mockResolvedValue({
-    data: { user: null, session: null },
-    error: { status: 422, code: "otp_disabled" },
-  } as never);
-  open();
-  type("Email address", "nobody@example.com");
-  click("Email me a sign-in link");
-  await says(INVITATION);
+  await askForRefusedLink("otp_disabled");
 });
 
 test("with Google alone there is no email form and no word of it", async () => {
@@ -281,14 +286,7 @@ test("a password that gets no answer is given up after 15 seconds", async () => 
 });
 
 test("a link refused because sign-ups are off says it is by invitation", async () => {
-  vi.spyOn(shell.client.auth, "signInWithOtp").mockResolvedValue({
-    data: { user: null, session: null },
-    error: { status: 422, code: "signup_disabled" },
-  } as never);
-  open();
-  type("Email address", "nobody@example.com");
-  click("Email me a sign-in link");
-  await says(INVITATION);
+  await askForRefusedLink("signup_disabled");
 });
 
 test("signed in already, a refused account is said not to be invited", async () => {
