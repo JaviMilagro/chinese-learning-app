@@ -212,10 +212,10 @@ class ClaudeClient(ModelClient):
             raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
 
 
-def get_claude(request: Request) -> ModelClient | None:
-    client: ModelClient | None = request.app.state.claude
+def get_model(request: Request) -> ModelClient | None:
+    client: ModelClient | None = request.app.state.model
     return client
 
 
-# None without a key: what needs the model is then not available. The door keeps the name of who first answered it.
-Claude = Annotated[ModelClient | None, Depends(get_claude)]
+# None without a key: what needs the model is then not available.
+Model = Annotated[ModelClient | None, Depends(get_model)]

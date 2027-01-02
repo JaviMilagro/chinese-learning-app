@@ -262,8 +262,8 @@ def test_no_connection_to_the_model_costs_nothing(
     def fail(*args: object, **kwargs: object) -> None:
         raise httpx2.ConnectError("down")
 
-    monkeypatch.setattr(app.state.claude.client._client, "send", fail)
-    monkeypatch.setattr(app.state.claude.client, "max_retries", 0)
+    monkeypatch.setattr(app.state.model.client._client, "send", fail)
+    monkeypatch.setattr(app.state.model.client, "max_retries", 0)
     session = talk(api)
     voice.held["conv_1"] = ("done", 30)
     assert code(finish(api, session)) == (503, "provider_unavailable")
@@ -301,15 +301,15 @@ def test_a_reply_that_cannot_be_used_was_paid_for_and_nothing_said_is_logged(
 def test_without_the_model_key_the_talk_is_settled_and_asked_again(
     api: TestClient, app: FastAPI, address: str, voice: Voice, user: UUID
 ) -> None:
-    app.state.claude = None
+    app.state.model = None
     session = talk(api)
     voice.held["conv_1"] = ("done", 30)
     assert code(finish(api, session)) == (503, "provider_unavailable")
     assert voice.deleted == ["conv_1"] and spent(address, user) == 0
     # Feedback already made is read back without the model.
-    app.state.claude = ClaudeClient("an-key", httpx2.MockTransport(Claude(json.dumps(DRAFT)).handle))
+    app.state.model = ClaudeClient("an-key", httpx2.MockTransport(Claude(json.dumps(DRAFT)).handle))
     made = finish(api, session).json()
-    app.state.claude = None
+    app.state.model = None
     assert finish(api, session).json() == made and made["feedback"]
     # A talk too short needs no model.
     voice.held["conv_2"] = ("done", 3)
@@ -342,7 +342,7 @@ def test_two_finishes_at_once_ask_the_model_once(
     monkeypatch.setattr(coaching, "_locks", defaultdict(Watched))
     session = talk(api)
     voice.held["conv_1"] = ("done", 30)
-    client = app.state.claude
+    client = app.state.model
     ask = client.ask
     with ThreadPoolExecutor(1) as pool:
         others: list[Any] = []
@@ -474,7 +474,7 @@ def test_feedback_already_stored_is_not_written_over(
 ) -> None:
     session = talk(api)
     voice.held["conv_1"] = ("done", 30)
-    client = app.state.claude
+    client = app.state.model
     ask = client.ask
 
     def stored_meanwhile(system: str, data: object, shape: Any) -> Any:
@@ -767,7 +767,7 @@ def test_who_waited_for_a_call_that_failed_is_not_asked_for_another(
     monkeypatch.setattr(coaching, "_locks", defaultdict(Watched))
     session = talk(api)
     voice.held["conv_1"] = ("done", 30)
-    client = app.state.claude
+    client = app.state.model
     ask = client.ask
     claude.stop_reason = "max_tokens"
     with ThreadPoolExecutor(1) as pool:

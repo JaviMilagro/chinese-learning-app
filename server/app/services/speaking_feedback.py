@@ -127,7 +127,7 @@ def _marked(turn: dict[str, Any]) -> dict[str, Any]:
 def of_practice(
     db: Supabase,
     settings: Settings,
-    claude: ModelClient | None,
+    model: ModelClient | None,
     user: UUID,
     level: int,
     set_id: str,
@@ -153,7 +153,7 @@ def of_practice(
             words=[],
             partChecks=[PartCheck(part=part, state="not_yet", note=NOTHING_IN_PART) for part in counts],
         )
-    if claude is None:
+    if model is None:
         raise ProviderError
     turns: list[dict[str, Any]] = []
     for part, items in PARTS.items():
@@ -166,7 +166,7 @@ def of_practice(
     hidden, restored = coaching.disguise(display_name(db, user), [turn["zh"] for turn in turns if "zh" in turn])
     turns = [turn if "picture" in turn else _marked(hidden(turn)) for turn in turns]
     with reserved(db, settings, user, Feature.SPEAKING_FEEDBACK, 1):
-        draft = coaching.drafted(claude, SYSTEM, level, {"turns": turns}, Draft)
+        draft = coaching.drafted(model, SYSTEM, level, {"turns": turns}, Draft)
     # Nothing here tells of English help or of pauses, and a word was misheard only if one was sent as unsure.
     misheard = any(turn.get("unsure") for turn in turns)
     again = [one for one in draft.practicePhrases if misheard and one.reasonTag == "asr_uncertain"]

@@ -171,12 +171,12 @@ _failures: defaultdict[UUID, int] = defaultdict(int)
 
 
 def drafted[Shape: Draft](
-    claude: ModelClient, system: str, level: int, said: dict[str, Any], shape: type[Shape]
+    model: ModelClient, system: str, level: int, said: dict[str, Any], shape: type[Shape]
 ) -> Shape:
     """The model's reply to a coaching prompt: `system` ends in coaching_rules()."""
     label = "HSK 7–9" if level == 7 else f"HSK {level}"
     system = system.format(label=label, rule=LEVEL_RULES[level], level=level, grammar=grammar_lines(level))
-    reply = claude.ask(system, said, shape)
+    reply = model.ask(system, said, shape)
     return shape.model_validate(without_nul(reply.model_dump()))
 
 
@@ -376,7 +376,7 @@ def _topic(level: int, topic_id: str | None) -> Topic | None:
 def of_talk(
     db: Supabase,
     settings: Settings,
-    claude: ModelClient | None,
+    model: ModelClient | None,
     user: UUID,
     row: dict[str, Any],
     signals: dict[str, list[str]],
@@ -384,7 +384,7 @@ def of_talk(
     """The feedback of a finished talk, made and paid for once. None when the day's feedbacks are used."""
     if row["feedback"]:
         return ConversationFeedback.model_validate(row["feedback"])
-    if claude is None:
+    if model is None:
         raise ProviderError
     session = UUID(row["id"])
     # One model call for a talk: a finish sent twice at once waits for the first one's feedback, and shares its
@@ -396,7 +396,7 @@ def of_talk(
         if _failures[session] != failed:
             raise ProviderError
         try:
-            return _make(db, settings, claude, user, row, signals)
+            return _make(db, settings, model, user, row, signals)
         except Exception:
             _failures[session] += 1
             raise
@@ -405,7 +405,7 @@ def of_talk(
 def _make(
     db: Supabase,
     settings: Settings,
-    claude: ModelClient,
+    model: ModelClient,
     user: UUID,
     row: dict[str, Any],
     signals: dict[str, list[str]],
@@ -419,7 +419,7 @@ def _make(
     try:
         with reserved(db, settings, user, Feature.TALK_FEEDBACK, 1):
             data = hidden({"turns": _said(turns, signals), **signals})
-            draft = drafted(claude, SYSTEM, row["level"], data, Draft)
+            draft = drafted(model, SYSTEM, row["level"], data, Draft)
     except ApiError as error:
         if error.code is not Code.CAP_REACHED:
             raise

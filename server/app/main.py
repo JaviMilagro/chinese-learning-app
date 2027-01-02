@@ -27,7 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     key, agent = settings.elevenlabs_api_key.get_secret_value(), settings.talk_agent_id
     app.state.elevenlabs = ElevenLabs(key, agent) if key and agent else None
     app.state.scribe = ElevenLabs(key, agent) if key else None
-    app.state.claude = model_of(settings)
+    app.state.model = model_of(settings)
     errors.install(app)
     # Added last, so it is outermost: an error, a crash too, is readable by the app.
     app.add_middleware(

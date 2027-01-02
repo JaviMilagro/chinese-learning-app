@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.services import mock_marking
-from app.services.claude import ClaudeClient, get_claude
+from app.services.claude import ClaudeClient, get_model
 from app.services.supabase import Supabase, get_supabase
 from tests.claude import Claude
 from tests.conftest import KEY, URL
@@ -60,7 +60,7 @@ def reply(*sentences: dict[str, Any]) -> str:
 def claude(app: FastAPI) -> Claude:
     claude = Claude(reply(marked(FIRST, 20), marked(SECOND, 15)))
     client = ClaudeClient("an-key", httpx2.MockTransport(claude.handle))
-    app.dependency_overrides[get_claude] = lambda: client
+    app.dependency_overrides[get_model] = lambda: client
     return claude
 
 
@@ -467,7 +467,7 @@ def test_a_row_closed_meanwhile_is_left_as_it_is(
         return claude.handle(request)
 
     client = ClaudeClient("an-key", httpx2.MockTransport(meanwhile))
-    app.dependency_overrides[get_claude] = lambda: client
+    app.dependency_overrides[get_model] = lambda: client
     assert mark().json()["total"] == 1
 
 

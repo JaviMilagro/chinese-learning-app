@@ -249,21 +249,21 @@ VOICE = {"elevenlabs_api_key": "xi", "elevenlabs_voice_id": "v", "elevenlabs_age
 def test_the_provider_is_anthropic_unless_said(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("AI_PROVIDER", raising=False)
     made = create_app(settings(**BOTH, **VOICE, elevenlabs_deepseek_agent_id="other"))
-    assert isinstance(made.state.claude, ClaudeClient) and made.state.elevenlabs.agent_id == "claude-agent"
+    assert isinstance(made.state.model, ClaudeClient) and made.state.elevenlabs.agent_id == "claude-agent"
 
 
 def test_with_deepseek_nothing_of_anthropic_is_used(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(anthropic, "Anthropic", lambda **given: pytest.fail("Anthropic's client was made"))
     chosen = settings(**BOTH, **VOICE, ai_provider="deepseek", elevenlabs_deepseek_agent_id="ds-agent")
     made = create_app(chosen)
-    assert isinstance(made.state.claude, DeepSeekClient) and made.state.elevenlabs.agent_id == "ds-agent"
+    assert isinstance(made.state.model, DeepSeekClient) and made.state.elevenlabs.agent_id == "ds-agent"
     assert chosen.open_sections == ["talk", "marking"]
 
 
 # There is no fallback from one provider to the other: its key or its agent missing closes what needs it.
 def test_deepseek_without_its_own_key_or_agent_takes_neither_of_the_others() -> None:
     none = settings(**VOICE, anthropic_api_key="an-key", ai_provider="deepseek")
-    assert create_app(none).state.claude is None and none.open_sections == []
+    assert create_app(none).state.model is None and none.open_sections == []
     no_agent = settings(**BOTH, **VOICE, ai_provider="deepseek")
     assert create_app(no_agent).state.elevenlabs is None and no_agent.open_sections == ["marking"]
 

@@ -166,7 +166,7 @@ def test_the_library_does_not_log_what_is_sent(caplog: pytest.LogCaptureFixture)
 @pytest.mark.parametrize(("key", "there"), [("", False), ("an-key", True)])
 def test_the_server_has_a_model_only_with_a_key(key: str, there: bool) -> None:
     settings = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, anthropic_api_key=key)
-    assert (create_app(settings).state.claude is not None) is there
+    assert (create_app(settings).state.model is not None) is there
 
 
 def test_the_price_and_what_a_call_reports_as_spent() -> None:

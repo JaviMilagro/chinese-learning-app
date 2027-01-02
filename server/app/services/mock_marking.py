@@ -171,9 +171,9 @@ def prompt_of(level: int) -> str:
     return SYSTEM.format(level=level, grammar=grammar_lines(level))
 
 
-def ask_marks(claude: ModelClient, level: int, tasks: Sequence[Mapping[str, Any]]) -> dict[str, Marked]:
+def ask_marks(model: ModelClient, level: int, tasks: Sequence[Mapping[str, Any]]) -> dict[str, Marked]:
     """The marks of these sentences by itemId: one call, and a reply that is checked."""
-    reply = claude.ask(prompt_of(level), {"tasks": tasks}, Marks, use="marking")
+    reply = model.ask(prompt_of(level), {"tasks": tasks}, Marks, use="marking")
     marks = Marks.model_validate(without_nul(reply.model_dump()))
     found = {sentence.itemId: sentence for sentence in marks.sentences}
     # A sentence left out, added or marked twice, or one with no corrected Chinese, breaks the schema as much as a
@@ -189,7 +189,7 @@ def ask_marks(claude: ModelClient, level: int, tasks: Sequence[Mapping[str, Any]
 def mark(
     db: Supabase,
     settings: Settings,
-    claude: ModelClient | None,
+    model: ModelClient | None,
     content: Path,
     user: UUID,
     row: dict[str, Any],
@@ -217,14 +217,14 @@ def mark(
         items = {item["itemId"]: item for item in form["items"]}
         waiting = {one["item_id"]: one["answer_text"] for one in sentences if one["feedback"] is None}
         if waiting:
-            if claude is None:
+            if model is None:
                 raise ProviderError
             # Before the unit is reserved: a paper that no longer has an item fails here, at no cost.
             # The learner's name in a sentence is not told to the model (docs/contracts/api.md, rule 6).
             hidden, restored = disguise(display_name(db, user), list(waiting.values()))
             tasks = tasks_of(items, {item: hidden(answer) for item, answer in waiting.items()})
             with reserved(db, settings, user, Feature.MOCK_MARKING, 1):
-                marked = ask_marks(claude, row["level"], tasks)
+                marked = ask_marks(model, row["level"], tasks)
             rows = [
                 {
                     "test_result_id": result,
