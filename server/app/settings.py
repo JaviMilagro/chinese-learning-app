@@ -17,6 +17,8 @@ DEFAULT_PORTS = {"http": ("80",), "https": ("443",)}
 
 Section = Literal["talk", "speaking", "marking"]
 
+DeepSeekModel = Literal["deepseek-flash", "deepseek-v4-pro"]
+
 # What the database column holds.
 Cap = Annotated[int, Field(ge=0, le=2**31 - 1)]
 
@@ -42,12 +44,19 @@ class Settings(BaseSettings):
     # The addresses the app is served from, separated by commas: only those may read an answer (CORS). None when empty.
     app_origins: str = ""
 
-    # Talk To Me's voice and HSK Speaking's transcription (ElevenLabs), and the model (Anthropic). Without them the
-    # server answers provider_unavailable to what needs them.
+    # Talk To Me's voice and HSK Speaking's transcription (ElevenLabs), and the model (Anthropic, or DeepSeek when
+    # AI_PROVIDER says so). Without them the server answers provider_unavailable to what needs them.
     elevenlabs_api_key: SecretStr = SecretStr("")
     elevenlabs_agent_id: str = ""
     elevenlabs_voice_id: str = ""
     anthropic_api_key: SecretStr = SecretStr("")
+    # With deepseek nothing calls Anthropic, and the agent of Talk To Me is DeepSeek's own (docs/contracts/api.md,
+    # Which model).
+    ai_provider: Literal["anthropic", "deepseek"] = "anthropic"
+    deepseek_api_key: SecretStr = SecretStr("")
+    deepseek_model: DeepSeekModel = "deepseek-flash"
+    deepseek_marking_model: DeepSeekModel = "deepseek-flash"
+    elevenlabs_deepseek_agent_id: str = ""
     # The longest one call lasts, in seconds (docs/contracts/api.md, Caps).
     talk_call_seconds: Cap = 300
     # HSK Speaking opens only once its transcription has been tried (docs/test-me-speaking.md).
@@ -75,23 +84,33 @@ class Settings(BaseSettings):
     app_cap_talk_feedback: Cap = 2
 
     # A key or an id left blank is none.
-    @field_validator("elevenlabs_api_key", "anthropic_api_key")
+    @field_validator("elevenlabs_api_key", "anthropic_api_key", "deepseek_api_key")
     @classmethod
     def stripped_key(cls, value: SecretStr) -> SecretStr:
         return SecretStr(value.get_secret_value().strip())
 
-    @field_validator("elevenlabs_agent_id", "elevenlabs_voice_id")
+    @field_validator("elevenlabs_agent_id", "elevenlabs_voice_id", "elevenlabs_deepseek_agent_id")
     @classmethod
     def stripped_id(cls, value: str) -> str:
         return value.strip()
 
+    # Only the key and the agent of the provider in use: never the other's.
+    @property
+    def model_key(self) -> str:
+        key = self.deepseek_api_key if self.ai_provider == "deepseek" else self.anthropic_api_key
+        return key.get_secret_value()
+
+    @property
+    def talk_agent_id(self) -> str:
+        return self.elevenlabs_deepseek_agent_id if self.ai_provider == "deepseek" else self.elevenlabs_agent_id
+
     @property
     def open_sections(self) -> list[Section]:
         """What GET /health tells the app: only whether each is set, never a value."""
-        model = bool(self.anthropic_api_key.get_secret_value())
+        model = bool(self.model_key)
         both = model and bool(self.elevenlabs_api_key.get_secret_value())
         ready: dict[Section, bool] = {
-            "talk": both and bool(self.elevenlabs_agent_id and self.elevenlabs_voice_id),
+            "talk": both and bool(self.talk_agent_id and self.elevenlabs_voice_id),
             "speaking": both and self.speaking_open,
             "marking": model,
         }

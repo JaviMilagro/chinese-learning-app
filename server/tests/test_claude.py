@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 from app.errors import ApiError, Code, ProviderError
 from app.main import create_app
-from app.services.claude import ClaudeClient
+from app.services.claude import ClaudeClient, Price, Spent
 from app.settings import Settings
 from tests.claude import Claude
 from tests.conftest import KEY, URL
@@ -166,4 +166,13 @@ def test_the_library_does_not_log_what_is_sent(caplog: pytest.LogCaptureFixture)
 @pytest.mark.parametrize(("key", "there"), [("", False), ("an-key", True)])
 def test_the_server_has_a_model_only_with_a_key(key: str, there: bool) -> None:
     settings = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, anthropic_api_key=key)
-    assert (create_app(settings).state.claude is not None) is there
+    assert (create_app(settings).state.model is not None) is there
+
+
+def test_the_price_and_what_a_call_reports_as_spent() -> None:
+    model = client(Claude('{"note": "good"}'))
+    billed: list[Spent] = []
+    model.spent = billed.append
+    model.ask("Read it.", {}, Shape)
+    assert billed == [Spent(1, 0, 1)]
+    assert model.price("marking") == Price(input=4.0, cached=0.2, output=20.0)

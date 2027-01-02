@@ -81,7 +81,7 @@ def api(
 ) -> TestClient:
     app.state.settings = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, speaking_open=True)
     app.state.supabase = Supabase(URL, KEY, data_api(address))
-    app.state.claude = ClaudeClient("an-key", httpx2.MockTransport(claude.handle))
+    app.state.model = ClaudeClient("an-key", httpx2.MockTransport(claude.handle))
     app.dependency_overrides[signed_in] = lambda: user
     monkeypatch.setattr(
         speaking_feedback,
@@ -175,7 +175,7 @@ def test_a_practice_with_nothing_said_calls_no_model(
     user: UUID,
     said: dict[str, str],
 ) -> None:
-    app.state.claude = None
+    app.state.model = None
     response = attempt(api, said)
     assert response.status_code == 200
     assert response.json()["takeaway"].startswith("You said nothing")
@@ -368,7 +368,7 @@ def test_a_failure_keeps_the_unit_only_if_it_may_have_cost(
 
 
 def test_without_a_key_nothing_is_reserved(app: FastAPI, api: TestClient, address: str, user: UUID) -> None:
-    app.state.claude = None
+    app.state.model = None
     assert attempt(api).status_code == 503
     assert used(address, user) == 0
 

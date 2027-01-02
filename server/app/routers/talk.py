@@ -10,7 +10,7 @@ from app.auth import UserId
 from app.services import feedback as coaching
 from app.services import pinyin, talk
 from app.services.caps import Feature, check_app_room
-from app.services.claude import Claude
+from app.services.claude import Model
 from app.services.elevenlabs import Voice
 from app.services.replies import without_nul
 from app.services.supabase import Database
@@ -88,13 +88,13 @@ def start_talk(
     db: Database,
     settings: AppSettings,
     voice: Voice,
-    claude: Claude,
+    model: Model,
     after: BackgroundTasks,
 ) -> TalkStarted:
     # A talk is not begun when its feedback could not be made, today or at all.
     check_app_room(db, settings, Feature.TALK_FEEDBACK)
-    if claude is not None:
-        claude.check()
+    if model is not None:
+        model.check()
     started = talk.start(db, settings, voice, user, body.id, body.level, body.topicId, body.englishHelp)
     after.add_task(talk.delete_left_over, db, voice, user, body.id)
     connection = TalkConnection(**started.connection)
@@ -109,7 +109,7 @@ def finish_talk(
     db: Database,
     settings: AppSettings,
     voice: Voice,
-    claude: Claude,
+    model: Model,
     after: BackgroundTasks,
 ) -> TalkFinished:
     turns = [turn.model_dump() for turn in body.turns]
@@ -117,7 +117,7 @@ def finish_talk(
     after.add_task(talk.delete_left_over, db, voice, user, id)
     if len(coaching.learner_turns(row["turns"])) < 2:
         return TalkFinished(reason="too_short")
-    made = coaching.of_talk(db, settings, claude, user, row, body.signals.model_dump())
+    made = coaching.of_talk(db, settings, model, user, row, body.signals.model_dump())
     return TalkFinished(feedback=made, reason=None if made else "cap_reached")
 
 

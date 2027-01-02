@@ -225,3 +225,7 @@ Decided by the product owner; the rest of this spec follows them.
      - **AI services:** When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Anthropic keeps requests to its AI model for 30 days, or up to 2 years if its safety checks flag them. ElevenLabs, which provides the voice, also keeps a copy for a while.
      - **This device:** A copy of your progress is kept on this device and removed when you sign out.
      - **Delete:** Delete account in your profile permanently removes your account and learning data from our database. AI services delete their copies on their own schedule.
+   - The version that uses DeepSeek (`VITE_AI_PROVIDER=deepseek`) says instead, **to be approved by the owner before anything is published**:
+     - **AI services:** When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Our AI feedback is written by DeepSeek's AI and can be wrong. What it receives goes to China. DeepSeek may keep it, with no fixed time for deleting it, and may use it to train its models. ElevenLabs, which provides the voice and the conversation in Talk To Me, also keeps a copy for a while.
+     - **Consent**, under the sign-in buttons: "By signing in you agree that what you say or write in the AI features is sent to DeepSeek in China, which may keep it."
+     - **Delete:** Delete account in your profile permanently removes your account and learning data from our database. AI services keep their copies under their own rules.
