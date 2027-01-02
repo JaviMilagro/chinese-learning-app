@@ -2,10 +2,10 @@
 // docs/contracts/app.md).
 
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { signIn } from "./fake-supabase";
-import { useExamSession } from "./functions";
-import { currentLearner, forgetLearner } from "./learner";
+import { takeExam, useExamSession } from "./functions";
+import { currentLearner, currentView, forgetLearner } from "./learner";
 import { openOutbox } from "./outbox";
 import { onboarded, setUpShell, stored } from "./test-shell";
 
@@ -70,6 +70,147 @@ test("a mock saved in another tab is shown in this one", async () => {
   await waitFor(() => {
     expect(result.current[0]).toEqual(session);
   });
+  other.close();
+});
+
+// As a screen takes it, with what follows drawn.
+const take = (tab: string) => act(() => takeExam(tab));
+
+// As another tab keeps it, without this one having heard.
+async function unheard(session: object) {
+  const other = await openOutbox(shell.me, () =>
+    Promise.resolve({ outcome: "retry" }),
+  );
+  vi.spyOn(BroadcastChannel.prototype, "postMessage").mockImplementationOnce(
+    () => {},
+  );
+  await other.setExam(JSON.stringify(session));
+  other.close();
+}
+
+// Tab "one" has it, then "two" takes it and answers.
+async function takenOver() {
+  const result = await open();
+  await act(() => result.current[1]({ ...session, tab: "one" }));
+  await unheard({ ...session, tab: "two", answers: { a: "C" } });
+  return result;
+}
+
+test("taking it gives what the device holds, not what was last heard", async () => {
+  const result = await takenOver();
+  expect(result.current[0]).toMatchObject({ answers: { a: "B" } });
+  await expect(take("one")).resolves.toBe(true);
+  expect(result.current[0]).toEqual({
+    ...session,
+    tab: "one",
+    answers: { a: "C" },
+  });
+});
+
+test("where there is none there is none to take", async () => {
+  const result = await open();
+  await expect(take("one")).resolves.toBe(false);
+  expect(result.current[0]).toBeNull();
+});
+
+test("a tab that had it writes no more once another has it", async () => {
+  const result = await takenOver();
+  await act(() => result.current[1]({ ...session, tab: "one" }, "one"));
+  await waitFor(() => {
+    expect(result.current[0]).toMatchObject({ tab: "two" });
+  });
+  expect(result.current[0]).toMatchObject({ answers: { a: "C" } });
+});
+
+test("nor does it bring back one that another has dropped", async () => {
+  const result = await open();
+  await act(() => result.current[1]({ ...session, tab: "one" }, "one"));
+  expect(result.current[0]).toBeNull();
+});
+
+test("nor drops the one another has", async () => {
+  const result = await takenOver();
+  await act(() => result.current[1](null, "one"));
+  await waitFor(() => {
+    expect(result.current[0]).toMatchObject({ tab: "two" });
+  });
+});
+
+test("the tab that has it drops it", async () => {
+  const result = await open();
+  await act(() => result.current[1]({ ...session, tab: "one" }));
+  await act(() => result.current[1](null, "one"));
+  expect(result.current[0]).toBeNull();
+});
+
+test("a read of everything that ends late does not bring an older mock back", async () => {
+  const result = await open();
+  await act(() => result.current[1]({ ...session, tab: "one" }));
+  // The next read of everything stops short of showing what it read.
+  let release: () => void = () => {};
+  const gate = new Promise<void>((done) => (release = done));
+  let held = false;
+  const real = Reflect.get<IDBObjectStore, "getAll">(
+    IDBObjectStore.prototype,
+    "getAll",
+  );
+  vi.spyOn(IDBObjectStore.prototype, "getAll").mockImplementation(function (
+    this: IDBObjectStore,
+    query,
+    count,
+  ) {
+    const request: IDBRequest<unknown[]> = real.call(this, query, count);
+    if (this.name !== "refused" || held) return request;
+    held = true;
+    return {
+      set onsuccess(ended: () => void) {
+        request.onsuccess = () => void gate.then(ended);
+      },
+      get result(): unknown {
+        return request.result;
+      },
+    } as unknown as typeof request;
+  });
+  const other = await openOutbox(shell.me, () =>
+    Promise.resolve({ outcome: "retry" }),
+  );
+  await act(() => other.setTalkHelp("any"));
+  await waitFor(() => {
+    expect(held).toBe(true);
+  });
+  await act(() => result.current[1]({ ...session, tab: "two" }));
+  await act(async () => {
+    release();
+    await new Promise((done) => setTimeout(done, 20));
+  });
+  expect(result.current[0]).toMatchObject({ tab: "two" });
+  other.close();
+});
+
+// A read of everything stands in the way of the next save, which a tab closed
+// at that moment would lose.
+test("no save, take or drop of the mock reads the whole account", async () => {
+  const result = await open();
+  // The read of the server's rows that opening starts is over.
+  await waitFor(() => {
+    expect(currentView().profile).toBeTruthy();
+  });
+  const other = await openOutbox(shell.me, () =>
+    Promise.resolve({ outcome: "retry" }),
+  );
+  const whole = vi.spyOn(IDBDatabase.prototype, "transaction");
+  await act(() => result.current[1]({ ...session, tab: "one" }));
+  await act(() => result.current[1]({ ...session, tab: "one" }, "one"));
+  await take("two");
+  await act(() => result.current[1](null, "two"));
+  await act(() => other.setExam(JSON.stringify(session)));
+  await waitFor(() => {
+    expect(result.current[0]).toEqual(session);
+  });
+  expect(whole).toHaveBeenCalled();
+  expect(
+    whole.mock.calls.map(([stores]) => JSON.stringify(stores)),
+  ).not.toContainEqual(expect.stringContaining("rows"));
   other.close();
 });
 

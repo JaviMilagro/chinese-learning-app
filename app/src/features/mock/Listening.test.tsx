@@ -64,9 +64,9 @@ const wait = async (seconds: number) => {
   await act(() => vi.advanceTimersByTimeAsync(seconds * 1000));
 };
 async function open(more: Partial<Session> = {}, on = paper) {
-  const save = vi.fn<(session: Session | null) => Promise<void>>(() =>
-    Promise.resolve(),
-  );
+  const save = vi.fn<
+    (session: Session | null, heldBy?: string) => Promise<void>
+  >(() => Promise.resolve());
   const take = vi.fn();
   const initial = { ...begin(on, "id", "paper"), ...more };
   const screenOf = (held: unknown) => (
@@ -183,14 +183,19 @@ test("after the last item of a paper with no more, the mock is over", async () =
 });
 
 test("leaving asks first, and drops the mock", async () => {
-  const { save } = await open();
+  const { save, hold, kept } = await open();
+  // The device has this tab's copy.
+  const mine = kept() as Session & { tab: string };
+  hold(mine);
+  const dropped = () => save.mock.calls.filter(([session]) => session === null);
   await tap("Leave the mock");
   await tap("Cancel");
-  expect(save).not.toHaveBeenCalledWith(null);
+  expect(dropped()).toEqual([]);
   await tap("Leave the mock");
   await wait(1);
   await tap("Leave");
-  expect(save).toHaveBeenLastCalledWith(null);
+  // Dropped only while it is still this tab's.
+  expect(save).toHaveBeenLastCalledWith(null, mine.tab);
 });
 
 test("a tab that another has taken over stops, and writes no more", async () => {
