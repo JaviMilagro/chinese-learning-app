@@ -107,8 +107,8 @@ The first agent's settings were the same before and after.
 **The rest.**
 
 - **Words above the level:** 投影仪 and 外滩, both at HSK 3.
-- **Tips:** all 22 mistakes got one (word order, measure words, 不 and 没, 比, 得, 把), with a right correction and right
-  pinyin, and no correct sentence got one. She also said the right form back in 9 of the 22.
+- **Tips:** all 22 mistakes got one (word order, measure words, 不 and 没, 比, 得, 把), with a right correction but for the two
+  below, and right pinyin, and no correct sentence got one. She also said the right form back in 9 of the 22.
 - **Wait:** spoken, 1.2 to 1.5 s from the end of the clip to her voice (the first agent about 2 s). Typed, 0.5 s
   without a tip and 1 s with one (middle values; at most 2.2 s).
 - She answered no turn twice and said nothing about a tool. What she said aloud, transcribed, was her lines alone,
@@ -159,8 +159,14 @@ credits** (2,990 with the test above).
 - Her spoken lines stayed Mandarin, with the English in brackets in Guided alone. Two are doubtful: 没关系，今天看吧 (to
   someone who watched no television yesterday) and 你的房间收拾得真干净 (she has seen no room).
 
-**Proposed, not made or tried:** in the prompt, which both agents use, under "stuck": "After answering in English, go
-back to Mandarin alone, with nothing in brackets."
+**Why they came in Chinese.** Most likely rule 6 of the prompt (`agent.json`): "Use Simplified Chinese characters in all
+transcript text and tool calls", which is against a note asked for in English. The tool's own words won in 10 of 10
+turns.
+
+**Proposed, not made or tried,** for when the prompt, which both agents use, is next changed:
+
+- mend rule 6, so that it leaves a tip's `note` in English;
+- under "stuck", add: "After answering in English, go back to Mandarin alone, with nothing in brackets."
 
 ### The first real test
 
