@@ -31,7 +31,7 @@ afterEach(() => {
 test("the whole set of headers is written", () => {
   build(SETTINGS).writeBundle();
   expect(readFileSync(join(folder, "_headers"), "utf8")).toBe(`/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://project.test https://server.test https://*.elevenlabs.io wss://*.elevenlabs.io; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://project.test https://server.test https://*.elevenlabs.io wss://*.elevenlabs.io; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff

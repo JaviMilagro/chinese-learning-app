@@ -82,11 +82,27 @@ test("headers, routes, missing files and parts of a clip", async ({
     "/audio/gone.mp4",
     "/audio/hsk9/gone.mp4",
     "/images/writing/gone.webp",
+    "/icons/gone.png",
     "/licenses/gone.txt",
   ]) {
     const answer = await get(missing);
     expect([missing, answer.status()]).toEqual([missing, 404]);
     expect(answer.headers()["cache-control"]).toBe("no-store");
+  }
+
+  // The home screen's files are themselves, not the app's page or a 404.
+  for (const [path, type] of [
+    ["/manifest.webmanifest", "application/manifest+json"],
+    ["/icons/icon-192.png", "image/png"],
+    ["/icons/maskable-512.png", "image/png"],
+    ["/icons/apple-touch-icon.png", "image/png"],
+  ] as const) {
+    const answer = await get(path);
+    expect([path, answer.status(), answer.headers()["content-type"]]).toEqual([
+      path,
+      200,
+      type,
+    ]);
   }
 
   expect(await (await get("/robots.txt")).text()).toBe(
@@ -150,6 +166,22 @@ test("the policy lets the app, its workers and a talk's connections run, and not
     expect([path, await stopped(page)]).toEqual([path, []]);
   }
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+
+  // The policy lets the browser have the manifest and an icon.
+  const devtools = await context.newCDPSession(page);
+  const manifest = await devtools.send("Page.getAppManifest");
+  expect(manifest.errors).toEqual([]);
+  expect(manifest.data).toContain('"Learn Chinese"');
+  await page.evaluate(
+    () =>
+      new Promise((loaded, failed) => {
+        const icon = new Image();
+        icon.onload = loaded;
+        icon.onerror = failed;
+        icon.src = "/icons/icon-512.png";
+      }),
+  );
+  expect(await stopped(page)).toEqual([]);
 
   // The host sends the notices' address on to the one without .html, and the
   // worker answers both with the notices, not with Home.

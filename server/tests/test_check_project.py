@@ -290,7 +290,6 @@ def test_a_broken_project_fails(
 SETTINGS: dict[str, tuple[str, dict[str, Any], str]] = {
     "email off": ("external", {"email": False}, "switch the Email sign-in on"),
     "no confirmation": ("settings", {"mailer_autoconfirm": True}, "switch Confirm email on"),
-    "no sign-up": ("settings", {"disable_signup": True}, "allow new users to sign up"),
     "other ways in": (
         "external",
         {"phone": True, "google": True, "anonymous_users": True},
@@ -515,6 +514,21 @@ def test_a_server_that_sees_no_level_fails(
     project.handle = handle  # type: ignore[method-assign]
     assert run(project, tmp_path) == 1
     assert "the server cannot see the learner's level" in output(capsys, project)
+
+
+@pytest.mark.parametrize(
+    ("off", "said"),
+    [
+        (False, "sign-ups are on: anyone can make an account"),
+        (True, "sign-ups are off: only people you add can sign in"),
+    ],
+)
+def test_sign_ups_may_be_on_or_off(
+    project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str], off: bool, said: str
+) -> None:
+    project.settings["disable_signup"] = off
+    assert run(project, tmp_path) == 0
+    assert f"ok   sign-in settings ({said})" in output(capsys, project)
 
 
 def test_a_trailing_slash_is_no_fault(project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

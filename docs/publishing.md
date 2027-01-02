@@ -6,7 +6,7 @@ For the coordinator. The app is on Cloudflare Pages, the server on Render, both 
 
 Button names were read in each host's documentation on 2 January 2027 and not tried with an account. What could not be checked is listed at the end.
 
-**Before `release` is made, pull requests 256 (DeepSeek) and 258 (sign-in by invitation) must both be on `main`.**
+**Before `release` is made, pull requests 256 (DeepSeek) and 258 (sign-in by invitation) must both be on `main`.** Both are merged: publish no commit older than them.
 
 ## How a version gets out
 
@@ -110,6 +110,7 @@ There is no Google sign-in: only the people the owner added can sign in, with th
 - The Pages build log: the build finds `data/`, `assets/` and `shared/` beside `app/`.
 - The headers of a clip under `/audio/`, whole and in part (`curl -sI`, then with `-H 'Range: bytes=0-1'`): Pages does not put `_headers` on what a Function answers, so the Function sets them itself. Look for `x-robots-tag` and, on the part, status 206.
 - Play a clip on an iPhone.
+- Add the app to a phone's home screen: it has its own icon and name, and opens without the browser's bars.
 
 ## The hard stop
 

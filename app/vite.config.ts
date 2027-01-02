@@ -13,6 +13,7 @@ import { defineConfig } from "vitest/config";
 import { pagesFiles } from "./host/pages.ts";
 // docs/contracts/app.md, Offline start.
 import { serviceWorker } from "./sw/build.ts";
+import { checkBuildSettings } from "./src/lib/build-settings.ts";
 import { STATE_LIMIT_MS } from "./src/test-limit.ts";
 
 // The publishable key is shipped to the browser, so a secret one must stop the
@@ -270,6 +271,7 @@ function contentDir(folder: Content, project: string | undefined) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "VITE_");
   refuseSecretKey(env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "");
+  checkBuildSettings(env);
   const exams = contentDir("exams", env.VITE_SUPABASE_URL);
   const speaking = contentDir("speaking", env.VITE_SUPABASE_URL);
   // The unit tests read the browser tests' files, whatever has been made.

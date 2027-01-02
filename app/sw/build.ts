@@ -20,12 +20,13 @@ import {
 // The clips and pictures are too many to store unasked (the worker keeps each
 // from its first use), and the words above level 3 are only for the next-level
 // preview, and the SDK of a talk, which needs a connection anyway
-// (docs/contracts/app.md, Offline start).
+// (docs/contracts/app.md, Offline start). The large icons are for the system,
+// which takes its own copy on installing (docs/account.md §2.2).
 const LATER = [1, 2, 3, 4, 5, 6, 7].filter(
   (level) => level > CONTENT_MAX_LEVEL,
 );
 const NOT_STORED = new RegExp(
-  `^(sw\\.js$|_headers$|robots\\.txt$|audio/|images/|assets/elevenLabsSdk-|assets/hsk(${LATER.join("|")})-)|(^|/)404\\.html$`,
+  `^(sw\\.js$|_headers$|robots\\.txt$|audio/|images/|icons/(icon|maskable)-512\\.png$|assets/elevenLabsSdk-|assets/hsk(${LATER.join("|")})-)|(^|/)404\\.html$`,
 );
 
 const versionOf = (outDir: string, paths: string[], seed = "") => {

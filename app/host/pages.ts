@@ -7,7 +7,7 @@ import type { Plugin } from "vite";
 
 // The folders whose missing files must be a real 404. A 404.html in the folder
 // does that; one at the top would take the app's routes from it.
-const NOT_FOUND = ["assets", "audio", "images", "licenses"];
+const NOT_FOUND = ["assets", "audio", "icons", "images", "licenses"];
 
 const originOf = (address: string | undefined) =>
   address && URL.canParse(address) ? new URL(address).origin : undefined;
@@ -25,6 +25,7 @@ function policy(servers: (string | undefined)[]) {
     // React writes style attributes.
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:"],
+    "manifest-src": ["'self'"],
     "media-src": ["'self'", "data:", "blob:"],
     "font-src": ["'self'", "data:"],
     "connect-src": [
