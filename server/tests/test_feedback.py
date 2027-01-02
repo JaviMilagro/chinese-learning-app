@@ -15,7 +15,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.services import feedback as coaching
-from app.services.claude import ClaudeClient
+from app.services.claude import ClaudeClient, Use
 from tests.claude import Claude
 from tests.test_caps import learner, today, usage
 from tests.test_talk import DRAFT, SAID, Voice, code, finish, install, start, turns
@@ -347,12 +347,12 @@ def test_two_finishes_at_once_ask_the_model_once(
     with ThreadPoolExecutor(1) as pool:
         others: list[Any] = []
 
-        def while_the_first_asks(system: str, data: object, shape: Any) -> Any:
+        def while_the_first_asks(system: str, data: object, shape: Any, use: Use = "feedback") -> Any:
             if not others:
                 others.append(pool.submit(finish, api, session))
                 # Fails after ten seconds only when the second does not wait.
                 second_waits.wait(10)
-            return ask(system, data, shape)
+            return ask(system, data, shape, use)
 
         client.ask = while_the_first_asks
         first = finish(api, session)
@@ -477,10 +477,10 @@ def test_feedback_already_stored_is_not_written_over(
     client = app.state.model
     ask = client.ask
 
-    def stored_meanwhile(system: str, data: object, shape: Any) -> Any:
+    def stored_meanwhile(system: str, data: object, shape: Any, use: Use = "feedback") -> Any:
         with psycopg.connect(address) as db:
             db.execute("""update talk_sessions set feedback='{"first": true}' where id=%s""", (session,))
-        return ask(system, data, shape)
+        return ask(system, data, shape, use)
 
     monkeypatch.setattr(client, "ask", stored_meanwhile)
     assert finish(api, session).status_code == 200
@@ -773,11 +773,11 @@ def test_who_waited_for_a_call_that_failed_is_not_asked_for_another(
     with ThreadPoolExecutor(1) as pool:
         others: list[Any] = []
 
-        def while_the_first_asks(system: str, data: object, shape: Any) -> Any:
+        def while_the_first_asks(system: str, data: object, shape: Any, use: Use = "feedback") -> Any:
             if not others:
                 others.append(pool.submit(finish, api, session))
                 second_waits.wait(10)
-            return ask(system, data, shape)
+            return ask(system, data, shape, use)
 
         monkeypatch.setattr(client, "ask", while_the_first_asks)
         assert code(finish(api, session)) == (503, "provider_unavailable")
@@ -849,7 +849,7 @@ def said_of_rice(note: str) -> dict[str, Any]:
     "parts",
     [
         {"takeaway": "你聊得很好，回答得很清楚。"},
-        {"takeaway": "Nice chat.", "fixes": [said_of_rice(CHINESE_NOTE)]},
+        {"takeaway": "Nice chat.", "fixes": [said_of_rice(CHINESE_NOTE)] * 2},
         {
             "takeaway": "Nice chat.",
             "fixes": [said_of_rice(CHINESE_NOTE)] * 2 + [said_of_rice("Use 碗 (wǎn) for bowls.")],
@@ -889,3 +889,11 @@ def test_a_lone_note_in_chinese_is_shown_empty(api: TestClient, voice: Voice, cl
     made = finish_saying(api, session, "我要两个米饭。", "好的").json()["feedback"]
     assert [one["note"] for one in made["fixes"]] == ["", good, "Say 一碗 (yì wǎn)."]
     assert [one["meanings"] for one in made["words"]] == [["spicy"]]
+
+
+def test_one_note_in_chinese_never_fails_an_english_reply(api: TestClient, voice: Voice, claude: Claude) -> None:
+    claude.reply = reply(takeaway="Nice chat.", fixes=[said_of_rice(CHINESE_NOTE)])
+    session = talk(api)
+    voice.held["conv_1"] = ("done", 30)
+    made = finish_saying(api, session, "我要两个米饭。", "好的").json()["feedback"]
+    assert (made["takeaway"], made["fixes"][0]["note"]) == ("Nice chat.", "")

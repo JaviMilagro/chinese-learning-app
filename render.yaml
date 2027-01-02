@@ -41,3 +41,19 @@ services:
         sync: false
       - key: SPEAKING_OPEN
         value: "true"
+      # The whole app's day, with room for two people's own limits: every server
+      # counts in the same database (docs/publishing.md, The hard stop).
+      - key: APP_CAP_TALK_SECONDS
+        value: "600"
+      - key: APP_CAP_WRITING_CHECK
+        value: "40"
+      - key: APP_CAP_MOCK_MARKING
+        value: "4"
+      - key: APP_CAP_SPEAKING_FEEDBACK
+        value: "6"
+      - key: APP_CAP_SPEAKING_TRANSCRIPTS
+        value: "120"
+      - key: APP_CAP_TTS_CHARACTERS
+        value: "2000"
+      - key: APP_CAP_TALK_FEEDBACK
+        value: "6"

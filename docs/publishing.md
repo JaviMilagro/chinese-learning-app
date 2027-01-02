@@ -127,7 +127,7 @@ There is no Google sign-in: only the people the owner added can sign in, with th
 
 ## The hard stop
 
-The app's own daily limits (`docs/contracts/api.md`, Caps) stay. Beyond them, money cannot run on: the ElevenLabs key has its own credit limit, and DeepSeek takes only what was topped up by hand (The keys, above). When either is used up, the server answers `not_available`: the learner reads a plain sentence, such as "Talk To Me is not available now.", with nothing to press that would pay again, and the rest of the app works.
+The app's own daily limits (`docs/contracts/api.md`, Caps) stay. The whole app's are counted in the one database by every server, so `render.yaml` gives the published server room for two people's own daily limits, so that one of them does not use up the other's day. Beyond them, money cannot run on: the ElevenLabs key has its own credit limit, and DeepSeek takes only what was topped up by hand (The keys, above). When either is used up, the server answers `not_available`: the learner reads a plain sentence, such as "Talk To Me is not available now.", with nothing to press that would pay again, and the rest of the app works.
 
 ## Going back to the version before
 

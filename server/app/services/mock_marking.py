@@ -7,10 +7,10 @@ becomes final once every stored sentence has its feedback.
 import threading
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Self
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.errors import ApiError, Code, ProviderError
 from app.services import chinese
@@ -105,6 +105,12 @@ class Marked(BaseModel):
 class Marks(BaseModel):
     sentences: list[Marked]
 
+    @model_validator(mode="after")
+    def in_english(self) -> Self:
+        notes = [getattr(one, name).note for one in self.sentences for name in CRITERIA]
+        require_english(None, notes + [edit.reason for one in self.sentences for edit in one.edits])
+        return self
+
 
 # The results being marked by this server: a second request for one would be paid for and thrown away.
 _marking: set[str] = set()
@@ -183,8 +189,6 @@ def ask_marks(model: ModelClient, level: int, tasks: Sequence[Mapping[str, Any]]
         chinese.has_hanzi(one.correctedText) for one in marks.sentences
     ):
         raise ApiError(Code.PROVIDER_UNAVAILABLE)
-    notes = [getattr(one, name).note for one in marks.sentences for name in CRITERIA]
-    require_english(None, notes + [edit.reason for one in marks.sentences for edit in one.edits])
     return found
 
 

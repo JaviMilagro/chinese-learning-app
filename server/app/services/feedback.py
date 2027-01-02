@@ -10,15 +10,15 @@ import unicodedata
 from collections import defaultdict
 from collections.abc import Callable
 from string import ascii_uppercase
-from typing import Any, Literal
+from typing import Any, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 from app.errors import ApiError, Code, ProviderError
 from app.services import chinese
 from app.services.caps import Feature, reserved
-from app.services.claude import ModelClient
+from app.services.claude import ModelClient, Use
 from app.services.content import read_data
 from app.services.profiles import display_name
 from app.services.replies import (
@@ -138,6 +138,12 @@ class Draft(BaseModel):
         """The sentences in English that only one kind of draft has."""
         return []
 
+    @model_validator(mode="after")
+    def in_english(self) -> Self:
+        blocks: list[GrammarUse | Fix | Practice] = [*self.grammarUsed, *self.fixes, *self.practicePhrases]
+        require_english(self.takeaway, [*(one.note for one in blocks), *self.more_notes()])
+        return self
+
 
 class Topic(BaseModel):
     id: str
@@ -178,26 +184,24 @@ _failures: defaultdict[UUID, int] = defaultdict(int)
 
 
 def require_english(takeaway: str | None, notes: list[str]) -> None:
-    """A reply whose takeaway, or most of whose notes, are in Chinese is no reply the learner can read: it counts as a
-    failure that can be asked again. Nothing is asked again here, since that would be a second paid call."""
+    """A reply whose takeaway, or most of whose notes (two at least), are in Chinese is no reply the learner can read.
+    A lone note is only hidden. Called while the reply's shape is checked, so that it is treated as any reply out of
+    its shape."""
     written = [note for note in notes if note.strip()]
     chinese_ones = sum(map(chinese.in_chinese, written))
-    if (takeaway and chinese.in_chinese(takeaway)) or 2 * chinese_ones > len(written):
+    if (takeaway and chinese.in_chinese(takeaway)) or (chinese_ones >= 2 and 2 * chinese_ones > len(written)):
         log.error("model reply not in English")
-        raise ApiError(Code.PROVIDER_UNAVAILABLE)
+        raise ValueError("not in English")
 
 
 def drafted[Shape: Draft](
-    model: ModelClient, system: str, level: int, said: dict[str, Any], shape: type[Shape]
+    model: ModelClient, system: str, level: int, said: dict[str, Any], shape: type[Shape], use: Use = "feedback"
 ) -> Shape:
     """The model's reply to a coaching prompt: `system` ends in coaching_rules()."""
     label = "HSK 7–9" if level == 7 else f"HSK {level}"
     system = system.format(label=label, rule=LEVEL_RULES[level], level=level, grammar=grammar_lines(level))
-    reply = model.ask(system, said, shape)
-    draft = shape.model_validate(without_nul(reply.model_dump()))
-    blocks: list[GrammarUse | Fix | Practice] = [*draft.grammarUsed, *draft.fixes, *draft.practicePhrases]
-    require_english(draft.takeaway, [*(one.note for one in blocks), *draft.more_notes()])
-    return draft
+    reply = model.ask(system, said, shape, use=use)
+    return shape.model_validate(without_nul(reply.model_dump()))
 
 
 def shown(text: str) -> str:

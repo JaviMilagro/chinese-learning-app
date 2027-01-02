@@ -1,6 +1,8 @@
 """docs/contracts/api.md, Upload limits: what the server refuses by itself, as the hosts set no limit."""
 
+import re
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
@@ -13,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from app.auth import signed_in
 from app.limits import AT_ONCE, MAX_BODY_BYTES
+from app.settings import Settings
 
 USER = uuid4()
 
@@ -153,3 +156,21 @@ def test_a_place_is_given_back_before_the_work_behind_the_answer(app: FastAPI, a
     finally:
         app.router.routes = [r for r in app.router.routes if not (isinstance(r, APIRoute) and r.path == "/behind")]
     assert held == [0]
+
+
+# render.yaml gives a value to a setting by its name in capitals: a name the settings do not read would do nothing,
+# and the published server would keep the default.
+def test_the_published_servers_settings_are_ones_the_server_reads() -> None:
+    written = (Path(__file__).parents[2] / "render.yaml").read_text("utf-8")
+    names = re.findall(r"^ +- key: (\w+)$", written, re.MULTILINE)
+    assert {name for name in names if name != "PYTHON_VERSION"} <= {field.upper() for field in Settings.model_fields}
+    plain = dict(re.findall(r'^ +- key: (APP_CAP_\w+)\n +value: "(\d+)"$', written, re.MULTILINE))
+    assert {name: int(value) for name, value in plain.items()} == {
+        "APP_CAP_TALK_SECONDS": 600,
+        "APP_CAP_WRITING_CHECK": 40,
+        "APP_CAP_MOCK_MARKING": 4,
+        "APP_CAP_SPEAKING_FEEDBACK": 6,
+        "APP_CAP_SPEAKING_TRANSCRIPTS": 120,
+        "APP_CAP_TTS_CHARACTERS": 2000,
+        "APP_CAP_TALK_FEEDBACK": 6,
+    }

@@ -169,7 +169,7 @@ def of_practice(
     hidden, restored = coaching.disguise(display_name(db, user), [turn["zh"] for turn in turns if "zh" in turn])
     turns = [turn if "picture" in turn else _marked(hidden(turn)) for turn in turns]
     with reserved(db, settings, user, Feature.SPEAKING_FEEDBACK, 1):
-        draft = coaching.drafted(model, SYSTEM, level, {"turns": turns}, Draft)
+        draft = coaching.drafted(model, SYSTEM, level, {"turns": turns}, Draft, use="speaking")
     # Nothing here tells of English help or of pauses, and a word was misheard only if one was sent as unsure.
     misheard = any(turn.get("unsure") for turn in turns)
     again = [one for one in draft.practicePhrases if misheard and one.reasonTag == "asr_uncertain"]

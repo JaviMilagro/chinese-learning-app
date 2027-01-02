@@ -193,6 +193,14 @@ def test_a_sentence_in_chinese_is_told_apart(text: str) -> None:
         "Great: 我们先看菜单，然后点了饺子。",
         "NameA said 我叫NameA (wǒ jiào NameA) well.",
         "先……再…… (xiān…, zài…) links two actions.",
+        # Formulas an English reader can use.
+        "很 (hěn) ≠ 是 (shì).",
+        "把 (bǎ) + O + V.",
+        "A 比 (bǐ) B 高 (gāo).",
+        "SVO: 我爱你 (wǒ ài nǐ).",
+        "e.g. 一本书 (yì běn shū).",
+        "Great: 我们先看菜单然后点了很多好吃的饺子和面条 [wǒmen xiān kàn càidān ránhòu diǎn le hěn duō jiǎozi].",
+        "“我昨天和朋友们一起看了《流浪地球》这个电影”, nice.",
     ],
 )
 def test_an_english_sentence_may_be_mostly_quoted_chinese(text: str) -> None:
@@ -205,6 +213,9 @@ def test_an_english_sentence_may_be_mostly_quoted_chinese(text: str) -> None:
         ("One book is 一本 [běn].", "One book is 一本 (běn)."),
         ("Say “没有”［méiyǒu］.", "Say “没有”(méiyǒu)."),
         ("Use 书【shū】 here.", "Use 书(shū) here."),
+        ("Ask with 你好吗？[nǐ hǎo ma?]", "Ask with 你好吗？(nǐ hǎo ma?)"),
+        # A lone letter stands for a word.
+        ("Use 越 [A] 越 [B] here.", "Use 越 [A] 越 [B] here."),
         # Not pinyin after Chinese: left as it is.
         ("书 [a book]", "书 [a book]"),
         ("A list [see below]", "A list [see below]"),
@@ -212,3 +223,8 @@ def test_an_english_sentence_may_be_mostly_quoted_chinese(text: str) -> None:
 )
 def test_pinyin_in_square_brackets_gets_round_ones(text: str, made: str) -> None:
     assert round_brackets(text) == made
+
+
+# Pinyin without its tones cannot be told from an English word: rule 7 says so.
+def test_pinyin_without_tones_counts_as_a_word() -> None:
+    assert not in_chinese("这里应该用 shi 字句。")
