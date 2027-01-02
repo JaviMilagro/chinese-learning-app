@@ -5,7 +5,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { signIn } from "./fake-supabase";
 import { takeExam, useExamSession } from "./functions";
-import { currentLearner, forgetLearner } from "./learner";
+import { currentLearner, currentView, forgetLearner } from "./learner";
 import { openOutbox } from "./outbox";
 import { onboarded, setUpShell, stored } from "./test-shell";
 
@@ -143,12 +143,58 @@ test("the tab that has it drops it", async () => {
   expect(result.current[0]).toBeNull();
 });
 
+test("a read of everything that ends late does not bring an older mock back", async () => {
+  const result = await open();
+  await act(() => result.current[1]({ ...session, tab: "one" }));
+  // The next read of everything stops short of showing what it read.
+  let release: () => void = () => {};
+  const gate = new Promise<void>((done) => (release = done));
+  let held = false;
+  const real = Reflect.get(
+    IDBObjectStore.prototype,
+    "getAll",
+  ) as IDBObjectStore["getAll"];
+  vi.spyOn(IDBObjectStore.prototype, "getAll").mockImplementation(function (
+    this: IDBObjectStore,
+    query,
+    count,
+  ) {
+    const request = real.call(this, query, count);
+    if (this.name !== "refused" || held) return request;
+    held = true;
+    return {
+      set onsuccess(ended: () => void) {
+        request.onsuccess = () => void gate.then(ended);
+      },
+      get result(): unknown {
+        return request.result;
+      },
+    } as unknown as typeof request;
+  });
+  const other = await openOutbox(shell.me, () =>
+    Promise.resolve({ outcome: "retry" }),
+  );
+  await act(() => other.setTalkHelp("any"));
+  await waitFor(() => {
+    expect(held).toBe(true);
+  });
+  await act(() => result.current[1]({ ...session, tab: "two" }));
+  await act(async () => {
+    release();
+    await new Promise((done) => setTimeout(done, 20));
+  });
+  expect(result.current[0]).toMatchObject({ tab: "two" });
+  other.close();
+});
+
 // A read of everything stands in the way of the next save, which a tab closed
 // at that moment would lose.
 test("no save, take or drop of the mock reads the whole account", async () => {
-  // No read of the server's rows ends in the middle.
-  shell.server.state.offline = true;
   const result = await open();
+  // The read of the server's rows that opening starts is over.
+  await waitFor(() => {
+    expect(currentView().profile).toBeTruthy();
+  });
   const other = await openOutbox(shell.me, () =>
     Promise.resolve({ outcome: "retry" }),
   );
@@ -162,9 +208,9 @@ test("no save, take or drop of the mock reads the whole account", async () => {
     expect(result.current[0]).toEqual(session);
   });
   expect(whole).toHaveBeenCalled();
-  expect(whole.mock.calls.map(([stores]) => String(stores))).not.toContainEqual(
-    expect.stringContaining("rows"),
-  );
+  expect(
+    whole.mock.calls.map(([stores]) => JSON.stringify(stores)),
+  ).not.toContainEqual(expect.stringContaining("rows"));
   other.close();
 });
 
