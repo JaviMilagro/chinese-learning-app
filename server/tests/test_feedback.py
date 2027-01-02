@@ -162,7 +162,7 @@ def test_what_fails_a_check_is_left_out(api: TestClient, voice: Voice, claude: C
         {
             "takeaway": "Good use of 先……再…… (G3-082).",
             "grammarUsed": [
-                {"grammarId": "G3-082", "pattern": "先……再…… (G3-082)", "note": "我们先看菜单。"},
+                {"grammarId": "G3-082", "pattern": "先……再…… (G3-082)", "note": "You said 我们先看菜单。"},
                 {"grammarId": "G3-013", "pattern": "两碗 G3-013", "note": "x"},
                 {"grammarId": "G9-999", "pattern": "跟……", "note": "x"},
             ],
@@ -180,7 +180,7 @@ def test_what_fails_a_check_is_left_out(api: TestClient, voice: Voice, claude: C
     voice.held["conv_1"] = ("done", 30)
     made = finish_saying(api, session, "我要两个米饭。", "小明很不高", "很好的吗").json()["feedback"]
     assert made["takeaway"] == "Good use of 先……再……."
-    assert made["grammarUsed"] == [{"grammarId": "G3-082", "pattern": "先……再……", "note": "我们先看菜单。"}]
+    assert made["grammarUsed"] == [{"grammarId": "G3-082", "pattern": "先……再……", "note": "You said 我们先看菜单。"}]
     assert [(each["id"], each["rightZh"], each["grammarId"]) for each in made["fixes"]] == [
         ("fix1", "两碗米饭", "G3-013"),
         ("fix2", "小明不太高", None),
@@ -579,8 +579,8 @@ def test_a_correction_of_a_sentence_with_the_name_is_kept_and_shows_it(
         (
             "我叫王小明了",
             "我叫NameA了",
-            "某某, 某人 (mǒu rén), 某件事 (mǒu jiàn shì).",
-            "某某, 某人 (mǒu rén), 某件事 (mǒu jiàn shì).",
+            "Say 某某, 某人 (mǒu rén), 某件事 (mǒu jiàn shì).",
+            "Say 某某, 某人 (mǒu rén), 某件事 (mǒu jiàn shì).",
         ),
         # Written by the model where the learner said no name: the profile's.
         ("我喜欢喝茶了", "我喜欢喝茶了", "Nice to meet you, NameA (NameQ).", "Nice to meet you, 王小明 (王小明)."),
@@ -836,3 +836,56 @@ def test_the_words_that_were_hard_count_towards_what_is_sent(api: TestClient, vo
     data = json.loads(claude.sent[0]["messages"][0]["content"])
     characters = sum(len(turn["zh"]) for turn in data["turns"]) + sum(map(len, data["usedHelp"]))
     assert characters == coaching.SAID_LIMIT
+
+
+CHINESE_NOTE = "这里要用“碗”，不用“个”。"
+
+
+def said_of_rice(note: str) -> dict[str, Any]:
+    return fix("两个米饭", "liǎng gè mǐfàn", "两碗米饭", "liǎng wǎn mǐfàn", None) | {"note": note}
+
+
+@pytest.mark.parametrize(
+    "parts",
+    [
+        {"takeaway": "你聊得很好，回答得很清楚。"},
+        {"takeaway": "Nice chat.", "fixes": [said_of_rice(CHINESE_NOTE)]},
+        {
+            "takeaway": "Nice chat.",
+            "fixes": [said_of_rice(CHINESE_NOTE)] * 2 + [said_of_rice("Use 碗 (wǎn) for bowls.")],
+        },
+    ],
+)
+def test_a_reply_mostly_in_chinese_is_no_reply_and_can_be_asked_again(
+    api: TestClient,
+    address: str,
+    voice: Voice,
+    user: UUID,
+    claude: Claude,
+    parts: dict[str, Any],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    claude.reply = reply(**parts)
+    session = talk(api)
+    voice.held["conv_1"] = ("done", 30)
+    assert code(finish_saying(api, session, "我要两个米饭。", "好的")) == (503, "provider_unavailable")
+    # The call was paid for, and nothing of it is kept, logged or asked again by itself.
+    assert spent(address, user) == 1 and stored(address, session) is None
+    assert len(claude.sent) == 1 and "米饭" not in caplog.text
+    claude.reply = reply()
+    again = finish_saying(api, session, "我要两个米饭。", "好的")
+    assert again.json()["feedback"]["takeaway"] == "You kept the chat going."
+
+
+def test_a_lone_note_in_chinese_is_shown_empty(api: TestClient, voice: Voice, claude: Claude) -> None:
+    good = "Bowls take 碗: 两碗米饭 (liǎng wǎn mǐfàn)."
+    square = "Say 一碗 [yì wǎn]."
+    claude.reply = reply(
+        fixes=[said_of_rice(CHINESE_NOTE), said_of_rice(good), said_of_rice(square)],
+        words=[{"word": "辣", "pinyin": "là", "meanings": ["很辣的", "spicy"]}],
+    )
+    session = talk(api)
+    voice.held["conv_1"] = ("done", 30)
+    made = finish_saying(api, session, "我要两个米饭。", "好的").json()["feedback"]
+    assert [one["note"] for one in made["fixes"]] == ["", good, "Say 一碗 (yì wǎn)."]
+    assert [one["meanings"] for one in made["words"]] == [["spicy"]]

@@ -162,6 +162,7 @@ An ordinary learner (20 talks of 5 minutes, 8 speaking practices and 2 mocks a m
 28. Its AI features are open, with a limit on what they can spend.
 29. It uses DeepSeek for everything Claude does, as Claude may not be used in some countries. Without that setting the app goes on with Claude. Its voice agent was made and tried on 2 Jan 2027, with 2,990 ElevenLabs credits of the real tests allowed on 27 Dec 2026 (about 13,000 of the 20,000 used).
 30. No button to report a mistake.
+31. The home-screen icon is the white card with 中, chosen by the owner.
 
 **Coordinator, open to change.** Each is stated in the spec it belongs to.
 

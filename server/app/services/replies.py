@@ -39,10 +39,12 @@ class DraftWord(BaseModel):
 
 
 def suggested(word: DraftWord) -> dict[str, Any] | None:
-    """The word as the learner gets it, its pinyin and level from the syllabus, or None when it fails a check."""
-    if not (chinese.toned(word.pinyin) and word.meanings and (entry := chinese.listed(word.word, word.pinyin))):
+    """The word as the learner gets it, its pinyin and level from the syllabus, or None when it fails a check. A
+    meaning in Chinese is left out."""
+    meanings = [one for one in word.meanings if not chinese.in_chinese(one)]
+    if not (chinese.toned(word.pinyin) and meanings and (entry := chinese.listed(word.word, word.pinyin))):
         return None
-    return {"word": entry["word"], "pinyin": entry["pinyin"], "level": entry["level"], "meanings": word.meanings[:3]}
+    return {"word": entry["word"], "pinyin": entry["pinyin"], "level": entry["level"], "meanings": meanings[:3]}
 
 
 def without_nul(value: Any) -> Any:

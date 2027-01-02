@@ -29,6 +29,15 @@ LIGHT = frozenset({
 # A run of Chinese in an English sentence, with the punctuation inside it, and what follows it in brackets.
 RUN = re.compile(rf"([{HANZI}][{HANZI}，。、！？；：…·《》]*)[\"'”’」』]*(\s*[(（]([^()（）]*)[)）])?")
 ID = r"G[1-7]-\d{3}"
+# What stands in square brackets after Chinese.
+SQUARE = re.compile(rf"([{HANZI}][\"'”’」』]*\s*)[\[［【]([^][［］【】()（）]*)[\]］】]")
+# A run of Chinese in quote marks.
+QUOTED = re.compile(rf"[\"“「『'‘][{HANZI}][{HANZI}，。、！？；：…·]*[\"”」』'’]")
+BRACKET = re.compile(r"[(（]([^()（）]*)[)）]")
+# What stands where the learner's name was (feedback.py), the exam's name and abbreviations, as KTV.
+NOT_ENGLISH = re.compile(r"Name[A-Z](?![A-Za-zÀ-ɏ])|[A-Z]{2,}(?![a-zÀ-ɏ])")
+# More Chinese characters than this to each English word, outside what is quoted, and a sentence is no English one.
+HANZI_A_WORD = 15
 # A bracket that holds nothing but grammar ids.
 ID_BRACKET = re.compile(rf"\s*[(（]\s*{ID}(?:\s*(?:[,，、;/]|and)\s*{ID})*\s*[)）]")
 
@@ -72,6 +81,29 @@ def toned_brackets(text: str) -> bool:
 def paired(text: str) -> bool:
     """Whether every run of Chinese in an English sentence is followed by its pinyin."""
     return all(found[2] and toned(found[3]) for found in RUN.finditer(text))
+
+
+def round_brackets(text: str) -> str:
+    """Pinyin in square brackets after Chinese, as "本 [běn]", in the round ones the checks and the screens read."""
+    return SQUARE.sub(lambda found: f"{found[1]}({found[2]})" if toned(found[2]) else found[0], text)
+
+
+def in_chinese(text: str) -> bool:
+    """Whether a sentence meant to be English is in Chinese (docs/contracts/api.md, rule 7). Judged by what is left
+    once the Chinese and the pinyin in brackets are taken out: no English word, or very few beside much Chinese that
+    is neither quoted nor followed by its pinyin."""
+    if not has_hanzi(text):
+        return False
+    rest = BRACKET.sub(lambda found: " " if toned(found[1]) else found[0], text)
+    words = [
+        word
+        for word in re.findall(r"[^\W\d_]+", re.sub(f"[{HANZI}]", " ", NOT_ENGLISH.sub(" ", rest)))
+        # Pinyin has letters with tone marks, or is a light syllable, as "le".
+        if len(word) > 1 and word.isascii() and word.lower() not in LIGHT
+    ]
+    loose = QUOTED.sub(" ", RUN.sub(lambda found: " " if found[3] and toned(found[3]) else found[0], text))
+    # With no word at all, even Chinese followed by its pinyin is no explanation.
+    return not words or len(re.findall(f"[{HANZI}]", loose)) > HANZI_A_WORD * len(words)
 
 
 def without_ids(text: str) -> str:

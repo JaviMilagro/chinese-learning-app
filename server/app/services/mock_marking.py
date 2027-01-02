@@ -16,7 +16,7 @@ from app.errors import ApiError, Code, ProviderError
 from app.services import chinese
 from app.services.caps import Feature, reserved
 from app.services.claude import ModelClient
-from app.services.feedback import disguise
+from app.services.feedback import disguise, require_english
 from app.services.mock_forms import pass_score, read_form
 from app.services.mock_scoring import AI_TYPES, section_score, total_of
 from app.services.profiles import display_name
@@ -123,8 +123,8 @@ def feedback(item: Mapping[str, Any], answer: str, marked: Marked) -> dict[str, 
     ids = grammar_ids()
 
     def note(text: str) -> str:
-        text = without_ids(text)
-        return text if chinese.paired(text) else ""
+        text = chinese.round_brackets(without_ids(text))
+        return text if chinese.paired(text) and not chinese.in_chinese(text) else ""
 
     edits = [
         {
@@ -183,6 +183,8 @@ def ask_marks(model: ModelClient, level: int, tasks: Sequence[Mapping[str, Any]]
         chinese.has_hanzi(one.correctedText) for one in marks.sentences
     ):
         raise ApiError(Code.PROVIDER_UNAVAILABLE)
+    notes = [getattr(one, name).note for one in marks.sentences for name in CRITERIA]
+    require_english(None, notes + [edit.reason for one in marks.sentences for edit in one.edits])
     return found
 
 

@@ -3,6 +3,7 @@
 HSK Speaking shows the same blocks, and uses from here what both prompts and checks need (speaking_feedback.py).
 """
 
+import logging
 import re
 import threading
 import unicodedata
@@ -34,6 +35,8 @@ from app.services.replies import (
 from app.services.supabase import Supabase
 from app.services.talk import TABLE
 from app.settings import Settings
+
+log = logging.getLogger("app")
 
 # As much of a talk as is sent, counted from its end.
 SAID_LIMIT = 20_000
@@ -131,6 +134,10 @@ class Draft(BaseModel):
     practicePhrases: list[Practice]
     words: list[DraftWord]
 
+    def more_notes(self) -> list[str]:
+        """The sentences in English that only one kind of draft has."""
+        return []
+
 
 class Topic(BaseModel):
     id: str
@@ -170,6 +177,16 @@ _locks: defaultdict[UUID, threading.Lock] = defaultdict(threading.Lock)
 _failures: defaultdict[UUID, int] = defaultdict(int)
 
 
+def require_english(takeaway: str | None, notes: list[str]) -> None:
+    """A reply whose takeaway, or most of whose notes, are in Chinese is no reply the learner can read: it counts as a
+    failure that can be asked again. Nothing is asked again here, since that would be a second paid call."""
+    written = [note for note in notes if note.strip()]
+    chinese_ones = sum(map(chinese.in_chinese, written))
+    if (takeaway and chinese.in_chinese(takeaway)) or 2 * chinese_ones > len(written):
+        log.error("model reply not in English")
+        raise ApiError(Code.PROVIDER_UNAVAILABLE)
+
+
 def drafted[Shape: Draft](
     model: ModelClient, system: str, level: int, said: dict[str, Any], shape: type[Shape]
 ) -> Shape:
@@ -177,14 +194,22 @@ def drafted[Shape: Draft](
     label = "HSK 7–9" if level == 7 else f"HSK {level}"
     system = system.format(label=label, rule=LEVEL_RULES[level], level=level, grammar=grammar_lines(level))
     reply = model.ask(system, said, shape)
-    return shape.model_validate(without_nul(reply.model_dump()))
+    draft = shape.model_validate(without_nul(reply.model_dump()))
+    blocks: list[GrammarUse | Fix | Practice] = [*draft.grammarUsed, *draft.fixes, *draft.practicePhrases]
+    require_english(draft.takeaway, [*(one.note for one in blocks), *draft.more_notes()])
+    return draft
 
 
 def shown(text: str) -> str:
     """A sentence as the learner may see it: empty when a grammar id, a tone number or pinyin without its tones is left
     in it."""
-    text = without_ids(text)
+    text = chinese.round_brackets(without_ids(text))
     return text if not chinese.numbered_pinyin(text) and chinese.toned_brackets(text) else ""
+
+
+def explained(text: str) -> str:
+    """A sentence meant to be English: also empty when it is in Chinese."""
+    return "" if chinese.in_chinese(text) else shown(text)
 
 
 def _folded(text: str) -> tuple[str, list[int]]:
@@ -314,7 +339,7 @@ def check(draft: Draft, said: list[str]) -> dict[str, Any]:
     what the learner said, turn by turn, as the model read it."""
     ids = grammar_ids()
     used = [
-        use.model_copy(update={"pattern": pattern, "note": shown(use.note)})
+        use.model_copy(update={"pattern": pattern, "note": explained(use.note)})
         for use in draft.grammarUsed
         if use.grammarId in ids and (pattern := shown(use.pattern))
     ]
@@ -330,19 +355,19 @@ def check(draft: Draft, said: list[str]) -> dict[str, Any]:
         if (entry := suggested(item.model_copy(update={"meanings": [one for one in item.meanings if one.strip()]})))
     }
     return {
-        "takeaway": shown(draft.takeaway),
+        "takeaway": explained(draft.takeaway),
         "grammarUsed": used[:4],
         "fixes": [
             NumberedFix(
                 **fix.model_dump(exclude={"note", "grammarId"}),
                 id=f"fix{number}",
-                note=shown(fix.note),
+                note=explained(fix.note),
                 grammarId=fix.grammarId if fix.grammarId in ids else None,
             )
             for number, fix in enumerate(fixes[:5], 1)
         ],
         "practicePhrases": [
-            NumberedPractice(**item.model_dump(exclude={"note"}), id=f"pr{number}", note=shown(item.note))
+            NumberedPractice(**item.model_dump(exclude={"note"}), id=f"pr{number}", note=explained(item.note))
             for number, item in enumerate(list(practice.values())[:4], 1)
         ],
         "words": list(words.values())[:4],

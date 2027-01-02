@@ -2,7 +2,18 @@
 
 import pytest
 
-from app.services.chinese import has_hanzi, has_id, listed, numbered_pinyin, paired, toned, toned_brackets, without_ids
+from app.services.chinese import (
+    has_hanzi,
+    has_id,
+    in_chinese,
+    listed,
+    numbered_pinyin,
+    paired,
+    round_brackets,
+    toned,
+    toned_brackets,
+    without_ids,
+)
 
 
 @pytest.mark.parametrize(
@@ -146,3 +157,58 @@ def test_a_word_comes_from_the_syllabus_with_the_reading_given() -> None:
 )
 def test_a_tone_number_is_one_after_pinyin(sentence: str, numbered: bool) -> None:
     assert numbered_pinyin(sentence) is numbered
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # As DeepSeek wrote: whole explanations with no pinyin.
+        "你用了很多好词，回答得很清楚。",
+        "这里要用“没”，不用“不”。",
+        "量词用错了，“书”的量词是“本”。",
+        "NameA，你说得很好！",
+        "你唱 KTV 唱得很好。",
+        "过去的事情用 le 表示。",
+        # Chinese throughout is no explanation with pinyin either.
+        "你今天聊得很好 (nǐ jīntiān liáo de hěn hǎo)。",
+        # One English word in a long sentence of Chinese.
+        "你这次说得很清楚也很自然，量词和语序都用对了，继续加油 OK。",
+    ],
+)
+def test_a_sentence_in_chinese_is_told_apart(text: str) -> None:
+    assert in_chinese(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "",
+        "Nice chat.",
+        "Used smoothly: 我们先看菜单，然后点了饺子 (wǒmen xiān kàn càidān, ránhòu diǎn le jiǎozi).",
+        "Say 两碗米饭 (liǎng wǎn mǐfàn).",
+        "Use 没 (méi), not 不 (bù).",
+        "No 很 (hěn) here.",
+        "“是” isn't used before 高.",
+        "You said 我们昨天见面了。",
+        "Great: 我们先看菜单，然后点了饺子。",
+        "NameA said 我叫NameA (wǒ jiào NameA) well.",
+        "先……再…… (xiān…, zài…) links two actions.",
+    ],
+)
+def test_an_english_sentence_may_be_mostly_quoted_chinese(text: str) -> None:
+    assert not in_chinese(text)
+
+
+@pytest.mark.parametrize(
+    "text, made",
+    [
+        ("One book is 一本 [běn].", "One book is 一本 (běn)."),
+        ("Say “没有”［méiyǒu］.", "Say “没有”(méiyǒu)."),
+        ("Use 书【shū】 here.", "Use 书(shū) here."),
+        # Not pinyin after Chinese: left as it is.
+        ("书 [a book]", "书 [a book]"),
+        ("A list [see below]", "A list [see below]"),
+    ],
+)
+def test_pinyin_in_square_brackets_gets_round_ones(text: str, made: str) -> None:
+    assert round_brackets(text) == made

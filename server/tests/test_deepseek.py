@@ -322,3 +322,11 @@ def test_the_client_has_a_time_limit() -> None:
 
     ask(answering(httpx2.MockTransport(handle)))
     assert limits == [{"connect": 10, "read": 80, "write": 80, "pool": 80}]
+
+
+def test_the_last_thing_said_is_to_explain_in_english() -> None:
+    stand = DeepSeek('{"note": "good"}')
+    ask(client(stand))
+    [sent] = stand.sent
+    assert sent["messages"][0]["content"].endswith(deepseek.LANGUAGE)
+    assert "Write every explanation in English" in deepseek.LANGUAGE

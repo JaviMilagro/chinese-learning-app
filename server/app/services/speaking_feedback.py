@@ -62,6 +62,9 @@ class Draft(coaching.Draft):
     part2: PartNote
     part3: PartNote
 
+    def more_notes(self) -> list[str]:
+        return [self.part1.note, self.part2.note, self.part3.note]
+
 
 class PartCheck(PartNote):
     part: Part
@@ -182,4 +185,4 @@ def _check(part: Part, told: PartNote, answered: int, asked: int) -> PartCheck:
     # The model's note was written for a part done.
     if told.state == "done" and answered < asked:
         return PartCheck(part=part, state="partly", note=LEFT_OUT)
-    return PartCheck(part=part, state=told.state, note=coaching.shown(told.note))
+    return PartCheck(part=part, state=told.state, note=coaching.explained(told.note))

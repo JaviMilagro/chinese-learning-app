@@ -507,3 +507,24 @@ def test_a_marking_cut_by_a_restart_reads_as_failed_and_can_be_asked_again(
     assert TestClient(app).get(f"/mock/results/{result}/mark").json()["status"] == "final"
     assert mark().json()["status"] == "final"
     assert len(claude.sent) == 1
+
+
+def test_a_marking_mostly_in_chinese_is_no_marking(
+    mark: Any, claude: Claude, address: str, user: UUID, result: str
+) -> None:
+    criterion = {"score": 20, "note": "句子很清楚 (jùzi hěn qīngchu)。"}
+    names = ("content", "grammar", "vocabulary", "characters")
+    chinese_notes: dict[str, Any] = dict.fromkeys(names, criterion)
+    claude.reply = reply(marked(FIRST, **chinese_notes), marked(SECOND, **chinese_notes))
+    assert mark().status_code == 503
+    assert used(address, user) == 1
+    assert stored(address, result) == {FIRST: None, SECOND: None}
+
+
+def test_a_lone_note_in_chinese_is_left_empty(mark: Any, claude: Claude, address: str, result: str) -> None:
+    grammar = {"score": 20, "note": "语法很好 (yǔfǎ hěn hǎo)。"}
+    content = {"score": 20, "note": "Uses 比赛 [bǐsài] well."}
+    claude.reply = reply(marked(FIRST, grammar=grammar, content=content), marked(SECOND))
+    assert mark().status_code == 200
+    notes = [one["note"] for one in stored(address, result)[FIRST]["criteria"]]
+    assert notes == ["Uses 比赛 (bǐsài) well.", "", "Clear.", "Clear."]

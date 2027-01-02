@@ -35,6 +35,12 @@ FORM = """
 Answer with one JSON object and nothing else: no text before or after it and no code fence. It has every field of this
 JSON Schema, and is an answer that fits the schema, not the schema itself:
 """
+# Said last of all, where this model obeys it best: without it, it now and then explains in Chinese.
+LANGUAGE = """
+
+The learner reads English, not Chinese. Write every explanation in English: the takeaway, every note and reason, and
+the meanings of words. Only the fields for Chinese, and the words you quote inside an English explanation, are in
+Chinese, with their pinyin in round brackets."""
 
 log = logging.getLogger("app")
 
@@ -85,7 +91,7 @@ class DeepSeekClient(ModelClient):
         return PRICES[self.models[use]]
 
     def added(self, shape: type[BaseModel]) -> str:
-        return FORM + json.dumps(shape.model_json_schema(), ensure_ascii=False)
+        return FORM + json.dumps(shape.model_json_schema(), ensure_ascii=False) + LANGUAGE
 
     def ask[Shape: BaseModel](self, system: str, data: object, shape: type[Shape], use: Use = "feedback") -> Shape:
         # Built before the try: a fault in them is ours, not a reply that cannot be read.
