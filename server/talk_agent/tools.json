@@ -11,7 +11,7 @@
       "properties": {
         "zh": { "type": "string", "description": "The natural form, in simplified characters." },
         "pinyin": { "type": "string", "description": "Its pinyin, with tone marks." },
-        "note": { "type": "string", "description": "One line of plain explanation." },
+        "note": { "type": "string", "description": "One line of plain explanation, in English." },
         "grammarId": { "type": "string", "description": "The grammar.json id that it concerns." }
       },
       "required": ["zh", "pinyin", "note"]

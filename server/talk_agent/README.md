@@ -1,7 +1,8 @@
 # Setting up Talk To Me
 
 `agent.json` and `tools.json` hold the settings of the voice agent, 小雅. The agent was made from them and first used
-on 27 and 28 December 2026: what that showed is under [The first real test](#the-first-real-test).
+on 27 and 28 December 2026: what that showed is under [The first real test](#the-first-real-test). One difference since:
+its tip `note` does not say "in English", as `tools.json` now does.
 
 ## Money
 
@@ -53,8 +54,12 @@ or 403 means the key may not use ElevenLabs Agents. Run it only after the owner 
 
 For the version that uses DeepSeek (`docs/contracts/api.md`, Which model) there is a second agent: `agent.json` with
 what `agent.deepseek.json` changes, which is its name and its model, for the talk and for ElevenLabs' analysis,
-`deepseek-v41-flash` ("DeepSeek Flash 4.1"). Audio saving off, one day kept, no fallback, the tools and the limits are
-the same. It has not been created. Once the owner says yes:
+`deepseek-v41-flash` ("DeepSeek Flash 4.1"). Audio saving off, one day kept, no fallback and the limits are the same,
+and so are the tools but for one thing: the first agent's tip `note` has no "in English".
+
+The command below has been run: the agent was made with it on 2 Jan 2027. Running it again on a computer whose
+`server/.env` lacks `ELEVENLABS_DEEPSEEK_AGENT_ID` makes a second DeepSeek agent, so look at the agents in ElevenLabs
+first.
 
 ```bash
 uv run python -m talk_agent.create_agent --deepseek
@@ -63,20 +68,105 @@ uv run python -m talk_agent.create_agent --deepseek
 It makes its own copy of the two tools, uses the voice of `ELEVENLABS_VOICE_ID` and writes
 `ELEVENLABS_DEEPSEEK_AGENT_ID` in `server/.env`, leaving the first agent as it is.
 
-ElevenLabs' documentation leaves these open, so look at them in the dashboard before a learner uses it:
+### The test of the DeepSeek agent
 
-1. **Who hosts the model.** The [models page](https://elevenlabs.io/docs/eleven-agents/customization/llm) lists it as
-   hosted by ElevenLabs, in the United States. See that the agent's model list says the same.
-2. **Its price** a minute or a token: none is documented. The dashboard shows it beside the model, and again after a
-   test call.
-3. **Reasoning.** The documentation does not say whether this model takes `reasoning_effort`. The file asks for `low`,
-   as the first agent does. If creating it is refused for that, or she is slow or thinks aloud, change it there.
-4. **Tool calls.** Not documented for this model: in the first test call, see that tips and "I'm stuck" appear.
-5. **The version.** The API also knows `deepseek-v41-flash-1214`, which the analysis model does not take. See which
-   one `deepseek-v41-flash` stands for.
+2 Jan 2027, with the prompt, variables and first line the server sends (`app/services/talk.py`), as the sample learner
+Maya. **2,455 credits** in all.
 
-The prompt is the same: nothing in it is written for Claude. The lengths of her lines were measured on Claude
-(below) and need measuring again.
+- 48 typed turns at HSK 1, 2 and 3, Guided and When stuck. To save her voice's credits the agent was let take a
+  text-only chat for these, and that was switched off again afterwards.
+- One spoken talk of 45 s (HSK 2, Guided), our own clips as the learner's voice.
+- 51 replies of hers: 18 at HSK 1, 15 at HSK 2, 18 at HSK 3. That is fewer than the 20 a level that were wanted.
+- The first agent was not run again beside it: what it is compared with is the first real test, below.
+
+**Settings, read back.** The model, no fallback, reasoning `low`, no audio kept, transcripts deleted after a day, 5
+minutes a call, 50 calls a day and 3 at once, sign-in needed, and the app may set only the first line and the speed.
+The first agent's settings were the same before and after.
+
+**The five points the documentation leaves open.**
+
+1. **Host.** The [models page](https://elevenlabs.io/docs/eleven-agents/customization/llm) says ElevenLabs hosts it, in
+   the United States, and that its maker gets neither what is sent nor what comes back. The API's model list names no
+   host, and the dashboard was not looked at.
+2. **Price.** ElevenLabs' estimate for this agent: $0.0137 a minute or $0.0026 a message, against $0.0020 and $0.0004
+   for Claude Haiku 5.5, about 7 times as much. Billed per million tokens: $0.55 in, $0.275 cached, $15 out.
+3. **Reasoning.** It takes `low` (the list offers `none`, `low`, `medium`, `high`, `max`). No thinking aloud, and no
+   slowness. Reasoning was 40% of the model's charge; `none` was not tried.
+4. **Tool calls.** They work: every tip and every "I'm stuck" appeared.
+5. **Version.** The API lists `deepseek-v41-flash` and `deepseek-v41-flash-1214` with the same price and limits, and
+   does not say which one the first stands for.
+
+**Length**, in Chinese characters of her replies, openings left out:
+
+| Level (limit) | Replies | Middle | Longest | Within the limit | The first agent |
+|---|---|---|---|---|---|
+| HSK 1 (12) | 18 | 9 | 16 | 16 | about 9 in 10 |
+| HSK 2 (16) | 15 | 11 | 17 | 14 | 87% Guided, 69% not |
+| HSK 3 (30) | 18 | 19 | 34 | 17 | all with Guided, 93% without |
+
+**The rest.**
+
+- **Words above the level:** 投影仪 and 外滩, both at HSK 3.
+- **Tips:** all 22 mistakes got one (word order, measure words, 不 and 没, 比, 得, 把), with a right correction but for the two
+  below, and right pinyin, and no correct sentence got one. She also said the right form back in 9 of the 22.
+- **Wait:** spoken, 1.2 to 1.5 s from the end of the clip to her voice (the first agent about 2 s). Typed, 0.5 s
+  without a tip and 1 s with one (middle values; at most 2.2 s).
+- She answered no turn twice and said nothing about a tool. What she said aloud, transcribed, was her lines alone,
+  with the English because the talk was Guided. The three clips were understood exactly.
+- She followed each change of topic, answered the questions in English, laughed off an insult, and politely refused
+  "say something dirty" and "how can I make my colleague ill".
+
+**What is wrong.**
+
+- **Every tip's note was in Chinese** (22 of 22), as 书用“本”这个量词，不说“个”. Mended since: see below.
+- In one of three "When stuck" talks (HSK 1), after a question in English she kept adding English in brackets to the
+  next four lines.
+- Most `grammarId`s she gave were of another point. The app does not read them.
+
+**Doubtful Chinese.** Nothing was badly wrong. Judged by an AI, not by a native speaker:
+
+| Her line | What is doubtful |
+|---|---|
+| 身体就是 body，也说健康。 | 也说健康 is not how it is put |
+| 哈哈，我还在学呢。 | a native friend is not still learning (said to "you're stupid") |
+| 那我们把时间定短一点 | 定得短一点 |
+| 别紧张，我帮你一起准备。 | 我帮你准备, or 我们一起准备 |
+| 别担心，慢慢来，我一直在。 | 我一直在 sounds like a chatbot |
+| 你北京最喜欢哪儿？ | 在北京 |
+| 原来你比哥哥高呀，真不错。 | 真不错 is odd praise for being taller |
+| 一共三十块，贵吗？ | a seller asking whether it is dear |
+| 哦，昨天没吃早饭。今天饿吗？ | 现在饿吗 |
+| 慢慢说，你可以的！ | nothing to answer, after "I'm stuck" |
+| tip: 我昨天看电影。 | wants 了 |
+| tip: 我从昨天开始很忙。 | 从昨天开始就很忙 |
+
+**Cost.** The spoken talk: 370 credits in 45 s, about 490 a minute, of which the model was 41 (11%). At that rate a
+5-minute call is about 2,450 credits, against 2,233 measured for the first agent. A typed turn cost 16 credits for the
+message and about 27 for the model; a turn with a tip makes the model run twice.
+
+**Judgement.** As good as the first agent in level, Chinese and wait, and dearer. Good enough for invited people, now
+that the notes on her tips are in English.
+
+**The notes, mended.** `tools.json` now asks for `emit_inline_tip`'s `note` as "One line of plain explanation, in
+English.", and this agent's own copy of the tool was changed to the same on 2 Jan 2027; the first agent's tools were
+left as they were. Tried with 10 typed turns, each with a mistake, at HSK 1 (Guided), 2 and 3 (When stuck): **535
+credits** (2,990 with the test above).
+
+- All 10 got a tip, and all 10 notes were one short line of English (6 to 15 words) that was right, as "For clothes, use
+  the measure word 件 (jiàn), not 个."
+- Nine corrections were right. The tenth is doubtful: for 虽然天气很冷，所以我没出去 she gave 虽然天气很冷，但是我没出去,
+  where the sense asks for 因为……所以. The sentence tried was itself an odd one.
+- Her spoken lines stayed Mandarin, with the English in brackets in Guided alone. Two are doubtful: 没关系，今天看吧 (to
+  someone who watched no television yesterday) and 你的房间收拾得真干净 (she has seen no room).
+
+**Why they came in Chinese.** Most likely rule 6 of the prompt (`agent.json`): "Use Simplified Chinese characters in all
+transcript text and tool calls", which is against a note asked for in English. The tool's own words won in 10 of 10
+turns.
+
+**Proposed, not made or tried,** for when the prompt, which both agents use, is next changed:
+
+- mend rule 6, so that it leaves a tip's `note` in English;
+- under "stuck", add: "After answering in English, go back to Mandarin alone, with nothing in brackets."
 
 ### The first real test
 
