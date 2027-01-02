@@ -106,14 +106,21 @@ async function start(client: Client, id: string) {
   // Before this learner's data is opened again.
   if (toWipe().includes(id)) await wipe(id);
   const outbox = await openOutbox(id, sender(client));
+  // The reads of the mock, counted as they are asked for, and the newest shown:
+  // a read of everything may end after a later read of the mock alone.
+  let examAsked = 0;
+  let examShown = 0;
   const reload = async () => {
+    const asked = ++examAsked;
     const { unsent, ...saved } = (await outbox.snapshot()) as Snapshot;
     const refused = await outbox.refused();
     if (userId === id) {
+      const newer = asked > examShown;
+      if (newer) examShown = asked;
       show({
         ...viewOf(saved, unsent),
         refused,
-        exam: saved.exam ?? null,
+        exam: newer ? (saved.exam ?? null) : view.exam,
         talkHelp: saved.talkHelp ?? null,
         talkPinyin: saved.talkPinyin ?? null,
         games: saved.games ?? null,
@@ -141,6 +148,13 @@ async function start(client: Client, id: string) {
     });
     if (updates.length)
       void add({ fn: "put_reviews", args: { p_items: updates } });
+  };
+  const showExam = async () => {
+    const asked = ++examAsked;
+    const exam = await outbox.exam();
+    if (userId !== id || asked < examShown) return;
+    examShown = asked;
+    show({ ...view, exam: exam ?? null });
   };
   // After a write that is stored.
   const shown = () =>
@@ -182,7 +196,9 @@ async function start(client: Client, id: string) {
     }
     examLost = false;
     if (unsaved === "mock") tell(null);
-    await shown();
+    await showExam().catch((error: unknown) => {
+      if (!outbox.closed) throw error;
+    });
   };
   // Closing the outbox makes a reload that is under way fail; nothing is lost.
   const quietly = (work: Promise<void>) => void work.catch(() => undefined);
@@ -207,8 +223,8 @@ async function start(client: Client, id: string) {
   // Aborting releases the listener, however late the close comes. It also says
   // that the app closed this learner.
   const listening = new AbortController();
-  outbox.subscribe(() => {
-    if (!outbox.closed) quietly(reload());
+  outbox.subscribe((mockOnly) => {
+    if (!outbox.closed) quietly(mockOnly ? showExam() : reload());
     // Another tab wiped this user's data. One the app closed can still end a
     // write, and the same user may have been opened again: it says nothing.
     else if (userId === id && !listening.signal.aborted) show(EMPTY_VIEW);

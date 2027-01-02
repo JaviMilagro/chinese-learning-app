@@ -143,6 +143,31 @@ test("the tab that has it drops it", async () => {
   expect(result.current[0]).toBeNull();
 });
 
+// A read of everything stands in the way of the next save, which a tab closed
+// at that moment would lose.
+test("no save, take or drop of the mock reads the whole account", async () => {
+  // No read of the server's rows ends in the middle.
+  shell.server.state.offline = true;
+  const result = await open();
+  const other = await openOutbox(shell.me, () =>
+    Promise.resolve({ outcome: "retry" }),
+  );
+  const whole = vi.spyOn(IDBDatabase.prototype, "transaction");
+  await act(() => result.current[1]({ ...session, tab: "one" }));
+  await act(() => result.current[1]({ ...session, tab: "one" }, "one"));
+  await take("two");
+  await act(() => result.current[1](null, "two"));
+  await act(() => other.setExam(JSON.stringify(session)));
+  await waitFor(() => {
+    expect(result.current[0]).toEqual(session);
+  });
+  expect(whole).toHaveBeenCalled();
+  expect(whole.mock.calls.map(([stores]) => String(stores))).not.toContainEqual(
+    expect.stringContaining("rows"),
+  );
+  other.close();
+});
+
 test("a save under way as the learner is closed does not fail", async () => {
   await open();
   const learner = await currentLearner();
