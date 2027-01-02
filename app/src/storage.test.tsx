@@ -52,10 +52,13 @@ function fill() {
     .spyOn(IDBDatabase.prototype, "transaction")
     .mockImplementation(function (this: IDBDatabase, names, mode, options) {
       const transaction = real.call(this, names, mode, options);
-      if (mode === "readwrite")
+      if (mode === "readwrite") {
+        // It fails as it commits, so an early commit must not get past that.
+        transaction.commit = () => undefined;
         queueMicrotask(() => {
           transaction.abort();
         });
+      }
       return transaction;
     });
 }

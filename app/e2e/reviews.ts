@@ -47,3 +47,26 @@ export async function keepReviews(context: BrowserContext) {
   });
   return state;
 }
+
+// How many writes wait on the device to be sent, for a page or the service
+// worker to evaluate: the worker answers also while the page is busy.
+export const countUnsent = async () => {
+  const done = <T>(request: IDBRequest<T>) =>
+    new Promise<T>((resolve, reject) => {
+      request.onsuccess = () => {
+        resolve(request.result);
+      };
+      request.onerror = () => {
+        reject(new Error("not read"));
+      };
+    });
+  for (const { name = "" } of await indexedDB.databases()) {
+    if (!name.startsWith("learner:")) continue;
+    const database = await done(indexedDB.open(name));
+    const queue = database.transaction("queue").objectStore("queue");
+    const count = await done(queue.count());
+    database.close();
+    return count;
+  }
+  return 0;
+};

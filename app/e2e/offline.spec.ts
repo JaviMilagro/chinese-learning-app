@@ -38,7 +38,7 @@ import { builtApp } from "./built";
 import { settle } from "./settle";
 import { keptMock, signedIn } from "./learner";
 import { write } from "./pen";
-import { keepReviews } from "./reviews";
+import { countUnsent, keepReviews } from "./reviews";
 import { listen, playRound } from "./toneGame";
 
 // An install on a loaded machine can take longer than a poll waits.
@@ -1108,6 +1108,84 @@ const DUE_ROWS = (
     due_at: "2026-03-05T00:00:00+00:00",
   }));
 
+// A review is on its way to the device as the next screen shows, and the app can
+// be closed or loaded again at once. It must not wait for the page to be stored:
+// not the first, nor one tapped while the screen is read again after it.
+for (const [taps, name] of [
+  [1, "a review"],
+  [2, "a second review, tapped as the first is read back,"],
+] as const) {
+  test(`${name} is stored while the page is too busy to help`, async () => {
+    const context = await open(profile());
+    const server = await keepReviews(context);
+    const page = await context.newPage();
+    await page.goto("/");
+    await home(page);
+    await stored(page);
+    server.offline = true;
+    await page.goto("/vocabulary/learn");
+    const known = page.getByRole("button", { name: /^Already know/ });
+    await expect(known).toBeVisible();
+    const [worker] = context.serviceWorkers();
+    if (!worker) throw new Error("no service worker");
+    // The taps, and from the moment the last one writes, a page that does nothing
+    // else for a while: it hears no answer from its storage.
+    await known.evaluate(
+      (button: HTMLButtonElement, taps) =>
+        new Promise<void>((tapped) => {
+          // eslint-disable-next-line @typescript-eslint/unbound-method -- called with the database
+          const real = IDBDatabase.prototype.transaction;
+          let writes = 0;
+          let again = taps === 2;
+          const busy = () => {
+            const free = Date.now() + 3_000;
+            while (Date.now() < free);
+            document.body.dataset.freedAt = String(Date.now());
+          };
+          IDBDatabase.prototype.transaction = function (names, mode, options) {
+            const transaction = real.call(this, names, mode, options);
+            if (names === "queue" && mode === "readwrite") {
+              writes += 1;
+              if (writes === taps) {
+                IDBDatabase.prototype.transaction = real;
+                tapped();
+                setTimeout(busy);
+              }
+            } else if (
+              again &&
+              writes === 1 &&
+              Array.isArray(names) &&
+              names.length === 3
+            ) {
+              // The screen reads after a write: the only one of three stores.
+              again = false;
+              queueMicrotask(() => {
+                // The next card has a button of its own.
+                [...document.querySelectorAll("button")]
+                  .find((b) => b.textContent.startsWith("Already know"))
+                  ?.click();
+              });
+            }
+            return transaction;
+          };
+          button.click();
+        }),
+      taps,
+    );
+    const count = await worker.evaluate(countUnsent);
+    const countedAt = Date.now();
+    expect(count).toBe(taps);
+    const body = page.locator("body");
+    await expect(body).toHaveAttribute("data-freed-at", /\d/);
+    // Long before the page was free, not as soon as it was: the page's clock and
+    // this one can differ by a few milliseconds.
+    expect(countedAt).toBeLessThan(
+      Number(await body.getAttribute("data-freed-at")) - 1_000,
+    );
+    await context.close();
+  });
+}
+
 // The same, with something to lose: a mock under way and reviews not yet sent.
 test("a mock under way and unsent reviews pass to a newer version", async () => {
   const context = await open(profile());
@@ -1124,6 +1202,9 @@ test("a mock under way and unsent reviews pass to a newer version", async () => 
   await expect(
     tab.getByRole("heading", { name: "New words learned" }),
   ).toBeVisible();
+  // The summary shows before the device has stored the last review, and leaving
+  // the page then could drop it.
+  await expect.poll(() => tab.evaluate(countUnsent)).toBe(5);
   await tab.goto("/test/mock/mini");
   await tab.getByRole("button", { name: "Begin Listening" }).click(SLOW);
   const clock = tab.getByText(/^第 \d+ \/ \d+ 题$/);

@@ -225,13 +225,15 @@ export async function openOutbox(userId: string, send: Send) {
       };
     });
 
-  const all = <T>(store: "queue" | "refused", count?: number) =>
-    result(
-      database
-        .transaction(store)
-        .objectStore(store)
-        .getAll(null, count) as IDBRequest<T[]>,
-    );
+  // Committed at once, here and below: left to itself a transaction waits for the
+  // page to hear its answer, and one closed or loaded again at that moment would
+  // drop a write behind it.
+  const all = <T>(store: "queue" | "refused", count?: number) => {
+    const transaction = database.transaction(store);
+    const read = transaction.objectStore(store).getAll(null, count);
+    transaction.commit();
+    return result(read as IDBRequest<T[]>);
+  };
 
   // Raised by every profile kept outside the lock, in any tab: what was read
   // before is older than that profile, and must not be put over it.
@@ -554,6 +556,7 @@ export async function openOutbox(userId: string, send: Send) {
     const store = transaction.objectStore("profile");
     if (value === null) store.delete(key);
     else store.put(value, key);
+    transaction.commit();
     await committed(transaction);
     changed();
   }
@@ -594,6 +597,7 @@ export async function openOutbox(userId: string, send: Send) {
       )) ?? [];
     const others = kept.filter((other) => other.id !== id);
     store.put(talk ? [...others, talk] : others, "talks");
+    transaction.commit();
     await committed(transaction);
   }
 
@@ -603,6 +607,7 @@ export async function openOutbox(userId: string, send: Send) {
       durability: "strict",
     });
     transaction.objectStore("queue").add(write);
+    transaction.commit();
     await committed(transaction);
     changed();
     void pump();
@@ -659,21 +664,7 @@ export async function openOutbox(userId: string, send: Send) {
             T | undefined
           >,
         );
-      const [
-        unsent,
-        rows,
-        profile,
-        first,
-        retests,
-        results,
-        submissions,
-        exam,
-        talkHelp,
-        talkPinyin,
-        games,
-        heard,
-        words,
-      ] = await Promise.all([
+      const read = Promise.all([
         result(
           transaction.objectStore("queue").getAll() as IDBRequest<Queued[]>,
         ),
@@ -692,6 +683,23 @@ export async function openOutbox(userId: string, send: Send) {
         kept<object>("heard"),
         kept<object>("words"),
       ]);
+      // A write made next waits for this one.
+      transaction.commit();
+      const [
+        unsent,
+        rows,
+        profile,
+        first,
+        retests,
+        results,
+        submissions,
+        exam,
+        talkHelp,
+        talkPinyin,
+        games,
+        heard,
+        words,
+      ] = await read;
       const { rows: newer = [], ...lists } = unkept ?? {};
       return {
         unsent,
