@@ -40,7 +40,7 @@ UNSURE_SECONDS = 60
 
 
 # What a reply is for: a provider may answer marking, which decides a score, with another model than the feedback.
-Use = Literal["feedback", "marking"]
+Use = Literal["feedback", "speaking", "marking"]
 
 
 @dataclass(frozen=True)
@@ -72,6 +72,8 @@ class ModelClient(ABC):
     def __init__(self) -> None:
         self.answered = self.unsure = float("-inf")
         self.max_tokens = MAX_TOKENS
+        # How often one ask() may call a model whose replies cannot always be used: only DeepSeek's client asks twice.
+        self.attempts = 1
         # Told what each reply was billed, for the script that compares the models (server/judge/).
         self.spent: Callable[[Spent], None] | None = None
 
@@ -114,7 +116,7 @@ class ModelClient(ABC):
         ProviderError when the model surely did no work, so a reservation is given back. A refusal, a cut-off reply,
         one that is blank, cannot be read or is out of its shape, and a request whose answer never came may have been
         paid for: that is provider_unavailable too, but not a ProviderError. Nothing is tried again, the learner does
-        that. Nothing of what was sent or answered is logged.
+        that, but for DeepSeek's one second try (deepseek.py). Nothing of what was sent or answered is logged.
         """
 
 

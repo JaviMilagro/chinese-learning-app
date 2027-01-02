@@ -16,7 +16,7 @@ from pydantic import ValidationError
 from app.auth import signed_in
 from app.routers.speaking import SpeakingAttempt
 from app.services import speaking_feedback
-from app.services.claude import ClaudeClient
+from app.services.claude import ClaudeClient, Use
 from app.services.content import read_data
 from app.services.supabase import Supabase
 from app.settings import Settings
@@ -411,3 +411,43 @@ def test_a_stranger_is_refused(app: FastAPI, api: TestClient, claude: Claude) ->
     app.dependency_overrides.clear()
     assert attempt(api).status_code == 401
     assert not claude.sent
+
+
+@pytest.mark.parametrize(
+    "parts",
+    [
+        {"takeaway": "你每个部分都说得很好。"},
+        {
+            "part1": {"state": "done", "note": "你把句子重复得很好。"},
+            "part2": {"state": "done", "note": "你说出了图片里的东西。"},
+            "part3": {"state": "done", "note": "你回答了问题。"},
+        },
+    ],
+)
+def test_a_reply_mostly_in_chinese_is_no_reply(
+    api: TestClient, claude: Claude, address: str, user: UUID, parts: dict[str, Any]
+) -> None:
+    claude.reply = json.dumps(DRAFT | parts, ensure_ascii=False)
+    response = attempt(api)
+    assert (response.status_code, response.json()["error"]["code"]) == (503, "provider_unavailable")
+    assert used(address, user) == 1
+
+
+def test_a_part_note_in_chinese_is_shown_empty(api: TestClient, claude: Claude) -> None:
+    chinese_note = {"state": "done", "note": "你回答了问题。"}
+    claude.reply = json.dumps({**DRAFT, "part3": chinese_note}, ensure_ascii=False)
+    assert checks(attempt(api))[2] == (3, "done", "")
+
+
+# The use is what has DeepSeek think less over a practice than over a talk (deepseek.py, EFFORT).
+def test_a_practice_is_asked_for_as_speaking(app: FastAPI, api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    uses: list[str] = []
+    ask = app.state.model.ask
+
+    def told(system: str, data: object, shape: Any, use: Use = "feedback") -> Any:
+        uses.append(use)
+        return ask(system, data, shape, use)
+
+    monkeypatch.setattr(app.state.model, "ask", told)
+    assert attempt(api).status_code == 200
+    assert uses == ["speaking"]

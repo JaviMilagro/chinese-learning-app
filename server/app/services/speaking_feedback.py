@@ -62,6 +62,9 @@ class Draft(coaching.Draft):
     part2: PartNote
     part3: PartNote
 
+    def more_notes(self) -> list[str]:
+        return [self.part1.note, self.part2.note, self.part3.note]
+
 
 class PartCheck(PartNote):
     part: Part
@@ -166,7 +169,7 @@ def of_practice(
     hidden, restored = coaching.disguise(display_name(db, user), [turn["zh"] for turn in turns if "zh" in turn])
     turns = [turn if "picture" in turn else _marked(hidden(turn)) for turn in turns]
     with reserved(db, settings, user, Feature.SPEAKING_FEEDBACK, 1):
-        draft = coaching.drafted(model, SYSTEM, level, {"turns": turns}, Draft)
+        draft = coaching.drafted(model, SYSTEM, level, {"turns": turns}, Draft, use="speaking")
     # Nothing here tells of English help or of pauses, and a word was misheard only if one was sent as unsure.
     misheard = any(turn.get("unsure") for turn in turns)
     again = [one for one in draft.practicePhrases if misheard and one.reasonTag == "asr_uncertain"]
@@ -182,4 +185,4 @@ def _check(part: Part, told: PartNote, answered: int, asked: int) -> PartCheck:
     # The model's note was written for a part done.
     if told.state == "done" and answered < asked:
         return PartCheck(part=part, state="partly", note=LEFT_OUT)
-    return PartCheck(part=part, state=told.state, note=coaching.shown(told.note))
+    return PartCheck(part=part, state=told.state, note=coaching.explained(told.note))

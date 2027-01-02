@@ -23,6 +23,13 @@ URL = "https://api.deepseek.com"
 # its answer (a test ties the two), or a reply paid for would be lost. DeepSeek keeps a request it has not begun open
 # with empty lines for up to 10 minutes, so no limit on silence would do.
 TOTAL_SECONDS = 80
+# A reply that cannot be used is asked for once more only with this much of that wait left, or the second call would be
+# paid for and cut off.
+SECOND_SECONDS = 30
+# How long the model thinks. A practice's feedback took up to 55 s at "high" and 44 s at "low", and found all but a
+# few of the same mistakes (2 Jan 2027). A talk's, at "low", now and then explained in Chinese or missed one; marking
+# marked lower.
+EFFORT: dict[Use, str] = {"feedback": "high", "speaking": "low", "marking": "high"}
 CONNECT_SECONDS = 10
 # At peak hours, off-peak being half: https://api-docs.deepseek.com/quick_start/pricing
 PRICES: dict[DeepSeekModel, Price] = {
@@ -35,6 +42,12 @@ FORM = """
 Answer with one JSON object and nothing else: no text before or after it and no code fence. It has every field of this
 JSON Schema, and is an answer that fits the schema, not the schema itself:
 """
+# Said last of all, where this model obeys it best: without it, it now and then explains in Chinese.
+LANGUAGE = """
+
+The learner reads English, not Chinese. Write every explanation in English: the takeaway, every note and reason, and
+the meanings of words. Only the fields for Chinese, and the words you quote inside an English explanation, are in
+Chinese, with their pinyin in round brackets."""
 
 log = logging.getLogger("app")
 
@@ -51,6 +64,14 @@ def _closed(response: httpx2.Response) -> bool:
         return False
 
 
+class _Unusable(ApiError):
+    """A reply that came and was paid for, but is blank, cannot be read or is not in its shape: the one fault that is
+    worth asking again."""
+
+    def __init__(self) -> None:
+        super().__init__(Code.PROVIDER_UNAVAILABLE)
+
+
 def _own(response: httpx2.Response) -> bool:
     return response.status_code == 200 and "json" in response.headers.get("content-type", "")
 
@@ -64,7 +85,8 @@ class DeepSeekClient(ModelClient):
         transport: httpx2.MockTransport | None = None,
     ) -> None:
         super().__init__()
-        self.models: dict[Use, DeepSeekModel] = {"feedback": model, "marking": marking_model}
+        self.attempts = 2
+        self.models: dict[Use, DeepSeekModel] = {"feedback": model, "speaking": model, "marking": marking_model}
         self.headers = {"authorization": f"Bearer {api_key}"}
         self.transport = transport
         self.client = httpx2.Client(base_url=URL, headers=self.headers, transport=transport)
@@ -85,7 +107,7 @@ class DeepSeekClient(ModelClient):
         return PRICES[self.models[use]]
 
     def added(self, shape: type[BaseModel]) -> str:
-        return FORM + json.dumps(shape.model_json_schema(), ensure_ascii=False)
+        return FORM + json.dumps(shape.model_json_schema(), ensure_ascii=False) + LANGUAGE
 
     def ask[Shape: BaseModel](self, system: str, data: object, shape: type[Shape], use: Use = "feedback") -> Shape:
         # Built before the try: a fault in them is ours, not a reply that cannot be read.
@@ -99,14 +121,33 @@ class DeepSeekClient(ModelClient):
             ],
             "response_format": {"type": "json_object"},
             "thinking": {"type": "enabled"},
-            "reasoning_effort": "high",
+            "reasoning_effort": EFFORT[use],
             # The level DeepSeek asks for where the public is served: https://api-docs.deepseek.com/guides/safety
             "safety_check": {"level": "high"},
         }
+        deadline = time.monotonic() + TOTAL_SECONDS
+        left: float = TOTAL_SECONDS
+        tries = 1
+        while True:
+            try:
+                return self._once(body, shape, left)
+            except _Unusable:
+                left = deadline - time.monotonic()
+                if tries >= self.attempts or left < SECOND_SECONDS:
+                    raise
+                log.warning("model asked again")
+                tries += 1
+            except ProviderError as error:
+                if tries == 1:
+                    raise
+                # The first call was paid for, so this one gives no unit back.
+                raise ApiError(error.code) from None
+
+    def _once[Shape: BaseModel](self, body: dict[str, Any], shape: type[Shape], seconds: float) -> Shape:
         try:
             # A request's own thread has no event loop. Only one of these can be cut off at a set time, whatever it is
             # doing.
-            reply = asyncio.run(asyncio.wait_for(self._post(body), TOTAL_SECONDS))
+            reply = asyncio.run(asyncio.wait_for(self._post(body), seconds))
             if self.spent:
                 self.spent(_spent(reply["usage"]))
             choice = reply["choices"][0]
@@ -117,10 +158,10 @@ class DeepSeekClient(ModelClient):
                 raise ApiError(Code.PROVIDER_UNAVAILABLE)
             self.answered = time.monotonic()
             text = choice["message"]["content"] or ""
-            # Seen with JSON output: only spaces. It was billed, and is not asked again.
+            # Seen with JSON output: only spaces.
             if not text.strip():
                 log.error("model reply blank")
-                raise ApiError(Code.PROVIDER_UNAVAILABLE)
+                raise _Unusable
             return shape.model_validate_json(text)
         # None is chained: an error may quote the reply, which may quote the learner.
         except NEVER_SENT as exc:
@@ -134,11 +175,11 @@ class DeepSeekClient(ModelClient):
             raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
         except ValidationError:
             log.error("model reply not in its shape %s", shape.__name__)
-            raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
+            raise _Unusable from None
         # A body that cannot be read, or lacks its content.
         except (ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
             log.error("model reply not read %s", type(exc).__name__)
-            raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
+            raise _Unusable from None
 
     async def _post(self, body: dict[str, Any]) -> Any:
         """The reply's JSON. ProviderError for an error status and for a page that is not DeepSeek's."""

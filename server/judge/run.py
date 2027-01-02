@@ -50,6 +50,8 @@ def _ask(model: ModelClient, group: dict[str, Any], left: float) -> dict[str, An
     model.max_tokens = min(model.max_tokens, room)
     billed: list[Spent] = []
     model.spent = billed.append
+    # One call for a group, so that the limit holds, and a model's unusable reply is seen.
+    model.attempts = 1
     result: dict[str, Any] = {"replies": {}}
     asked = time.monotonic()
     surely_free = False

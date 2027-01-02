@@ -7,16 +7,16 @@ becomes final once every stored sentence has its feedback.
 import threading
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Self
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.errors import ApiError, Code, ProviderError
 from app.services import chinese
 from app.services.caps import Feature, reserved
 from app.services.claude import ModelClient
-from app.services.feedback import disguise
+from app.services.feedback import disguise, require_english
 from app.services.mock_forms import pass_score, read_form
 from app.services.mock_scoring import AI_TYPES, section_score, total_of
 from app.services.profiles import display_name
@@ -24,12 +24,12 @@ from app.services.replies import (
     GRAMMAR_LIST,
     ID_RULE,
     DraftWord,
+    cleaned,
     grammar_ids,
     grammar_lines,
     keep,
     suggested,
     without_ids,
-    without_nul,
 )
 from app.services.supabase import Supabase
 from app.settings import Settings
@@ -105,6 +105,12 @@ class Marked(BaseModel):
 class Marks(BaseModel):
     sentences: list[Marked]
 
+    @model_validator(mode="after")
+    def in_english(self) -> Self:
+        notes = [getattr(one, name).note for one in self.sentences for name in CRITERIA]
+        require_english(None, notes + [edit.reason for one in self.sentences for edit in one.edits])
+        return self
+
 
 # The results being marked by this server: a second request for one would be paid for and thrown away.
 _marking: set[str] = set()
@@ -123,8 +129,8 @@ def feedback(item: Mapping[str, Any], answer: str, marked: Marked) -> dict[str, 
     ids = grammar_ids()
 
     def note(text: str) -> str:
-        text = without_ids(text)
-        return text if chinese.paired(text) else ""
+        text = chinese.round_brackets(without_ids(text))
+        return text if chinese.paired(text) and not chinese.in_chinese(text) else ""
 
     edits = [
         {
@@ -174,7 +180,7 @@ def prompt_of(level: int) -> str:
 def ask_marks(model: ModelClient, level: int, tasks: Sequence[Mapping[str, Any]]) -> dict[str, Marked]:
     """The marks of these sentences by itemId: one call, and a reply that is checked."""
     reply = model.ask(prompt_of(level), {"tasks": tasks}, Marks, use="marking")
-    marks = Marks.model_validate(without_nul(reply.model_dump()))
+    marks = cleaned(reply)
     found = {sentence.itemId: sentence for sentence in marks.sentences}
     # A sentence left out, added or marked twice, or one with no corrected Chinese, breaks the schema as much as a
     # missing field: the call was paid for.

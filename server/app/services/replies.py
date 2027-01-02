@@ -5,8 +5,9 @@ from collections.abc import Callable
 from typing import Any
 
 import httpx2
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
+from app.errors import ApiError, Code
 from app.services import chinese
 
 # The end of a prompt: what goes in grammarId and grammarIds.
@@ -39,10 +40,12 @@ class DraftWord(BaseModel):
 
 
 def suggested(word: DraftWord) -> dict[str, Any] | None:
-    """The word as the learner gets it, its pinyin and level from the syllabus, or None when it fails a check."""
-    if not (chinese.toned(word.pinyin) and word.meanings and (entry := chinese.listed(word.word, word.pinyin))):
+    """The word as the learner gets it, its pinyin and level from the syllabus, or None when it fails a check. A
+    meaning in Chinese is left out."""
+    meanings = [one for one in word.meanings if not chinese.in_chinese(one)]
+    if not (chinese.toned(word.pinyin) and meanings and (entry := chinese.listed(word.word, word.pinyin))):
         return None
-    return {"word": entry["word"], "pinyin": entry["pinyin"], "level": entry["level"], "meanings": word.meanings[:3]}
+    return {"word": entry["word"], "pinyin": entry["pinyin"], "level": entry["level"], "meanings": meanings[:3]}
 
 
 def without_nul(value: Any) -> Any:
@@ -54,6 +57,15 @@ def without_nul(value: Any) -> Any:
     if isinstance(value, dict):
         return {key: without_nul(one) for key, one in value.items()}
     return value
+
+
+def cleaned[Shape: BaseModel](reply: Shape) -> Shape:
+    """The model's reply without the character the database refuses, checked again: without it, a reply may no longer
+    be one that passes."""
+    try:
+        return type(reply).model_validate(without_nul(reply.model_dump()))
+    except ValidationError:
+        raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
 
 
 def keep(write: Callable[[], object]) -> None:

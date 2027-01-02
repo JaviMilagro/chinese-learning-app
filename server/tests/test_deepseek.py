@@ -18,6 +18,7 @@ from app.main import create_app
 from app.services import deepseek, mock_marking
 from app.services.claude import ClaudeClient, Price, Spent
 from app.services.deepseek import DeepSeekClient, model_of
+from app.services.feedback import Draft
 from app.settings import Settings
 from tests.conftest import KEY, URL
 from tests.deepseek import DeepSeek
@@ -218,12 +219,6 @@ def test_a_body_that_cannot_be_read_keeps_the_unit(body: str) -> None:
         ("insufficient_system_resource", None, '{"note": "good"}'),
         ("aborted", None, '{"note": "good"}'),
         ("stop", "I cannot.", '{"note": "good"}'),
-        ("stop", None, ""),
-        ("stop", None, "    "),
-        ("stop", None, None),
-        ("stop", None, f'{{"other": "{SAID}"}}'),
-        ("stop", None, f'```json\n{{"note": "{SAID}"}}\n```'),
-        ("stop", None, SAID),
     ],
 )
 def test_a_reply_that_cannot_be_used_was_paid_for_and_is_not_asked_again(
@@ -236,6 +231,126 @@ def test_a_reply_that_cannot_be_used_was_paid_for_and_is_not_asked_again(
     kept(raised)
     assert len(stand.sent) == 1
     assert SAID not in caplog.text and "看书" not in caplog.text
+
+
+# Blank, out of its shape or not JSON, the last brace left off included.
+UNUSABLE = [
+    "",
+    "    ",
+    None,
+    f'{{"other": "{SAID}"}}',
+    f'```json\n{{"note": "{SAID}"}}\n```',
+    SAID,
+    f'{{"note": "{SAID}"',
+]
+
+
+@pytest.mark.parametrize("reply", UNUSABLE)
+def test_a_reply_that_cannot_be_used_is_asked_for_once_more(
+    reply: str | None, caplog: pytest.LogCaptureFixture
+) -> None:
+    stand = DeepSeek(reply)
+    model = client(stand)
+    billed: list[Spent] = []
+    model.spent = billed.append
+    with caplog.at_level(logging.DEBUG), pytest.raises(ApiError) as raised:
+        ask(model)
+    kept(raised)
+    # Both calls were paid for, and there is no third.
+    assert len(stand.sent) == len(billed) == 2 and stand.sent[0] == stand.sent[1]
+    assert SAID not in caplog.text and "看书" not in caplog.text
+
+
+class InTurn(DeepSeek):
+    """Each call answered by the next of these: a reply, an error status, or an exception raised."""
+
+    def __init__(self, *answers: str | int | Exception) -> None:
+        super().__init__()
+        self.answers = list(answers)
+
+    def handle(self, request: httpx2.Request) -> httpx2.Response:
+        answer = self.answers.pop(0)
+        if isinstance(answer, Exception):
+            self.sent.append({})
+            raise answer
+        self.reply, self.status = (answer, 200) if isinstance(answer, str) else (None, answer)
+        return super().handle(request)
+
+
+def test_the_second_reply_is_the_one_given() -> None:
+    stand = InTurn('{"note": "cut"', '{"note": "good"}')
+    assert ask(client(stand)) == Shape(note="good")
+    assert len(stand.sent) == 2
+
+
+# The first call was paid for: whatever becomes of the second, no unit comes back.
+@pytest.mark.parametrize(
+    ("second", "code"),
+    [
+        (500, Code.PROVIDER_UNAVAILABLE),
+        (402, Code.NOT_AVAILABLE),
+        (httpx2.ConnectError("down"), Code.PROVIDER_UNAVAILABLE),
+        (httpx2.ReadTimeout("slow"), Code.PROVIDER_UNAVAILABLE),
+    ],
+)
+def test_a_second_call_that_fails_gives_nothing_back(second: int | Exception, code: Code) -> None:
+    stand = InTurn("", second)
+    with pytest.raises(ApiError) as raised:
+        ask(client(stand))
+    assert raised.value.code is code and not isinstance(raised.value, ProviderError)
+    assert len(stand.sent) == 2
+
+
+@pytest.mark.parametrize("first", [500, 402, httpx2.ReadTimeout("slow")])
+def test_nothing_is_asked_again_after_no_reply(first: int | Exception) -> None:
+    stand = InTurn(first)
+    with pytest.raises(ApiError):
+        ask(client(stand))
+    assert len(stand.sent) == 1
+
+
+def test_the_second_call_has_only_what_is_left_of_the_wait(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(deepseek, "TOTAL_SECONDS", 1.0)
+    monkeypatch.setattr(deepseek, "SECOND_SECONDS", 0.05)
+    calls: list[int] = []
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        calls.append(1)
+        if len(calls) == 1:
+            time.sleep(0.6)
+            return DeepSeek("").handle(request)
+        return httpx2.Response(200, stream=Waiting(None), headers={"content-type": "application/json"})
+
+    began = time.monotonic()
+    with pytest.raises(ApiError):
+        ask(answering(httpx2.MockTransport(handle)))
+    # 0.4 s were left: a second call with the whole wait would end after 1.6 s.
+    assert len(calls) == 2 and time.monotonic() - began < 1.35
+
+
+def test_with_too_little_of_the_wait_left_nothing_is_asked_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(deepseek, "SECOND_SECONDS", deepseek.TOTAL_SECONDS + 1)
+    stand = DeepSeek("")
+    with pytest.raises(ApiError):
+        ask(client(stand))
+    assert len(stand.sent) == 1
+
+
+def test_a_practice_is_thought_over_less_than_a_talk_or_a_marking() -> None:
+    stand = DeepSeek('{"note": "good"}')
+    model = client(stand)
+    for use in ("feedback", "speaking", "marking"):
+        model.ask("Read it.", {}, Shape, use=use)
+    assert [sent["reasoning_effort"] for sent in stand.sent] == ["high", "low", "high"]
+    assert [sent["model"] for sent in stand.sent] == ["deepseek-flash"] * 3
+
+
+def test_feedback_in_chinese_is_asked_for_once_more() -> None:
+    draft = {"takeaway": "你聊得很好。", "grammarUsed": [], "fixes": [], "practicePhrases": [], "words": []}
+    good = draft | {"takeaway": "Nice chat."}
+    stand = InTurn(json.dumps(draft, ensure_ascii=False), json.dumps(good))
+    assert client(stand).ask("Read it.", {}, Draft).takeaway == "Nice chat."
+    assert len(stand.sent) == 2
 
 
 def settings(**given: str) -> Settings:
@@ -322,3 +437,11 @@ def test_the_client_has_a_time_limit() -> None:
 
     ask(answering(httpx2.MockTransport(handle)))
     assert limits == [{"connect": 10, "read": 80, "write": 80, "pool": 80}]
+
+
+def test_the_last_thing_said_is_to_explain_in_english() -> None:
+    stand = DeepSeek('{"note": "good"}')
+    ask(client(stand))
+    [sent] = stand.sent
+    assert sent["messages"][0]["content"].endswith(deepseek.LANGUAGE)
+    assert "Write every explanation in English" in deepseek.LANGUAGE

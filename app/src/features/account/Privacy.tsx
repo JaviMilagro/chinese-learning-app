@@ -25,7 +25,7 @@ function account() {
 
 // What is said of the AI services, by whose AI marks and answers: Anthropic's,
 // or DeepSeek's in a build with VITE_AI_PROVIDER=deepseek, for where Claude may
-// not be used. The words of the second wait for the owner's approval (docs/account.md §9, decision 9).
+// not be used. The owner approved the words of the second on 2 Jan 2027 (docs/account.md §9, decision 9).
 const deepSeek = () =>
   (import.meta.env.VITE_AI_PROVIDER as string | undefined)
     ?.trim()
