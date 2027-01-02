@@ -48,6 +48,12 @@ vi.mock("../../data/functions", () => {
   return {
     useProfile: () => ({ hskLevel: use(() => held.state.level) }),
     useExamSession: () => [use(() => held.state.kept), save],
+    // As data/exam.test.tsx has it: what is there is stamped with the tab.
+    takeExam: (tab: string) => {
+      const { kept } = held.state;
+      if (kept !== null) held.set({ kept: { ...kept, tab } });
+      return Promise.resolve(kept !== null);
+    },
     useSatForms: () => use(() => held.state.sat),
     // Handing in has its own tests (HandIn.test.tsx).
     submitMock: () => new Promise(() => {}),
@@ -244,4 +250,26 @@ test("an old copy that cannot be removed does not stop another beginning", async
     await Promise.resolve();
   });
   expect(heading()).toContain("第 1 题");
+});
+
+test("one that another tab takes while the paper loads is left to it", async () => {
+  let arrive: (paper: unknown) => void = () => {};
+  const paper = await (await import("./papers")).loadPaper("hsk3-full-1");
+  loaded.mockImplementationOnce(() => new Promise((done) => (arrive = done)));
+  held.set({ kept: second });
+  await open();
+  const theirs = {
+    ...second,
+    answers: { "hsk3-full-1/L1/1": "C" },
+    tab: "another",
+  };
+  act(() => {
+    held.set({ kept: theirs });
+  });
+  await act(async () => {
+    arrive(paper);
+    await Promise.resolve();
+  });
+  expect(heading()).toBe("Open in another tab");
+  expect(held.state.kept).toEqual(theirs);
 });

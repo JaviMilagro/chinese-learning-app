@@ -145,7 +145,8 @@ export async function openOutbox(userId: string, send: Send) {
   const database = await open(name);
   // Tells the other tabs that the lists changed.
   const channel = new BroadcastChannel(name);
-  const listeners = new Set<() => void>();
+  // `mockOnly`: nothing but the mock under way changed.
+  const listeners = new Set<(mockOnly: boolean) => void>();
   const stopper = new AbortController();
   // A function, because it can change across any await.
   const closed = () => stopper.signal.aborted;
@@ -186,26 +187,29 @@ export async function openOutbox(userId: string, send: Send) {
     };
   };
 
-  const notify = () => {
+  const notify = (mockOnly = false) => {
     for (const listener of listeners)
       // A listener's mistake must not fail a write that is already stored.
       try {
-        listener();
+        listener(mockOnly);
       } catch (error) {
         console.error(error);
       }
+  };
+  const post = (message: Stored | "exam" | null) => {
+    if (!closed()) channel.postMessage(message);
+    else {
+      // Closed while the write was being stored: the other tabs still hear it.
+      const last = new BroadcastChannel(name);
+      last.postMessage(message);
+      last.close();
+    }
   };
   // `taken`: what the device has just stored of the server's.
   const changed = (taken?: Stored) => {
     if (taken) forget(taken);
     notify();
-    if (!closed()) channel.postMessage(taken ?? null);
-    else {
-      // Closed while the write was being stored: the other tabs still hear it.
-      const last = new BroadcastChannel(name);
-      last.postMessage(taken ?? null);
-      last.close();
-    }
+    post(taken ?? null);
   };
 
   const firstQueued = (wanted: (write: Queued) => boolean) =>
@@ -533,7 +537,11 @@ export async function openOutbox(userId: string, send: Send) {
   onWake(online, stopper.signal);
   // Another tab changed the lists. This one queues for the lock too, so it
   // takes over if that tab closes with a write unsent.
-  channel.onmessage = ({ data }: MessageEvent<Stored | null>) => {
+  channel.onmessage = ({ data }: MessageEvent<Stored | "exam" | null>) => {
+    if (data === "exam") {
+      notify(true);
+      return;
+    }
     if (data) forget(data);
     notify();
     void pump();
@@ -558,7 +566,39 @@ export async function openOutbox(userId: string, send: Send) {
     else store.put(value, key);
     transaction.commit();
     await committed(transaction);
-    changed();
+    if (key === "exam") post("exam");
+    else changed();
+  }
+
+  // The mock under way has its own read and news: it is stored at every answer,
+  // and a read of everything kept would stand ahead of the next one, which the
+  // app closed or loaded again at that moment would lose. The tab that writes it
+  // reads it back itself (learner.ts).
+  const exam = () => {
+    const transaction = database.transaction("profile");
+    const read = transaction.objectStore("profile").get("exam");
+    transaction.commit();
+    return result(read as IDBRequest<string | undefined>);
+  };
+
+  // Changes the mock under way from what the device holds, in one transaction, so
+  // that no other tab writes in between. Nothing given back leaves it as it is,
+  // and null takes it away.
+  async function changeExam(
+    change: (kept?: string) => string | null | undefined,
+  ) {
+    const transaction = database.transaction("profile", "readwrite", {
+      durability: "strict",
+    });
+    const store = transaction.objectStore("profile");
+    const next = change(
+      await result(store.get("exam") as IDBRequest<string | undefined>),
+    );
+    if (next === null) store.delete("exam");
+    else if (next !== undefined) store.put(next, "exam");
+    transaction.commit();
+    await committed(transaction);
+    if (next !== undefined) post("exam");
   }
 
   // What the games or Listening remember, kept on this device alone. Read and
@@ -808,6 +848,8 @@ export async function openOutbox(userId: string, send: Send) {
     },
     // Null takes it away.
     setExam: (exam: string | null) => own("exam", exam),
+    changeExam,
+    exam,
     setTalkHelp: (help: string) => own("talkHelp", help),
     setTalkPinyin: (shown: "on" | "off") => own("talkPinyin", shown),
     changeOwn,
@@ -821,7 +863,7 @@ export async function openOutbox(userId: string, send: Send) {
       await committed(transaction);
       changed();
     },
-    subscribe(listener: () => void): () => void {
+    subscribe(listener: (mockOnly: boolean) => void): () => void {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
