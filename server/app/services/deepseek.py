@@ -26,8 +26,9 @@ TOTAL_SECONDS = 80
 # A reply that cannot be used is asked for once more only with this much of that wait left, or the second call would be
 # paid for and cut off.
 SECOND_SECONDS = 30
-# How long the model thinks. A practice's feedback took up to 55 s at "high" and 28 s at "low", and found the same
-# mistakes (2 Jan 2027). A talk's, at "low", now and then explained in Chinese or missed one; marking marked lower.
+# How long the model thinks. A practice's feedback took up to 55 s at "high" and 44 s at "low", and found all but a
+# few of the same mistakes (2 Jan 2027). A talk's, at "low", now and then explained in Chinese or missed one; marking
+# marked lower.
 EFFORT: dict[Use, str] = {"feedback": "high", "speaking": "low", "marking": "high"}
 CONNECT_SECONDS = 10
 # At peak hours, off-peak being half: https://api-docs.deepseek.com/quick_start/pricing

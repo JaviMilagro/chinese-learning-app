@@ -214,6 +214,7 @@ def test_an_english_sentence_may_be_mostly_quoted_chinese(text: str) -> None:
         ("Say “没有”［méiyǒu］.", "Say “没有”(méiyǒu)."),
         ("Use 书【shū】 here.", "Use 书(shū) here."),
         ("Ask with 你好吗？[nǐ hǎo ma?]", "Ask with 你好吗？(nǐ hǎo ma?)"),
+        ("Say 饿 [è] here.", "Say 饿 (è) here."),
         # A lone letter stands for a word.
         ("Use 越 [A] 越 [B] here.", "Use 越 [A] 越 [B] here."),
         # Not pinyin after Chinese: left as it is.

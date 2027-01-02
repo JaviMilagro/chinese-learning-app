@@ -25,12 +25,12 @@ from app.services.replies import (
     GRAMMAR_LIST,
     ID_RULE,
     DraftWord,
+    cleaned,
     grammar_ids,
     grammar_lines,
     keep,
     suggested,
     without_ids,
-    without_nul,
 )
 from app.services.supabase import Supabase
 from app.services.talk import TABLE
@@ -201,7 +201,7 @@ def drafted[Shape: Draft](
     label = "HSK 7–9" if level == 7 else f"HSK {level}"
     system = system.format(label=label, rule=LEVEL_RULES[level], level=level, grammar=grammar_lines(level))
     reply = model.ask(system, said, shape, use=use)
-    return shape.model_validate(without_nul(reply.model_dump()))
+    return cleaned(reply)
 
 
 def shown(text: str) -> str:

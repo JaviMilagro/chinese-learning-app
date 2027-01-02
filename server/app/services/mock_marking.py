@@ -24,12 +24,12 @@ from app.services.replies import (
     GRAMMAR_LIST,
     ID_RULE,
     DraftWord,
+    cleaned,
     grammar_ids,
     grammar_lines,
     keep,
     suggested,
     without_ids,
-    without_nul,
 )
 from app.services.supabase import Supabase
 from app.settings import Settings
@@ -180,7 +180,7 @@ def prompt_of(level: int) -> str:
 def ask_marks(model: ModelClient, level: int, tasks: Sequence[Mapping[str, Any]]) -> dict[str, Marked]:
     """The marks of these sentences by itemId: one call, and a reply that is checked."""
     reply = model.ask(prompt_of(level), {"tasks": tasks}, Marks, use="marking")
-    marks = Marks.model_validate(without_nul(reply.model_dump()))
+    marks = cleaned(reply)
     found = {sentence.itemId: sentence for sentence in marks.sentences}
     # A sentence left out, added or marked twice, or one with no corrected Chinese, breaks the schema as much as a
     # missing field: the call was paid for.

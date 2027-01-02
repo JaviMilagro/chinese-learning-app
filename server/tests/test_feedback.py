@@ -897,3 +897,14 @@ def test_one_note_in_chinese_never_fails_an_english_reply(api: TestClient, voice
     voice.held["conv_1"] = ("done", 30)
     made = finish_saying(api, session, "我要两个米饭。", "好的").json()["feedback"]
     assert (made["takeaway"], made["fixes"][0]["note"]) == ("Nice chat.", "")
+
+
+# English before the NUL is taken out and Chinese after it: checked again, and no fault of the server's.
+def test_a_reply_that_is_chinese_once_cleaned_is_a_failure_and_no_crash(
+    api: TestClient, address: str, voice: Voice, user: UUID, claude: Claude
+) -> None:
+    claude.reply = reply(takeaway="你好吗啊 ok\x00é")
+    session = talk(api)
+    voice.held["conv_1"] = ("done", 30)
+    assert code(finish(api, session)) == (503, "provider_unavailable")
+    assert spent(address, user) == 1 and stored(address, session) is None

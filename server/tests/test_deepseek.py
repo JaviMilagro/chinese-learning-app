@@ -310,20 +310,22 @@ def test_nothing_is_asked_again_after_no_reply(first: int | Exception) -> None:
 
 
 def test_the_second_call_has_only_what_is_left_of_the_wait(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(deepseek, "TOTAL_SECONDS", 0.4)
+    monkeypatch.setattr(deepseek, "TOTAL_SECONDS", 1.0)
     monkeypatch.setattr(deepseek, "SECOND_SECONDS", 0.05)
     calls: list[int] = []
 
     def handle(request: httpx2.Request) -> httpx2.Response:
         calls.append(1)
         if len(calls) == 1:
+            time.sleep(0.6)
             return DeepSeek("").handle(request)
         return httpx2.Response(200, stream=Waiting(None), headers={"content-type": "application/json"})
 
     began = time.monotonic()
     with pytest.raises(ApiError):
         ask(answering(httpx2.MockTransport(handle)))
-    assert len(calls) == 2 and time.monotonic() - began < 0.8
+    # 0.4 s were left: a second call with the whole wait would end after 1.6 s.
+    assert len(calls) == 2 and time.monotonic() - began < 1.35
 
 
 def test_with_too_little_of_the_wait_left_nothing_is_asked_again(monkeypatch: pytest.MonkeyPatch) -> None:

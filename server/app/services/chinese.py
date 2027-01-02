@@ -39,6 +39,8 @@ BRACKET = re.compile(r"[(（]([^()（）]*)[)）]")
 # What stands where the learner's name was (feedback.py), the exam's name and abbreviations, as KTV.
 STAND_IN_NAME = re.compile("Name[A-Z](?![A-Za-zÀ-ɏ])")
 NOT_ENGLISH = re.compile(rf"{STAND_IN_NAME.pattern}|[A-Z]{{2,}}(?![a-zÀ-ɏ])")
+# A letter that stands for a word in a pattern.
+SLOT = re.compile(r"\s*[A-Z]\s*")
 # What makes a line a formula, as "A 比 (bǐ) B" or "很 (hěn) ≠ 是 (shì)": letters or a sign beside the Chinese.
 FORMULA = re.compile(r"[A-Za-z+=≠≈→←×/<>]")
 # More Chinese characters than this to each English word, outside what is quoted, and a sentence is no English one.
@@ -90,9 +92,9 @@ def paired(text: str) -> bool:
 
 def round_brackets(text: str) -> str:
     """Pinyin in square brackets after Chinese, as "本 [běn]", in the round ones the checks and the screens read."""
-    # A lone letter, as "越 [A]", stands for a word and is no pinyin.
+    # A lone capital, as "越 [A]", stands for a word and is no pinyin.
     return SQUARE.sub(
-        lambda found: f"{found[1]}({found[2]})" if len(found[2].strip()) > 1 and toned(found[2]) else found[0], text
+        lambda found: f"{found[1]}({found[2]})" if toned(found[2]) and not SLOT.fullmatch(found[2]) else found[0], text
     )
 
 
