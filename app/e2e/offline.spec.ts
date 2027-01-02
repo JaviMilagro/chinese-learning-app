@@ -1109,39 +1109,77 @@ const DUE_ROWS = (
   }));
 
 // A review is on its way to the device as the next screen shows, and the app can
-// be closed or loaded again at once. It must not wait for the page to be stored.
-test("a review is stored while the page is too busy to help", async () => {
-  const context = await open(profile());
-  const server = await keepReviews(context);
-  const page = await context.newPage();
-  await page.goto("/");
-  await home(page);
-  await stored(page);
-  server.offline = true;
-  await page.goto("/vocabulary/learn");
-  const known = page.getByRole("button", { name: /^Already know/ });
-  await expect(known).toBeVisible();
-  const [worker] = context.serviceWorkers();
-  if (!worker) throw new Error("no service worker");
-  // The tap, and then a page that does nothing else for a while.
-  await known.evaluate((button: HTMLElement) => {
-    button.click();
-    setTimeout(() => {
-      const free = Date.now() + 3_000;
-      while (Date.now() < free);
-      document.body.dataset.freedAt = String(Date.now());
-    });
+// be closed or loaded again at once. It must not wait for the page to be stored:
+// not the first, nor one tapped while the screen is read again after it.
+for (const [taps, name] of [
+  [1, "a review"],
+  [2, "a second review, tapped as the first is read back,"],
+] as const) {
+  test(`${name} is stored while the page is too busy to help`, async () => {
+    const context = await open(profile());
+    const server = await keepReviews(context);
+    const page = await context.newPage();
+    await page.goto("/");
+    await home(page);
+    await stored(page);
+    server.offline = true;
+    await page.goto("/vocabulary/learn");
+    const known = page.getByRole("button", { name: /^Already know/ });
+    await expect(known).toBeVisible();
+    const [worker] = context.serviceWorkers();
+    if (!worker) throw new Error("no service worker");
+    // The taps, and from the moment the last one writes, a page that does nothing
+    // else for a while: it hears no answer from its storage.
+    await known.evaluate(
+      (button: HTMLButtonElement, taps) =>
+        new Promise<void>((tapped) => {
+          // eslint-disable-next-line @typescript-eslint/unbound-method -- called with the database
+          const real = IDBDatabase.prototype.transaction;
+          let writes = 0;
+          let again = taps === 2;
+          const busy = () => {
+            const free = Date.now() + 3_000;
+            while (Date.now() < free);
+            document.body.dataset.freedAt = String(Date.now());
+          };
+          IDBDatabase.prototype.transaction = function (names, mode, options) {
+            const transaction = real.call(this, names, mode, options);
+            if (names === "queue" && mode === "readwrite") {
+              writes += 1;
+              if (writes === taps) {
+                IDBDatabase.prototype.transaction = real;
+                tapped();
+                setTimeout(busy);
+              }
+            } else if (again && writes === 1 && names.length === 3) {
+              // The screen reads after a write: the only one of three stores.
+              again = false;
+              queueMicrotask(() => {
+                // The next card has a button of its own.
+                [...document.querySelectorAll("button")]
+                  .find((b) => b.textContent.startsWith("Already know"))
+                  ?.click();
+              });
+            }
+            return transaction;
+          };
+          button.click();
+        }),
+      taps,
+    );
+    const count = await worker.evaluate(countUnsent);
+    const countedAt = Date.now();
+    expect(count).toBe(taps);
+    const body = page.locator("body");
+    await expect(body).toHaveAttribute("data-freed-at", /\d/);
+    // Long before the page was free, not as soon as it was: the page's clock and
+    // this one can differ by a few milliseconds.
+    expect(countedAt).toBeLessThan(
+      Number(await body.getAttribute("data-freed-at")) - 1_000,
+    );
+    await context.close();
   });
-  const count = await worker.evaluate(countUnsent);
-  const countedAt = Date.now();
-  expect(count).toBe(1);
-  const body = page.locator("body");
-  await expect(body).toHaveAttribute("data-freed-at", /\d/);
-  expect(countedAt).toBeLessThan(
-    Number(await body.getAttribute("data-freed-at")),
-  );
-  await context.close();
-});
+}
 
 // The same, with something to lose: a mock under way and reviews not yet sent.
 test("a mock under way and unsent reviews pass to a newer version", async () => {
