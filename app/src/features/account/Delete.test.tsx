@@ -13,6 +13,7 @@ import { api, ApiError } from "../../data/api";
 import { signOut } from "../../data/account";
 import { expireSession, signIn } from "../../data/fake-supabase";
 import { useUserId } from "../../data/functions";
+import { WAKING } from "../../data/open";
 import {
   currentFarewell,
   currentUserId,
@@ -597,4 +598,25 @@ test("an answer for one account leaves another's request alone", async () => {
   await gone(shell.me);
   await act(() => new Promise((done) => setImmediate(done)));
   expect(button("Cancel")).toBeDisabled();
+});
+
+// docs/contracts/app.md, A server that sleeps.
+test("while the server wakes, the dialog says so", async () => {
+  const answer = held();
+  await dialog();
+  vi.stubEnv("VITE_API_URL", "https://asleep.test");
+  const others = fetch;
+  vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) =>
+    new Request(input, init).url.startsWith("https://asleep.test")
+      ? new Promise(() => undefined)
+      : others(input, init),
+  );
+  type("DELETE");
+  expect(screen.queryByText(WAKING)).toBeNull();
+  await confirm();
+  expect(
+    await screen.findByText(WAKING, undefined, { timeout: 5000 }),
+  ).toHaveAttribute("role", "status");
+  answer();
+  await screen.findByLabelText("Email address");
 });

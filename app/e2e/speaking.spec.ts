@@ -6,6 +6,16 @@ import { fits } from "./fits";
 import type { Sent } from "./speaking/main";
 import { doubleText } from "./text";
 
+// The screen waits for a server that has not answered (data/wake.ts).
+test.beforeEach(({ context }) =>
+  context.route("https://api.test/health", (route) =>
+    route.fulfill({
+      json: { ok: true, open: ["speaking"] },
+      headers: { "access-control-allow-origin": "*" },
+    }),
+  ),
+);
+
 test.use({
   permissions: ["microphone"],
   launchOptions: {

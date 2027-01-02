@@ -5,6 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { boxes } from "./boxes";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
+import { asleep, saysWaking, WAKING } from "./sleeping";
 import { restsAboveDock } from "./tabbing";
 import { doubleText } from "./text";
 
@@ -59,10 +60,12 @@ async function stored(page: Page, row: object) {
     }),
   );
   await page.route("https://api.test/**", (route) =>
-    route.fulfill({
-      status: 503,
-      json: { error: { code: "provider_unavailable", message: "no" } },
-    }),
+    route.request().url().endsWith("/health")
+      ? route.fallback()
+      : route.fulfill({
+          status: 503,
+          json: { error: { code: "provider_unavailable", message: "no" } },
+        }),
   );
 }
 
@@ -316,4 +319,15 @@ test("a small picture that does not load is said in words", async ({
   await doubleText(page);
   await fits(page);
   await expect(row.getByText("Right answer:")).toBeVisible();
+});
+
+test("a result that waits to be marked says that the server wakes", async ({
+  page,
+}) => {
+  await stored(page, marking);
+  const wake = await asleep(page.context(), ["marking"]);
+  await page.goto(ADDRESS);
+  await saysWaking(page, "mock-marking");
+  wake();
+  await expect(page.getByText(WAKING)).toBeHidden();
 });

@@ -57,8 +57,11 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 | The next version on the owner's phone | Migration `0007_right_days.sql`, run in the Supabase SQL editor. The app before it goes on working |
 | Release | At ElevenLabs: "Improve the models for everyone" off (Terms and privacy, Data use), no usage billing or top-up, and a credit limit on the key. At Anthropic: auto-reload off and a monthly limit |
 | Release | In Supabase, Authentication, Audit Logs: stop writing them to the database. They keep the email of a deleted account |
-| Release | A Google sign-in client. Until then the app is tested with email links |
-| Release | An email sender of our own. Supabase's built-in one writes only to members of its organization, and its email cannot be changed. The mail filter case in `docs/account.md` needs one too |
+| Release | The accounts, keys and steps of `publishing.md`, and the final yes |
+| Release | Supabase, as `account.md` §2.1 says: sign-ups off, and each invited person added with a password |
+| Release | The yes to the privacy words of the version for invited people (`account.md` §9) and to the icon |
+| Opening to everybody | A Google sign-in client. Until then the app is tested with email links |
+| Opening to everybody | An email sender of our own. Supabase's built-in one writes only to members of its organization, and its email cannot be changed. The mail filter case in `docs/account.md` needs one too |
 
 ## Rules
 
@@ -108,7 +111,7 @@ An ordinary learner (20 talks of 5 minutes, 8 speaking practices and 2 mocks a m
 - **Talk To Me:** what `talk-to-me.md` lists under Later, and no play button beside the corrections (`POST /tts` is not built). The pinyin of a live talk is made by rules: about 95 of 100 sentences are right throughout. At HSK 1 the tutor's lines had 6 to 15 characters in the real test, and 4 to 12 are asked since. A learner who walks away pays until the app ends the talk, after 2 minutes without a word of theirs.
 - **Limits:** two talks at once, with room for one feedback that day, end with one of them without feedback.
 - **Tests:** a few have failed once on a loaded computer and passed again. One browser tab crashed once in a full HSK 2 sitting and never again.
-- **Before release:** limits on the size and number of uploads at the host, its headers for `sw.js`, an app icon, and sign-up by invitation until the budgets grow.
+- **Before release:** limits on uploads, the host's headers, an app icon and entry by invitation are built (`publishing.md`, `account.md` §2). Nothing is published. Before it is: DeepSeek's marking is compared with Claude's on the same answers (`server/judge/`), and the owner says yes.
 
 ## Decisions
 
@@ -151,6 +154,14 @@ An ordinary learner (20 talks of 5 minutes, 8 speaking practices and 2 mocks a m
 **Product owner, 1 Jan 2027**
 
 25. Every round of every game and of the Word quiz is drawn at random from the whole level. Mastered words almost never come, and missed words come more often. A word close to mastered gets no extra chance: that would make mastering it too easy (`srs.md`, Which words a round takes).
+
+**Product owner, 2 Jan 2027**
+
+26. A first version is published for a few invited people, free of charge: the app on Cloudflare Pages, the server on Render's free plan (it sleeps, and the app says that it wakes), the same Supabase project. Both follow the branch `release`. It goes out only with the owner's final yes.
+27. People enter it with an email and a password that the owner creates. There are no sign-ups.
+28. Its AI features are open, with a limit on what they can spend.
+29. It uses DeepSeek for everything Claude does, as Claude may not be used in some countries. Without that setting the app goes on with Claude. Its voice agent was made and tried on 2 Jan 2027, with 2,990 ElevenLabs credits of the real tests allowed on 27 Dec 2026 (about 13,000 of the 20,000 used).
+30. No button to report a mistake.
 
 **Coordinator, open to change.** Each is stated in the spec it belongs to.
 

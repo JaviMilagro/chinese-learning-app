@@ -14,6 +14,8 @@ import { secondTap } from "./fake-microphone";
 import { Feedback } from "./Feedback";
 import type { Attempt } from "./Session";
 import { Unsaved } from "../../lib/unsaved";
+import { WAKING } from "../../data/open";
+import { sleepingServer } from "../../data/test-sleeping";
 
 const ATTEMPT: Attempt = {
   level: 3,
@@ -384,4 +386,14 @@ test("a practice closed early still says so when the feedback only fails", async
   await open({ ...ATTEMPT, capped: "closed" });
   expect(says(EARLY)).toBe(true);
   expect(button("Try again")).toBeDefined();
+});
+
+// docs/contracts/app.md, A server that sleeps.
+test("the wait for the feedback says that the server wakes", async () => {
+  sleepingServer();
+  ask.mockReturnValue(new Promise(() => {}));
+  await open();
+  expect(
+    await screen.findByText(new RegExp(WAKING), undefined, { timeout: 5000 }),
+  ).toBeDefined();
 });

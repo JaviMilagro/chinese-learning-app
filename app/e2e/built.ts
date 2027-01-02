@@ -37,6 +37,8 @@ export async function builtApp() {
           ...process.env,
           VITE_SUPABASE_URL: "https://supabase.test",
           VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+          VITE_API_URL: "https://api.test",
+          VITE_SERVER_SLEEPS: "true",
           // So that a game can be played with no connection.
           GAMES_DIR: GAMES,
         },

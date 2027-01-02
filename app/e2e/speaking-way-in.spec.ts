@@ -4,6 +4,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
+import { asleep, saysWaking, WAKING } from "./sleeping";
 import { settle } from "./settle";
 
 test.use({
@@ -141,4 +142,21 @@ test("a finished practice shows its feedback on a narrow screen", async ({
   await page.getByRole("button", { name: "Part-by-part breakdown" }).click();
   await fits(page);
   await expect(page.getByRole("checkbox", { name: "Save 茶" })).toBeChecked();
+});
+
+// The tab, and the feedback of a practice the server slept through.
+test("a server that sleeps is said on the tab and before the feedback", async ({
+  page,
+}) => {
+  await standIns(page);
+  // A later route wins, over the stand-ins' own answer to /health too.
+  const wake = await asleep(page.context(), ["speaking"]);
+  await page.unroute("https://api.test/**");
+  await page.goto("/test?tab=speaking");
+  await saysWaking(page, "speaking-tab");
+  wake();
+  await expect(
+    page.getByRole("button", { name: "Practise speaking" }),
+  ).toBeVisible();
+  await expect(page.getByText(WAKING)).toBeHidden();
 });

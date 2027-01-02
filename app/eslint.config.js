@@ -151,8 +151,12 @@ export default defineConfig(
   },
   {
     files: ["**/*.{js,mjs}"],
-    ignores: ["sw/**"],
+    ignores: ["sw/**", "functions/**"],
     languageOptions: { globals: globals.node },
+  },
+  {
+    files: ["functions/**/*.js"],
+    languageOptions: { globals: globals.serviceworker },
   },
   // The build puts VERSION, ENTRY, FILES and more above the worker's code (sw/build.ts).
   {
@@ -174,5 +178,10 @@ export default defineConfig(
         TAKE_OVER_WITHIN_MS: "readonly",
       },
     },
+  },
+  // And sw/range.js.
+  {
+    files: ["sw/worker.js"],
+    languageOptions: { globals: { span: "readonly", part: "readonly" } },
   },
 );

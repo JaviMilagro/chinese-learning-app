@@ -9,6 +9,7 @@ import {
   useWaitingMockById,
   useWritingSubmissions,
 } from "../../../data/functions";
+import { useWaking } from "../../../data/open";
 import { mockName } from "../../../lib/levels";
 import { paperLength } from "../../../lib/mocks";
 import { useOnline } from "../../../ui/useOnline";
@@ -29,6 +30,8 @@ function Result({ id }: { id: string }) {
   // with the address through a reload.
   const { state } = useLocation() as { state: { timeUp?: true } | null };
   const waits = typeof result === "object" && result?.status === "marking";
+  // A server that sleeps holds up the sending of a mock and its marking.
+  const waking = useWaking(waits || result === "waiting");
 
   useEffect(() => {
     if (!waits) return;
@@ -86,6 +89,7 @@ function Result({ id }: { id: string }) {
       }
       resetsAt={resetsAt}
       online={online}
+      waking={waking}
       onRetry={() => {
         mark(id);
       }}

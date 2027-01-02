@@ -1,6 +1,7 @@
 // The Supabase client, and requests made as one particular user.
 
 import { createClient } from "@supabase/supabase-js";
+import { wakeAtStart } from "./wake";
 
 // Where the client keeps the session.
 export const SESSION_KEY = "chinese-learning-app.auth";
@@ -111,6 +112,9 @@ export function createSupabase() {
     throw new Error(`In app/.env: ${problems.join(", ")}`);
   const { url, key } = settings();
   dropTokens();
+  // The app's start (docs/contracts/app.md, A server that sleeps).
+  const server = apiUrl();
+  if (server) wakeAtStart(server);
   return createClient(String(url), String(key), {
     // With PKCE a sign-in link works only in the browser that asked for it.
     auth: {
