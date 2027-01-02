@@ -5,13 +5,14 @@
     var(--gradient-from),
     var(--gradient-to)
   );
+  /* What is drawn behind runs on past the column and is cut only here, where
+     the window ends it. Not hidden, which keeps a row inside from sticking. */
+  overflow: clip;
 }
 
 .column {
   position: relative;
   isolation: isolate;
-  /* Not hidden, which keeps a row inside from sticking. */
-  overflow: clip;
   display: flex;
   flex-direction: column;
   gap: 12px;

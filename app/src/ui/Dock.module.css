@@ -55,6 +55,22 @@
     background: linear-gradient(transparent, var(--gradient-to) 16px);
   }
 
+  /* In a window wider than the column the drawing behind the page runs on
+     past it, and straight sides here would cut it: they fade out instead,
+     outside what the list covers. */
+  @media (min-width: 431px) {
+    .dock::before {
+      inset-inline: -64px;
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        var(--card) 64px,
+        var(--card) calc(100% - 64px),
+        transparent
+      );
+    }
+  }
+
   /* A browser that can tell draws it while they are stuck, over the list. */
   @supports (container-type: scroll-state) {
     @container scroll-state(stuck: bottom) {
