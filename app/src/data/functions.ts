@@ -64,17 +64,19 @@ export type { MockRequest, OpenTalk };
 const tabOf = (session: unknown) =>
   (session as { tab?: unknown } | null | undefined)?.tab;
 
-// `held`: the tab saving has had the mock, and writes only while it still does.
-// It may not have heard yet that another took it.
-const saveExam = async (session: unknown, held = false) => {
+// `heldBy`: the id of a tab that has had the mock. It stores, or drops, only
+// while the stored copy still carries that id: it may not have heard yet that
+// another took it.
+const saveExam = async (session: unknown, heldBy?: string) => {
   const learner = await currentLearner();
-  if (session === null) return learner.setExam(null);
-  const text = JSON.stringify(session);
-  if (!held) return learner.setExam(text);
-  await learner.changeExam((kept) =>
-    kept !== undefined && tabOf(JSON.parse(kept)) === tabOf(session)
-      ? text
-      : undefined,
+  const text = session === null ? null : JSON.stringify(session);
+  if (heldBy === undefined) return learner.setExam(text);
+  await learner.changeExam(
+    (kept) =>
+      kept !== undefined && tabOf(JSON.parse(kept)) === heldBy
+        ? text
+        : undefined,
+    text !== null,
   );
 };
 
@@ -88,7 +90,7 @@ export async function takeExam(tab: string): Promise<boolean> {
     if (kept === undefined) return undefined;
     taken = true;
     return JSON.stringify({ ...(JSON.parse(kept) as object), tab });
-  });
+  }, true);
   return taken;
 }
 

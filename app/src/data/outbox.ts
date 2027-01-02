@@ -562,8 +562,11 @@ export async function openOutbox(userId: string, send: Send) {
   }
 
   // Changes the mock under way from what the device holds, in one transaction, so
-  // that no other tab writes in between. Nothing given back leaves it as it is.
-  async function changeExam(change: (kept?: string) => string | undefined) {
+  // that no other tab writes in between. Nothing given back leaves it as it is,
+  // and null takes it away.
+  async function changeExam(
+    change: (kept?: string) => string | null | undefined,
+  ) {
     const transaction = database.transaction("profile", "readwrite", {
       durability: "strict",
     });
@@ -571,7 +574,8 @@ export async function openOutbox(userId: string, send: Send) {
     const next = change(
       await result(store.get("exam") as IDBRequest<string | undefined>),
     );
-    if (next !== undefined) store.put(next, "exam");
+    if (next === null) store.delete("exam");
+    else if (next !== undefined) store.put(next, "exam");
     transaction.commit();
     await committed(transaction);
     if (next !== undefined) changed();

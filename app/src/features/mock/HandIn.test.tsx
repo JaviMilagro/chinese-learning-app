@@ -45,6 +45,9 @@ test("it is stored once, the copy dropped, and the result takes its place", asyn
   expect(submit).toHaveBeenCalledTimes(1);
   expect(submit).toHaveBeenCalledWith(request(paper, mock));
   expect(held.current).toBeNull();
+  // Only while it is still this tab's.
+  expect(held.tab).toBeDefined();
+  expect(held.drops.at(-1)).toBe(held.tab);
   expect(location.pathname).toBe(result(mock));
   expect(history.length).toBe(entries);
   // The copy it emptied itself is not one taken by another tab.

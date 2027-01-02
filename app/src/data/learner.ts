@@ -274,8 +274,11 @@ async function start(client: Client, id: string) {
     setExam: (exam: string | null) =>
       keptExam(() => outbox.setExam(exam), exam !== null),
     // The same, worked out from what the device holds at that moment.
-    changeExam: (change: (kept?: string) => string | undefined) =>
-      keptExam(() => outbox.changeExam(change), true),
+    // `answers`: a failure loses the learner's answers, as a drop's does not.
+    changeExam: (
+      change: (kept?: string) => string | null | undefined,
+      answers: boolean,
+    ) => keptExam(() => outbox.changeExam(change), answers),
     async setTalkHelp(help: string) {
       await saving(outbox.setTalkHelp(help), "setting");
       await shown();

@@ -29,11 +29,11 @@ import { Section } from "./Section";
 import { begin, catchUp, restore, type Session } from "./session";
 
 const HUB = "/test?tab=mock";
-// The session kept, stamped with the tab that has it. `held`: the tab has had
-// it, so the save is dropped if another has taken it since.
+// The session kept, stamped with the tab that has it. `heldBy`: the tab has had
+// it, and nothing is stored or dropped if another has taken it since.
 type Save = (
   session: (Session & { tab: string }) | null,
-  held?: boolean,
+  heldBy?: string,
 ) => Promise<void>;
 
 // One running mock for each device. The tab that opened it last has it: an
@@ -71,16 +71,17 @@ export function Running({
   );
   const [leaving, setLeaving] = useState(false);
   const { tab, had, lost } = useOwnership(kept, taken);
+  const heldBy = had ? tab : undefined;
   // Set by leaving or handing in, which empties the device's copy.
   const [gone, setGone] = useState(false);
   // The same function at each drawing: the hand-in starts again with another.
   const drop = useCallback(() => {
     setGone(true);
-    return save(null);
-  }, [save]);
+    return save(null, heldBy);
+  }, [save, heldBy]);
   useEffect(() => {
-    if (!lost && !gone) void save({ ...session, tab }, had);
-  }, [session, tab, had, lost, gone, save]);
+    if (!lost && !gone) void save({ ...session, tab }, heldBy);
+  }, [session, tab, heldBy, lost, gone, save]);
   const { stage } = session;
   const exit = () => {
     setLeaving(true);

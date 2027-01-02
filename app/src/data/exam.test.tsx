@@ -115,7 +115,7 @@ test("where there is none there is none to take", async () => {
 
 test("a tab that had it writes no more once another has it", async () => {
   const result = await takenOver();
-  await act(() => result.current[1]({ ...session, tab: "one" }, true));
+  await act(() => result.current[1]({ ...session, tab: "one" }, "one"));
   await waitFor(() => {
     expect(result.current[0]).toMatchObject({ tab: "two" });
   });
@@ -124,7 +124,22 @@ test("a tab that had it writes no more once another has it", async () => {
 
 test("nor does it bring back one that another has dropped", async () => {
   const result = await open();
-  await act(() => result.current[1]({ ...session, tab: "one" }, true));
+  await act(() => result.current[1]({ ...session, tab: "one" }, "one"));
+  expect(result.current[0]).toBeNull();
+});
+
+test("nor drops the one another has", async () => {
+  const result = await takenOver();
+  await act(() => result.current[1](null, "one"));
+  await waitFor(() => {
+    expect(result.current[0]).toMatchObject({ tab: "two" });
+  });
+});
+
+test("the tab that has it drops it", async () => {
+  const result = await open();
+  await act(() => result.current[1]({ ...session, tab: "one" }));
+  await act(() => result.current[1](null, "one"));
   expect(result.current[0]).toBeNull();
 });
 

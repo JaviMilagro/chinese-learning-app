@@ -201,6 +201,31 @@ for (const late of ["first", "second"] as const)
     );
   });
 
+test("a tab that has not heard it lost the mock cannot drop it", async ({
+  page,
+  context,
+}) => {
+  await signedIn(context);
+  await page.goto("/test/mock/full");
+  await button(page, "Begin without saving").click();
+  await button(page, "Picture B").click();
+
+  const second = await context.newPage();
+  await lateNews(second);
+  await second.goto("/test/mock/full");
+  await arrived(button(second, "Picture B"));
+  await holdNews(second);
+  await button(page, "Continue here").click();
+  await button(page, "Picture A").click();
+  await expect.poll(() => keptMock(page)).toContain('/L1/1":"A"');
+
+  await button(second, "Leave the mock").click();
+  await settle(second);
+  await button(second, "Leave").last().click();
+  await expect(second).toHaveURL(/\/test\?tab=mock$/);
+  expect(await keptMock(page)).toContain('/L1/1":"A"');
+});
+
 // The letter in a picture's corner stays small when the text is large.
 async function uncovered(page: Page, group: string | RegExp) {
   await doubleText(page);
