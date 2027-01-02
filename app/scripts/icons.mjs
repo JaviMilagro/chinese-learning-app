@@ -1,15 +1,13 @@
 // Draws the app's icons into public/icons/: the white tilted card of the
 // Vocabulary screens, with a blue character, on their light blue sky
 // (docs/account.md §2.2). Run `npm run icons` after a change and look at the
-// files. `npm run icons -- --compare <folder>` also draws the versions side by
-// side on a light and a dark home screen, into that folder.
+// files.
 
 import { chromium } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-// The one in the app, then the others it was chosen from.
-const CHARACTERS = ["中", "汉", "学"];
+const CHARACTER = "中";
 const ROOT = resolve(import.meta.dirname, "..");
 const FONT = readFileSync(
   join(
@@ -60,14 +58,13 @@ const browser = await chromium.launch({
   channel: process.env.CI ? "chromium" : "msedge",
 });
 
-async function shot(html, path, { width, height, scale = 1 }) {
+async function shot(html, path, size) {
   const page = await browser.newPage({
-    viewport: { width, height },
-    deviceScaleFactor: scale,
+    viewport: { width: size, height: size },
   });
   await page.setContent(html);
   // In the page, so given as text.
-  await page.evaluate(`document.fonts.load("100px brush", "中汉学")`);
+  await page.evaluate(`document.fonts.load("100px brush", "${CHARACTER}")`);
   await page.screenshot({ path, fullPage: true });
   await page.close();
 }
@@ -84,41 +81,9 @@ for (const [name, size, card] of [
   ["maskable-512", 512, 0.8],
 ])
   await shot(
-    page_(drawing(CHARACTERS[0], size, card)),
+    page_(drawing(CHARACTER, size, card)),
     join(icons, `${name}.png`),
-    { width: size, height: size },
+    size,
   );
 
-const at = process.argv.indexOf("--compare");
-if (at > 0) {
-  const folder = resolve(process.argv[at + 1] ?? ".");
-  mkdirSync(folder, { recursive: true });
-  const icon = (character, size, card, shape) =>
-    `<div style="width:${String(size)}px;height:${String(size)}px;overflow:hidden;border-radius:${shape}">${drawing(character, size, card).replaceAll('id="', `id="${shape.length}${size}`).replaceAll("url(#", `url(#${shape.length}${size}`)}</div>`;
-  const screen = (dark) => `<section class="${dark ? "dark" : "light"}">
-<h2>${dark ? "Dark" : "Light"} home screen</h2>
-<div class="row">${CHARACTERS.map(
-    (character, i) => `<figure>
-<b>${"ABC"[i]} · ${character}</b>
-${icon(character, 60, 1, "22.4%")}<span>Chinese</span>
-${icon(character, 60, 0.8, "50%")}<span>Android</span>
-<div class="tabs">${icon(character, 32, 1.22, "4px")}${icon(character, 16, 1.22, "2px")}</div><span>tab</span>
-</figure>`,
-  ).join("")}</div></section>`;
-  await shot(
-    page_(
-      screen(false) + screen(true),
-      `body { width: 390px; font: 12px/1.4 system-ui, sans-serif; }
-section { padding: 14px 16px 18px; }
-h2 { margin: 0 0 12px; font-size: 13px; }
-.light { background: linear-gradient(160deg, #F2D9C8, #C9D6EE); color: #16161A; }
-.dark { background: linear-gradient(160deg, #1B1E2E, #05060A); color: #FFFFFF; }
-.row { display: flex; justify-content: space-around; }
-figure { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; }
-.tabs { display: flex; align-items: center; gap: 10px; margin-top: 10px; }`,
-    ),
-    join(folder, "icon-versions.png"),
-    { width: 390, height: 300, scale: 3 },
-  );
-}
 await browser.close();

@@ -1,6 +1,12 @@
 // Sign-in by invitation: docs/account.md §2.1 and §8.
 
-import { fireEvent, render, renderHook, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import { BrowserRouter, useRoutes } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { signInProblem, signInWays, useAuthUser } from "../../data/account";
@@ -44,7 +50,8 @@ test.each([
   ["", "google email"],
   ["password", "password"],
   ["google", "google"],
-  [" Google , email ", "google email"],
+  [" Password ", "password"],
+  [" Google , EMAIL ", "google email"],
   ["password,email", "email password"],
   ["pasword", "google email"],
 ])("VITE_SIGN_IN %j shows %s", (value, shown) => {
@@ -76,6 +83,7 @@ test("password alone: its two boxes, what a phone saves them by, and no other wa
   const email = screen.getByLabelText("Email address");
   expect(email).toHaveAttribute("autocomplete", "username");
   expect(email).toHaveAttribute("name", "email");
+  expect(screen.queryByText("or sign in with email")).toBeNull();
   const password = screen.getByLabelText("Password");
   expect(password).toHaveAttribute("autocomplete", "current-password");
   expect(password).toHaveAttribute("type", "password");
@@ -106,6 +114,15 @@ test.each([
   [
     { status: 429, code: "over_request_rate_limit" },
     "Too many tries. Wait a few minutes and try again.",
+  ],
+  [
+    // Answered before the password is looked at, so it may not be told apart.
+    { status: 400, code: "user_banned" },
+    "That email and password do not match.",
+  ],
+  [
+    { status: 500, name: "AuthRetryableFetchError" },
+    "Sign-in did not work. Try again.",
   ],
   [
     { status: 400, code: "email_not_confirmed" },
@@ -213,6 +230,79 @@ test("with Google alone there is no email form and no word of it", async () => {
   await says("Google sign-in was cancelled. Try again.");
   expect(screen.queryByRole("textbox")).toBeNull();
   expect(document.body.textContent).not.toMatch(/link|or sign in/i);
+});
+
+test("without Google, no refusal names it", async () => {
+  history.replaceState(null, "", "/sign-in#error=access_denied");
+  passwordAlone();
+  await says("Sign-in did not work. Try again.");
+  expect(document.body.textContent).not.toMatch(/Google/);
+});
+
+test("with a link alone the browser is asked for an email address", () => {
+  vi.stubEnv("VITE_SIGN_IN", "email");
+  open();
+  expect(screen.getByLabelText("Email address")).toHaveAttribute(
+    "autocomplete",
+    "email",
+  );
+});
+
+test("with all three ways, no line says that no password is needed", () => {
+  vi.stubEnv("VITE_SIGN_IN", "google,email,password");
+  open();
+  screen.getByText("or sign in with email");
+  expect(screen.queryByText(/No password needed/)).toBeNull();
+});
+
+test("a link is not asked for without an address", () => {
+  vi.stubEnv("VITE_SIGN_IN", "password,email");
+  const ask = vi.spyOn(shell.client.auth, "signInWithOtp");
+  open();
+  click("Email me a sign-in link");
+  expect(ask).not.toHaveBeenCalled();
+});
+
+test("a password that gets no answer is given up after 15 seconds", async () => {
+  vi.useFakeTimers();
+  vi.spyOn(shell.client.auth, "signInWithPassword").mockReturnValue(
+    new Promise(() => undefined),
+  );
+  passwordAlone();
+  tryToSignIn();
+  await act(() => vi.advanceTimersByTimeAsync(14_999));
+  expect(button("Sign in")).toBeDisabled();
+  await act(() => vi.advanceTimersByTimeAsync(1));
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "The server could not be reached.",
+  );
+  expect(button("Sign in")).toBeEnabled();
+  vi.useRealTimers();
+});
+
+test("a link refused because sign-ups are off says it is by invitation", async () => {
+  vi.spyOn(shell.client.auth, "signInWithOtp").mockResolvedValue({
+    data: { user: null, session: null },
+    error: { status: 422, code: "signup_disabled" },
+  } as never);
+  open();
+  type("Email address", "nobody@example.com");
+  click("Email me a sign-in link");
+  await says(INVITATION);
+});
+
+test("signed in already, a refused account is said not to be invited", async () => {
+  await signIn(shell.client, shell.me);
+  history.replaceState(null, "", `/sign-in?${REFUSED}`);
+  open();
+  await says("That account is not invited. You are already signed in.");
+});
+
+test("a code that did not sign in names no link where none is offered", async () => {
+  history.replaceState(null, "", "/sign-in?code=spent");
+  passwordAlone();
+  await says("Sign-in did not work. Try again.");
+  expect(document.body.textContent).not.toMatch(/link/);
 });
 
 // docs/account.md §9, decisions 8 and 9: whose AI is named, in either build.

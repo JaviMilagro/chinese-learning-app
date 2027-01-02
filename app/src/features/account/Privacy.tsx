@@ -26,7 +26,10 @@ function account() {
 // What is said of the AI services, by whose AI marks and answers: Anthropic's,
 // or DeepSeek's in a build with VITE_AI_PROVIDER=deepseek, for where Claude may
 // not be used. The words of the second wait for the owner's approval (docs/account.md §9, decision 9).
-const deepSeek = () => import.meta.env.VITE_AI_PROVIDER === "deepseek";
+const deepSeek = () =>
+  (import.meta.env.VITE_AI_PROVIDER as string | undefined)
+    ?.trim()
+    .toLowerCase() === "deepseek";
 const AI_SERVICES = {
   anthropic: {
     processing:
@@ -97,6 +100,19 @@ export function PrivacySheet({
   );
 }
 
+// Agreed to by signing in, so it stands by the button that does it, and is read
+// before (docs/account.md §9, decision 8).
+export function Consent() {
+  return (
+    deepSeek() && (
+      <p className={styles.consent}>
+        By signing in you agree that what you say or write in the AI features is
+        sent to DeepSeek in China, which may keep it.
+      </p>
+    )
+  );
+}
+
 // Whether its sheet is open is kept by the screen: the card over it may be
 // replaced while it is being read.
 export function Privacy({
@@ -114,9 +130,6 @@ export function Privacy({
       <div className={styles.privacy}>
         We keep your name, email, HSK level, study progress and answers, and how
         much you use the AI features.{" "}
-        {/* Agreed to by signing in, so it is read before. */}
-        {deepSeek() &&
-          "By signing in you agree that what you say or write in the AI features is sent to DeepSeek in China, which may keep it. "}
         <button
           type="button"
           className={styles.link}

@@ -171,6 +171,19 @@
   color: var(--secondary-text);
 }
 
+/* The agreement of signing in, by its button. */
+.consent {
+  composes: note;
+}
+
+/* On a low screen the drawn badge makes room, so that the agreement and the
+   button are both in view. */
+@media (max-height: 600px) {
+  .content:has(.consent) .badge {
+    display: none;
+  }
+}
+
 .link {
   min-height: var(--tap);
   padding: 0 8px;

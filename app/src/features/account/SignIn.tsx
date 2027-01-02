@@ -31,7 +31,7 @@ import { Button } from "../../ui/Button";
 import { useMessage, useScreenHeading } from "../../ui/focus";
 import { SectionBackground } from "../../ui/SectionBackground";
 import styles from "./account.module.css";
-import { Privacy } from "./Privacy";
+import { Consent, Privacy } from "./Privacy";
 import { Settled } from "./Settled";
 import { useOnline } from "../../ui/useOnline";
 
@@ -56,6 +56,9 @@ const SIGNED_IN_PROBLEMS: typeof PROBLEMS = {
 };
 const CODE_FAILED =
   "That link did not work here. Open it in the browser you asked from, or enter your email for a fresh one.";
+// Where Google is not offered, nothing names it.
+const unnamed = (said: typeof PROBLEMS): typeof PROBLEMS =>
+  signInWays().google ? said : { ...said, cancelled: said.failed };
 // Where no email link is offered, nothing mentions one.
 const NO_LINK: typeof PROBLEMS = {
   uninvited: UNINVITED,
@@ -354,6 +357,8 @@ function Form({
       {!online && <Offline />}
       {message}
       {earlier && sending && <p role="status">Still sending the last link…</p>}
+      {/* With a password it stands just above "Sign in". */}
+      {!ways.password && <Consent />}
       {ways.google && (
         <Button disabled={off} onClick={() => void google()}>
           <span className={styles.withIcon}>
@@ -416,6 +421,7 @@ function Form({
                   </button>
                 </div>
               </div>
+              <Consent />
               <Button type="submit" disabled={off}>
                 Sign in
               </Button>
@@ -440,7 +446,7 @@ function Form({
                 Email me a sign-in link
               </Button>
             ))}
-          {ways.google && ways.email && (
+          {ways.google && ways.email && !ways.password && (
             <p className={styles.note}>
               No password needed — Google and email sign-in with the same
               verified email share one account.
@@ -508,7 +514,7 @@ export function SignIn() {
 
   if (userId !== null)
     return found ? (
-      <BadLink problem={SIGNED_IN_PROBLEMS[found]} />
+      <BadLink problem={unnamed(SIGNED_IN_PROBLEMS)[found]} />
     ) : (
       <Navigate to="/" replace />
     );
@@ -526,7 +532,7 @@ export function SignIn() {
     );
   return (
     <Form
-      problem={found && (signInWays().email ? PROBLEMS : NO_LINK)[found]}
+      problem={found && unnamed(signInWays().email ? PROBLEMS : NO_LINK)[found]}
       farewell={farewell}
       email={email}
       setEmail={setEmail}

@@ -50,7 +50,7 @@ Main.dc.html (Profile button — wired by coordinator)
 
 ### 2.1 Ways of signing in, and invitation
 
-The build setting `VITE_SIGN_IN` names what sign-in shows: `google`, `email` (a link) and `password`, with commas between. Not set, or naming none: Google and the email link. What is not shown is not mentioned.
+The build setting `VITE_SIGN_IN` names what sign-in shows: `google`, `email` (a link) and `password`, with commas between. Empty or not set: Google and the email link. A build with any other word in it, or with a `VITE_AI_PROVIDER` other than `anthropic` or `deepseek`, fails and says so. What is not shown is not mentioned.
 
 The published app is built with `password`. Supabase's built-in sender writes only to members of the project's organization, so no link would arrive, and Google cannot be reached from every country. The screen has the email address, the password with **Show**, **Sign in**, and *"Forgot it? Ask the person who invited you."* The two boxes are named `username` and `current-password`, so that a phone offers to save them.
 
@@ -62,7 +62,8 @@ The published app is built with `password`. Supabase's built-in sender writes on
 
    ```sql
    update public.profiles set highest_unlocked_level = 3
-    where onboarded and id = (select id from auth.users where email = lower('<their email>'));
+    where onboarded and highest_unlocked_level < 3
+      and id = (select id from auth.users where email = lower('<their email>'));
    ```
 
 4. **A password for an account that has none** (the owner's own, made by email link), or a forgotten one. The dashboard can only send a recovery email, so set it in the **SQL Editor**. The account stays the same one, with its progress. Do not delete it and add it again: deleting erases the progress. Do not save the query, and delete it from the editor's history.
@@ -79,7 +80,7 @@ A password cannot be changed in the app.
 
 ### 2.2 The home screen
 
-`app/public/` holds what a phone is given: `manifest.webmanifest` (name **Learn Chinese**, **Chinese** under the icon, standalone) and the icons, which `npm run icons` draws from the white tilted card of the Vocabulary screens with 中. The top bar takes the page's colour. The build copies the folder as it is, and the service worker stores it with the app.
+`app/public/` holds what a phone is given: `manifest.webmanifest` (name **Learn Chinese**, **Chinese** under the icon, standalone) and the icons, which `npm run icons` draws from the white tilted card of the Vocabulary screens with 中. The top bar takes the page's colour. The build copies the folder as it is, and the service worker stores it with the app, but for the two 512 pixel icons: the phone takes its own copy when the app is installed.
 
 An app opened from an iPhone's home screen keeps its own storage, apart from Safari's: the learner signs in there once more. With a password this needs no other app or page.
 
@@ -228,8 +229,8 @@ Mock progress and unlock thresholds follow `docs/hsk-exam-format.md` §8.1 and �
 
 | Edge Case | Handling |
 | :--- | :--- |
-| **Google sign-in cancelled or fails** | User closes the Google OAuth sheet or denies consent → return cleanly to `SignIn.dc.html` with a calm, non-alarming inline banner (*"Google sign-in was cancelled. Try again or use an email sign-in link."*). No partial `profiles` row is created. |
-| **A password that does not sign in** | A wrong pair, or an address with no account: *"That email and password do not match."*, never which of the two. Too many tries: *"Too many tries. Wait a few minutes and try again."* No answer from the server: *"The server could not be reached. Check your connection and try again."* A right pair of an account that may not sign in (not confirmed, banned): *"This account cannot sign in. Ask the person who invited you."* |
+| **Google sign-in cancelled or fails** | User closes the Google OAuth sheet or denies consent → return cleanly to `SignIn.dc.html` with a calm, non-alarming inline banner (*"Google sign-in was cancelled. Try again or use an email sign-in link."*; where Google is not shown: *"Sign-in did not work. Try again."*). No partial `profiles` row is created. |
+| **A password that does not sign in** | A wrong pair, or an address with no account: *"That email and password do not match."*, never which of the two. Too many tries: *"Too many tries. Wait a few minutes and try again."* No answer from the server: *"The server could not be reached. Check your connection and try again."* A right pair of an address that is not confirmed: *"This account cannot sign in. Ask the person who invited you."* A banned account reads as a wrong pair, since Supabase answers that before it looks at the password. An error of the server itself (500): *"Sign-in did not work. Try again."* |
 | **Not invited** | §2.1: no account and no profile are made, and another account or address may be tried at once. |
 | **Returning user** | After Google OAuth or email magic-link verification, if `profiles.onboarded = true`, skip `Onboarding` completely and land directly on `Main.dc.html` greeting them by `display_name`. If `profiles.onboarded = false` (e.g. closed the app mid-onboarding), resume at Step 1 (`Onboarding.dc.html`) if `display_name` is empty, or Step 2 (`OnboardingLevel.dc.html`) if `display_name` is already saved. |
 | **User with no Google name (or email magic-link user)** | When `user_metadata.given_name` and `full_name` are absent (always true for fresh email magic-link accounts, and possible for minimal Google profiles), `Onboarding.dc.html` opens with an empty input (`placeholder="Your first name"`), badge changed from `From Google` to `Required`, and in the app no subtitle of its own: the sentence under the name (decision 8) says what the name is used for. Continue stays disabled until at least 1 non-whitespace character is entered. |
@@ -264,7 +265,7 @@ Decided by the product owner; the rest of this spec follows them.
      - **This device:** A copy of your progress is kept on this device and removed when you sign out.
      - **Delete:** Delete account in your profile permanently removes your account and learning data from our database. AI services delete their copies on their own schedule.
      - **Hosting** (in the published build only, the one with `VITE_AI_PROVIDER=deepseek`; added on 2 Jan 2027, waiting for the owner's approval): Cloudflare serves the app and Render runs its server, so what you send to that server passes through them.
-   - **Under the sign-in buttons**, in a build with `VITE_AI_PROVIDER=deepseek` only, one more sentence (waiting for the owner's approval), with no tick box: *"By signing in you agree that what you say or write in the AI features is sent to DeepSeek in China, which may keep it."*
+   - **In the sign-in card, just above Sign in** (above the buttons where no password is shown), in a build with `VITE_AI_PROVIDER=deepseek` only, one more sentence (waiting for the owner's approval), with no tick box: *"By signing in you agree that what you say or write in the AI features is sent to DeepSeek in China, which may keep it."*
    - The **Account** entry says what the ways of §2.1 leave with Supabase (waiting for the owner's approval): with a password, *"keeps your email address and a scrambled copy of your password"*; Google's name and picture only where Google is shown, and the sentence about one account only where Google and the email link both are.
 9. **A build whose server uses DeepSeek** (the version for invited people, because Claude may not be used in some countries; `VITE_AI_PROVIDER=deepseek`; waiting for the owner's approval) has these two entries instead, and its screens name neither Anthropic nor Claude:
    - **AI services:** When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Our AI feedback is written by DeepSeek's AI and can be wrong. What it receives goes to China. DeepSeek may keep it, with no fixed time for deleting it, and may use it to train its models. ElevenLabs, which provides the voice and the conversation in Talk To Me, also keeps a copy for a while.

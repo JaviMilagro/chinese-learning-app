@@ -92,7 +92,9 @@ export async function sendSignInLink(
 }
 
 // What became of a try with a password, for the screen to word. "closed": the
-// pair was right, but the account may not sign in.
+// pair was right, but the address is not confirmed. A ban is answered before the
+// password is looked at, so it reads as a wrong pair: else the words would tell
+// that the address has an account.
 export async function signInWithPassword(
   email: string,
   password: string,
@@ -103,10 +105,13 @@ export async function signInWithPassword(
     );
     if (!error) return "in";
     if (error.status === 429) return "too-many";
-    if (error.code === "invalid_credentials") return "wrong";
-    if (error.code === "email_not_confirmed" || error.code === "user_banned")
-      return "closed";
-    return error.name === "AuthRetryableFetchError" ? "unreachable" : "failed";
+    if (error.code === "invalid_credentials" || error.code === "user_banned")
+      return "wrong";
+    if (error.code === "email_not_confirmed") return "closed";
+    // A 500 is an answer: the server was reached.
+    return error.name === "AuthRetryableFetchError" && error.status !== 500
+      ? "unreachable"
+      : "failed";
   } catch {
     return "unreachable";
   }
