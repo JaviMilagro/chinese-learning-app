@@ -10,6 +10,17 @@
   overflow: clip;
 }
 
+/* Under docked buttons in a window wider than the column, the gradient stays
+   with the window, so that their fill can match it (ui/Dock). Only there: text
+   that scrolls down such a page comes onto the gradient's darker end. */
+@media (min-width: 431px) and (min-height: 37.5em) {
+  @supports not (-webkit-touch-callout: none) {
+    .page:has([data-dock]) {
+      background-attachment: fixed;
+    }
+  }
+}
+
 .column {
   position: relative;
   isolation: isolate;

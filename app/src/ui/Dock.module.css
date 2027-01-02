@@ -55,22 +55,6 @@
     background: linear-gradient(transparent, var(--gradient-to) 16px);
   }
 
-  /* In a window wider than the column the drawing behind the page runs on
-     past it, and straight sides here would cut it: they fade out instead,
-     outside what the list covers. */
-  @media (min-width: 431px) {
-    .dock::before {
-      inset-inline: -64px;
-      mask-image: linear-gradient(
-        to right,
-        transparent,
-        var(--card) 64px,
-        var(--card) calc(100% - 64px),
-        transparent
-      );
-    }
-  }
-
   /* A browser that can tell draws it while they are stuck, over the list. */
   @supports (container-type: scroll-state) {
     @container scroll-state(stuck: bottom) {
@@ -85,6 +69,36 @@
     :root:has(.list > li:nth-child(5)) .dock::before,
     .dock[data-long]::before {
       content: "";
+    }
+  }
+}
+
+/* In a window wider than the column the drawing behind the page runs on past
+   it. The fill is then the page's own gradient, still over the window as the
+   page's is (ui/SectionBackground), so that it shows only where it covers
+   something. It reaches past the column and fades out at its sides, and goes
+   down to the end of the page, so that no straight edge cuts the drawing.
+   Not on iPhone or iPad, which cannot hold a gradient still. */
+@media (min-width: 431px) and (min-height: 37.5em) {
+  @supports not (-webkit-touch-callout: none) {
+    .dock::before {
+      inset: -16px -64px -20px;
+      background: linear-gradient(
+          var(--gradient-angle),
+          var(--gradient-from),
+          var(--gradient-to)
+        )
+        fixed;
+      mask-image:
+        linear-gradient(
+          to right,
+          transparent,
+          var(--card) 64px,
+          var(--card) calc(100% - 64px),
+          transparent
+        ),
+        linear-gradient(transparent, var(--card) 16px);
+      mask-composite: intersect;
     }
   }
 }
