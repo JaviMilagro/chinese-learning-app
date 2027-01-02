@@ -171,6 +171,19 @@
   color: var(--secondary-text);
 }
 
+/* The agreement of signing in, by its button. */
+.consent {
+  composes: note;
+}
+
+/* On a low screen the drawn badge makes room, so that the agreement and the
+   button are both in view. */
+@media (max-height: 600px) {
+  .content:has(.consent) .badge {
+    display: none;
+  }
+}
+
 .link {
   min-height: var(--tap);
   padding: 0 8px;
@@ -303,6 +316,26 @@
   inset-inline-end: 0;
   margin-block: auto;
   background: transparent;
+}
+
+/* "Show", at the end of the password's box. */
+.nameField .show {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  min-width: var(--tap);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+.nameField input[name="password"] {
+  padding-inline-end: 64px;
 }
 
 .error {

@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "icons": "node scripts/icons.mjs",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.sw.json",
     "lint": "eslint . --max-warnings 0",
